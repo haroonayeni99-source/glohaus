@@ -38,6 +38,21 @@ describe("private calendar subscription", () => {
     vi.stubEnv("CALENDAR_SUBSCRIPTION_ENABLED", "true");
     expect(subscriptionReady()).toBe(true);
   });
+  it("limits acceptance access to exact professional IDs and still requires encryption", async () => {
+    vi.stubEnv("CALENDAR_SUBSCRIPTION_ENABLED", "false");
+    vi.stubEnv("CALENDAR_SUBSCRIPTION_TEST_PROFESSIONAL_IDS", ` ${pro} `);
+    expect(subscriptionReady()).toBe(false);
+    expect(subscriptionReady(otherPro)).toBe(false);
+    expect(subscriptionReady(pro.slice(0, -1))).toBe(false);
+    expect(subscriptionReady(pro)).toBe(true);
+    const ownerToken = tokenFrom(await as(authId, sql => createSubscription(sql, authId, pro)));
+    const otherToken = tokenFrom(await as("subscription-other", sql => createSubscription(sql, "subscription-other", otherPro)));
+    const request = new Request("https://www.glohaus.shop/api/calendar/subscription/test");
+    expect((await GET(request, { params: Promise.resolve({ token: ownerToken }) })).status).toBe(200);
+    expect((await GET(request, { params: Promise.resolve({ token: otherToken }) })).status).toBe(404);
+    vi.stubEnv("BUSINESS_TOOLS_ENCRYPTION_KEY", "");
+    expect(subscriptionReady(pro)).toBe(false);
+  });
   it("encrypts identity, stores only a digest and rejects tampering", async () => {
     const url = await as(authId, sql => createSubscription(sql, authId, pro));
     const token = tokenFrom(url);
@@ -82,6 +97,38 @@ describe("private calendar subscription", () => {
     expect(changed).toContain("STATUS:CANCELLED\r\nTRANSP:TRANSPARENT");
     expect(first).not.toMatch(/Secret Customer|Private treatment/);
     expect(first.split("\r\n").every(line => Buffer.byteLength(line) <= 75)).toBe(true);
+  });
+  it("refreshes real booking snapshots for confirmation, rescheduling and cancellation without duplicates", async () => {
+    // Roll back the complete disposable fixture, including notification triggers.
+    await expect(db.transaction(async tx => {
+    const db = tx;
+    const as = async <T>(caller: string, work: (sql: SqlClient) => Promise<T>) => {
+      await tx.exec("SET LOCAL ROLE beauty_app");
+      await tx.query("SELECT set_config('app.auth_id',$1,true)", [caller]);
+      try { return await work(tx); } finally { await tx.exec("RESET ROLE"); }
+    };
+    const service = (await db.query<{ id: string }>("INSERT INTO beauty.services(professional_id,name,duration_minutes,price_pence,deposit_pence) VALUES($1,'Private fixture treatment',60,100,0) RETURNING id", [pro])).rows[0].id;
+    const booking = (await db.query<{ id: string }>(`INSERT INTO beauty.bookings(professional_id,customer_id,service_id,service_name,customer_name,professional_name,starts_at,ends_at,duration_minutes,price_pence,deposit_pence,status,hold_expires_at)
+        VALUES($1,(SELECT user_id FROM beauty.professional_profiles WHERE id=$2),$3,'Private fixture treatment','Secret fixture client','Private studio',now()+interval '2 days',now()+interval '2 days 1 hour',60,100,100,'payment_pending',now()+interval '10 minutes') RETURNING id`, [pro, otherPro, service])).rows[0].id;
+      const token = tokenFrom(await as(authId, sql => createSubscription(sql, authId, pro)));
+      const snapshot = () => as(authId, sql => subscriptionBookings(sql, pro, token));
+      expect((await snapshot())!.some(b => b.id === booking)).toBe(false);
+      await db.query("UPDATE beauty.bookings SET status='confirmed' WHERE id=$1", [booking]);
+      const first = subscriptionCalendar((await snapshot())!);
+      const event = (text: string) => new ICAL.Component(ICAL.parse(text)).getAllSubcomponents("vevent").filter(e => e.getFirstPropertyValue("uid") === `glohaus-${booking}@glohaus.shop`);
+      expect(event(first)).toHaveLength(1);
+      expect(event(subscriptionCalendar((await snapshot())!))).toHaveLength(1);
+      await db.query("UPDATE beauty.bookings SET starts_at=starts_at+interval '1 day',ends_at=ends_at+interval '1 day' WHERE id=$1", [booking]);
+      const moved = subscriptionCalendar((await snapshot())!);
+      expect(String(event(moved)[0].getFirstPropertyValue("dtstart"))).not.toBe(String(event(first)[0].getFirstPropertyValue("dtstart")));
+      await db.query("UPDATE beauty.bookings SET status='cancelled' WHERE id=$1", [booking]);
+      const cancelled = subscriptionCalendar((await snapshot())!);
+      expect(event(cancelled)).toHaveLength(1);
+      expect(event(cancelled)[0].getFirstPropertyValue("status")).toBe("CANCELLED");
+      expect(cancelled).not.toMatch(/Secret fixture client|Private fixture treatment|Private studio/);
+      expect(await as("subscription-other", sql => subscriptionBookings(sql, pro, token))).toBeNull();
+    throw new Error("ROLLBACK_CALENDAR_FIXTURE");
+    })).rejects.toThrow("ROLLBACK_CALENDAR_FIXTURE");
   });
   it("never emits a successful empty calendar on DB failure and hides tokens in error output", async () => {
     vi.stubEnv("CALENDAR_SUBSCRIPTION_ENABLED", "true");

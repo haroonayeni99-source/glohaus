@@ -6,10 +6,10 @@ import { z } from "zod";
 export async function POST(request: Request) {
   try {
     assertSameOrigin(request);
-    if (!subscriptionReady()) return json({ error: { code: "NOT_CONFIGURED" } }, 409);
     const input = z.object({ action: z.enum(["regenerate", "revoke"]) }).strict().safeParse(await smallJson(request));
     if (!input.success) throw new AccessError("INVALID_REQUEST", 400);
     return await withAccount("professional", async (db, a) => {
+      if (!subscriptionReady(a.professionalId!)) return json({ error: { code: "NOT_CONFIGURED" } }, 409);
       if (input.data.action === "revoke") {
         await revokeSubscription(db, a.professionalId!);
         return json({ revoked: true });

@@ -528,6 +528,11 @@ export function BusinessConnections({
             className="business-connection"
           >
             <h3>{c.label}</h3>
+            {["google", "outlook", "ics"].includes(c.provider) && (
+              <p>{c.provider === "ics" || !c.export_bookings
+                ? "One-way: external busy times block GLOHAUS availability."
+                : "Busy times import into GLOHAUS; GLOHAUS bookings export to this calendar. External edits do not change bookings here."}</p>
+            )}
             <p>
               <strong>
                 {c.status === "connected"

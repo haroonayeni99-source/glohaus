@@ -260,8 +260,19 @@ it("creates a private subscription in the existing calendar area and clears a re
   const buttons = section.querySelectorAll('button');
   await act(async () => { (buttons[0] as HTMLButtonElement).click(); });
   expect(section.querySelector('a')?.getAttribute('href')).toBe('webcal://www.glohaus.shop/api/calendar/subscription/private-fixture');
+  expect(section.textContent).toContain('not two-way sync');
+  expect(section.textContent).toContain('remove the subscribed GLOHAUS calendar');
   expect(fetcher.mock.calls[0][0]).toBe('/api/v1/professional/calendar-subscription');
   await act(async () => { (buttons[1] as HTMLButtonElement).click(); });
   expect(section.querySelector('a')).toBeNull();
   expect(section.textContent).toContain('could not be confirmed');
+});
+
+it("labels calendar directions without implying external edits change GLOHAUS bookings", async () => {
+  const { host } = await setup(vi.fn(), { connections: [
+    { ...connection, provider: "google", label: "Google", export_bookings: true },
+    { ...connection, id: "00000000-0000-4000-8000-000000000002", provider: "ics", label: "Private feed" },
+  ] });
+  expect(host.textContent).toContain("GLOHAUS bookings export to this calendar. External edits do not change bookings here.");
+  expect(host.textContent).toContain("One-way: external busy times block GLOHAUS availability.");
 });

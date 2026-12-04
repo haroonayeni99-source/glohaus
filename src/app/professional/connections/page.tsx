@@ -60,7 +60,7 @@ export default async function Connections({
           {...JSON.parse(JSON.stringify(data))}
           services={services}
           ready={ready}
-          subscriptionEnabled={subscriptionReady()}
+          subscriptionEnabled={subscriptionReady(a.professionalId!)}
           callback={(await searchParams).connection}
         />
       </main>

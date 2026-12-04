@@ -3,11 +3,11 @@ import { subscriptionBookings, subscriptionCalendar, subscriptionClaims, subscri
 export const dynamic = "force-dynamic";
 const headers = { "Cache-Control": "private, no-store, max-age=0", "Referrer-Policy": "no-referrer", "X-Robots-Tag": "noindex, nofollow, noarchive", "X-Content-Type-Options": "nosniff" };
 export async function GET(_request: Request, { params }: { params: Promise<{ token: string }> }) {
-  if (!subscriptionReady()) return new Response(null, { status: 404, headers });
   const { token } = await params;
   let access;
   try { access = subscriptionClaims(token); }
   catch { return new Response(null, { status: 404, headers }); }
+  if (!subscriptionReady(access.professionalId)) return new Response(null, { status: 404, headers });
   try {
     const bookings = await withIdentity(access.authId, db => subscriptionBookings(db, access.professionalId, token));
     if (!bookings) return new Response(null, { status: 404, headers });

@@ -1,9 +1,12 @@
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 const m = vi.hoisted(() => ({ account: vi.fn(), ready: vi.fn(() => true), create: vi.fn(), revoke: vi.fn() }));
 vi.mock("@/lib/api-account", () => ({ withAccount: m.account }));
 vi.mock("@/modules/business-tools/subscription", () => ({ subscriptionReady: m.ready, createSubscription: m.create, revokeSubscription: m.revoke }));
 import { POST } from "@/app/api/v1/professional/calendar-subscription/route";
 import { AccessError } from "@/modules/accounts/domain";
+beforeEach(() => {
+  m.account.mockImplementation((_role, work) => work({ query: vi.fn() }, { authId: "owner", professionalId: "professional" }));
+});
 afterEach(() => { vi.clearAllMocks(); m.ready.mockReturnValue(true); });
 function request(action: string, origin = "https://www.glohaus.shop") {
   return new Request("https://www.glohaus.shop/api/v1/professional/calendar-subscription", { method: "POST", headers: { origin, "Content-Type": "application/json" }, body: JSON.stringify({ action }) });
@@ -16,7 +19,9 @@ it("rejects CSRF and invalid input before account or database access", async () 
 it("keeps disabled schema unreachable", async () => {
   m.ready.mockReturnValue(false);
   expect((await POST(request("regenerate"))).status).toBe(409);
-  expect(m.account).not.toHaveBeenCalled();
+  expect(m.ready).toHaveBeenCalledWith("professional");
+  expect(m.create).not.toHaveBeenCalled();
+  expect(m.revoke).not.toHaveBeenCalled();
 });
 it("requires authenticated professional access", async () => {
   m.account.mockRejectedValueOnce(new AccessError("UNAUTHENTICATED", 401));

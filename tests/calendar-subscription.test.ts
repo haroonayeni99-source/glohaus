@@ -38,6 +38,21 @@ describe("private calendar subscription", () => {
     vi.stubEnv("CALENDAR_SUBSCRIPTION_ENABLED", "true");
     expect(subscriptionReady()).toBe(true);
   });
+  it("limits acceptance access to exact professional IDs and still requires encryption", async () => {
+    vi.stubEnv("CALENDAR_SUBSCRIPTION_ENABLED", "false");
+    vi.stubEnv("CALENDAR_SUBSCRIPTION_TEST_PROFESSIONAL_IDS", ` ${pro} `);
+    expect(subscriptionReady()).toBe(false);
+    expect(subscriptionReady(otherPro)).toBe(false);
+    expect(subscriptionReady(pro.slice(0, -1))).toBe(false);
+    expect(subscriptionReady(pro)).toBe(true);
+    const ownerToken = tokenFrom(await as(authId, sql => createSubscription(sql, authId, pro)));
+    const otherToken = tokenFrom(await as("subscription-other", sql => createSubscription(sql, "subscription-other", otherPro)));
+    const request = new Request("https://www.glohaus.shop/api/calendar/subscription/test");
+    expect((await GET(request, { params: Promise.resolve({ token: ownerToken }) })).status).toBe(200);
+    expect((await GET(request, { params: Promise.resolve({ token: otherToken }) })).status).toBe(404);
+    vi.stubEnv("BUSINESS_TOOLS_ENCRYPTION_KEY", "");
+    expect(subscriptionReady(pro)).toBe(false);
+  });
   it("encrypts identity, stores only a digest and rejects tampering", async () => {
     const url = await as(authId, sql => createSubscription(sql, authId, pro));
     const token = tokenFrom(url);

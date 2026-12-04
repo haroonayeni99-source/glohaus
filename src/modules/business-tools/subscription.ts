@@ -6,8 +6,11 @@ import { encryptionReady, seal, unseal } from "./secrets";
 
 const purpose = "calendar-subscription:v1";
 const claims = z.object({ authId: z.string().min(1).max(128), professionalId: z.uuid(), nonce: z.string().regex(/^[a-f0-9]{64}$/) }).strict();
-export function subscriptionReady() {
-  return process.env.CALENDAR_SUBSCRIPTION_ENABLED === "true" && encryptionReady();
+export function subscriptionReady(professionalId?: string) {
+  const testAccount = Boolean(professionalId) &&
+    (process.env.CALENDAR_SUBSCRIPTION_TEST_PROFESSIONAL_IDS || "")
+      .split(",").map(id => id.trim()).filter(Boolean).includes(professionalId!);
+  return encryptionReady() && (process.env.CALENDAR_SUBSCRIPTION_ENABLED === "true" || testAccount);
 }
 export function subscriptionHash(token: string) {
   return createHash("sha256").update(token).digest("hex");

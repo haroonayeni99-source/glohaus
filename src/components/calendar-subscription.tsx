@@ -28,12 +28,14 @@ export function CalendarSubscription() {
     <h3>Subscribe to GLOHAUS bookings</h3>
     <p>See your GLOHAUS appointments in Apple Calendar or another calendar that supports subscriptions. Updates travel one way from GLOHAUS; manage bookings here. Your calendar controls refresh timing.</p>
     <p>The feed includes appointment times only, from the last 90 days through the next year. Keep its private link secret: anyone with it can see those times.</p>
+      <p>To disconnect, revoke access here, then remove the subscribed GLOHAUS calendar in Apple Calendar. Replacing a link also revokes the old link; subscribe again with the new URL.</p>
     <button type="button" className="button" disabled={busy} onClick={() => void change("regenerate")}>Create / replace private subscription link</button>{" "}
     <button type="button" className="button secondary" disabled={busy} onClick={() => void change("revoke")}>Revoke subscription access</button>
     {url && <div>
       <p><a className="button" href={url.replace(/^https:/, "webcal:")} referrerPolicy="no-referrer">Subscribe to Calendar</a></p>
       <label>Private calendar URL<input readOnly type="url" value={url} onFocus={event => event.currentTarget.select()} /></label>
       <p>On iPhone: Settings → Apps → Calendar → Calendar Accounts → Add Account → Other → Add Subscribed Calendar. Paste the URL above.</p>
+      <p>On Mac: Calendar → File → New Calendar Subscription. Paste the URL and choose an automatic refresh interval. This is a read-only subscription, not two-way sync.</p>
     </div>}
     <p role="status">{notice}</p>
   </section>;

@@ -12,3 +12,6 @@ overrides:
   'zod@>=4.0.0 <4.6.6': 4.6.6
   # Preserve the Blob client's Undici 6 API while patching its EventSource parser.
   'undici@>=6.5.0 <6.29.1': 6.29.1
+  # Patch Vercel's transitive process spawning and WebSocket dependencies.
+  'cross-spawn@>=7.0.0 <7.1.0': 7.1.0
+  'ws@>=8.0.0 <8.23.0': 8.23.0

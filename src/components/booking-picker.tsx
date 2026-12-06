@@ -145,14 +145,18 @@ export function BookingPicker({
 
   useEffect(()=>{
     const controller=new AbortController();
-    void fetch(`/api/v1/policies?serviceId=${encodeURIComponent(serviceId)}&paymentChoice=${paymentChoice}${optionsQuery?`&${optionsQuery}`:""}`,{signal:AbortSignal.any([controller.signal, AbortSignal.timeout(15000)])}).then(async response=>{const result=await response.json();if(!response.ok){if(result.error?.code==="FULL_PAYMENT_REQUIRED"){setPaymentChoice("auto");}throw Error(result.error?.message||"Booking policies could not be loaded.");}if(!controller.signal.aborted){setPolicy(result.policy);setEarlyServiceBefore(Date.parse(result.earlyServiceBefore));setAccepted(false);setEarlyServiceRequested(false);}}).catch(e=>{if(!controller.signal.aborted){setPolicy(null);setNotice(e instanceof Error && e.name === "TimeoutError" ? "Booking and payment details took too long to load. Please retry." : e instanceof Error?e.message:"Could not load booking policies.");}}).finally(()=>{if(!controller.signal.aborted)setLoadingPolicy(false);});
-    return ()=>controller.abort();
+    let active = true, timedOut = false;
+    const deadline = setTimeout(() => { timedOut = true; controller.abort(); }, 15000);
+    void fetch(`/api/v1/policies?serviceId=${encodeURIComponent(serviceId)}&paymentChoice=${paymentChoice}${optionsQuery?`&${optionsQuery}`:""}`,{signal:controller.signal}).then(async response=>{const result=await response.json();if(!response.ok){if(result.error?.code==="FULL_PAYMENT_REQUIRED"){setPaymentChoice("auto");}throw Error(result.error?.message||"Booking policies could not be loaded.");}if(active){setPolicy(result.policy);setEarlyServiceBefore(Date.parse(result.earlyServiceBefore));setAccepted(false);setEarlyServiceRequested(false);}}).catch(e=>{if(active){setPolicy(null);setNotice(timedOut ? "Booking and payment details took too long to load. Please retry." : e instanceof Error?e.message:"Could not load booking policies.");}}).finally(()=>{clearTimeout(deadline);if(active)setLoadingPolicy(false);});
+    return ()=>{active=false;clearTimeout(deadline);controller.abort();};
   },[serviceId,policyReload,optionsQuery,paymentChoice]);
 
   useEffect(() => {
     if (!date || !serviceId) return;
 
     const controller = new AbortController();
+    let active = true, timedOut = false;
+    const deadline = setTimeout(() => { timedOut = true; controller.abort(); }, 15000);
 
     async function load() {
       try {
@@ -161,11 +165,11 @@ export function BookingPicker({
             encodeURIComponent(serviceId) +
             "&date=" +
             encodeURIComponent(date)+(optionsQuery?`&${optionsQuery}`:""),
-          { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]) },
+          { signal: controller.signal },
         );
         const data = await response.json();
         if (!response.ok) throw new Error("Availability could not be loaded.");
-        if (controller.signal.aborted) return;
+        if (!active) return;
         setAvailabilityError(false);
         setSlots(data.slots);
         setSelected((current) =>
@@ -173,23 +177,24 @@ export function BookingPicker({
         );
         if (!data.slots.length)
           setNotice("No appointments on this date. Try another day.");
-      } catch (error) {
-        if (controller.signal.aborted) return;
+      } catch {
+        if (!active) return;
         setSlots([]);
         setSelected("");
         setAvailabilityError(true);
         setNotice(
-          error instanceof Error && error.name === "TimeoutError"
+          timedOut
             ? "Available times took too long to load. Please retry."
             : "Available times could not be loaded. Check your connection and retry.",
         );
       } finally {
-        if (!controller.signal.aborted) setLoadingSlots(false);
+        clearTimeout(deadline);
+        if (active) setLoadingSlots(false);
       }
     }
 
     void load();
-    return () => controller.abort();
+    return () => { active = false; clearTimeout(deadline); controller.abort(); };
   }, [date, serviceId,optionsQuery,slotsReload]);
 
   const selectedDateLabel = date

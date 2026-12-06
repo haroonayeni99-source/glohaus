@@ -10,7 +10,7 @@ const startsAt = `${date}T12:00:00.000Z`;
 const policy = { token: "d".repeat(32), rules: defaultPolicy, pricePence: 5000, depositPence: 1500, bookingFeePence: 100, fullPrepayment: false, requiredDepositPence: 1500, paymentRequirement: "deposit_or_full", generalCustomRules: "", serviceCustomRules: "", timezone: "Europe/London" };
 const success = (url: unknown) => Response.json(String(url).includes("/policies?") ? { policy, earlyServiceBefore: new Date(0).toISOString() } : { slots: [startsAt] });
 let cleanup = async () => {};
-afterEach(async () => { await cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+afterEach(async () => { await cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); vi.useRealTimers(); });
 async function setup(fetcher = vi.fn(async (url: unknown) => success(url))) {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   vi.stubGlobal("fetch", fetcher);
@@ -64,15 +64,14 @@ it("recovers a failed availability request on the same date without requiring an
 });
 
 it("turns stalled requests into recoverable errors when the request deadline expires", async () => {
-  const deadline = new AbortController();
-  vi.spyOn(AbortSignal, "timeout").mockReturnValue(deadline.signal);
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   const fetcher = vi.fn((_url: unknown, init?: RequestInit) => new Promise<Response>((_resolve, reject) => {
     init?.signal?.addEventListener("abort", () => reject(init.signal?.reason), { once: true });
   }));
   const { host } = await setup(fetcher);
   await act(async () => host.querySelector<HTMLButtonElement>(`button[aria-label^="${date}"]`)!.click());
   expect(host.textContent).toContain("Checking availability");
-  await act(async () => deadline.abort(new DOMException("Timed out", "TimeoutError")));
+  await act(async () => { await vi.advanceTimersByTimeAsync(15000); });
   expect(host.textContent).not.toContain("Checking availability");
   expect(host.textContent).not.toContain("Loading booking and payment details");
   expect(button(host, "Retry payment details")).toBeDefined();

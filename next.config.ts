@@ -51,6 +51,15 @@ const config: NextConfig = {
         ],
       },
       {
+        // OAuth codes/state and deletion receipts must not enter referrers.
+        source: "/api/v1/professional/connections/instagram/callback",
+        headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
+      },
+      {
+        source: "/api/webhooks/instagram/:path*",
+        headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
+      },
+      {
         // Subscription paths contain a private bearer credential. This scoped
         // rule must follow the general referrer policy above.
         source: "/api/calendar/subscription/:path*",

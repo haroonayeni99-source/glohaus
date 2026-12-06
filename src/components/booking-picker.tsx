@@ -87,6 +87,8 @@ export function BookingPicker({
   const optionsQuery=optionSearch(variationId,extraIds);
   const [date, setDate] = useState(initialDate);
   const [slots, setSlots] = useState<string[]>([]);
+  const [slotsReload, setSlotsReload] = useState(0);
+  const [availabilityError, setAvailabilityError] = useState(false);
   const [selected, setSelected] = useState(
     initialDate && initialSelection?.startsAt ? initialSelection.startsAt : "",
   );
@@ -124,9 +126,26 @@ export function BookingPicker({
   const policyService=service&&policy?{...service,price_pence:policy.pricePence,deposit_pence:policy.depositPence,duration_minutes:policy.serviceOptions?.durationMinutes??listedService?.duration_minutes??0}:service;
   const quickDates = useMemo(() => dateChoices(today), [today]);
 
+  function chooseDate(nextDate: string) {
+    // Re-selecting the active date must not clear times without re-running the effect.
+    if (nextDate === date) return;
+    setDate(nextDate);
+    setSlots([]);
+    setSelected("");
+    setNotice("");
+    setAvailabilityError(false);
+    setLoadingSlots(Boolean(nextDate));
+  }
+
+  function retryPolicy() {
+    setNotice("");
+    setLoadingPolicy(true);
+    setPolicyReload(value => value + 1);
+  }
+
   useEffect(()=>{
     const controller=new AbortController();
-    void fetch(`/api/v1/policies?serviceId=${encodeURIComponent(serviceId)}&paymentChoice=${paymentChoice}${optionsQuery?`&${optionsQuery}`:""}`,{signal:controller.signal}).then(async response=>{const result=await response.json();if(!response.ok){if(result.error?.code==="FULL_PAYMENT_REQUIRED"){setPaymentChoice("auto");}throw Error(result.error?.message||"Booking policies could not be loaded.");}if(!controller.signal.aborted){setPolicy(result.policy);setEarlyServiceBefore(Date.parse(result.earlyServiceBefore));setAccepted(false);setEarlyServiceRequested(false);}}).catch(e=>{if(!controller.signal.aborted){setPolicy(null);setNotice(e instanceof Error?e.message:"Could not load booking policies.");}}).finally(()=>{if(!controller.signal.aborted)setLoadingPolicy(false);});
+    void fetch(`/api/v1/policies?serviceId=${encodeURIComponent(serviceId)}&paymentChoice=${paymentChoice}${optionsQuery?`&${optionsQuery}`:""}`,{signal:AbortSignal.any([controller.signal, AbortSignal.timeout(15000)])}).then(async response=>{const result=await response.json();if(!response.ok){if(result.error?.code==="FULL_PAYMENT_REQUIRED"){setPaymentChoice("auto");}throw Error(result.error?.message||"Booking policies could not be loaded.");}if(!controller.signal.aborted){setPolicy(result.policy);setEarlyServiceBefore(Date.parse(result.earlyServiceBefore));setAccepted(false);setEarlyServiceRequested(false);}}).catch(e=>{if(!controller.signal.aborted){setPolicy(null);setNotice(e instanceof Error && e.name === "TimeoutError" ? "Booking and payment details took too long to load. Please retry." : e instanceof Error?e.message:"Could not load booking policies.");}}).finally(()=>{if(!controller.signal.aborted)setLoadingPolicy(false);});
     return ()=>controller.abort();
   },[serviceId,policyReload,optionsQuery,paymentChoice]);
 
@@ -142,11 +161,12 @@ export function BookingPicker({
             encodeURIComponent(serviceId) +
             "&date=" +
             encodeURIComponent(date)+(optionsQuery?`&${optionsQuery}`:""),
-          { signal: controller.signal },
+          { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]) },
         );
         const data = await response.json();
         if (!response.ok) throw new Error("Availability could not be loaded.");
         if (controller.signal.aborted) return;
+        setAvailabilityError(false);
         setSlots(data.slots);
         setSelected((current) =>
           current && data.slots.includes(current) ? current : "",
@@ -157,8 +177,11 @@ export function BookingPicker({
         if (controller.signal.aborted) return;
         setSlots([]);
         setSelected("");
+        setAvailabilityError(true);
         setNotice(
-          error instanceof Error ? error.message : "Could not load times.",
+          error instanceof Error && error.name === "TimeoutError"
+            ? "Available times took too long to load. Please retry."
+            : "Available times could not be loaded. Check your connection and retry.",
         );
       } finally {
         if (!controller.signal.aborted) setLoadingSlots(false);
@@ -167,7 +190,7 @@ export function BookingPicker({
 
     void load();
     return () => controller.abort();
-  }, [date, serviceId,optionsQuery]);
+  }, [date, serviceId,optionsQuery,slotsReload]);
 
   const selectedDateLabel = date
     ? new Intl.DateTimeFormat("en-GB", {
@@ -330,13 +353,7 @@ export function BookingPicker({
                   aria-pressed={date === item.iso}
                   aria-current={item.iso === today ? "date" : undefined}
                   aria-label={`${item.iso}${item.iso === today ? ", today" : ""}`}
-                  onClick={() => {
-                    setDate(item.iso);
-                    setSlots([]);
-                    setSelected("");
-                    setNotice("");
-                    setLoadingSlots(true);
-                  }}
+                  onClick={() => chooseDate(item.iso)}
                 >
                   <span>{item.weekday}</span>
                   <strong>{item.day}</strong>
@@ -350,14 +367,7 @@ export function BookingPicker({
                 type="date"
                 min={today}
                 value={date}
-                onChange={(event) => {
-                  const nextDate = event.target.value;
-                  setDate(nextDate);
-                  setSlots([]);
-                  setSelected("");
-                  setNotice("");
-                  setLoadingSlots(Boolean(nextDate));
-                }}
+                onChange={(event) => chooseDate(event.target.value)}
               />
             </label>
           </fieldset>
@@ -389,6 +399,9 @@ export function BookingPicker({
                 Choose a date to see available times.
               </p>
             ) : null}
+            {availabilityError && !loadingSlots && <button type="button" onClick={() => {
+              setNotice(""); setLoadingSlots(true); setSlotsReload(value => value + 1);
+            }}>Retry available times</button>}
           </fieldset>
 
           <div className="booking-deposit-callout">
@@ -423,6 +436,10 @@ export function BookingPicker({
             </div>
           </div>
 
+          {loadingPolicy && <p role="status">Loading booking and payment details…</p>}
+          {!policy && !loadingPolicy && <button type="button" onClick={retryPolicy}>Retry payment details</button>}
+          {!selected && !loadingSlots && slots.length > 0 && <p className="booking-help">Choose an available time to continue.</p>}
+          {starterBookingsRemaining === 0 && <p className="form-notice">This professional has no starter bookings remaining. They need to complete verification before taking another booking.</p>}
           <button
             type="button"
             className="button full-width booking-continue"
@@ -497,7 +514,7 @@ export function BookingPicker({
           )}
           {policy?.fullPaymentReason === "professional" && <p className="booking-help">This professional requires full payment online before the appointment.</p>}
           {loadingPolicy && <p role="status">Updating payment details…</p>}
-          {!policy && !loadingPolicy && <button type="button" onClick={()=>{setLoadingPolicy(true);setPolicyReload(v=>v+1);}}>Retry payment details</button>}
+          {!policy && !loadingPolicy && <button type="button" onClick={retryPolicy}>Retry payment details</button>}
           <PaymentSummary
             servicePricePence={policyService!.price_pence}
             depositPence={policyService!.deposit_pence}

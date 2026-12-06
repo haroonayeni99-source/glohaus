@@ -8,14 +8,16 @@ const params=new URLSearchParams(location.search);
 document.documentElement.dataset.theme=params.get("theme")??"light";
 const mode=params.get("mode");
 const id="11111111-1111-4111-8111-111111111111";
-const start=new Date(Date.now()+20*86400000);start.setUTCHours(12,0,0,0);const startsAt=start.toISOString();
+const start=new Date(Date.now()+(mode==="repeat-date"?1:20)*86400000);start.setUTCHours(12,0,0,0);const startsAt=start.toISOString();
+let policyAttempts=0, availabilityAttempts=0;
 window.fetch=async(url,init)=>{
  const path=String(url);const requests=JSON.parse(sessionStorage.getItem("payment-requests")||"[]");requests.push({url:path,body:init?.body?JSON.parse(String(init.body)):null});sessionStorage.setItem("payment-requests",JSON.stringify(requests));
  if(path.includes("/policies?")){
+  if(mode==="policy-retry"&&policyAttempts++===0)return Response.json({error:{message:"Booking details could not be loaded. Please retry."}},{status:503});
   const choice=new URL(path,location.origin).searchParams.get("paymentChoice");const full=mode==="starter"||mode==="required"||choice==="full";
   return Response.json({policy:{token:(full?"f":"d").repeat(32),generalVersionId:null,serviceVersionId:null,rules:defaultPolicy,generalCustomRules:"",serviceCustomRules:"",timezone:"Europe/London",pricePence:5000,depositPence:full?5000:1500,bookingFeePence:100,fullPrepayment:full,paymentChoice:full?"full":"deposit",paymentRequirement:mode==="required"||mode==="starter"?"full":"deposit_or_full",requiredDepositPence:1500,fullPaymentReason:mode==="starter"?"starter":mode==="required"?"professional":full?"customer":null,publishedAt:null},earlyServiceBefore:new Date().toISOString()});
  }
- if(path.includes("/availability?"))return Response.json({slots:[startsAt]});
+ if(path.includes("/availability?")){if(mode==="availability-retry"&&availabilityAttempts++===0)throw Error("Fixture network unavailable");return Response.json({slots:[startsAt]});}
  if(init?.method==="POST"&&path==="/api/v1/bookings")return Response.json({error:{message:"Fixture: chosen payment recorded"}},{status:409});
  return Response.json({saved:true});
 };

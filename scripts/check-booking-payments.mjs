@@ -37,6 +37,27 @@ try{
    expect(body.paymentChoice).toBe(mode==="choice"?"full":"auto");
    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   }
+  for(const recovery of ["repeat-date","policy-retry","availability-retry"]){
+   await page.goto(`http://127.0.0.1:3004/?theme=${theme}&mode=${recovery}`);
+   await page.evaluate(()=>sessionStorage.removeItem("payment-requests"));
+   const next=page.getByRole("button",{name:"Continue",exact:true});
+   if(recovery==="repeat-date"){
+    await expect(next).toBeEnabled();
+    const active=page.locator('.booking-date-strip button[aria-pressed="true"]');
+    await active.click();await active.click();
+    await expect(page.locator('.booking-times button[aria-pressed="true"]')).toHaveCount(1);
+    await expect(page.getByText("Checking availability…",{exact:true})).toHaveCount(0);
+   }else{
+    await expect(next).toBeDisabled();
+    await page.getByRole("button",{name:recovery==="policy-retry"?"Retry payment details":"Retry available times",exact:true}).click();
+    if(recovery==="availability-retry")await page.locator('.booking-times button').first().click();
+   }
+   await next.click();await expect(page.getByRole("heading",{name:"Review before you confirm.",exact:true})).toBeVisible();
+   await expect(page.locator(".booking-pay-button")).toHaveText("Continue to pay £16.00");
+   expect(await page.evaluate(()=>JSON.parse(sessionStorage.getItem("payment-requests")||"[]").filter(r=>r.url==="/api/v1/bookings").length)).toBe(0);
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+   await page.screenshot({path:`reports/booking-payment-recovery-${recovery}-${theme}-${width}.png`,fullPage:true});
+  }
   await page.goto(`http://127.0.0.1:3004/?theme=${theme}&mode=editor`);
   await page.getByLabel(/^Booking payment/).selectOption("full");
   await page.getByRole("button",{name:"Save draft",exact:true}).click();

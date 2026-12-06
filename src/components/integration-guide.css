@@ -14,3 +14,9 @@
 .integration-guide li + li { margin-top: .65rem; }
 .integration-guide ul, .integration-guide ol { padding-inline-start: 1.5rem; }
 .integration-guide button:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+
+.integration-guide-flow { margin: 1rem 0; }
+.integration-guide-flow > div { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: .6rem; align-items: center; }
+.integration-guide-flow span { display: grid; justify-items: start; gap: .5rem; padding: .75rem; border: 1px solid var(--border, #bbb); border-radius: 10px; background: var(--surface, #fff); }
+.integration-guide-flow svg { width: 24px; height: 24px; }
+.integration-guide-flow figcaption { margin-top: .6rem; }

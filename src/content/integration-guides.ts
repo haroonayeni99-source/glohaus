@@ -1,9 +1,10 @@
 // Edit tutorial wording here. These guides never enable a connection or request access.
 export type IntegrationGuideKey = "apple" | "google" | "outlook" | "instagram" | "tiktok" | "facebook";
-type Guide = { name: string; benefit: string; needs: string[]; steps: string[]; check: string; disconnect: string[]; problems: string[]; updates: string };
+type Guide = { name: string; flow?: readonly [string, string]; benefit: string; needs: string[]; steps: string[]; check: string; disconnect: string[]; problems: string[]; updates: string };
 export const integrationGuides: Record<IntegrationGuideKey, Guide> = {
   apple: {
     name: "Apple Calendar",
+    flow: ["GLOHAUS", "Apple Calendar"],
     benefit: "See your GLOHAUS booking times in your calendar.",
     needs: ["Use Apple Calendar on an iPhone, iPad or Mac.", "You do not give GLOHAUS your Apple password.", "The private link shows booking times only. Anyone with the link can read those times. Keep it secret."],
     steps: ["On this page, choose Create / replace private subscription link.", "Choose Subscribe to Calendar. Follow the steps in Apple Calendar.", "If it does not open, copy the private calendar URL. On Mac, choose File, then New Calendar Subscription. On iPhone or iPad, open Calendar, then Calendars, Add Calendar and Add Subscription Calendar.", "Paste the link and save. A subscription keeps updating. Opening a downloaded calendar file only adds a copy."],
@@ -14,6 +15,7 @@ export const integrationGuides: Record<IntegrationGuideKey, Guide> = {
   },
   google: {
     name: "Google Calendar",
+    flow: ["Google busy times", "GLOHAUS availability"],
     benefit: "When enabled, busy times from your main Google calendar help block booking clashes.",
     needs: ["Use a Google account with a calendar.", "GLOHAUS asks to read calendar events. Optional appointment export also asks to add and update events.", "Clients do not see your private event names."],
     steps: ["If the connection is enabled, choose whether to tick Also add GLOHAUS appointments to this calendar.", "Tick the consent box, then choose Connect Google Calendar.", "Choose the correct Google account and review the access request.", "Return here and check Your connections."],
@@ -24,6 +26,7 @@ export const integrationGuides: Record<IntegrationGuideKey, Guide> = {
   },
   outlook: {
     name: "Outlook Calendar",
+    flow: ["Outlook busy times", "GLOHAUS availability"],
     benefit: "When enabled, busy times from your default Outlook calendar help block booking clashes.",
     needs: ["Use a Microsoft account with an Outlook calendar.", "GLOHAUS asks to read calendar events. Optional appointment export also asks to add and update events.", "Clients do not see your private event names."],
     steps: ["If the connection is enabled, choose whether to tick Also add GLOHAUS appointments to this calendar.", "Tick the consent box, then choose Connect Microsoft Outlook.", "Choose the correct Microsoft account and review the access request.", "Return here and check Your connections."],
@@ -34,6 +37,7 @@ export const integrationGuides: Record<IntegrationGuideKey, Guide> = {
   },
   instagram: {
     name: "Instagram",
+    flow: ["Instagram posts", "GLOHAUS portfolio"],
     benefit: "When enabled, bring eligible Instagram posts into your GLOHAUS portfolio. You choose what to show.",
     needs: ["Use an eligible Instagram Business or Creator account.", "GLOHAUS asks for basic account and post access. It does not post to Instagram.", "Only use work you own and have permission to show."],
     steps: ["If the connection is enabled, tick I authorise GLOHAUS to read eligible posts.", "Choose Connect Instagram. Sign in to the correct Instagram account if asked.", "Read the access request and allow it if you agree.", "Back here, find Your connections and choose Refresh Instagram posts.", "Under Portfolio & social posts, review a draft. Set Display to Published — public and choose Save post when ready."],
@@ -44,6 +48,7 @@ export const integrationGuides: Record<IntegrationGuideKey, Guide> = {
   },
   tiktok: {
     name: "TikTok",
+    flow: ["TikTok videos", "GLOHAUS portfolio"],
     benefit: "When enabled, bring eligible public TikTok videos into your GLOHAUS portfolio.",
     needs: ["Use an eligible TikTok account with public videos.", "GLOHAUS asks for basic account details and access to your public video list.", "Only use work you own and have permission to show."],
     steps: ["If the connection is enabled, tick I authorise GLOHAUS to read eligible posts.", "Choose Connect TikTok. Sign in to the correct TikTok account if asked.", "Read the access request and allow it if you agree.", "Back here, find Your connections and choose Refresh public videos / sync now.", "Under Portfolio & social posts, review a draft. Set Display to Published — public and choose Save post when ready."],

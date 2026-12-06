@@ -276,3 +276,24 @@ it("labels calendar directions without implying external edits change GLOHAUS bo
   expect(host.textContent).toContain("GLOHAUS bookings export to this calendar. External edits do not change bookings here.");
   expect(host.textContent).toContain("One-way: external busy times block GLOHAUS availability.");
 });
+
+it("opens guides without requesting access or enabling unavailable connections", async () => {
+  const fetcher = vi.fn();
+  const { host } = await setup(fetcher, { ready: { google: false, outlook: false, ics: true, instagram: false, tiktok: false }, subscriptionEnabled: false });
+  const guides = [...host.querySelectorAll<HTMLButtonElement>('button[aria-controls][aria-expanded]')];
+  expect(guides).toHaveLength(6);
+  for (const toggle of guides) {
+    const panel = document.getElementById(toggle.getAttribute("aria-controls")!)!;
+    expect(toggle.type).toBe("button");
+    expect(panel.hidden).toBe(true);
+    await act(async () => toggle.click());
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    expect(panel.hidden).toBe(false);
+    expect(panel.textContent).toContain("Not available for this profile yet");
+    await act(async () => toggle.click());
+    expect(panel.hidden).toBe(true);
+  }
+  expect(fetcher).not.toHaveBeenCalled();
+  expect(host.querySelector('[aria-label="Apple Calendar subscription"]')).toBeNull();
+  expect(button(host, "Connect Facebook").disabled).toBe(true);
+});

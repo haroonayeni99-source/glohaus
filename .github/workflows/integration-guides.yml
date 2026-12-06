@@ -1,0 +1,33 @@
+name: Integration guide browser checks
+on:
+  pull_request:
+    paths:
+      - 'src/components/integration-guide.*'
+      - 'src/content/integration-guides.ts'
+      - 'src/components/business-connections.tsx'
+      - 'scripts/check-integration-guides.mjs'
+      - '.github/workflows/integration-guides.yml'
+permissions:
+  contents: read
+jobs:
+  guides-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/prepare-test-browsers
+        with:
+          webkit: 'true'
+      - run: node scripts/check-integration-guides.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: integration-guide-browser-evidence
+          path: reports/integration-guides-*.png

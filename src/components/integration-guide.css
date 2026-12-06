@@ -1,0 +1,16 @@
+.integration-guide { min-width: 0; }
+.integration-guide > div:not([hidden]) {
+  max-width: 65ch;
+  margin-block: .75rem 1rem;
+  padding: 1rem;
+  border: 1px solid var(--border, #bbb);
+  border-radius: 12px;
+  line-height: 1.7;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.integration-guide h4, .integration-guide h5 { font-size: 1rem; margin-block: 1rem .5rem; }
+.integration-guide h4 { margin-top: 0; }
+.integration-guide li + li { margin-top: .65rem; }
+.integration-guide ul, .integration-guide ol { padding-inline-start: 1.5rem; }
+.integration-guide button:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }

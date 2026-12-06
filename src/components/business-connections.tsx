@@ -10,6 +10,7 @@ import type {
 import "./business-tools.css";
 import { SocialPostPreview } from "./social-post-preview";
 import { CalendarSubscription } from "./calendar-subscription";
+import { IntegrationGuide } from "./integration-guide";
 const names = {
   google: "Google Calendar",
   outlook: "Microsoft Outlook",
@@ -175,7 +176,11 @@ export function BusinessConnections({
       )}
       <section id="calendar" className="pro-editor-surface">
         <h2>Calendar &amp; availability</h2>
-        {subscriptionEnabled && <CalendarSubscription />}
+        <div className="business-connection">
+          <h3>Apple Calendar</h3>
+          <IntegrationGuide provider="apple" available={subscriptionEnabled} />
+          {subscriptionEnabled ? <CalendarSubscription /> : <p>Private booking subscriptions are not available for this profile yet.</p>}
+        </div>
         <p>
           Connect your calendar to share busy times while keeping your existing booking tools.
         </p>
@@ -197,6 +202,7 @@ export function BusinessConnections({
             }}
           >
             <h3>{names[provider]}</h3>
+            <IntegrationGuide provider={provider} available={ready[provider]} />
             {!ready[provider] && (provider !== "outlook" || outlookWarningVisible) && (
               <div className="business-feedback business-provider-warning" id={`calendar-${provider}-unavailable`}>
                 <p>
@@ -450,6 +456,7 @@ export function BusinessConnections({
             }}
           >
             <h3>{names[provider]}</h3>
+            <IntegrationGuide provider={provider} available={ready[provider]} />
             <p>
               {provider === "instagram"
                 ? "Official Instagram connection supports eligible Business and Creator accounts. Personal accounts must use manual links or switch to an eligible account with Instagram."
@@ -481,6 +488,12 @@ export function BusinessConnections({
             </button>
           </form>
         ))}
+        <div className="business-connection">
+          <h3>Facebook</h3>
+          <IntegrationGuide provider="facebook" />
+          <p>Coming later. Facebook is not available.</p>
+          <button type="button" className="button" disabled>Connect Facebook — coming later</button>
+        </div>
         <form
           onSubmit={(event) => {
             event.preventDefault();

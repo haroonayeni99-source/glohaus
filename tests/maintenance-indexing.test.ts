@@ -71,6 +71,8 @@ describe("Temporary maintenance indexing", () => {
   it.each([
     "/tiktok4kXbYGivtSy0C6XvUarwhG75p1uHwDAm.txt",
     "/robots.txt",
+    "/privacy",
+    "/terms",
     "/sitemap.xml",
     "/admin",
     "/sign-in",
@@ -100,7 +102,7 @@ describe("Temporary maintenance indexing", () => {
     );
     expect(response.status).toBe(503);
   });
-  it.each(["/professional", "/professional/bookings", "/professional/sign-in/private", "/forgot-password/private"])(
+  it.each(["/privacy/private", "/terms/private", "/professional", "/professional/bookings", "/professional/sign-in/private", "/forgot-password/private"])(
     "does not exempt protected workspace or recovery subtrees: %s", async (path) => {
       const response = await proxy(new NextRequest(`https://www.glohaus.shop${path}`));
       expect(response.status).toBe(503);

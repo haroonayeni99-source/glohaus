@@ -34,6 +34,7 @@ import "../components/viewport-video.css";
 import "../components/professional-policies.css";
 import "./visual-refinement.css";
 import "./theme-controls.css";
+import "@/components/app-icon.css";
 
 export const dynamic = "force-dynamic";
 

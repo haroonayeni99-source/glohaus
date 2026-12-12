@@ -1,0 +1,30 @@
+.glohaus-app-icon {
+  display: block;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.policy-app-icon {
+  width: 80px;
+  height: 80px;
+  margin-bottom: 16px;
+  border-radius: 12px;
+}
+
+/* Keep the complete wordmark and icon visible beside existing mobile actions. */
+@media (max-width: 430px) {
+  .glohaus-header .brand-with-icon {
+    max-width: none;
+    overflow: visible;
+    font-size: 1.15rem;
+    gap: 5px;
+  }
+  .glohaus-header .brand-with-icon .glohaus-app-icon {
+    width: 26px;
+    height: 26px;
+    flex-basis: 26px;
+  }
+}

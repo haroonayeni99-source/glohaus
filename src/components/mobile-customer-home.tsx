@@ -50,7 +50,7 @@ export function MobileCustomerHome({
       <main id="main" className="mobile-home-main">
         <header className="mobile-home-header">
           <div className="mobile-home-brand">
-            <Brand inverse />
+            <Brand inverse showIcon />
             <span>Look good. Feel good. Stand out.</span>
           </div>
           <div className="mobile-home-header-actions">

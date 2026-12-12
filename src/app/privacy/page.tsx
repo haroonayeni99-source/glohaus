@@ -7,6 +7,7 @@ export const metadata = { title: "Privacy Policy" };
 export default function PrivacyPage() {
   return (
     <PolicyPage
+      showAppIcon
       title="Privacy Policy"
       updated="6 November 2026"
       summary="How GLOHAUS expects to handle account, booking, marketplace and safety information."

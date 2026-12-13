@@ -24,15 +24,17 @@ for (const [engine, launcher] of [["chromium", chromium], ["webkit", webkit]]) {
       await context.addInitScript((value) => localStorage.setItem("glohaus-theme", value), theme);
       const page = await context.newPage();
       for (const path of ["/", "/privacy", "/terms"]) {
+        console.log(JSON.stringify({ engine, width, theme, path }));
         const response = await page.goto(`${origin}${path}`);
         expect(response.status()).toBe(200);
         await expect(page.locator("main:visible").first()).toBeVisible();
         const icon = page.locator(".brand-with-icon .glohaus-app-icon:visible").first();
         await expect(icon).toBeVisible();
         await expect.poll(() => icon.evaluate((element) => element.complete && element.naturalWidth === 1024)).toBe(true);
-        const brand = await icon.locator("..").boundingBox();
-        expect(brand.x).toBeGreaterThanOrEqual(0);
-        expect(brand.x + brand.width).toBeLessThanOrEqual(width + 1);
+        await expect.poll(() => icon.evaluate((element) => {
+          const bounds = element.closest(".brand-with-icon").getBoundingClientRect();
+          return bounds.width > 0 && bounds.left >= 0 && bounds.right <= innerWidth + 1;
+        })).toBe(true);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
         if (path === "/") {
           await expect(page.locator('.glohaus-site-footer a[href="/privacy"]')).toBeVisible();

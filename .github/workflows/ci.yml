@@ -115,6 +115,8 @@ jobs:
           webkit: "true"
       - name: Verify populated marketplace scrolling on Android and iPhone WebKit
         run: node scripts/check-marketplace-mobile.mjs
+      - name: Verify TikTok app branding on desktop and mobile browser engines
+        run: node scripts/check-app-branding.mjs
       - name: Verify install metadata, private offline fallback and safe worker updates
         run: node scripts/check-pwa.mjs
       - uses: actions/upload-artifact@v4
@@ -122,6 +124,7 @@ jobs:
         with:
           name: home-screen-pwa-checks
           path: |
+            reports/app-branding-*
             reports/pwa-*
             reports/marketplace-*
 

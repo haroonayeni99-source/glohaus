@@ -1,0 +1,5 @@
+.professional-business-page { min-width: 0; }
+.professional-business-page :is(p, li, a) { overflow-wrap: anywhere; }
+.professional-business-page .editor-form :is(input, select, textarea) { max-width: 100%; min-width: 0; }
+.professional-business-page .workspace-section-links { flex-wrap: wrap; }
+.professional-business-page article { min-width: 0; }

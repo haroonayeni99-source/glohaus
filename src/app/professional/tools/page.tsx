@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { businessSuiteReady } from "@/modules/professional-business/domain";
 import {
   CalendarDays,
   UsersRound,
@@ -28,6 +29,7 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Business tools · GLOHAUS PRO" };
 const tools = [
   ["Dashboard", "Your next actions and business overview", "/professional", LayoutDashboard],
+  ["Client tools & records", "Booking links, waiting lists, protection, expenses and statements", "/professional/business", LayoutDashboard],
   ["Business Hub", "Performance, clients, retention and business insights", "/professional/performance", LayoutDashboard],
   ["Bookings", "Manage appointments and booking history", "/professional/bookings", CalendarDays],
   ["Clients", "Your existing client-management tools", "/professional/clients", UsersRound],
@@ -145,7 +147,7 @@ export default async function ToolsPage() {
         </p>
         <nav className="workspace-section-links" aria-label="Business tool groups">{["Business overview","Appointments & clients","Services & portfolio","Shop & selling","Finance","Growth","Business settings"].map((name,i)=><a key={name} href={`#business-group-${i}`}>{name}</a>)}</nav>
         {[
-          { name: "Business overview", match: ["/professional", "/professional/performance"] },
+          { name: "Business overview", match: ["/professional", "/professional/performance", "/professional/business"] },
           { name: "Appointments & clients", match: ["/professional/bookings", "/professional/availability", "/professional/clients", "/professional/policies", "/professional/connections#calendar", "/messages?view=professional"] },
           { name: "Services & portfolio", match: ["/professional/services", "/professional/profile", "/professional/portfolio", "/professional/connections#social", "/professional/posts", "/professional/live", "/professional/reviews", "/professional/bundles"] },
           { name: "Shop & selling", match: ["/professional/seller-hub", "/professional/products", "/professional/orders"] },
@@ -153,9 +155,9 @@ export default async function ToolsPage() {
           { name: "Growth", match: ["/professional/referrals", "/professional/launch"] },
           { name: "Business settings", match: [] as string[] },
         ].map((group, index, groups) => {
-          const entries = tools.filter(([, , href]) => index === groups.length - 1
+          const entries = tools.filter(([, , href]) => (href !== "/professional/business" || businessSuiteReady(result.account!.professionalId!)) && (index === groups.length - 1
             ? !groups.slice(0, -1).some(g => g.match.includes(href))
-            : group.match.includes(href));
+            : group.match.includes(href)));
           return <section className="business-tool-section" id={`business-group-${index}`} key={group.name}>
             <h2>{group.name}</h2>
             <nav className="tools-grid" aria-label={group.name}>

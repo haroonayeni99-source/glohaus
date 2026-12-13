@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic";
 
+import { businessSuiteReady } from "@/modules/professional-business/domain";
 import { pageAccount } from "@/lib/page-access";
 import { withIdentity } from "@/lib/db";
 import { AccessMessage } from "@/components/access-message";
@@ -27,6 +28,7 @@ export default async function ProfessionalClientsPage({
   );
   return (
     <ProfessionalClientDirectory
+      businessSuiteEnabled={businessSuiteReady(result.account.professionalId!)}
       clients={clients}
       options={options}
       displayName={result.account.displayName}

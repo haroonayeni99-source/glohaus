@@ -27,11 +27,12 @@ for (const [engine, launcher] of [["chromium", chromium], ["webkit", webkit]]) {
         console.log(JSON.stringify({ engine, width, theme, path }));
         const response = await page.goto(`${origin}${path}`);
         expect(response.status()).toBe(200);
-        await expect(page.locator(".glohaus-intro")).toBeHidden({ timeout: 12000 });
+        await expect(page.locator(".glohaus-intro .glohaus-route-loading")).toBeHidden({ timeout: 12000 });
         await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
         await expect(page.locator("main:visible").first()).toBeVisible();
         const icon = page.locator(".brand-with-icon .glohaus-app-icon:visible").first();
         await expect(icon).toBeVisible();
+        await icon.click({ trial: true });
         await expect.poll(() => icon.evaluate((element) => element.complete && element.naturalWidth === 1024)).toBe(true);
         await expect.poll(() => icon.evaluate((element) => {
           const bounds = element.closest(".brand-with-icon").getBoundingClientRect();

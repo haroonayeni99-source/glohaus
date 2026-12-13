@@ -16,12 +16,12 @@ export const integrationGuides: Record<IntegrationGuideKey, Guide> = {
   google: {
     name: "Google Calendar",
     flow: ["Google busy times", "GLOHAUS availability"],
-    benefit: "When enabled, busy times from your main Google calendar help block booking clashes.",
-    needs: ["Use a Google account with a calendar.", "GLOHAUS asks to read calendar events. Optional appointment export also asks to add and update events.", "Clients do not see your private event names."],
-    steps: ["If the connection is enabled, choose whether to tick Also add GLOHAUS appointments to this calendar.", "Tick the consent box, then choose Connect Google Calendar.", "Choose the correct Google account and review the access request.", "Return here and check Your connections."],
+    benefit: "When enabled, busy times from your selected Google calendar help block booking clashes.",
+    needs: ["Use a Google account with a calendar.", "GLOHAUS asks to read calendar events. Optional appointment export also asks to add and update events.", "GLOHAUS reads your calendar list so you can choose a calendar. Clients do not see your private event names."],
+    steps: ["If the connection is enabled, choose whether to tick Also add GLOHAUS appointments to this calendar.", "Tick the consent box, then choose Connect Google Calendar.", "Choose the correct Google account and review the access request.", "Return here. In Your connections, choose Choose or view Google calendar. Select the calendar containing your commitments, then choose Use this calendar. The calendar is fixed after selection to protect existing exports."],
     check: "Look for Connected and a Last successful sync time. Check that a busy time blocks the matching GLOHAUS slot.",
-    disconnect: ["In Your connections, choose Disconnect for this calendar.", "You can also remove GLOHAUS access in your Google account. Check any events already saved in Google."],
-    problems: ["Setup required? This connection is not open yet. Use GLOHAUS availability tools.", "No blocked slot? Check the event is busy, not free, and is on your main calendar.", "Sync needs attention? Try Sync calendar now. Reconnect if access has expired."],
+    disconnect: ["In Your connections, choose Disconnect for this calendar.", "You can also remove GLOHAUS access in your Google account. Existing GLOHAUS events stay in Google. Reconnecting the same account restores its selected calendar; synchronisation resumes after consent."],
+    problems: ["Setup required? This connection is not open yet. Use GLOHAUS availability tools.", "No blocked slot? Check the event is busy, not free, and is on your selected calendar. Other calendars are not checked.", "Sync needs attention? Try Sync calendar now. Reconnect if access has expired."],
     updates: "Busy times come into GLOHAUS. Optional export sends GLOHAUS appointments out. This is not full two-way booking sync: edits in Google do not change GLOHAUS bookings. Updates can be delayed.",
   },
   outlook: {

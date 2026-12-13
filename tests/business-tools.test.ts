@@ -250,22 +250,6 @@ describe("official account connections and safe fallbacks", () => {
     ).rejects.toThrow("SYNC_FAILED");
     expect(fetcher).toHaveBeenCalledTimes(2);
   });
-  it("retries Google exports with stable IDs and updates an existing event", async () => {
-    const fetcher = vi
-      .fn()
-      .mockResolvedValueOnce(new Response(null, { status: 409 }))
-      .mockResolvedValueOnce(Response.json({ id: "existing" }));
-    vi.stubGlobal("fetch", fetcher);
-    const booking = {
-      id: "11111111-1111-4111-8111-111111111111",
-      starts_at: from,
-      ends_at: to,
-      status: "confirmed",
-    };
-    expect(await exportBooking("google", token, booking)).toBe("existing");
-    expect(fetcher.mock.calls[1][1].method).toBe("PATCH");
-    expect(fetcher.mock.calls[0][1].body).not.toContain("client");
-  });
   it("imports genuine social creation dates and original links", async () => {
     vi.stubGlobal(
       "fetch",
@@ -401,7 +385,7 @@ it.each([['google', 'GOOGLE_CALENDAR'], ['outlook', 'MICROSOFT_CALENDAR']] as co
   expect(providerReady(provider, 'permitted')).toBe(false);
   expect(providerReady(provider, 'permitted-pro')).toBe(true);
   const url = new URL(beginOAuth(provider, 'fixture-owner', 'permitted-pro', true).url);
-  expect(url.searchParams.get('scope')).toBe(provider === 'google' ? 'https://www.googleapis.com/auth/calendar.events' : 'offline_access Calendars.ReadWrite');
+  expect(url.searchParams.get('scope')).toBe(provider === 'google' ? 'https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly' : 'offline_access Calendars.ReadWrite');
   expect(url.searchParams.get('redirect_uri')).toBe(`https://www.glohaus.shop/api/v1/professional/connections/${provider}/callback`);
   vi.stubEnv(`${prefix}_CLIENT_SECRET`, '');
   expect(providerReady(provider, 'permitted-pro')).toBe(false);

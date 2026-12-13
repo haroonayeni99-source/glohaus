@@ -405,3 +405,92 @@ describe("real calendar sync transactions with a simulated external feed", () =>
     ).toBe("connected");
   });
 });
+
+describe("Google selection and reconnect isolation with the real database", () => {
+  const google = { accountId: "owner@example.test", calendarId: "chosen@example.test", calendarName: "Work", timeZone: "Europe/London", write: false };
+  beforeEach(() => {
+    vi.stubEnv("GOOGLE_CALENDAR_CLIENT_ID", "fixture-only");
+    vi.stubEnv("GOOGLE_CALENDAR_CLIENT_SECRET", "fixture-only");
+    vi.stubEnv("GOOGLE_CALENDAR_ENABLED", "false");
+    vi.stubEnv("GOOGLE_CALENDAR_TEST_PROFESSIONAL_IDS", pro);
+    vi.stubGlobal("fetch", vi.fn().mockImplementation(async (url: string) => {
+      if (String(url).endsWith("/watch")) return Response.json({ id: "watch", resourceId: "resource", expiration: String(Date.now() + 86400000) });
+      return Response.json({ timeZone: "Europe/London", items: [{ id: "external-private-event", start: { dateTime: startsAt }, end: { dateTime: endsAt } }] });
+    }));
+  });
+  afterEach(() => vi.unstubAllGlobals());
+  it("requires explicit selection before any provider request and pauses booking", async () => {
+    const c = await as(authId, sql => storeConnection(sql, pro, "google", "Google pending", { accessToken: "fixture", expiresAt: Date.now()+3600000, google: { accountId: google.accountId, write: false } }));
+    expect(await syncProfessional(authId, pro, c.id)).toEqual({ synced: 0, failed: 0 });
+    expect(fetch).not.toHaveBeenCalled();
+    expect((await db.query("SELECT status,last_error,lease_until FROM beauty.business_connections WHERE id=$1", [c.id])).rows[0]).toEqual({ status: "pending", last_error: null, lease_until: null });
+    await expect(reserve()).rejects.toThrow("CALENDAR_UNAVAILABLE");
+  });
+  it("imports selected calendar busy times without private details, blocks conflicts and isolates another identity", async () => {
+    const c = await as(authId, sql => storeConnection(sql, pro, "google", "Google work", { accessToken: "fixture", expiresAt: Date.now()+3600000, google }));
+    expect(await syncProfessional(authId, pro, c.id)).toEqual({ synced: 1, failed: 0 });
+    const rows = (await db.query<{ event_key: string }>("SELECT event_key,starts_at,ends_at FROM beauty.external_calendar_busy WHERE connection_id=$1", [c.id])).rows;
+    expect(rows).toHaveLength(1); expect(rows[0].event_key).toBe("external-private-event");
+    await expect(reserve()).rejects.toThrow("SLOT_TAKEN");
+    expect(await syncProfessional("calendar-sync-customer", pro, c.id)).toEqual({ synced: 0, failed: 0 });
+    expect(vi.mocked(fetch).mock.calls.every(c => String((c as unknown as [string])[0]).includes("chosen%40example.test"))).toBe(true);
+  });
+  it("erases credentials on disconnect and restores the same selected target on reconnect", async () => {
+    const { disconnectConnection } = await import("@/modules/business-tools/disconnect");
+    const c = await as(authId, sql => storeConnection(sql, pro, "google", "Google work", { accessToken: "fixture-secret-access", refreshToken: "fixture-secret-refresh", expiresAt: Date.now()+3600000, google }));
+    await as(authId, sql => disconnectConnection(sql, pro, c.id));
+    const row = (await db.query<{ secret_ciphertext: string; status: string }>("SELECT secret_ciphertext,status FROM beauty.business_connections WHERE id=$1", [c.id])).rows[0];
+    const saved = unseal(row.secret_ciphertext, `${pro}:google`);
+    expect(saved).toEqual({ accessToken: "", expiresAt: 0, google });
+    expect(row.status).toBe("disconnected");
+    const reconnect = await as(authId, sql => storeConnection(sql, pro, "google", "Google work", { accessToken: "replacement", expiresAt: Date.now()+3600000, google: { accountId: google.accountId, write: false } }));
+    expect(reconnect.id).toBe(c.id);
+    expect(await syncProfessional(authId, pro, c.id)).toEqual({ synced: 1, failed: 0 });
+  });
+  it("exports, reschedules and cancels the same booking without duplicate entries across retries", async () => {
+    const remote = new Map<string, Record<string, unknown>>();
+    let posts = 0;
+    vi.stubGlobal("fetch", vi.fn().mockImplementation(async (url: string, init: RequestInit = {}) => {
+      if (String(url).endsWith("/watch")) return Response.json({ id: "watch", resourceId: "resource", expiration: String(Date.now()+86400000) });
+      const parsed = new URL(String(url));
+      const eventId = decodeURIComponent(parsed.pathname.split("/").at(-1)!);
+      if (init.method === "POST") {
+        posts++;
+        const body = JSON.parse(String(init.body));
+        if (remote.has(body.id)) return new Response(null, { status: 409 });
+        remote.set(body.id, { ...body, etag: '"v1"' });
+        return Response.json(remote.get(body.id));
+      }
+      if (init.method === "PATCH") {
+        remote.set(eventId, { ...remote.get(eventId), ...JSON.parse(String(init.body)), etag: '"v2"' });
+        return Response.json(remote.get(eventId));
+      }
+      if (init.method === "DELETE") { remote.delete(eventId); return new Response(null, { status: 204 }); }
+      if (eventId === "events") return Response.json({ items: [...remote.values()], timeZone: "Europe/London" });
+      return remote.has(eventId) ? Response.json(remote.get(eventId)) : new Response(null, { status: 404 });
+    }));
+    const c = await as(authId, sql => storeConnection(sql, pro, "google", "Google export", { accessToken: "fixture", expiresAt: Date.now()+3600000, google: { ...google, write: true } }, true));
+    expect(await syncProfessional(authId, pro, c.id)).toEqual({ synced: 1, failed: 0 });
+    const at = new Date(start.getTime()+20*86400000).toISOString();
+    const end = new Date(Date.parse(at)+3600000).toISOString();
+    const booking = (await db.query<{ id: string }>(`INSERT INTO beauty.bookings(professional_id,customer_id,service_id,service_name,customer_name,professional_name,starts_at,ends_at,duration_minutes,price_pence,deposit_pence,status,hold_expires_at) VALUES($1,(SELECT id FROM beauty.users WHERE auth_id='calendar-sync-customer'),$2,'Fixture service','Private customer','Fixture studio',$3,$4,60,4500,1500,'payment_pending',now()+interval '10 minutes') RETURNING id`, [pro, service, at, end])).rows[0].id;
+    {
+      await db.query("UPDATE beauty.bookings SET status='confirmed' WHERE id=$1", [booking]);
+      expect(await syncProfessional(authId, pro, c.id)).toEqual({ synced: 1, failed: 0 });
+      expect(remote.size).toBe(1); const eventId = [...remote.keys()][0];
+      await syncProfessional(authId, pro, c.id); expect(posts).toBe(1);
+      await db.query("UPDATE beauty.bookings SET starts_at=starts_at+interval '1 day',ends_at=ends_at+interval '1 day' WHERE id=$1", [booking]);
+      expect(await syncProfessional(authId, pro, c.id)).toEqual({ synced: 1, failed: 0 });
+      expect([...remote.keys()]).toEqual([eventId]); expect(posts).toBe(1);
+      expect(JSON.stringify(remote.get(eventId))).not.toContain("Private customer");
+      await db.query("UPDATE beauty.bookings SET status='cancelled' WHERE id=$1", [booking]);
+      expect(await syncProfessional(authId, pro, c.id)).toEqual({ synced: 1, failed: 0 });
+      expect(remote.size).toBe(0);
+      expect((await db.query("SELECT 1 FROM beauty.calendar_exports WHERE connection_id=$1", [c.id])).rows).toHaveLength(0);
+    } // The disposable database, including notification/audit references, closes in afterAll.
+  });
+  it("rejects replacing an existing connection with a different Google identity", async () => {
+    await as(authId, sql => storeConnection(sql, pro, "google", "Google work", { accessToken: "fixture", expiresAt: Date.now()+3600000, google }));
+    await expect(as(authId, sql => storeConnection(sql, pro, "google", "Google work", { accessToken: "fixture2", expiresAt: Date.now()+3600000, google: { accountId: "other@example.test", write: false } }))).rejects.toThrow("RECONNECT_REQUIRED");
+  });
+});

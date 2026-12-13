@@ -12,10 +12,12 @@ function date(value: Date) {
 }
 export function ProfessionalClientDirectory({
   clients,
+  businessSuiteEnabled = false,
   options,
   displayName,
 }: {
   clients: ProfessionalClient[];
+  businessSuiteEnabled?: boolean;
   options: { q?: string; view?: string };
   displayName: string;
 }) {
@@ -77,6 +79,7 @@ export function ProfessionalClientDirectory({
                 </span>
                 <div>
                   <h2>{client.customer_name}</h2>
+                  {businessSuiteEnabled && <Link href={`/professional/clients/${client.customer_id}`}>Private notes and appointment history</Link>}
                   <p>
                     {client.appointment_count}{" "}
                     {client.appointment_count === 1

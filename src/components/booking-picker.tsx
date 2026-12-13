@@ -52,6 +52,7 @@ function dateChoices(start: string) {
 
 export function BookingPicker({
   services,
+  waitingListEnabled = false,
   ready,
   returnPath,
   professionalName,
@@ -61,6 +62,7 @@ export function BookingPicker({
   starterBookingsRemaining = null,
 }: {
   services: Service[];
+  waitingListEnabled?: boolean;
   ready: boolean;
   returnPath: string;
   professionalName: string;
@@ -408,6 +410,8 @@ export function BookingPicker({
               setNotice(""); setLoadingSlots(true); setSlotsReload(value => value + 1);
             }}>Retry available times</button>}
           </fieldset>
+
+          {waitingListEnabled && date && !loadingSlots && !availabilityError && slots.length === 0 && <p className="booking-help"><Link href={`/waiting-list?service=${encodeURIComponent(serviceId)}&date=${date}`}>Join the waiting list for this service</Link>. A notification does not reserve a slot or authorise a payment.</p>}
 
           <div className="booking-deposit-callout">
             <CircleHelp size={18} aria-hidden />

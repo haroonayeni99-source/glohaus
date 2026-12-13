@@ -1,0 +1,444 @@
+import { beforeAll, afterAll, describe, it, expect } from "vitest";
+import { createTestDatabase, applyTestMigrations } from "./test-database";
+import { enrolAccount, type SqlClient } from "@/modules/accounts/repository";
+import { updateProfile, saveService } from "@/modules/professionals/repository";
+import { saveSchedule } from "@/modules/availability/repository";
+import {
+  clientRecord,
+  saveClientNote,
+  addExpense,
+  businessStatement,
+} from "@/modules/professional-business/repository";
+const db = await createTestDatabase();
+let pro: string,
+  otherPro: string,
+  customer: string,
+  otherCustomer: string,
+  service: string;
+const start = new Date(Date.now() + 7 * 86400000);
+start.setUTCHours(12, 0, 0, 0);
+const at = start.toISOString(),
+  day = at.slice(0, 10);
+async function as<T>(
+  tx: SqlClient,
+  auth: string,
+  work: () => Promise<T>,
+  role = "beauty_app",
+) {
+  await tx.query("SAVEPOINT caller");
+  await tx.query(`SET LOCAL ROLE ${role}`);
+  await tx.query("SELECT set_config('app.auth_id',$1,true)", [auth]);
+  try {
+    const result = await work();
+    await tx.query("RESET ROLE");
+    await tx.query("RELEASE SAVEPOINT caller");
+    return result;
+  } catch (error) {
+    await tx.query("ROLLBACK TO SAVEPOINT caller");
+    await tx.query("RESET ROLE");
+    await tx.query("RELEASE SAVEPOINT caller");
+    throw error;
+  }
+}
+async function fixture(work: (tx: SqlClient) => Promise<void>) {
+  try {
+    await db.transaction(async (tx) => {
+      await work(tx);
+      throw Error("FIXTURE_ROLLBACK");
+    });
+  } catch (error) {
+    if (!(error instanceof Error && error.message === "FIXTURE_ROLLBACK"))
+      throw error;
+  }
+}
+async function booking(tx: SqlClient, status = "confirmed", actor = customer) {
+  const auth = actor === customer ? "suite-customer" : "suite-other-customer";
+  const id = await as(
+    tx,
+    auth,
+    async () =>
+      (
+        await tx.query<{ data: { id: string } }>(
+          "SELECT beauty.reserve_booking($1,$2,beauty.public_service_policy($1)->>'token',true) AS data",
+          [service, at],
+        )
+      ).rows[0].data.id,
+  );
+  if (status !== "payment_pending")
+    await tx.query("UPDATE beauty.bookings SET status=$2 WHERE id=$1", [
+      id,
+      status,
+    ]);
+  return id;
+}
+beforeAll(async () => {
+  await applyTestMigrations(db);
+  await db.query("UPDATE beauty.business_suite_rollout SET enabled=true");
+  for (const auth of [
+    "suite-pro",
+    "suite-other-pro",
+    "suite-customer",
+    "suite-other-customer",
+  ]) {
+    await db.transaction(async (tx) => {
+      await tx.query("SET LOCAL ROLE beauty_app");
+      await tx.query("SELECT set_config('app.auth_id',$1,true)", [auth]);
+      const a = await enrolAccount(
+        tx,
+        {
+          authId: auth,
+          email: auth + "@example.test",
+          displayName: auth,
+          secondFactorAge: null,
+        },
+        auth.includes("pro") ? "professional" : "customer",
+      );
+      if (auth === "suite-pro") pro = a.professionalId!;
+      if (auth === "suite-other-pro") otherPro = a.professionalId!;
+      if (auth === "suite-customer") customer = a.id;
+      if (auth === "suite-other-customer") otherCustomer = a.id;
+    });
+  }
+  await db.transaction(async (tx) => {
+    await tx.query("SET LOCAL ROLE beauty_app");
+    await tx.query("SELECT set_config('app.auth_id','suite-pro',true)");
+    await updateProfile(tx, pro, {
+      slug: "suite-test-studio",
+      businessName: "Suite test studio",
+      bio: "Fictional isolated validation profile.",
+      city: "London",
+      category: "Nails",
+      publicationStatus: "published",
+    });
+    service = (
+      await saveService(tx, pro, {
+        name: "Manicure",
+        description: "",
+        durationMinutes: 60,
+        pricePence: 4500,
+        depositPence: 1500,
+        active: true,
+      })
+    ).id as string;
+    await saveSchedule(
+      tx,
+      pro,
+      Array.from({ length: 7 }, (_, weekday) => ({
+        weekday,
+        startMinute: 480,
+        endMinute: 1200,
+      })),
+    );
+  });
+  await db.query(
+    "INSERT INTO beauty.professional_payment_accounts(professional_id,stripe_account_id) VALUES($1,'acct_suite_fixture')",
+    [pro],
+  );
+  await db.transaction(async (tx) => {
+    await tx.query("SET LOCAL ROLE beauty_payment_worker");
+    await tx.query(
+      "SELECT beauty.sync_connect_account('acct_suite_fixture',true)",
+    );
+    await tx.query(
+      "SELECT beauty.sync_connect_verification('acct_suite_fixture',true)",
+    );
+  });
+});
+afterAll(() => db.close());
+describe("private client records", () => {
+  it("saves notes only for an existing professional/client relationship and detects concurrent edits", () =>
+    fixture(async (tx) => {
+      await booking(tx);
+      await as(tx, "suite-pro", () =>
+        saveClientNote(tx, pro, customer, {
+          note: "Prefers a quiet appointment",
+          version: 0,
+        }),
+      );
+      expect(
+        await as(tx, "suite-pro", () => clientRecord(tx, pro, customer)),
+      ).toMatchObject({
+        notes: { note: "Prefers a quiet appointment", version: 1 },
+        history: [
+          {
+            service_name: "Manicure",
+            status: "confirmed",
+            consultation_done: false,
+            patch_test_done: false,
+          },
+        ],
+      });
+      await expect(
+        as(tx, "suite-pro", () =>
+          saveClientNote(tx, pro, customer, { note: "stale edit", version: 0 }),
+        ),
+      ).rejects.toThrow("BOOKING_CONFLICT");
+      await expect(
+        as(tx, "suite-other-pro", () => clientRecord(tx, otherPro, customer)),
+      ).rejects.toThrow("FORBIDDEN");
+      await expect(
+        as(tx, "suite-pro", () =>
+          saveClientNote(tx, pro, otherCustomer, {
+            note: "unknown",
+            version: 0,
+          }),
+        ),
+      ).rejects.toThrow("FORBIDDEN");
+      expect(
+        (
+          await as(tx, "suite-customer", () =>
+            tx.query("SELECT * FROM beauty.professional_client_notes"),
+          )
+        ).rows,
+      ).toEqual([]);
+      expect(
+        (
+          await as(tx, "suite-other-pro", () =>
+            tx.query("SELECT * FROM beauty.professional_client_notes"),
+          )
+        ).rows,
+      ).toEqual([]);
+    }));
+  it("does not broaden direct access to private preparation or policy tables", () =>
+    fixture(async (tx) => {
+      await expect(
+        as(tx, "suite-pro", () =>
+          tx.query("SELECT * FROM beauty.booking_preparation"),
+        ),
+      ).rejects.toThrow("permission denied");
+      await expect(
+        as(tx, "suite-customer", () =>
+          tx.query("SELECT beauty.my_booking_evidence($1)", [
+            "11111111-1111-4111-8111-111111111111",
+          ]),
+        ),
+      ).rejects.toThrow("FORBIDDEN");
+    }));
+});
+describe("financial records", () => {
+  it("records expenses idempotently, isolates ownership and preserves voided records", () =>
+    fixture(async (tx) => {
+      const expense = {
+        id: "11111111-1111-4111-8111-111111111111",
+        incurredOn: new Date().toISOString().slice(0, 10),
+        category: "supplies" as const,
+        description: "Fixture materials",
+        amountPence: 1234,
+      };
+      await as(tx, "suite-pro", () => addExpense(tx, pro, expense));
+      await as(tx, "suite-pro", () => addExpense(tx, pro, expense));
+      expect(
+        (
+          await as(tx, "suite-pro", () =>
+            tx.query("SELECT * FROM beauty.professional_expenses"),
+          )
+        ).rows,
+      ).toHaveLength(1);
+      expect(
+        (
+          await as(tx, "suite-other-pro", () =>
+            tx.query("SELECT * FROM beauty.professional_expenses"),
+          )
+        ).rows,
+      ).toHaveLength(0);
+      await expect(
+        as(tx, "suite-other-pro", () => addExpense(tx, otherPro, expense)),
+      ).rejects.toThrow("INVALID_REQUEST");
+      await as(tx, "suite-pro", () =>
+        tx.query(
+          "UPDATE beauty.professional_expenses SET voided=true WHERE id=$1",
+          [expense.id],
+        ),
+      );
+      expect(
+        (
+          await as(tx, "suite-pro", () =>
+            tx.query("SELECT voided FROM beauty.professional_expenses"),
+          )
+        ).rows,
+      ).toEqual([{ voided: true }]);
+      await expect(
+        as(tx, "suite-pro", () =>
+          tx.query("DELETE FROM beauty.professional_expenses"),
+        ),
+      ).rejects.toThrow("permission denied");
+    }));
+  it("exports actual captures and refunds without disclosing customers or another professional's records", () =>
+    fixture(async (tx) => {
+      const id = await booking(tx);
+      await tx.query(
+        "INSERT INTO beauty.payments(booking_id,captured_pence,refunded_pence,status) VALUES($1,4500,400,'partially_refunded') ON CONFLICT(booking_id) DO UPDATE SET captured_pence=4500,refunded_pence=400,status='partially_refunded'",
+        [id],
+      );
+      const data = await as(tx, "suite-pro", () =>
+        businessStatement(tx, pro, day, day),
+      );
+      expect(data.bookings).toMatchObject([
+        {
+          id,
+          capturedPence: 4500,
+          refundedPence: 400,
+          serviceValuePence: 4500,
+        },
+      ]);
+      expect(JSON.stringify(data)).not.toContain("Private client");
+      expect(
+        (
+          await as(tx, "suite-other-pro", () =>
+            businessStatement(tx, otherPro, day, day),
+          )
+        ).bookings,
+      ).toEqual([]);
+      await expect(
+        as(tx, "suite-customer", () =>
+          tx.query("SELECT beauty.my_business_statement($1,$2)", [day, day]),
+        ),
+      ).rejects.toThrow("FORBIDDEN");
+    }));
+});
+describe("cancellation waiting lists", () => {
+  async function join(tx: SqlClient, auth = "suite-other-customer") {
+    return as(
+      tx,
+      auth,
+      async () =>
+        (
+          await tx.query<{ id: string }>(
+            "SELECT beauty.join_waitlist($1,$2,$3,0,1440) AS id",
+            [service, day, day],
+          )
+        ).rows[0].id,
+    );
+  }
+  async function offers(tx: SqlClient) {
+    return as(
+      tx,
+      "",
+      async () =>
+        (
+          await tx.query<{ n: number }>(
+            "SELECT beauty.prepare_waitlist_offers(10,NULL) AS n",
+          )
+        ).rows[0].n,
+      "beauty_payment_worker",
+    );
+  }
+  it("matches a cancellation once, respects ownership, creates retryable alerts and keeps checkout separate", () =>
+    fixture(async (tx) => {
+      const request = await join(tx);
+      const id = await booking(tx);
+      await tx.query(
+        "UPDATE beauty.bookings SET status='cancelled' WHERE id=$1",
+        [id],
+      );
+      expect(await offers(tx)).toBe(1);
+      expect(await offers(tx)).toBe(0);
+      expect(
+        (
+          await as(tx, "suite-other-customer", () =>
+            tx.query("SELECT * FROM beauty.waitlist_offers"),
+          )
+        ).rows,
+      ).toHaveLength(1);
+      expect(
+        (
+          await as(tx, "suite-customer", () =>
+            tx.query("SELECT * FROM beauty.waitlist_offers"),
+          )
+        ).rows,
+      ).toHaveLength(0);
+      expect(
+        (
+          await tx.query(
+            "SELECT captured_pence FROM beauty.payments WHERE booking_id=$1",
+            [id],
+          )
+        ).rows,
+      ).toEqual([{ captured_pence: 0 }]);
+      const notifications = (
+        await as(tx, "suite-other-customer", () =>
+          tx.query(
+            "SELECT kind FROM beauty.in_app_notifications WHERE kind='waitlist_available'",
+          ),
+        )
+      ).rows;
+      expect(notifications).toEqual([{ kind: "waitlist_available" }]);
+      await expect(
+        as(tx, "suite-customer", () =>
+          tx.query("SELECT beauty.withdraw_waitlist($1)", [request]),
+        ),
+      ).rejects.toThrow("FORBIDDEN");
+      await as(tx, "suite-other-customer", () =>
+        tx.query("SELECT beauty.withdraw_waitlist($1)", [request]),
+      );
+    }));
+  it("never alerts withdrawn or blocked clients and honours test-professional gates", () =>
+    fixture(async (tx) => {
+      const request = await join(tx);
+      await as(tx, "suite-other-customer", () =>
+        tx.query("SELECT beauty.withdraw_waitlist($1)", [request]),
+      );
+      const id = await booking(tx);
+      await tx.query(
+        "UPDATE beauty.bookings SET status='cancelled' WHERE id=$1",
+        [id],
+      );
+      expect(await offers(tx)).toBe(0);
+      await join(tx);
+      await tx.query(
+        "UPDATE beauty.waitlist_opportunities SET processed_at=NULL",
+      );
+      await tx.query(
+        "INSERT INTO beauty.professional_client_blocks(professional_id,customer_id,blocked) VALUES($1,$2,true)",
+        [pro, otherCustomer],
+      );
+      expect(await offers(tx)).toBe(0);
+      await tx.query(
+        "UPDATE beauty.waitlist_opportunities SET processed_at=NULL",
+      );
+      expect(
+        (
+          await as(
+            tx,
+            "",
+            () =>
+              tx.query<{ n: number }>(
+                "SELECT beauty.prepare_waitlist_offers(10,$1::uuid[]) AS n",
+                [[otherPro]],
+              ),
+            "beauty_payment_worker",
+          )
+        ).rows[0].n,
+      ).toBe(0);
+    }));
+  it("keeps slot conflicts, customer restrictions and duplicate signup protection in force", () =>
+    fixture(async (tx) => {
+      const first = await join(tx),
+        again = await join(tx);
+      expect(again).toBe(first);
+      const id = await booking(tx);
+      await tx.query(
+        "UPDATE beauty.bookings SET status='cancelled' WHERE id=$1",
+        [id],
+      );
+      await booking(tx);
+      expect(await offers(tx)).toBe(0);
+      await expect(
+        as(tx, "suite-other-customer", () =>
+          tx.query("SELECT beauty.join_waitlist($1,$2,$3,0,1440)", [
+            service,
+            "2020-01-01",
+            day,
+          ]),
+        ),
+      ).rejects.toThrow("INVALID_REQUEST");
+      await expect(
+        as(tx, "suite-customer", () =>
+          tx.query(
+            "INSERT INTO beauty.waitlist_requests(customer_id,professional_id,service_id,customer_name,from_date,until_date) VALUES($1,$2,$3,'spoof',$4,$4)",
+            [otherCustomer, pro, service, day],
+          ),
+        ),
+      ).rejects.toThrow("permission denied");
+    }));
+});

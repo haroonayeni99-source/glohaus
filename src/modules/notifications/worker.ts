@@ -1,3 +1,4 @@
+import { prepareWaitingList } from "@/modules/professional-business/worker";
 import { deliverSupportForwarding } from "@/modules/support-mail/worker";
 import { deliverSupportNotifications } from "@/modules/support/notifications";
 import "server-only";
@@ -21,6 +22,7 @@ const DEFAULT_APP_URL = "https://glohaus.shop";
 const DEFAULT_EMAIL_FROM = "GLOHAUS <noreply@glohaus.shop>";
 export async function runNotificationWorker() {
   const preparationFailures: string[] = [];
+  try { await prepareWaitingList(); } catch { preparationFailures.push("waitingList"); console.error("Notification preparation failed", { stage: "waitingList" }); }
   let journeyRouting:
     Awaited<ReturnType<typeof refreshJourneyRoutes>> | { error: string };
   try {

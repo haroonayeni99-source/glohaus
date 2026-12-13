@@ -10,7 +10,7 @@ on:
       - 'src/app/api/v1/professional/business/**'
       - 'src/app/api/v1/professional/clients/**'
       - 'src/app/api/v1/waiting-list/**'
-      - 'db/migrations/*professional_business_suite.sql'
+      - 'db/migrations/*professional_business*.sql'
       - 'tests/professional-business*'
       - 'tests/fixtures/professional-business-entry.tsx'
       - 'scripts/check-professional-business.mjs'

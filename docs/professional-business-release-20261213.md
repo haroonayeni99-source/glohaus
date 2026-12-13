@@ -35,6 +35,8 @@ Both application and database gates start disabled:
 
 Migration: `20261213215345_professional_business_suite.sql`. Its exact SHA-256 is recorded in `public.beauty_schema_migrations` when applied through the existing migration mechanism.
 
+Follow-up migration `20261213223817_professional_business_waitlist_read_policy.sql` combines the two equivalent participant SELECT policies and indexes customer history and active professional requests. It does not grant direct writes or expand ownership. Both migrations were applied and checksum-recorded in the isolated database before release; applied files remain immutable.
+
 ## Evidence recorded so far
 
 The pre-release full suite passed 1,901 tests with two skips. Subsequent API/ownership tests passed, and the production build and typecheck passed. Browser fixtures deliberately intercept fictional writes: they are regression checks, not authenticated acceptance evidence. Dedicated CI also runs the full migrations/RLS on PostgreSQL 17.
@@ -46,6 +48,20 @@ Automatic approval review rejected a proposed private Gmail alias for testing be
 The isolated project initially hibernated and returned an SSL error; its database and Auth health subsequently recovered. Dashboard connection details require a separate signed-in dashboard session. Do not weaken TLS or change network restrictions to work around connection issues.
 
 ## Acceptance checklist (not a completion claim)
+
+### Authenticated isolated preview results
+
+Two dedicated platform QA mailboxes completed normal email verification. The owner explicitly authorised the existing Professional Terms and 18+ declaration for those two isolated synthetic accounts; both enrolled through the authenticated application API. The isolated runtime login has only `beauty_app` membership and no owner, bypass-RLS, replication, database-creation or role-creation privileges. Preview protection remains enabled.
+
+- A professional configured its public profile, working hours, speciality selection and published £1/zero-required-deposit synthetic service through the normal APIs. No verification/payment eligibility was overridden.
+- Expense creation and identical retry returned the same ID; a changed retry returned 409. Another professional's void attempt returned 403. The owner's statement contained the exact £12.34 record, CSV downloaded successfully, and owner void succeeded while preserving the record.
+- Authenticated business and waiting-list pages returned 200. The booking QR returned a real PNG. Published service setup returned 201.
+- With an explicitly labelled synthetic booking fixture in the isolated database, CRM save/reload returned version 1 and the exact private preference; stale edits returned 409. The unrelated professional's history and booking-evidence requests returned 403. Evidence correctly returned null policy/payment rather than fabricating consent or a successful payment.
+- Waiting-list join/retry reused the request ID; cross-account withdrawal returned 403 and owner withdrawal succeeded. A synthetic cancellation produced one matching offer and in-app notification plus one pending email. Running the real database worker procedure again produced zero duplicates. An original cancelling customer was correctly excluded. Withdrawal was tested through the authenticated API. No email delivery or paid checkout is claimed by these tests.
+- All six GitHub workflows passed on `058c202aaae88ee0cf1cf05654896d2eaa302322`, including native PostgreSQL 17 and 16 Chromium/WebKit viewport/theme cases. Browser component fixtures remain regression evidence, separate from authenticated HTTP tests. A local authenticated browser run was blocked by the browser download returning HTTP 403; it was not counted as passed.
+- Database issue coverage completed for security, performance and health. The new waiting-list policy warning was removed; pre-existing public-site-gate, leaked-password-protection and other-table policy warnings remain and are not described as a clean audit.
+
+Stripe connector reauthentication is outstanding. Real provider checkout, capture/refund/payout reconciliation and complete authenticated browser acceptance remain release blockers. Keep both public suite gates disabled until these checks pass. No provider account, verification status, payment capture, consent or real customer transaction was fabricated.
 
 - Real authenticated professional and customer sessions through the deployed app, including cross-account denial and sign-out.
 - Save/reload a private note, reject a concurrent edit, validate history and consent-based preparation status.

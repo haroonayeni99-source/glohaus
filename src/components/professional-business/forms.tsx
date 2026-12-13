@@ -58,6 +58,7 @@ export function ClientNotes({
       <label>
         Private business note
         <textarea
+          aria-label="Private business note"
           value={value}
           onChange={(e) => setValue(e.target.value)}
           maxLength={4000}

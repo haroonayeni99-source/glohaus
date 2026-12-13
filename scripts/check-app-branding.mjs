@@ -43,6 +43,7 @@ for (const [engine, launcher] of [["chromium", chromium], ["webkit", webkit]]) {
           expect((await prominent.boundingBox()).width).toBe(80);
           await expect(page.locator(".policy-hero h1")).toBeVisible();
         }
+        await expect.poll(() => page.locator('head link[rel="icon"]').evaluateAll((links) => links.some((link) => link.getAttribute("href")?.startsWith("/icon.png")))).toBe(true);
         const icons = await page.locator('head link[rel="icon"]').evaluateAll((links) => links.map((link) => link.getAttribute("href")));
         expect(icons.some((href) => href.startsWith("/icon.png"))).toBe(true);
         expect(icons.some((href) => href.includes("icon.svg"))).toBe(false);

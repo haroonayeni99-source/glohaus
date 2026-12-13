@@ -34,6 +34,7 @@ import "../components/viewport-video.css";
 import "../components/professional-policies.css";
 import "./visual-refinement.css";
 import "./theme-controls.css";
+import "@/components/app-icon.css";
 
 export const dynamic = "force-dynamic";
 
@@ -48,7 +49,7 @@ export const metadata: Metadata = {
     "Discover, book and get inspired by independent beauty professionals near you.",
   robots: { index: false, follow: false },
   appleWebApp: { capable: true, title: "GLOHAUS", statusBarStyle: "default" },
-  icons: { apple: [{ url: "/icons/glohaus-home-apple-180-v3.png", sizes: "180x180", type: "image/png" }] },
+  icons: { icon: [{ url: "/icon.png", sizes: "64x64", type: "image/png" }], apple: [{ url: "/icons/glohaus-app-apple-180.png", sizes: "180x180", type: "image/png" }] },
 };
 export const viewport: Viewport = {
   width: "device-width",

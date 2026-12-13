@@ -5,6 +5,7 @@ export const metadata = { title: "Terms of Use" };
 export default function TermsPage() {
   return (
     <PolicyPage
+      showAppIcon
       title="Terms of Use"
       updated="18 October 2026"
       summary="The general rules for using GLOHAUS as a customer, visitor or account holder."

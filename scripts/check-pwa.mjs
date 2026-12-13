@@ -218,7 +218,7 @@ try {
         [180, 180],
         [512, 512],
       ]);
-      expect(manifest.apple).toContain("/icons/glohaus-home-apple-180-v3.png");
+      expect(manifest.apple).toContain("/icons/glohaus-app-apple-180.png");
       await workerControlsPage(page);
       expect(
         await page.evaluate(

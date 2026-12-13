@@ -1,3 +1,4 @@
+import { AppIcon } from "./app-icon";
 import Link from "next/link";
 import { PublicHeader } from "@/components/public-header";
 
@@ -6,7 +7,9 @@ export function PolicyPage({
   summary,
   updated = "26 September 2026",
   children,
+  showAppIcon = false,
 }: {
+  showAppIcon?: boolean;
   title: string;
   summary: string;
   updated?: string;
@@ -17,6 +20,7 @@ export function PolicyPage({
       <PublicHeader />
       <main id="main" className="policy-page">
         <header className="policy-hero">
+          {showAppIcon && <AppIcon prominent />}
           <p className="pro-kicker">GLOHAUS POLICY</p>
           <h1>{title}</h1>
           <p className="lead">{summary}</p>

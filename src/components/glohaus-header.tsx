@@ -34,7 +34,7 @@ export function GlohausHeader({
 
   return (
     <header className="glohaus-header">
-      <Brand pro={professional} inverse />
+      <Brand pro={professional} inverse showIcon />
       {!professional ? (
         <nav className="glohaus-main-links" aria-label="Main navigation">
           <Link href="/">Home</Link>

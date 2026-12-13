@@ -16,6 +16,8 @@ const maintenanceExempt = [
 ];
 
 function isMaintenanceExempt(pathname: string) {
+  // Legal notices remain public even when customer bookings are paused.
+  if (pathname === "/privacy" || pathname === "/terms") return true;
   // Authentication entry and recovery must remain usable while the site is
   // paused. Exempt these exact pages, never the professional workspace.
   if (["/professional/sign-in", "/forgot-password", "/reset-password"].includes(pathname)) return true;

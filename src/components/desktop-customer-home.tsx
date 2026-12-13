@@ -111,7 +111,7 @@ export function DesktopCustomerHome({
       className={`desktop-customer-home ${signedIn ? "is-member" : "is-guest"}`}
     >
       <aside className="customer-desktop-sidebar">
-        <Brand />
+        <Brand showIcon />
         <nav aria-label="Customer navigation">
           <Link className="active" href="/">
             <Home size={20} />

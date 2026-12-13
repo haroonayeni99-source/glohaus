@@ -18,6 +18,7 @@ async function harness() {
         "glohaus-pwa-static-v1",
         "glohaus-pwa-static-v2",
         "glohaus-pwa-static-v3",
+        "glohaus-pwa-static-v4",
       ]),
     delete: vi.fn().mockResolvedValue(true),
   };
@@ -100,6 +101,7 @@ it("deletes only its old static caches and activates updates only on a same-orig
     ["glohaus-pwa-static-v1"],
     ["glohaus-pwa-static-v2"],
     ["glohaus-pwa-static-v3"],
+    ["glohaus-pwa-static-v4"],
   ]);
   await h.lifecycle("message", {
     data: { type: "GLOHAUS_ACTIVATE_UPDATE" },

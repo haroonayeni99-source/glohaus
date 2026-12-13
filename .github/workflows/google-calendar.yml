@@ -1,0 +1,43 @@
+name: Google Calendar acceptance prerequisites
+on:
+  pull_request:
+    paths:
+      - 'src/modules/business-tools/**'
+      - 'src/app/api/v1/professional/connections/**'
+      - 'src/components/google-calendar-selection.tsx'
+      - 'src/components/business-connections.tsx'
+      - 'src/content/integration-guides.ts'
+      - 'tests/google-calendar*.test.ts'
+      - 'tests/calendar-sync-database.test.ts'
+      - 'tests/fixtures/google-calendar-entry.tsx'
+      - 'scripts/check-google-calendar.mjs'
+      - '.github/workflows/google-calendar.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  google-calendar-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec vitest run tests/google-calendar.test.ts tests/google-calendar-api.test.ts tests/calendar-sync-database.test.ts --maxWorkers=2
+      - uses: ./.github/actions/prepare-test-browsers
+        with:
+          webkit: 'true'
+      - run: node scripts/check-google-calendar.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: google-calendar-browser-evidence
+          path: reports/google-calendar-*.png

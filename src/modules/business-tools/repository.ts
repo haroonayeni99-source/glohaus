@@ -81,10 +81,18 @@ export async function storeConnection(
       throw Error("RECONNECT_REQUIRED");
     await db.query("SELECT pg_advisory_xact_lock(hashtextextended('glohaus-social-sync',0))");
   }
-  const ciphertext = seal(tokens, `${professionalId}:${provider}`);
   await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))", [
     professionalId,
   ]);
+  if (provider === "google" && tokens.google) {
+    const old = (await db.query<{ secret_ciphertext: string }>("SELECT secret_ciphertext FROM beauty.business_connections WHERE professional_id=$1 AND provider='google' AND label=$2 FOR UPDATE", [professionalId, label])).rows[0];
+    if (old?.secret_ciphertext) {
+      const previous = unseal<Tokens>(old.secret_ciphertext, `${professionalId}:google`);
+      if (previous.google?.accountId !== tokens.google.accountId) throw Error("RECONNECT_REQUIRED");
+      tokens = { ...tokens, google: { ...previous.google, write: tokens.google.write } };
+    }
+  }
+  const ciphertext = seal(tokens, `${professionalId}:${provider}`);
   const count = await db.query<{ count: number }>(
     "SELECT count(*)::integer AS count FROM beauty.business_connections WHERE professional_id=$1 AND NOT(provider=$2 AND label=$3)",
     [professionalId, provider, label],
@@ -152,14 +160,12 @@ export async function syncProfessional(
         );
         continue;
       }
-      let tokens = await freshTokens(
-        lease.provider,
-        unseal<Tokens>(
-          lease.secret_ciphertext,
-          `${professionalId}:${lease.provider}`,
-        ),
-        professionalId,
-      );
+      const storedTokens = unseal<Tokens>(lease.secret_ciphertext, `${professionalId}:${lease.provider}`);
+      if (lease.provider === "google" && !storedTokens.google?.calendarId) {
+        await withIdentity(authId, db => db.query("UPDATE beauty.business_connections SET status='pending',last_error=NULL,lease_until=NULL,next_sync_at=now()+interval '1 hour' WHERE id=$1 AND secret_ciphertext=$2 AND status<>'disconnected'", [id, originalCipher]));
+        continue;
+      }
+      let tokens = await freshTokens(lease.provider, storedTokens, professionalId);
       tokens = await renewWatch(
         lease.provider,
         tokens,
@@ -217,13 +223,14 @@ export async function syncProfessional(
               .digest("hex");
             if (existing?.fingerprint === fingerprint) continue;
             if (++changes > 15) throw Error("SYNC_FAILED"); // Bound each worker run; completed mappings make retries incremental.
-            const eventId = await exportBooking(
-              lease.provider,
-              tokens,
-              booking,
-              existing?.event_id,
-            );
-            await withIdentity(authId, async (db) => {
+            const write = async (db: SqlClient) => {
+              if (lease.provider === "google") {
+                // Serialise each bounded remote write with disconnect/reconnect,
+                // and keep its mapping in the same transaction.
+                const current = await db.query("SELECT id FROM beauty.business_connections WHERE id=$1 AND professional_id=$2 AND secret_ciphertext=$3 AND status<>'disconnected' AND lease_until>now() FOR UPDATE", [id, professionalId, tokenCipher]);
+                if (!current.rows.length) throw Error("SYNC_FAILED");
+              }
+              const eventId = await exportBooking(lease.provider, tokens, booking, existing?.event_id);
               if (eventId)
                 await db.query(
                   "INSERT INTO beauty.calendar_exports(connection_id,booking_id,event_id,fingerprint) VALUES($1,$2,$3,$4) ON CONFLICT(connection_id,booking_id) DO UPDATE SET event_id=EXCLUDED.event_id,fingerprint=EXCLUDED.fingerprint",
@@ -234,7 +241,16 @@ export async function syncProfessional(
                   "DELETE FROM beauty.calendar_exports WHERE connection_id=$1 AND booking_id=$2",
                   [id, booking.id],
                 );
-            });
+            };
+            if (lease.provider === "google") await withIdentity(authId, write);
+            else {
+              // Preserve the established Outlook write/mapping transaction boundary.
+              const eventId = await exportBooking(lease.provider, tokens, booking, existing?.event_id);
+              await withIdentity(authId, async db => {
+                if (eventId) await db.query("INSERT INTO beauty.calendar_exports(connection_id,booking_id,event_id,fingerprint) VALUES($1,$2,$3,$4) ON CONFLICT(connection_id,booking_id) DO UPDATE SET event_id=EXCLUDED.event_id,fingerprint=EXCLUDED.fingerprint", [id, booking.id, eventId, fingerprint]);
+                else await db.query("DELETE FROM beauty.calendar_exports WHERE connection_id=$1 AND booking_id=$2", [id, booking.id]);
+              });
+            }
           }
         }
         const currentExports = await withIdentity(

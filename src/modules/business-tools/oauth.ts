@@ -3,6 +3,7 @@ import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import type { Provider } from "./domain";
 import { encryptionReady, seal, unseal } from "./secrets";
 export type Tokens = {
+  google?: { accountId: string; calendarId?: string; calendarName?: string; timeZone?: string; write: boolean };
   instagram?: { appId: string; userIds: string[]; authorizationStarted: number };
   tiktokApp?: "sandbox" | "production";
   accessToken: string;
@@ -106,7 +107,7 @@ export function beginOAuth(
     state: nonce,
     scope:
       provider === "google"
-        ? `https://www.googleapis.com/auth/calendar.events${writeCalendar ? "" : ".readonly"}`
+        ? `https://www.googleapis.com/auth/calendar.events${writeCalendar ? "" : ".readonly"} https://www.googleapis.com/auth/calendar.calendarlist.readonly`
         : provider === "outlook"
           ? `offline_access Calendars.${writeCalendar ? "ReadWrite" : "ReadBasic"}`
           : provider === "instagram"
@@ -200,6 +201,14 @@ export async function exchangeCode(
   };
   const response = await providerJson(endpoints[p], { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body }, p === "tiktok" && config.sandbox);
   if (!response.access_token) throw Error("RECONNECT_REQUIRED");
+  if (p === "google") {
+    const scopes = new Set(String(response.scope || "").split(" "));
+    const eventScope = `https://www.googleapis.com/auth/calendar.events${state.writeCalendar ? "" : ".readonly"}`;
+    if (!response.refresh_token || !scopes.has(eventScope) || !scopes.has("https://www.googleapis.com/auth/calendar.calendarlist.readonly")) throw Error("RECONNECT_REQUIRED");
+    const primary = await providerJson("https://www.googleapis.com/calendar/v3/users/me/calendarList/primary?fields=id", { headers: { Authorization: `Bearer ${response.access_token}` } });
+    if (typeof primary.id !== "string" || !primary.id) throw Error("RECONNECT_REQUIRED");
+    return { accessToken: response.access_token, refreshToken: response.refresh_token, expiresAt: Date.now() + Number(response.expires_in || 3600) * 1000, google: { accountId: primary.id, write: state.writeCalendar } };
+  }
   if (p === "instagram") {
     const longUrl = new URL("https://graph.instagram.com/access_token");
     longUrl.search = new URLSearchParams({

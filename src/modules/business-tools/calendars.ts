@@ -1,4 +1,9 @@
 import "server-only";
+import {
+  googleEventsUrl,
+  googleDateBoundary,
+  exportGoogleBooking,
+} from "./google-calendar";
 import type { Provider } from "./domain";
 import type { Tokens } from "./oauth";
 import { providerJson } from "./oauth";
@@ -24,9 +29,7 @@ export async function calendarBusy(
     );
   const results: ExternalBusy[] = [];
   if (provider === "google") {
-    const base = new URL(
-      "https://www.googleapis.com/calendar/v3/calendars/primary/events",
-    );
+    const base = new URL(googleEventsUrl(tokens));
     base.search = new URLSearchParams({
       timeMin: start,
       timeMax: end,
@@ -110,18 +113,8 @@ function googleTime(
   // Google DATE boundaries use the calendar timezone; require it instead of guessing.
   if (value?.date) {
     const zone = value.timeZone || calendarZone;
-    if (zone !== "Europe/London" && zone !== "UTC")
-      throw Error("FEED_UNSUPPORTED");
-    const utc = Date.parse(`${value.date}T00:00:00Z`);
-    if (zone === "UTC") return new Date(utc).toISOString();
-    const formatter = new Intl.DateTimeFormat("en-GB", {
-      timeZone: zone,
-      hour: "2-digit",
-      hourCycle: "h23",
-    });
-    return new Date(
-      Number(formatter.format(utc)) === 1 ? utc - 3600000 : utc,
-    ).toISOString();
+    if (!zone) throw Error("FEED_UNSUPPORTED");
+    return googleDateBoundary(value.date, zone);
   }
   throw Error("SYNC_FAILED");
 }
@@ -146,14 +139,12 @@ export async function exportBooking(
   booking: ExportBooking,
   eventId?: string,
 ) {
+  if (provider === "google")
+    return exportGoogleBooking(tokens, booking, eventId);
   const headers = bearer(tokens.accessToken),
     cancelled = !["confirmed", "completed"].includes(booking.status);
-  const base =
-    provider === "google"
-      ? "https://www.googleapis.com/calendar/v3/calendars/primary/events"
-      : "https://graph.microsoft.com/v1.0/me/events";
-  const stableId = `gh${booking.id.replaceAll("-", "")}`;
-  const id = eventId || (provider === "google" ? stableId : null);
+  const base = "https://graph.microsoft.com/v1.0/me/events";
+  const id = eventId || null;
   if (cancelled) {
     if (id) {
       const response = await fetch(`${base}/${encodeURIComponent(id)}`, {
@@ -164,33 +155,28 @@ export async function exportBooking(
         signal: AbortSignal.timeout(8000),
       });
       if (!response.ok && ![404, 410].includes(response.status))
-        throw Error([401, 403].includes(response.status) ? "RECONNECT_REQUIRED" : "SYNC_FAILED");
+        throw Error(
+          [401, 403].includes(response.status)
+            ? "RECONNECT_REQUIRED"
+            : "SYNC_FAILED",
+        );
     }
     return null;
   }
-  const body =
-    provider === "google"
-      ? {
-          summary: "GLOHAUS appointment",
-          visibility: "private",
-          start: { dateTime: new Date(booking.starts_at).toISOString() },
-          end: { dateTime: new Date(booking.ends_at).toISOString() },
-          ...(eventId ? {} : { id: stableId }),
-        }
-      : {
-          subject: "GLOHAUS appointment",
-          sensitivity: "private",
-          showAs: "busy",
-          start: {
-            dateTime: new Date(booking.starts_at).toISOString(),
-            timeZone: "UTC",
-          },
-          end: {
-            dateTime: new Date(booking.ends_at).toISOString(),
-            timeZone: "UTC",
-          },
-          ...(!eventId ? { transactionId: booking.id } : {}),
-        };
+  const body = {
+    subject: "GLOHAUS appointment",
+    sensitivity: "private",
+    showAs: "busy",
+    start: {
+      dateTime: new Date(booking.starts_at).toISOString(),
+      timeZone: "UTC",
+    },
+    end: {
+      dateTime: new Date(booking.ends_at).toISOString(),
+      timeZone: "UTC",
+    },
+    ...(!eventId ? { transactionId: booking.id } : {}),
+  };
   if (eventId) {
     const result = await providerJson(
       `${base}/${encodeURIComponent(eventId)}`,
@@ -206,16 +192,6 @@ export async function exportBooking(
     redirect: "error",
     signal: AbortSignal.timeout(8000),
   });
-  if (response.status === 409 && provider === "google") {
-    const update = { ...body };
-    delete (update as { id?: string }).id;
-    const result = await providerJson(`${base}/${stableId}`, {
-      method: "PATCH",
-      headers,
-      body: JSON.stringify(update),
-    });
-    return String(result.id);
-  }
   if (!response.ok)
     throw Error(
       [401, 403].includes(response.status)

@@ -1,3 +1,4 @@
+import { googleAccountLabel } from "@/modules/business-tools/google-calendar";
 import { cookies } from "next/headers";
 import { withAccount } from "@/lib/api-account";
 import { providerSchema } from "@/modules/business-tools/domain";
@@ -44,7 +45,7 @@ export async function GET(
     const code = query.get("code");
     if (!code || code.length > 4096) throw Error("INVALID_CODE");
     phase = "exchange";
-    if (provider === "instagram" && !providerReady(provider, account.professionalId!))
+    if ((provider === "instagram" || provider === "google") && !providerReady(provider, account.professionalId!))
       throw Error("NOT_CONFIGURED");
     const tokens = await exchangeCode(state, code);
     phase = "store";
@@ -54,7 +55,7 @@ export async function GET(
         state.professionalId,
         provider,
         provider === "google"
-          ? "Google Calendar (primary)"
+          ? googleAccountLabel(tokens.google!.accountId)
           : provider === "outlook"
             ? "Outlook Calendar (default)"
             : provider === "instagram"

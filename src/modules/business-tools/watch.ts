@@ -1,4 +1,5 @@
 import "server-only";
+import { googleEventsUrl } from "./google-calendar";
 import { randomUUID, randomBytes } from "node:crypto";
 import { configuration, providerJson, type Tokens } from "./oauth";
 import type { Provider } from "./domain";
@@ -56,7 +57,7 @@ export async function renewWatch(
     if (provider === "google") {
       const id = randomUUID();
       const result = await providerJson(
-        "https://www.googleapis.com/calendar/v3/calendars/primary/events/watch",
+        `${googleEventsUrl(tokens)}/watch`,
         {
           method: "POST",
           headers,

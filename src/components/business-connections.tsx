@@ -9,6 +9,7 @@ import type {
 } from "@/modules/business-tools/domain";
 import "./business-tools.css";
 import { SocialPostPreview } from "./social-post-preview";
+import { GoogleCalendarSelection } from "./google-calendar-selection";
 import { CalendarSubscription } from "./calendar-subscription";
 import { IntegrationGuide } from "./integration-guide";
 const names = {
@@ -540,7 +541,9 @@ export function BusinessConnections({
             key={`${c.id}:${c.social_mode}:${c.sync_enabled}`}
             className="business-connection"
           >
-            <h3>{c.label}</h3>
+            <h3>{c.provider === "google" ? "Google Calendar" : c.label}</h3>
+            {c.provider === "google" && c.status === "pending" && <p>Choose or confirm your calendar to begin. New booking slots pause until the first successful sync.</p>}
+            {c.provider === "google" && c.status !== "disconnected" && ready.google && <GoogleCalendarSelection id={c.id} />}
             {["google", "outlook", "ics"].includes(c.provider) && (
               <p>{c.provider === "ics" || !c.export_bookings
                 ? "One-way: external busy times block GLOHAUS availability."

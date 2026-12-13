@@ -2,7 +2,7 @@ import "server-only";
 import type { SqlClient } from "@/modules/accounts/repository";
 import { AccessError } from "@/modules/accounts/domain";
 import { configuration } from "./oauth";
-import { unseal } from "./secrets";
+import { seal, unseal } from "./secrets";
 import type { Tokens } from "./oauth";
 
 // Run inside the caller's identity transaction. Capture credentials before erasing
@@ -25,6 +25,15 @@ export async function disconnectConnection(
     )
   ).rows[0];
   if (!row) throw new AccessError("FORBIDDEN", 403);
+  // Keep only encrypted target metadata, never OAuth credentials, so reconnecting
+  // cannot accidentally apply retained export mappings to another calendar.
+  if (row.provider === "google" && row.secret_ciphertext) {
+    let previous: Tokens | undefined;
+    try { previous = unseal<Tokens>(row.secret_ciphertext, `${professionalId}:google`); }
+    catch { /* Disconnection must still erase unreadable credentials. */ }
+    if (previous?.google) await db.query("UPDATE beauty.business_connections SET secret_ciphertext=$2 WHERE id=$1", [id, seal({ accessToken: "", expiresAt: 0, google: previous.google } satisfies Tokens, `${professionalId}:google`)]);
+  }
+
   await db.query(
     "DELETE FROM beauty.external_calendar_busy WHERE connection_id=$1",
     [id],

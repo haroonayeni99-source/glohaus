@@ -325,6 +325,14 @@ describe("cancellation waiting lists", () => {
   }
   async function queuedOffer(tx: SqlClient) {
     const request = await join(tx);
+    await tx.query(
+      "INSERT INTO beauty.notification_preferences(user_id,category,email,push) VALUES($1,'reminders',true,true)",
+      [otherCustomer],
+    );
+    await tx.query(
+      "INSERT INTO beauty.push_subscriptions(user_id,endpoint,p256dh,auth,label) VALUES($1,'https://fcm.googleapis.com/fcm/send/suite-fixture',repeat('a',87),repeat('b',22),'Fictional QA device')",
+      [otherCustomer],
+    );
     const id = await booking(tx);
     await tx.query(
       "UPDATE beauty.bookings SET status='cancelled' WHERE id=$1",
@@ -338,7 +346,13 @@ describe("cancellation waiting lists", () => {
       )
     ).rows[0];
     expect(mail).toBeDefined();
-    return { request, mail: mail.id };
+    const push = (
+      await tx.query<{ id: string }>(
+        "SELECT d.id FROM beauty.push_deliveries d JOIN beauty.in_app_notifications i ON i.id=d.notification_id WHERE i.kind='waitlist_available' AND i.user_id=$1",
+        [otherCustomer],
+      )
+    ).rows[0].id;
+    return { request, mail: mail.id, push };
   }
   async function claimAlerts(tx: SqlClient) {
     return as(
@@ -353,9 +367,24 @@ describe("cancellation waiting lists", () => {
       "beauty_payment_worker",
     );
   }
-  it("claims a current waiting-list email once without widening browser permissions", () =>
+  async function claimPush(tx: SqlClient) {
+    return as(
+      tx,
+      "",
+      async () =>
+        (
+          await tx.query<{ id: string }>(
+            "SELECT * FROM beauty.claim_push_deliveries()",
+          )
+        ).rows,
+      "beauty_payment_worker",
+    );
+  }
+  it("claims current waiting-list email and push once without widening browser permissions", () =>
     fixture(async (tx) => {
-      const { mail } = await queuedOffer(tx);
+      const { mail, push } = await queuedOffer(tx);
+      expect((await claimPush(tx)).some((row) => row.id === push)).toBe(true);
+      expect((await claimPush(tx)).some((row) => row.id === push)).toBe(false);
       expect((await claimAlerts(tx)).some((row) => row.id === mail)).toBe(true);
       expect((await claimAlerts(tx)).some((row) => row.id === mail)).toBe(
         false,
@@ -376,9 +405,9 @@ describe("cancellation waiting lists", () => {
     "unpublished",
     "disabled",
   ] as const) {
-    it(`suppresses a queued waiting-list email after its offer becomes ${state}`, () =>
+    it(`suppresses queued waiting-list email and push after its offer becomes ${state}`, () =>
       fixture(async (tx) => {
-        const { request, mail } = await queuedOffer(tx);
+        const { request, mail, push } = await queuedOffer(tx);
         if (state === "expired")
           await tx.query(
             "UPDATE beauty.waitlist_offers SET expires_at=now()-interval '1 second'",
@@ -417,23 +446,55 @@ describe("cancellation waiting lists", () => {
           last_error: "WAITLIST_OFFER_NO_LONGER_CURRENT",
           attempts: 0,
         });
+        expect((await claimPush(tx)).some((row) => row.id === push)).toBe(
+          false,
+        );
+        expect(
+          (
+            await tx.query(
+              "SELECT status,last_error,attempts FROM beauty.push_deliveries WHERE id=$1",
+              [push],
+            )
+          ).rows[0],
+        ).toEqual({
+          status: "skipped",
+          last_error: "WAITLIST_OFFER_NO_LONGER_CURRENT",
+          attempts: 0,
+        });
       }));
   }
   it("keeps unrelated professional alerts eligible for delivery", () =>
     fixture(async (tx) => {
       const notice = (
         await tx.query<{ id: string }>(
-          "INSERT INTO beauty.in_app_notifications(user_id,kind,title,body,href,event_key) SELECT user_id,'professional_activity','Existing activity notice','Existing alert body','/professional/tools','suite-existing-alert' FROM beauty.professional_profiles WHERE id=$1 RETURNING id",
+          "INSERT INTO beauty.in_app_notifications(user_id,kind,title,body,href,event_key) SELECT user_id,'customer_message','Existing message notice','Existing alert body','/professional/tools','suite-existing-alert' FROM beauty.professional_profiles WHERE id=$1 RETURNING id",
           [otherPro],
         )
       ).rows[0].id;
       const mail = (
         await tx.query<{ id: string }>(
-          "INSERT INTO beauty.notification_outbox(kind,recipient_user_id,notification_id,event_reference) SELECT 'professional_alert',user_id,$2::uuid,$2::uuid::text FROM beauty.professional_profiles WHERE id=$1 RETURNING id",
+          "WITH queued AS (INSERT INTO beauty.notification_outbox(kind,recipient_user_id,notification_id,event_reference) SELECT 'professional_alert',user_id,$2::uuid,$2::uuid::text FROM beauty.professional_profiles WHERE id=$1 ON CONFLICT DO NOTHING RETURNING id) SELECT id FROM queued UNION ALL SELECT id FROM beauty.notification_outbox WHERE notification_id=$2::uuid LIMIT 1",
           [otherPro, notice],
         )
       ).rows[0].id;
       expect((await claimAlerts(tx)).some((row) => row.id === mail)).toBe(true);
+      await tx.query(
+        "INSERT INTO beauty.notification_preferences(user_id,category,email,push) SELECT user_id,'messages',true,true FROM beauty.professional_profiles WHERE id=$1",
+        [otherPro],
+      );
+      const sub = (
+        await tx.query<{ id: string }>(
+          "INSERT INTO beauty.push_subscriptions(user_id,endpoint,p256dh,auth,label) SELECT user_id,'https://fcm.googleapis.com/fcm/send/suite-existing',repeat('a',87),repeat('b',22),'Fictional QA device' FROM beauty.professional_profiles WHERE id=$1 RETURNING id",
+          [otherPro],
+        )
+      ).rows[0].id;
+      const push = (
+        await tx.query<{ id: string }>(
+          "INSERT INTO beauty.push_deliveries(notification_id,subscription_id) VALUES($1,$2) RETURNING id",
+          [notice, sub],
+        )
+      ).rows[0].id;
+      expect((await claimPush(tx)).some((row) => row.id === push)).toBe(true);
     }));
   it("matches a cancellation once, respects ownership, creates retryable alerts and keeps checkout separate", () =>
     fixture(async (tx) => {

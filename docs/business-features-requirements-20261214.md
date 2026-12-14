@@ -21,7 +21,7 @@ Status key: **Existing** = implemented/deployed foundation; **Added** = implemen
 | CRM | Contact editing/archive | **Added.** Owner-scoped edits with version conflict checks; archive preserves record. No genuine data deleted. |
 | CRM | Database imports | **Added.** Strict CSV preview, lawful-basis confirmation, maximum 500 rows/500KB per batch, email duplicate skipping and retry IDs; no silent overwrites. Operational contacts only, not imported bookings or health records. |
 | CRM | Database exports | **Added.** Private, formula-escaped UTF-8 contact CSV, up to 10,000 active contacts; search narrows displayed first 100. Financial CSV remains separate. |
-| CRM | Spending history | **Added / Partial.** Recorded captured/refunded values in existing latest-100 appointment history, explicitly labelled as bounded. Off-platform spending and lifetime totals beyond that window are unknown. |
+| CRM | Spending history | **Added.** All-time recorded captured/refunded/net payments with this professional plus captured-payment appointment count, separate from the latest-100 appointment detail. Includes customer booking fees; off-platform spending unknown. |
 | CRM | Consultation forms | **Existing.** Existing consent-based booking preparation/consultation workflow and status, retained private permissions. No duplication into contacts. |
 | CRM | Patch-test records | **Existing.** Existing preparation/patch-test record and status; private health data remains within its existing consent boundary. |
 | CRM | Private notes | **Existing.** Versioned notes, save timestamp, character count and browser exit warning from PR #271 preserved. Contacts have separate operational notes. |
@@ -52,7 +52,7 @@ Status key: **Existing** = implemented/deployed foundation; **Added** = implemen
 | Analytics | Average appointment value | **Added.** Mean completed booked service value, not average captured cash; no data gives empty state. |
 | Analytics | Occupancy | **Partial.** Booked minutes/current recurring timetable, explicitly estimated; not historical actual bookable capacity. |
 | Analytics | Unused availability | **Partial.** Current timetable less booked minutes estimate; breaks/leave/external calendars/buffers/history excluded. True historical capacity audit remains missing. |
-| Analytics | Highest earning services | **Partial.** Completed booked-value service ranking, labelled honestly; settled-net earnings per service not yet allocated. |
+| Analytics | Highest earning services | **Added / Partial.** Booking-linked journal proceeds ranked by service, including refund/chargeback metadata; completed booked value shown separately. Not settled net profit; unallocated/product entries excluded. |
 | Analytics | Busiest days/times | **Added.** Actual active/finished booking counts by London weekday/hour in custom period. |
 | Analytics | Retention | **Existing / Added.** Paid, positive-net, undisputed completed clients; returning-client counts and mature first-visit 30-day cohort. Completion dates explicitly used. |
 | Analytics | Rebooking rates | **Existing / Added.** Qualified clients with current confirmed future booking; counts with denominators, no prediction. |
@@ -69,7 +69,7 @@ Status key: **Existing** = implemented/deployed foundation; **Added** = implemen
 - Optional attribution uses a savepoint so invalid tracking cannot fail an otherwise valid booking; existing payment-not-ready rollback is retained. An attributed booking is not proof of payment.
 - Imports are atomic, duplicate-safe, owner-scoped and never contact clients. Do not put health, card or identity data into operational notes.
 - Rebooking opt-out remains permitted if rollout is disabled. Claimed external sends cannot be recalled. Claim-time consent, current booking/block and DB rollout checks prevent stale queued reminders.
-- Migration: `20261214203522_professional_business_operations.sql`. Additive private tables/functions; existing matcher/read procedures are extended only after checking the expected prior definition. No real-user DML, price changes or new subscriptions.
+- Migrations: `20261214203522_professional_business_operations.sql` and `20261214210013_business_statement_booking_references.sql`. Additive private tables/functions; existing matcher/read procedures are extended only after checking the expected prior definition. No real-user DML, price changes or new subscriptions.
 - Both application and database suite gates remain disabled, test allowlists empty. No public activation is authorised by passing CI.
 - Release order: automatic checks, apply/check migration in isolated project, native PostgreSQL CI, production migration with checksum history, merge/deploy with flags off, verify production deployment/gates/logs. Record exact refs below when completed.
 - Rollback: keep both gates off, promote PR #271 deployment `dpl_BDFGSLcLH3WLem6yUWnvriLe59FF`; preserve additive tables/history. Never edit an applied migration or drop customer data.
@@ -82,4 +82,4 @@ Authenticated desktop/mobile, actual provider delivery, payment/refund and simul
 
 ## Release evidence
 
-Work in progress. Source implementation and local compilation/automatic-check evidence are recorded separately from PR, production deployment and acceptance. This section must be updated from observed results before describing the new changes as deployed.
+PR [#272](https://github.com/haroonayeni99-source/glohaus/pull/272) contains the implementation. Local build, typecheck, lint and secret scan passed; only the existing two loading-screen image warnings remain. Restricted-role automated SQL checks cover import isolation/idempotency, reminder ownership/opt-out/rollout suppression, source attribution, manual offer duration/closure and refund-linked service proceeds. First migration applied/checksum-recorded in the isolated project; all four private tables have forced RLS. Native PostgreSQL 17 CI passed on the first corrected source revision. Final-head CI, production migration/deployment and gate verification remain to be recorded. A malformed first upload was replaced and all 30 uploaded file hashes matched exact local Git blob hashes; that failed preview never reached production.

@@ -871,3 +871,45 @@ describe("manual waiting-list controls", () => {
       ).toBe("expired");
     }));
 });
+
+describe("journal booking attribution", () => {
+  it("includes booking-linked refund adjustments in retained proceeds and service ranking", () =>
+    fixture(async (tx) => {
+      const id = await booking(tx, "cancelled");
+      await tx.query(
+        "SELECT beauty.record_financial_ledger($1,'proceeds_pending','booking',$2,$3,'{}'::jsonb,$4::jsonb)",
+        [
+          "ops-fixture-earnings",
+          id,
+          pro,
+          JSON.stringify([
+            { accountCode: "provider_clearing", amountPence: 2000 },
+            { accountCode: "professional_pending", amountPence: -2000 },
+          ]),
+        ],
+      );
+      await tx.query(
+        "SELECT beauty.record_financial_ledger($1,'refund','refund',$2,$3,$4::jsonb,$5::jsonb)",
+        [
+          "ops-fixture-refund",
+          crypto.randomUUID(),
+          pro,
+          JSON.stringify({ bookingId: id }),
+          JSON.stringify([
+            { accountCode: "provider_clearing", amountPence: -500 },
+            { accountCode: "professional_pending", amountPence: 500 },
+          ]),
+        ],
+      );
+      await as(tx, "suite-pro", async () => {
+        const r = await businessReport(
+          tx,
+          pro,
+          new Date().toISOString().slice(0, 10),
+          day,
+        );
+        expect(r.summary.recordedRetainedProceedsPence).toBe(1500);
+        expect(r.serviceEarnings[0].recordedProceedsPence).toBe(1500);
+      });
+    }));
+});

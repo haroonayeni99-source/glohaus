@@ -34,6 +34,37 @@ export async function businessReport(
     expensesPence = statement.expenses
       .filter((e) => !e.voided)
       .reduce((s, e) => s + n(e.amount_pence), 0);
+  const ledgerBookingIds = [
+    ...new Set(earnings.map((e) => String(e.bookingId || "")).filter(Boolean)),
+  ];
+  const ledgerBookings = ledgerBookingIds.length
+    ? (
+        await db.query<{
+          id: string;
+          service_id: string;
+          service_name: string;
+        }>(
+          "SELECT id,service_id,service_name FROM beauty.bookings WHERE professional_id=$1 AND id=ANY($2::uuid[])",
+          [pro, ledgerBookingIds],
+        )
+      ).rows
+    : [];
+  const ledgerBookingMap = new Map(ledgerBookings.map((b) => [b.id, b]));
+  const serviceEarnings = new Map<
+    string,
+    { serviceId: string; service: string; recordedProceedsPence: number }
+  >();
+  for (const entry of earnings) {
+    const b = ledgerBookingMap.get(String(entry.bookingId));
+    if (!b) continue;
+    const row = serviceEarnings.get(b.service_id) || {
+      serviceId: b.service_id,
+      service: b.service_name,
+      recordedProceedsPence: 0,
+    };
+    row.recordedProceedsPence += n(entry.amountPence);
+    serviceEarnings.set(b.service_id, row);
+  }
   const bookings = statement.bookings,
     completed = bookings.filter((b) => b.status === "completed");
   const waiting = new Set(
@@ -154,6 +185,9 @@ export async function businessReport(
         .filter((l) => affected.has(String(l.bookingId)))
         .reduce((s, l) => s + n(l.amountPence), 0),
     },
+    serviceEarnings: [...serviceEarnings.values()].sort(
+      (a, b) => b.recordedProceedsPence - a.recordedProceedsPence,
+    ),
     retention,
     months: [...months.values()].sort((a, b) => a.month.localeCompare(b.month)),
     wallet,
@@ -161,6 +195,7 @@ export async function businessReport(
     statement,
     methodology: [
       "Appointment figures use London start dates; payment amounts are current snapshots, not cash received within that date range. Journal entries use recording dates.",
+      "Service earnings use booking-linked journal movements in the recording period, including linked refund/chargeback metadata. Unallocated or product entries are excluded from the service ranking; these are proceeds, not settled net profit.",
       "Recorded earnings sum payment/proceeds/refund/chargeback movements on professional pending, available, reserved and disputed accounts. Wallet snapshots and payout history are current/all-time, not period totals.",
       "Quoted commission and processing costs are original quotes, not final settled fees. Recorded earnings after recorded expenses excludes unrecorded costs and tax and is not taxable profit.",
       "Scheduled remaining service amounts use a fully captured, unrefunded original quote; off-platform settlements are unknown and refunded bookings are excluded. Requested deposits are not proof of collection.",

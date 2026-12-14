@@ -16,6 +16,11 @@ import {
 } from "@/modules/professional-business/domain";
 import { businessStatement } from "@/modules/professional-business/repository";
 import { money } from "@/modules/professionals/domain";
+import { BusinessGettingStarted } from "@/components/professional-business/getting-started";
+import {
+  reportingPresets,
+  londonTimeWindow,
+} from "@/modules/professional-business/domain";
 export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Client tools and financial records · GLOHAUS PRO",
@@ -57,6 +62,12 @@ export default async function Page({
         [a.professionalId, period.from, period.to],
       )
     ).rows;
+    const services = (
+      await db.query<{ id: string; name: string }>(
+        "SELECT id,name FROM beauty.public_services WHERE professional_id=$1 ORDER BY name,id LIMIT 101",
+        [a.professionalId],
+      )
+    ).rows;
     const weekdays = (
       await db.query<{ day: number; appointments: number }>(
         "SELECT extract(isodow FROM starts_at AT TIME ZONE 'Europe/London')::integer AS day,count(*)::integer AS appointments FROM beauty.bookings WHERE professional_id=$1 AND (starts_at AT TIME ZONE 'Europe/London')::date BETWEEN $2 AND $3 AND status IN('confirmed','completed','no_show') GROUP BY day ORDER BY appointments DESC,day",
@@ -70,12 +81,15 @@ export default async function Page({
         from_date: string;
         until_date: string;
         service_id: string;
+        service_name: string;
+        start_minute: number;
+        end_minute: number;
       }>(
-        "SELECT id,customer_name,from_date::text,until_date::text,service_id FROM beauty.waitlist_requests WHERE professional_id=$1 AND status='waiting' AND until_date>=(now() AT TIME ZONE 'Europe/London')::date ORDER BY created_at LIMIT 100",
+        "SELECT w.id,w.customer_name,w.from_date::text,w.until_date::text,w.service_id,s.name AS service_name,w.start_minute,w.end_minute FROM beauty.waitlist_requests w JOIN beauty.services s ON s.id=w.service_id AND s.professional_id=w.professional_id WHERE w.professional_id=$1 AND w.status='waiting' AND w.until_date>=(now() AT TIME ZONE 'Europe/London')::date ORDER BY w.created_at LIMIT 100",
         [a.professionalId],
       )
     ).rows;
-    return { statement, profile, attendance, weekdays, waiting };
+    return { statement, profile, services, attendance, weekdays, waiting };
   });
   const captured = data.statement.bookings.reduce(
       (t, b) => t + Number(b.capturedPence),
@@ -97,6 +111,7 @@ export default async function Page({
       >
         <Link href="/professional/tools">← Business tools</Link>
         <h1>Clients, bookings and business records</h1>
+        <BusinessGettingStarted />
         <nav
           className="workspace-section-links"
           aria-label="Business records sections"
@@ -138,6 +153,30 @@ export default async function Page({
             availability. Sharing a link never books on a client’s behalf or
             changes your fees.
           </p>
+          {data.profile.slug && data.services.length > 0 && (
+            <details>
+              <summary>Share a specific service</summary>
+              <p>
+                Clients arrive with that service selected and can review its
+                current options, price and availability before booking.
+              </p>
+              {data.services.slice(0, 100).map((service) => (
+                <article key={service.id} className="business-service-share">
+                  <h3>{service.name}</h3>
+                  <ShareBooking
+                    url={`https://www.glohaus.shop/p/${encodeURIComponent(data.profile.slug!)}?service=${encodeURIComponent(service.id)}#services`}
+                    serviceId={service.id}
+                  />
+                </article>
+              ))}
+              {data.services.length > 100 && (
+                <p>
+                  Showing the first 100 published services. Manage your service
+                  menu to keep your shareable choices current.
+                </p>
+              )}
+            </details>
+          )}
         </section>
         <section
           id="protection"
@@ -187,7 +226,9 @@ export default async function Page({
             <ul>
               {data.waiting.map((w) => (
                 <li key={w.id}>
-                  {w.customer_name} · {w.from_date} to {w.until_date}
+                  <strong>{w.service_name}</strong> · {w.customer_name} ·{" "}
+                  {w.from_date} to {w.until_date} ·{" "}
+                  {londonTimeWindow(w.start_minute, w.end_minute)}
                 </li>
               ))}
             </ul>
@@ -204,6 +245,25 @@ export default async function Page({
           style={{ padding: 24, marginTop: 20 }}
         >
           <h2>Financial records and expenses</h2>
+          <nav
+            className="workspace-section-links"
+            aria-label="Quick reporting periods"
+          >
+            {reportingPresets().map((preset) => (
+              <Link
+                key={preset.label}
+                className="button small"
+                aria-current={
+                  period.from === preset.from && period.to === preset.to
+                    ? "page"
+                    : undefined
+                }
+                href={`/professional/business?from=${preset.from}&to=${preset.to}#finance`}
+              >
+                {preset.label}
+              </Link>
+            ))}
+          </nav>
           <form method="get" className="editor-form">
             <label>
               From

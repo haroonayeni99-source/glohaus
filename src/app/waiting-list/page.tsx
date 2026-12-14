@@ -8,7 +8,10 @@ import {
   WaitingListForm,
   WithdrawWaiting,
 } from "@/components/professional-business/forms";
-import { businessSuiteReady } from "@/modules/professional-business/domain";
+import {
+  businessSuiteReady,
+  londonTimeWindow,
+} from "@/modules/professional-business/domain";
 export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Your waiting list · GLOHAUS",
@@ -41,8 +44,10 @@ export default async function Page({
         status: string;
         service_name: string | null;
         professional_name: string | null;
+        start_minute: number;
+        end_minute: number;
       }>(
-        "SELECT w.id,w.service_id,w.from_date::text,w.until_date::text,w.status,s.name AS service_name,p.business_name AS professional_name FROM beauty.waitlist_requests w LEFT JOIN beauty.public_services s ON s.id=w.service_id LEFT JOIN beauty.public_professionals p ON p.id=w.professional_id WHERE w.customer_id=$1 ORDER BY w.created_at DESC LIMIT 100",
+        "SELECT w.id,w.service_id,w.from_date::text,w.until_date::text,w.start_minute,w.end_minute,w.status,s.name AS service_name,p.business_name AS professional_name FROM beauty.waitlist_requests w LEFT JOIN beauty.public_services s ON s.id=w.service_id LEFT JOIN beauty.public_professionals p ON p.id=w.professional_id WHERE w.customer_id=$1 ORDER BY w.created_at DESC LIMIT 100",
         [a.id],
       )
     ).rows;
@@ -66,7 +71,10 @@ export default async function Page({
     };
   });
   return (
-    <main id="main" className="pro-main pro-management-page professional-business-page">
+    <main
+      id="main"
+      className="pro-main pro-management-page professional-business-page"
+    >
       <Link href="/account">← Your account</Link>
       <h1>Your waiting list</h1>
       <p>
@@ -126,7 +134,8 @@ export default async function Page({
               <li key={r.id}>
                 {r.professional_name || "Professional"} ·{" "}
                 {r.service_name || "Service not currently available"} ·{" "}
-                {r.from_date} to {r.until_date} · {r.status}
+                {r.from_date} to {r.until_date} ·{" "}
+                {londonTimeWindow(r.start_minute, r.end_minute)} · {r.status}
                 {r.status === "waiting" && <WithdrawWaiting id={r.id} />}
               </li>
             ))}

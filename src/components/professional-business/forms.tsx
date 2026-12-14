@@ -220,7 +220,13 @@ export function VoidExpense({ id }: { id: string }) {
     </span>
   );
 }
-export function ShareBooking({ url }: { url: string }) {
+export function ShareBooking({
+  url,
+  serviceId,
+}: {
+  url: string;
+  serviceId?: string;
+}) {
   const [notice, setNotice] = useState("");
   return (
     <div>
@@ -228,6 +234,7 @@ export function ShareBooking({ url }: { url: string }) {
         <a href={url}>{url}</a>
       </p>
       <button
+        type="button"
         className="button"
         onClick={async () => {
           try {
@@ -242,7 +249,24 @@ export function ShareBooking({ url }: { url: string }) {
       >
         Share booking page
       </button>{" "}
-      <a className="button" href="/api/v1/professional/business/booking-qr">
+      <button
+        type="button"
+        className="button"
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(url);
+            setNotice("Booking link copied.");
+          } catch {
+            setNotice("You can select and copy the booking link above.");
+          }
+        }}
+      >
+        Copy booking link
+      </button>{" "}
+      <a
+        className="button"
+        href={`/api/v1/professional/business/booking-qr${serviceId ? `?serviceId=${encodeURIComponent(serviceId)}` : ""}`}
+      >
         Download booking QR code
       </a>
       {notice && <p role="status">{notice}</p>}

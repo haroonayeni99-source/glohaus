@@ -1,10 +1,16 @@
 import QRCode from "qrcode";
+import { z } from "zod";
 import { withAccount } from "@/lib/api-account";
 import { apiError } from "@/lib/http";
 import { AccessError } from "@/modules/accounts/domain";
 import { requireBusinessSuite } from "@/modules/professional-business/repository";
-export async function GET() {
+export async function GET(request?: Request) {
   try {
+    const serviceId = request
+      ? new URL(request.url).searchParams.get("serviceId")
+      : null;
+    if (serviceId !== null && !z.uuid().safeParse(serviceId).success)
+      throw new AccessError("INVALID_REQUEST", 400);
     const slug = await withAccount("professional", async (db, a) => {
       requireBusinessSuite(a.professionalId!);
       const p = (
@@ -14,12 +20,30 @@ export async function GET() {
         )
       ).rows[0];
       if (!p) throw new AccessError("INVALID_REQUEST", 409);
+      if (
+        serviceId &&
+        !(
+          await db.query(
+            "SELECT id FROM beauty.public_services WHERE id=$1 AND professional_id=$2",
+            [serviceId, a.professionalId],
+          )
+        ).rows.length
+      )
+        throw new AccessError("INVALID_REQUEST", 409);
       return p.slug;
     });
-    const image = await QRCode.toBuffer(
+    const target = new URL(
       `https://www.glohaus.shop/p/${encodeURIComponent(slug)}`,
-      { width: 1024, margin: 4, errorCorrectionLevel: "M" },
     );
+    if (serviceId) {
+      target.searchParams.set("service", serviceId);
+      target.hash = "services";
+    }
+    const image = await QRCode.toBuffer(target.href, {
+      width: 1024,
+      margin: 4,
+      errorCorrectionLevel: "M",
+    });
     return new Response(new Uint8Array(image), {
       headers: {
         "Content-Type": "image/png",

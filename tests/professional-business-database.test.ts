@@ -323,6 +323,118 @@ describe("cancellation waiting lists", () => {
       "beauty_payment_worker",
     );
   }
+  async function queuedOffer(tx: SqlClient) {
+    const request = await join(tx);
+    const id = await booking(tx);
+    await tx.query(
+      "UPDATE beauty.bookings SET status='cancelled' WHERE id=$1",
+      [id],
+    );
+    expect(await offers(tx)).toBe(1);
+    const mail = (
+      await tx.query<{ id: string }>(
+        "SELECT n.id FROM beauty.notification_outbox n JOIN beauty.in_app_notifications i ON i.id=n.notification_id WHERE i.kind='waitlist_available' AND n.recipient_user_id=$1",
+        [otherCustomer],
+      )
+    ).rows[0];
+    expect(mail).toBeDefined();
+    return { request, mail: mail.id };
+  }
+  async function claimAlerts(tx: SqlClient) {
+    return as(
+      tx,
+      "",
+      async () =>
+        (
+          await tx.query<{ id: string }>(
+            "SELECT * FROM beauty.claim_professional_alert_emails()",
+          )
+        ).rows,
+      "beauty_payment_worker",
+    );
+  }
+  it("claims a current waiting-list email once without widening browser permissions", () =>
+    fixture(async (tx) => {
+      const { mail } = await queuedOffer(tx);
+      expect((await claimAlerts(tx)).some((row) => row.id === mail)).toBe(true);
+      expect((await claimAlerts(tx)).some((row) => row.id === mail)).toBe(
+        false,
+      );
+      expect(
+        (
+          await tx.query(
+            "SELECT has_function_privilege('anon','beauty.waitlist_notice_current(uuid)','EXECUTE') AS anon,has_function_privilege('authenticated','beauty.waitlist_notice_current(uuid)','EXECUTE') AS browser,has_function_privilege('beauty_app','beauty.waitlist_notice_current(uuid)','EXECUTE') AS app",
+          )
+        ).rows[0],
+      ).toEqual({ anon: false, browser: false, app: false });
+    }));
+  for (const state of [
+    "expired",
+    "fulfilled",
+    "withdrawn",
+    "blocked",
+    "unpublished",
+    "disabled",
+  ] as const) {
+    it(`suppresses a queued waiting-list email after its offer becomes ${state}`, () =>
+      fixture(async (tx) => {
+        const { request, mail } = await queuedOffer(tx);
+        if (state === "expired")
+          await tx.query(
+            "UPDATE beauty.waitlist_offers SET expires_at=now()-interval '1 second'",
+          );
+        else if (state === "blocked")
+          await tx.query(
+            "INSERT INTO beauty.professional_client_blocks(professional_id,customer_id,blocked) VALUES($1,$2,true)",
+            [pro, otherCustomer],
+          );
+        else if (state === "unpublished")
+          await tx.query(
+            "UPDATE beauty.services SET publication_status='draft' WHERE id=$1",
+            [service],
+          );
+        else if (state === "disabled")
+          await tx.query(
+            "UPDATE beauty.business_suite_rollout SET enabled=false,test_professionals='{}'::uuid[]",
+          );
+        else
+          await tx.query(
+            "UPDATE beauty.waitlist_requests SET status=$2 WHERE id=$1",
+            [request, state],
+          );
+        expect((await claimAlerts(tx)).some((row) => row.id === mail)).toBe(
+          false,
+        );
+        expect(
+          (
+            await tx.query(
+              "SELECT delivery_status,last_error,attempts FROM beauty.notification_outbox WHERE id=$1",
+              [mail],
+            )
+          ).rows[0],
+        ).toEqual({
+          delivery_status: "suppressed",
+          last_error: "WAITLIST_OFFER_NO_LONGER_CURRENT",
+          attempts: 0,
+        });
+      }));
+  }
+  it("keeps unrelated professional alerts eligible for delivery", () =>
+    fixture(async (tx) => {
+      const notice = (
+        await tx.query<{ id: string }>(
+          "INSERT INTO beauty.in_app_notifications(user_id,kind,title,body,href,event_key) SELECT user_id,'professional_activity','Existing activity notice','Existing alert body','/professional/tools','suite-existing-alert' FROM beauty.professional_profiles WHERE id=$1 RETURNING id",
+          [otherPro],
+        )
+      ).rows[0].id;
+      const mail = (
+        await tx.query<{ id: string }>(
+          "INSERT INTO beauty.notification_outbox(kind,recipient_user_id,notification_id,event_reference) SELECT 'professional_alert',user_id,$2::uuid,$2::uuid::text FROM beauty.professional_profiles WHERE id=$1 RETURNING id",
+          [otherPro, notice],
+        )
+      ).rows[0].id;
+      expect((await claimAlerts(tx)).some((row) => row.id === mail)).toBe(true);
+    }));
   it("matches a cancellation once, respects ownership, creates retryable alerts and keeps checkout separate", () =>
     fixture(async (tx) => {
       const request = await join(tx);

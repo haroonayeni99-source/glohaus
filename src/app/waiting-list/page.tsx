@@ -76,7 +76,7 @@ export default async function Page({
       className="pro-main pro-management-page professional-business-page"
     >
       <Link href="/account">← Your account</Link>
-      <h1>Your waiting list</h1>
+      <h1>Your waiting list</h1><p><Link href="/account/rebooking">Manage optional rebooking reminders</Link></p>
       <p>
         Ask to hear when an appointment opens. This does not reserve a slot,
         create a booking or authorise a payment. Review the current service
@@ -112,7 +112,7 @@ export default async function Page({
                 }).format(new Date(o.starts_at))}{" "}
                 ·{" "}
                 <Link
-                  href={`/p/${o.slug}?bookService=${o.service_id}&bookDate=${new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(o.starts_at))}&bookTime=${encodeURIComponent(new Date(o.starts_at).toISOString())}`}
+                  href={`/p/${o.slug}?via=waiting_list&offer=${o.id}&bookService=${o.service_id}&bookDate=${new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(o.starts_at))}&bookTime=${encodeURIComponent(new Date(o.starts_at).toISOString())}`}
                 >
                   Check and book this appointment
                 </Link>
@@ -146,7 +146,7 @@ export default async function Page({
             a professional’s booking page.
           </p>
         )}
-      </section>
+     </section>
     </main>
   );
 }

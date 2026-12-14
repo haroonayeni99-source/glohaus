@@ -67,7 +67,7 @@ export default async function Profile({
     bookPayment?: string;
     bookVariation?:string;bookExtras?:string;
     bookDate?: string;
-    bookTime?: string; tracking?: string;
+    bookTime?: string; tracking?: string; via?:string; offer?:string;
   }>;
 }) {
   const { slug } = await params;
@@ -282,6 +282,7 @@ export default async function Profile({
             verificationStatus={data.access.status}
             starterBookingsRemaining={data.access.starterBookingsRemaining}
             initialSelection={{
+              bookingSource: booking.via, waitlistOfferId: booking.offer,
               serviceId: booking.bookService||booking.service||(validSelection?pairedService?.id:undefined),
               paymentChoice: booking.bookPayment === "full" || booking.bookPayment === "deposit" ? booking.bookPayment : "auto",
               variationId:booking.bookVariation,extraIds:booking.bookExtras?.split(",").slice(0,10),

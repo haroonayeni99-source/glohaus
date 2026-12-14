@@ -19,5 +19,14 @@ export async function prepareWaitingList() {
         )
       ).rows[0].offered,
   );
-  return { enabled: true, offered };
+  const rebooking = await withPaymentWorker(
+    async (db) =>
+      (
+        await db.query<{ n: number }>(
+          "SELECT beauty.prepare_rebooking_reminders($1,$2::uuid[]) AS n",
+          [20, all ? null : ids],
+        )
+      ).rows[0].n,
+  );
+  return { enabled: true, offered, rebooking };
 }

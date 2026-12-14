@@ -23,7 +23,7 @@ export default async function Page() {
           enabled: boolean | null;
           interval_days: number | null;
         }>(
-          "SELECT DISTINCT b.professional_id,p.business_name,r.enabled,r.interval_days FROM beauty.bookings b JOIN beauty.public_professionals p ON p.id=b.professional_id LEFT JOIN beauty.customer_rebooking_preferences r ON r.customer_id=b.customer_id AND r.professional_id=b.professional_id WHERE b.customer_id=$1 AND b.status='completed' ORDER BY p.business_name LIMIT 100",
+          "SELECT DISTINCT b.professional_id,coalesce(p.business_name,'A previous professional') AS business_name,r.enabled,r.interval_days FROM beauty.bookings b LEFT JOIN beauty.public_professionals p ON p.id=b.professional_id LEFT JOIN beauty.customer_rebooking_preferences r ON r.customer_id=b.customer_id AND r.professional_id=b.professional_id WHERE b.customer_id=$1 AND b.status='completed' ORDER BY business_name LIMIT 100",
           [a.id],
         )
       ).rows,

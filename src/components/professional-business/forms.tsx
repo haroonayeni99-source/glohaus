@@ -220,7 +220,13 @@ export function VoidExpense({ id }: { id: string }) {
     </span>
   );
 }
-export function ShareBooking({ url }: { url: string }) {
+export function ShareBooking({
+  url,
+  serviceId,
+}: {
+  url: string;
+  serviceId?: string;
+}) {
   const [notice, setNotice] = useState("");
   return (
     <div>
@@ -242,7 +248,10 @@ export function ShareBooking({ url }: { url: string }) {
       >
         Share booking page
       </button>{" "}
-      <a className="button" href="/api/v1/professional/business/booking-qr">
+      <a
+        className="button"
+        href={`/api/v1/professional/business/booking-qr${serviceId ? `?serviceId=${encodeURIComponent(serviceId)}` : ""}`}
+      >
         Download booking QR code
       </a>
       {notice && <p role="status">{notice}</p>}

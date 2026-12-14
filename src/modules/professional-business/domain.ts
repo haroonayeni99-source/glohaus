@@ -70,6 +70,31 @@ export function statementPeriod(params: URLSearchParams) {
     return null;
   return { from, to };
 }
+export function reportingPresets(today = londonDay()) {
+  const year = Number(today.slice(0, 4)),
+    month = Number(today.slice(5, 7));
+  const previousMonthEnd = new Date(Date.UTC(year, month - 1, 0))
+    .toISOString()
+    .slice(0, 10);
+  const daysAgo = (days: number) =>
+    new Date(Date.parse(today) - days * 86400000).toISOString().slice(0, 10);
+  return [
+    { label: "Last 7 days", from: daysAgo(6), to: today },
+    { label: "Last 30 days", from: daysAgo(29), to: today },
+    { label: "This month", from: today.slice(0, 7) + "-01", to: today },
+    {
+      label: "Previous month",
+      from: previousMonthEnd.slice(0, 7) + "-01",
+      to: previousMonthEnd,
+    },
+    { label: "This calendar year", from: `${year}-01-01`, to: today },
+    {
+      label: "Previous calendar year",
+      from: `${year - 1}-01-01`,
+      to: `${year - 1}-12-31`,
+    },
+  ];
+}
 export function csv(rows: unknown[][]) {
   return (
     "\uFEFF" +

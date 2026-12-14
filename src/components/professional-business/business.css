@@ -3,3 +3,11 @@
 .professional-business-page .editor-form :is(input, select, textarea) { max-width: 100%; min-width: 0; }
 .professional-business-page .workspace-section-links { flex-wrap: wrap; }
 .professional-business-page article { min-width: 0; }
+.professional-business-page .business-start { padding: 24px; margin-top: 20px; }
+.professional-business-page .business-start summary { cursor: pointer; font-weight: 600; }
+.professional-business-page .business-start ol { list-style: none; padding: 0; display: grid; gap: 24px; margin-top: 24px; }
+.professional-business-page .business-start li { display: flex; align-items: flex-start; gap: 12px; }
+.professional-business-page .business-start li > div { min-width: 0; }
+.professional-business-page .business-start h2 { font-size: 1.1rem; margin-top: 0; }
+.professional-business-page .business-step-number { flex: 0 0 32px; width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid currentColor; border-radius: 50%; font-weight: 600; }
+.professional-business-page .business-service-share { padding-block: 16px; border-bottom: 1px solid currentColor; }

@@ -146,7 +146,7 @@ export default async function Page({
             a professional’s booking page.
           </p>
         )}
-     </section>
+      </section>
     </main>
   );
 }

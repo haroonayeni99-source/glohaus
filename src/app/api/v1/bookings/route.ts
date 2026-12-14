@@ -146,7 +146,7 @@ export async function POST(request: Request) {
       ).rows[0];
       if (!row) return false;
 
-   if (
+      if (
         row.accepted_policy?.fullPrepayment &&
         row.deposit_pence === row.price_pence &&
         row.accepted_policy.pricePence === row.price_pence &&

@@ -214,7 +214,7 @@ export function ArchiveContact({ id }: { id: string }) {
               "Archive this private contact? It will be removed from your active directory; no platform account or booking will be deleted.",
             )
           )
-       return;
+            return;
           setBusy(true);
           try {
             await write("/api/v1/professional/business/contacts", "DELETE", {

@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 async function send(url: string, method: string, body: unknown) {
   const r = await fetch(url, {
@@ -20,16 +20,30 @@ export function ClientNotes({
   id,
   note,
   version,
+  updatedAt = null,
 }: {
   id: string;
   note: string;
   version: number;
+  updatedAt?: string | null;
 }) {
   const [value, setValue] = useState(note),
+    [savedValue, setSavedValue] = useState(note),
+    [lastSaved, setLastSaved] = useState(updatedAt),
     [current, setCurrent] = useState(version),
     [notice, setNotice] = useState(""),
     [busy, setBusy] = useState(false);
   const running = useRef(false);
+  const dirty = value !== savedValue;
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
   return (
     <form
       className="editor-form"
@@ -46,6 +60,10 @@ export function ClientNotes({
             { note: value, version: current },
           );
           setCurrent(data.version);
+          setSavedValue(value);
+          setLastSaved(
+            typeof data.updated_at === "string" ? data.updated_at : null,
+          );
           setNotice("Private note saved.");
         } catch (error) {
           setNotice((error as Error).message);
@@ -65,6 +83,21 @@ export function ClientNotes({
           rows={5}
         />
       </label>
+      <p aria-live="polite">
+        {value.length.toLocaleString("en-GB")} / 4,000 characters
+        {dirty ? " · Unsaved changes. Save before leaving this page." : ""}
+      </p>
+      {lastSaved && Number.isFinite(Date.parse(lastSaved)) && (
+        <p>
+          Last saved{" "}
+          {new Intl.DateTimeFormat("en-GB", {
+            timeZone: "Europe/London",
+            dateStyle: "medium",
+            timeStyle: "short",
+          }).format(new Date(lastSaved))}{" "}
+          London time.
+        </p>
+      )}
       <p>
         Visible only to your professional account. Use this for service
         preferences and operational notes. Keep payment details and sensitive

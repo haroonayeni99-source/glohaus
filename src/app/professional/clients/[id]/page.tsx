@@ -26,26 +26,62 @@ export default async function Page({
     const record = await clientRecord(db, a.professionalId!, id);
     const profile = (
       await db.query<{ slug: string | null }>(
-        "SELECT slug FROM beauty.professional_profiles WHERE id=$1",
+        "SELECT slug FROM beauty.public_professionals WHERE id=$1",
         [a.professionalId],
       )
     ).rows[0];
-    return { ...record, slug: profile.slug };
+    const serviceIds = [
+      ...new Set(
+        record.history
+          .map((b) => String(b.service_id))
+          .filter((value) => z.uuid().safeParse(value).success),
+      ),
+    ];
+    const services = serviceIds.length
+      ? (
+          await db.query<{ id: string }>(
+            "SELECT id FROM beauty.public_services WHERE professional_id=$1 AND id=ANY($2::uuid[])",
+            [a.professionalId, serviceIds],
+          )
+        ).rows
+      : [];
+    return {
+      ...record,
+      slug: profile?.slug || null,
+      bookable: new Set(services.map((s) => s.id)),
+    };
   }).catch(() => null);
   if (!data) notFound();
   return (
     <div className="pro-app">
       <ProfessionalNavigation active="clients" displayName={a.displayName} />
-      <main id="main" className="pro-main pro-management-page professional-business-page">
+      <main
+        id="main"
+        className="pro-main pro-management-page professional-business-page"
+      >
         <Link href="/professional/clients">← Your clients</Link>
         <h1>Private client record</h1>
         <ClientNotes
           id={id}
           note={data.notes.note}
           version={data.notes.version}
+          updatedAt={data.notes.updated_at}
         />
         <section>
           <h2>Appointment and treatment history</h2>
+          <p>
+            Showing up to 100 recent appointments with your business. These
+            counts describe the displayed history, not this client’s activity
+            with other professionals.
+          </p>
+          <p>
+            {data.history.filter((b) => b.status === "completed").length}{" "}
+            completed ·{" "}
+            {data.history.filter((b) => b.status === "cancelled").length}{" "}
+            cancelled ·{" "}
+            {data.history.filter((b) => b.status === "no_show").length} recorded
+            no-shows
+          </p>
           <p>
             Consultation and patch-test statuses come from the existing booking
             preparation records. A tick is a recorded status, not a clinical
@@ -72,14 +108,18 @@ export default async function Page({
                 Patch test recorded: {b.patch_test_done ? "Yes" : "No"}
               </p>
               <Link href={`/account/bookings/${b.id}`}>Open appointment</Link>
-              {data.slug && (
+              {data.slug && data.bookable.has(String(b.service_id)) ? (
                 <>
                   {" "}
                   ·{" "}
-                  <Link href={`/p/${data.slug}?service=${b.service_id}`}>
+                  <Link
+                    href={`/p/${encodeURIComponent(data.slug)}?service=${encodeURIComponent(String(b.service_id))}#services`}
+                  >
                     Booking link for this service
                   </Link>
                 </>
+              ) : (
+                <p>This service is not currently available to rebook online.</p>
               )}
             </article>
           ))}

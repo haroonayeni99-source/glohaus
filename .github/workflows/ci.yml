@@ -97,8 +97,9 @@ jobs:
           path: reports/profile-examples-*
 
   home-screen-pwa:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # Keep WebKit dependency installation on the supported image.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

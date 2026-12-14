@@ -95,6 +95,13 @@ export function reportingPresets(today = londonDay()) {
     },
   ];
 }
+export function londonTimeWindow(start: number, end: number) {
+  const label = (minute: number) =>
+    minute === 1440
+      ? "midnight"
+      : `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`;
+  return `${label(start)}–${label(end)} London time`;
+}
 export function csv(rows: unknown[][]) {
   return (
     "\uFEFF" +

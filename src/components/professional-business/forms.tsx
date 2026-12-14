@@ -234,6 +234,7 @@ export function ShareBooking({
         <a href={url}>{url}</a>
       </p>
       <button
+        type="button"
         className="button"
         onClick={async () => {
           try {
@@ -247,6 +248,20 @@ export function ShareBooking({
         }}
       >
         Share booking page
+      </button>{" "}
+      <button
+        type="button"
+        className="button"
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(url);
+            setNotice("Booking link copied.");
+          } catch {
+            setNotice("You can select and copy the booking link above.");
+          }
+        }}
+      >
+        Copy booking link
       </button>{" "}
       <a
         className="button"

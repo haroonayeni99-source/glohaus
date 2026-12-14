@@ -17,7 +17,10 @@ import {
 import { businessStatement } from "@/modules/professional-business/repository";
 import { money } from "@/modules/professionals/domain";
 import { BusinessGettingStarted } from "@/components/professional-business/getting-started";
-import { reportingPresets } from "@/modules/professional-business/domain";
+import {
+  reportingPresets,
+  londonTimeWindow,
+} from "@/modules/professional-business/domain";
 export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Client tools and financial records · GLOHAUS PRO",
@@ -225,12 +228,7 @@ export default async function Page({
                 <li key={w.id}>
                   <strong>{w.service_name}</strong> · {w.customer_name} ·{" "}
                   {w.from_date} to {w.until_date} ·{" "}
-                  {String(Math.floor(w.start_minute / 60)).padStart(2, "0")}:
-                  {String(w.start_minute % 60).padStart(2, "0")}–
-                  {w.end_minute === 1440
-                    ? "midnight"
-                    : `${String(Math.floor(w.end_minute / 60)).padStart(2, "0")}:${String(w.end_minute % 60).padStart(2, "0")}`}{" "}
-                  London time
+                  {londonTimeWindow(w.start_minute, w.end_minute)}
                 </li>
               ))}
             </ul>

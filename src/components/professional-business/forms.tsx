@@ -261,10 +261,38 @@ export function ShareBooking({
   serviceId?: string;
 }) {
   const [notice, setNotice] = useState("");
+  const [channel, setChannel] = useState("direct");
+  const tracked = new URL(url);
+  tracked.searchParams.set("via", channel);
+  const shareUrl = tracked.toString();
+  const whatsapp = new URL(shareUrl);
+  whatsapp.searchParams.set("via", "whatsapp");
   return (
     <div>
+      <label>
+        Booking-link channel
+        <select value={channel} onChange={(e) => setChannel(e.target.value)}>
+          {[
+            "direct",
+            "instagram",
+            "tiktok",
+            "whatsapp",
+            "facebook",
+            "other",
+          ].map((value) => (
+            <option key={value} value={value}>
+              {value}
+            </option>
+          ))}
+        </select>
+      </label>
       <p>
-        <a href={url}>{url}</a>
+        Copy a link for your profile, bio or post. Customers can optionally
+        consent to booking-source analytics; the channel is not treated as
+        verified advertising origin.
+      </p>
+      <p>
+        <a href={shareUrl}>{shareUrl}</a>
       </p>
       <button
         type="button"
@@ -272,8 +300,11 @@ export function ShareBooking({
         onClick={async () => {
           try {
             if (navigator.share)
-              await navigator.share({ title: "Book with me on GLOHAUS", url });
-            else await navigator.clipboard.writeText(url);
+              await navigator.share({
+                title: "Book with me on GLOHAUS",
+                url: shareUrl,
+              });
+            else await navigator.clipboard.writeText(shareUrl);
             setNotice("Sharing completed or link copied.");
           } catch {
             setNotice("You can select and copy the booking link above.");
@@ -287,7 +318,7 @@ export function ShareBooking({
         className="button"
         onClick={async () => {
           try {
-            await navigator.clipboard.writeText(url);
+            await navigator.clipboard.writeText(shareUrl);
             setNotice("Booking link copied.");
           } catch {
             setNotice("You can select and copy the booking link above.");
@@ -301,6 +332,14 @@ export function ShareBooking({
         href={`/api/v1/professional/business/booking-qr${serviceId ? `?serviceId=${encodeURIComponent(serviceId)}` : ""}`}
       >
         Download booking QR code
+      </a>
+      <a
+        className="button"
+        target="_blank"
+        rel="noopener noreferrer"
+        href={`https://wa.me/?text=${encodeURIComponent("Book with me on GLOHAUS: " + whatsapp.toString())}`}
+      >
+        Share on WhatsApp
       </a>
       {notice && <p role="status">{notice}</p>}
     </div>

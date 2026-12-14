@@ -112,6 +112,7 @@ export default async function Page({
         <Link href="/professional/tools">← Business tools</Link>
         <h1>Clients, bookings and business records</h1>
         <BusinessGettingStarted />
+        <nav className="workspace-section-links" aria-label="Business operations"><Link href="/professional/business/contacts">Manual contacts and CSV import/export</Link><Link href="/professional/business/waiting">Manage waiting-list offers</Link><Link href="/professional/business/reports">Custom financial and analytics reports</Link></nav>
         <nav
           className="workspace-section-links"
           aria-label="Business records sections"

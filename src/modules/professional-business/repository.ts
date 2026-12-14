@@ -42,7 +42,17 @@ export async function clientRecord(
       [customer],
     )
   ).rows[0].history;
-  return { notes, history };
+  const spending = (
+    await db.query<{
+      captured_pence: string;
+      refunded_pence: string;
+      paid_appointments: number;
+    }>(
+      "SELECT coalesce(sum(p.captured_pence),0)::text AS captured_pence,coalesce(sum(p.refunded_pence),0)::text AS refunded_pence,count(*) FILTER(WHERE p.captured_pence>0)::integer AS paid_appointments FROM beauty.bookings b JOIN beauty.payments p ON p.booking_id=b.id WHERE b.professional_id=$1 AND b.customer_id=$2",
+      [pro, customer],
+    )
+  ).rows[0];
+  return { notes, history, spending };
 }
 export async function saveClientNote(
   db: SqlClient,

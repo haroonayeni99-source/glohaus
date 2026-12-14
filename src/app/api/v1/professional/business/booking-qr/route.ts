@@ -35,6 +35,7 @@ export async function GET(request?: Request) {
     const target = new URL(
       `https://www.glohaus.shop/p/${encodeURIComponent(slug)}`,
     );
+    target.searchParams.set("via","qr");
     if (serviceId) {
       target.searchParams.set("service", serviceId);
       target.hash = "services";

@@ -1,4 +1,6 @@
 import { bookingOptionsSchema } from "@/modules/taxonomy/domain";
+import { channelSchema } from "@/modules/professional-business/operations-domain";
+import { businessSuiteReady } from "@/modules/professional-business/domain";
 import { refreshServiceCalendars } from "@/modules/business-tools/worker";
 import { serviceQuote } from "@/modules/taxonomy/repository";
 import { z } from "zod";
@@ -7,18 +9,28 @@ import { withAccount } from "@/lib/api-account";
 import { assertSameOrigin, json, smallJson } from "@/lib/http";
 import { AccessError } from "@/modules/accounts/domain";
 import { isRequiredDepositWithinLimit } from "@/modules/bookings/deposit-policy";
-import { assertBookingAllowed, professionalAccessState } from "@/modules/professionals/verification";
+import {
+  assertBookingAllowed,
+  professionalAccessState,
+} from "@/modules/professionals/verification";
 import { stripe, paymentReady } from "@/modules/payments/stripe";
-import { paymentReturnOrigin, bookingCancelPath } from "@/modules/payments/return-url";
+import {
+  paymentReturnOrigin,
+  bookingCancelPath,
+} from "@/modules/payments/return-url";
 const schema = z
   .object({
     serviceId: z.uuid(),
+    bookingSource: channelSchema.optional(),
+    sourceConsent: z.literal(true).optional(),
+    waitlistOfferId: z.uuid().optional(),
     startsAt: z.iso.datetime({ offset: true }),
     acceptPolicy: z.literal(true),
     policyToken: z.string().regex(/^[a-f0-9]{32}$/),
     earlyServiceRequested: z.boolean(),
     paymentChoice: z.enum(["auto", "deposit", "full"]).optional(),
-    variationId:bookingOptionsSchema.shape.variationId,extraIds:bookingOptionsSchema.shape.extraIds,
+    variationId: bookingOptionsSchema.shape.variationId,
+    extraIds: bookingOptionsSchema.shape.extraIds,
   })
   .strict();
 type Reservation = {
@@ -37,7 +49,7 @@ export async function POST(request: Request) {
     const parsed = schema.safeParse(await smallJson(request));
     if (!parsed.success) throw new AccessError("INVALID_REQUEST", 400);
     stage = "reserve";
-    await refreshServiceCalendars(parsed.data.serviceId,true);
+    await refreshServiceCalendars(parsed.data.serviceId, true);
     const booking = await withAccount("customer", async (db) => {
       const service = (
         await db.query<{
@@ -50,7 +62,16 @@ export async function POST(request: Request) {
         )
       ).rows[0];
       if (!service) throw new AccessError("INVALID_REQUEST", 400);
-      if(parsed.data.variationId||parsed.data.extraIds?.length){const quote=await serviceQuote(db,parsed.data.serviceId,parsed.data.variationId,parsed.data.extraIds);service.price_pence=quote.pricePence;service.deposit_pence=quote.depositPence;}
+      if (parsed.data.variationId || parsed.data.extraIds?.length) {
+        const quote = await serviceQuote(
+          db,
+          parsed.data.serviceId,
+          parsed.data.variationId,
+          parsed.data.extraIds,
+        );
+        service.price_pence = quote.pricePence;
+        service.deposit_pence = quote.depositPence;
+      }
       const access = await professionalAccessState(db, service.professional_id);
       assertBookingAllowed(access, {
         pricePence: service.price_pence,
@@ -59,10 +80,44 @@ export async function POST(request: Request) {
 
       const reservation = (
         await db.query<{ booking: Reservation }>(
-          parsed.data.paymentChoice ? "SELECT beauty.reserve_booking_with_payment($1,$2,$3,$4,$5,$6,$7) AS booking" : parsed.data.variationId||parsed.data.extraIds?.length?"SELECT beauty.reserve_booking($1,$2,$3,$4,$5,$6) AS booking":"SELECT beauty.reserve_booking($1,$2,$3,$4) AS booking",
-          [parsed.data.serviceId, parsed.data.startsAt, parsed.data.policyToken, parsed.data.earlyServiceRequested,...(parsed.data.paymentChoice||parsed.data.variationId||parsed.data.extraIds?.length?[parsed.data.variationId??null,parsed.data.extraIds??[]]:[]),...(parsed.data.paymentChoice?[parsed.data.paymentChoice]:[])],
+          parsed.data.paymentChoice
+            ? "SELECT beauty.reserve_booking_with_payment($1,$2,$3,$4,$5,$6,$7) AS booking"
+            : parsed.data.variationId || parsed.data.extraIds?.length
+              ? "SELECT beauty.reserve_booking($1,$2,$3,$4,$5,$6) AS booking"
+              : "SELECT beauty.reserve_booking($1,$2,$3,$4) AS booking",
+          [
+            parsed.data.serviceId,
+            parsed.data.startsAt,
+            parsed.data.policyToken,
+            parsed.data.earlyServiceRequested,
+            ...(parsed.data.paymentChoice ||
+            parsed.data.variationId ||
+            parsed.data.extraIds?.length
+              ? [parsed.data.variationId ?? null, parsed.data.extraIds ?? []]
+              : []),
+            ...(parsed.data.paymentChoice ? [parsed.data.paymentChoice] : []),
+          ],
         )
       ).rows[0].booking;
+      if (
+        parsed.data.sourceConsent &&
+        parsed.data.bookingSource &&
+        businessSuiteReady(service.professional_id)
+      ) {
+        await db.query("SAVEPOINT booking_attribution");
+        try {
+          await db.query("SELECT beauty.record_my_booking_source($1,$2,$3)", [
+            reservation.id,
+            parsed.data.bookingSource,
+            parsed.data.waitlistOfferId || null,
+          ]);
+          await db.query("RELEASE SAVEPOINT booking_attribution");
+        } catch {
+          await db.query("ROLLBACK TO SAVEPOINT booking_attribution");
+          await db.query("RELEASE SAVEPOINT booking_attribution");
+          console.warn("Optional booking attribution unavailable");
+        }
+      }
       // Throw before the transaction commits: unavailable paid checkout must not leave a slot held.
       if (reservation.status !== "confirmed" && !paymentReady())
         throw new Error("PAYMENTS_NOT_READY");
@@ -79,7 +134,11 @@ export async function POST(request: Request) {
           price_pence: number;
           deposit_pence: number;
           professional_id: string;
-          accepted_policy?: { fullPrepayment?: boolean; pricePence?: number; depositPence?: number };
+          accepted_policy?: {
+            fullPrepayment?: boolean;
+            pricePence?: number;
+            depositPence?: number;
+          };
         }>(
           "SELECT price_pence,deposit_pence,professional_id,beauty.booking_policy_overview(id)->'terms'->'snapshot' AS accepted_policy FROM beauty.bookings WHERE id=$1",
           [booking.id],
@@ -87,17 +146,20 @@ export async function POST(request: Request) {
       ).rows[0];
       if (!row) return false;
 
-      if (row.accepted_policy?.fullPrepayment && row.deposit_pence === row.price_pence && row.accepted_policy.pricePence === row.price_pence && row.accepted_policy.depositPence === row.deposit_pence) return true;
+      if (
+        row.accepted_policy?.fullPrepayment &&
+        row.deposit_pence === row.price_pence &&
+        row.accepted_policy.pricePence === row.price_pence &&
+        row.accepted_policy.depositPence === row.deposit_pence
+      )
+        return true;
 
       const access = await professionalAccessState(db, row.professional_id);
       if (!access.verified) {
         return row.deposit_pence === row.price_pence;
       }
 
-      return isRequiredDepositWithinLimit(
-        row.price_pence,
-        row.deposit_pence,
-      );
+      return isRequiredDepositWithinLimit(row.price_pence, row.deposit_pence);
     });
     if (!paymentWithinPolicy) throw new AccessError("UNAVAILABLE", 503);
     if (booking.status === "confirmed")
@@ -162,10 +224,13 @@ export async function POST(request: Request) {
           integration_identifier: `glohaus_booking_${booking.id
             .replace(/-/g, "")
             .slice(0, 8)
-            .replace(/[0-9]/g, (digit) => String.fromCharCode(97 + Number(digit)))}`,
+            .replace(/[0-9]/g, (digit) =>
+              String.fromCharCode(97 + Number(digit)),
+            )}`,
           success_url: `${origin}/account/bookings/${booking.id}`,
           cancel_url: `${origin}${bookingCancelPath(request, booking.id)}`,
-          expires_at: Math.floor(Date.parse(booking.holdExpiresAt) / 1000) - 120,
+          expires_at:
+            Math.floor(Date.parse(booking.holdExpiresAt) / 1000) - 120,
         },
         { idempotencyKey: `booking-checkout-${booking.id}` },
       );

@@ -9,6 +9,7 @@ import { ProfessionalNavigation } from "@/components/professional-navigation";
 import { ClientNotes } from "@/components/professional-business/forms";
 import { businessSuiteReady } from "@/modules/professional-business/domain";
 import { clientRecord } from "@/modules/professional-business/repository";
+import { money } from "@/modules/professionals/domain";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Private client record · GLOHAUS PRO" };
 export default async function Page({
@@ -61,6 +62,36 @@ export default async function Page({
       >
         <Link href="/professional/clients">← Your clients</Link>
         <h1>Private client record</h1>
+        <p>
+          All recorded payments with your business:{" "}
+          {money(Number(data.spending.captured_pence))} captured ·{" "}
+          {money(Number(data.spending.refunded_pence))} refunded ·{" "}
+          {money(
+            Number(data.spending.captured_pence) -
+              Number(data.spending.refunded_pence),
+          )}{" "}
+          net captured across {data.spending.paid_appointments} appointments
+          with captured payments. Includes customer booking fees; excludes
+          payments outside GLOHAUS.
+        </p>
+        <p>
+          Recorded payments in the displayed history:{" "}
+          {money(
+            data.history.reduce(
+              (sum, b) => sum + Number(b.captured_pence || 0),
+              0,
+            ),
+          )}{" "}
+          captured ·{" "}
+          {money(
+            data.history.reduce(
+              (sum, b) => sum + Number(b.refunded_pence || 0),
+              0,
+            ),
+          )}{" "}
+          refunded. These include any customer booking fees and exclude payments
+          outside GLOHAUS.
+        </p>
         <ClientNotes
           id={id}
           note={data.notes.note}
@@ -108,6 +139,12 @@ export default async function Page({
                 Patch test recorded: {b.patch_test_done ? "Yes" : "No"}
               </p>
               <Link href={`/account/bookings/${b.id}`}>Open appointment</Link>
+              {" · "}
+              <Link
+                href={`/api/v1/professional/business/booking-record/${b.id}?format=pdf`}
+              >
+                Download private evidence PDF
+              </Link>
               {data.slug && data.bookable.has(String(b.service_id)) ? (
                 <>
                   {" "}

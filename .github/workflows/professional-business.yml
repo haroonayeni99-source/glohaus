@@ -7,10 +7,13 @@ on:
       - 'src/app/professional/business/**'
       - 'src/app/professional/clients/**'
       - 'src/app/waiting-list/**'
+      - 'src/app/account/rebooking/**'
+      - 'src/app/api/v1/rebooking/**'
       - 'src/app/api/v1/professional/business/**'
       - 'src/app/api/v1/professional/clients/**'
       - 'src/app/api/v1/waiting-list/**'
       - 'db/migrations/*professional_business*.sql'
+      - 'db/migrations/*business_statement*.sql'
       - 'tests/professional-business*'
       - 'tests/fixtures/professional-business-entry.tsx'
       - 'scripts/check-professional-business.mjs'
@@ -20,8 +23,9 @@ permissions:
   contents: read
 jobs:
   business-suite-browser:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # Keep WebKit dependency installation on the supported image.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:

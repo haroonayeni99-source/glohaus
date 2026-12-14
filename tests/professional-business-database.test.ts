@@ -9,6 +9,13 @@ import {
   addExpense,
   businessStatement,
 } from "@/modules/professional-business/repository";
+import {
+  contactList,
+  importContacts,
+  operationsAnalytics,
+  customRetention,
+} from "@/modules/professional-business/operations-repository";
+import { businessReport } from "@/modules/professional-business/reports";
 const db = await createTestDatabase();
 let pro: string,
   otherPro: string,
@@ -613,5 +620,296 @@ describe("cancellation waiting lists", () => {
           ),
         ),
       ).rejects.toThrow("permission denied");
+    }));
+});
+
+describe("business operations privacy and reporting", () => {
+  it("keeps imported contacts private and retries idempotent without overwriting notes", () =>
+    fixture(async (tx) => {
+      const input = {
+        lawfulBasisConfirmed: true as const,
+        contacts: [
+          {
+            id: crypto.randomUUID(),
+            name: "Isolated contact",
+            email: "fixture@example.test",
+            phone: "",
+            note: "Private original",
+          },
+        ],
+      };
+      await as(tx, "suite-pro", async () => {
+        expect((await importContacts(tx, pro, input)).added).toBe(1);
+        expect((await importContacts(tx, pro, input)).skipped).toBe(1);
+        expect((await contactList(tx, pro))[0].note).toBe("Private original");
+      });
+      await as(tx, "suite-other-pro", async () => {
+        expect(await contactList(tx, pro)).toHaveLength(0);
+        expect(
+          (
+            await tx.query(
+              "UPDATE beauty.professional_contacts SET note=$1 WHERE id=$2 RETURNING id",
+              ["Other", input.contacts[0].id],
+            )
+          ).rows,
+        ).toHaveLength(0);
+      });
+      await as(tx, "suite-customer", async () =>
+        expect(await contactList(tx, pro)).toHaveLength(0),
+      );
+    }));
+  it("runs custom financial and analytics reads under the actual restricted professional role", () =>
+    fixture(async (tx) => {
+      await booking(tx, "completed");
+      await as(tx, "suite-pro", async () => {
+        const result = await businessReport(tx, pro, day, day);
+        expect(Number(result.summary.completed)).toBe(1);
+        expect(result.summary.capturedPence).toBe(0);
+        expect(Number(result.retention.clients)).toBe(0);
+        expect(result.months).toHaveLength(1);
+      });
+      await as(tx, "suite-other-pro", async () => {
+        expect(
+          Number(
+            (await operationsAnalytics(tx, otherPro, day, day)).summary
+              .completed,
+          ),
+        ).toBe(0);
+        expect(
+          Number((await customRetention(tx, otherPro, day, day)).clients),
+        ).toBe(0);
+      });
+    }));
+  it("requires a completed visit for reminder opt-in and prevents professional opt-in for a client", () =>
+    fixture(async (tx) => {
+      await expect(
+        as(tx, "suite-customer", () =>
+          tx.query("SELECT beauty.set_my_rebooking_preference($1,true,28)", [
+            pro,
+          ]),
+        ),
+      ).rejects.toThrow();
+      const id = await booking(tx, "completed");
+      await tx.query(
+        "UPDATE beauty.bookings SET completed_at=now()-interval '35 days' WHERE id=$1",
+        [id],
+      );
+      await as(tx, "suite-customer", () =>
+        tx.query("SELECT beauty.set_my_rebooking_preference($1,true,28)", [
+          pro,
+        ]),
+      );
+      await expect(
+        as(tx, "suite-pro", () =>
+          tx.query("SELECT beauty.set_my_rebooking_preference($1,true,28)", [
+            pro,
+          ]),
+        ),
+      ).rejects.toThrow();
+      await as(tx, "suite-other-customer", async () =>
+        expect(
+          (
+            await tx.query(
+              "SELECT * FROM beauty.customer_rebooking_preferences",
+            )
+          ).rows,
+        ).toHaveLength(0),
+      );
+      const first = await as(
+        tx,
+        "",
+        () =>
+          tx.query<{ n: number }>(
+            "SELECT beauty.prepare_rebooking_reminders(20,NULL) AS n",
+          ),
+        "beauty_payment_worker",
+      );
+      expect(Number(first.rows[0].n)).toBe(1);
+      const second = await as(
+        tx,
+        "",
+        () =>
+          tx.query<{ n: number }>(
+            "SELECT beauty.prepare_rebooking_reminders(20,NULL) AS n",
+          ),
+        "beauty_payment_worker",
+      );
+      expect(Number(second.rows[0].n)).toBe(0);
+      const notice = (
+        await tx.query<{ id: string }>(
+          "SELECT id FROM beauty.in_app_notifications WHERE event_key LIKE 'rebooking:%'",
+        )
+      ).rows[0].id;
+      await tx.query("UPDATE beauty.business_suite_rollout SET enabled=false");
+      expect(
+        (
+          await tx.query<{ current: boolean }>(
+            "SELECT beauty.waitlist_notice_current($1) AS current",
+            [notice],
+          )
+        ).rows[0].current,
+      ).toBe(false);
+      await as(tx, "suite-customer", () =>
+        tx.query("SELECT beauty.set_my_rebooking_preference($1,false,28)", [
+          pro,
+        ]),
+      );
+      expect(
+        (
+          await tx.query<{ current: boolean }>(
+            "SELECT beauty.waitlist_notice_current($1) AS current",
+            [notice],
+          )
+        ).rows[0].current,
+      ).toBe(false);
+      const count = await as(
+        tx,
+        "",
+        () =>
+          tx.query<{ n: number }>(
+            "SELECT beauty.prepare_rebooking_reminders(20,NULL) AS n",
+          ),
+        "beauty_payment_worker",
+      );
+      expect(Number(count.rows[0].n)).toBe(0);
+    }));
+  it("attributes only the caller booking, requires a real owned waiting offer, and never rewrites attribution", () =>
+    fixture(async (tx) => {
+      const id = await booking(tx, "payment_pending");
+      await expect(
+        as(tx, "suite-other-customer", () =>
+          tx.query("SELECT beauty.record_my_booking_source($1,'qr')", [id]),
+        ),
+      ).rejects.toThrow();
+      await expect(
+        as(tx, "suite-customer", () =>
+          tx.query(
+            "SELECT beauty.record_my_booking_source($1,'waiting_list')",
+            [id],
+          ),
+        ),
+      ).rejects.toThrow();
+      await as(tx, "suite-customer", () =>
+        tx.query("SELECT beauty.record_my_booking_source($1,'qr')", [id]),
+      );
+      await as(tx, "suite-customer", () =>
+        tx.query("SELECT beauty.record_my_booking_source($1,'instagram')", [
+          id,
+        ]),
+      );
+      await as(tx, "suite-pro", async () =>
+        expect(
+          (
+            await tx.query<{ channel: string }>(
+              "SELECT channel FROM beauty.business_booking_sources WHERE booking_id=$1",
+              [id],
+            )
+          ).rows[0].channel,
+        ).toBe("qr"),
+      );
+      await as(tx, "suite-other-pro", async () =>
+        expect(
+          (await tx.query("SELECT * FROM beauty.business_booking_sources"))
+            .rows,
+        ).toHaveLength(0),
+      );
+    }));
+});
+
+describe("manual waiting-list controls", () => {
+  it("respects offer duration, rejects another professional and closes only own requests", () =>
+    fixture(async (tx) => {
+      const request = (
+        await as(tx, "suite-other-customer", () =>
+          tx.query<{ id: string }>(
+            "SELECT beauty.join_waitlist($1,$2,$3,0,1440) AS id",
+            [service, day, day],
+          ),
+        )
+      ).rows[0].id;
+      await as(tx, "suite-pro", () =>
+        tx.query(
+          "INSERT INTO beauty.professional_waitlist_settings(professional_id,mode,offer_minutes) VALUES($1,'manual',60)",
+          [pro],
+        ),
+      );
+      await expect(
+        as(tx, "suite-other-pro", () =>
+          tx.query("SELECT beauty.offer_my_waitlist_slot($1,$2)", [
+            request,
+            at,
+          ]),
+        ),
+      ).rejects.toThrow();
+      await as(tx, "suite-pro", () =>
+        tx.query("SELECT beauty.offer_my_waitlist_slot($1,$2)", [request, at]),
+      );
+      expect(
+        Number(
+          (
+            await tx.query<{ minutes: number }>(
+              "SELECT extract(epoch FROM(expires_at-now()))/60 AS minutes FROM beauty.waitlist_offers",
+            )
+          ).rows[0].minutes,
+        ),
+      ).toBe(60);
+      await expect(
+        as(tx, "suite-other-pro", () =>
+          tx.query("SELECT beauty.close_my_waitlist_request($1)", [request]),
+        ),
+      ).rejects.toThrow();
+      await as(tx, "suite-pro", () =>
+        tx.query("SELECT beauty.close_my_waitlist_request($1)", [request]),
+      );
+      expect(
+        (
+          await tx.query<{ status: string }>(
+            "SELECT status FROM beauty.waitlist_requests WHERE id=$1",
+            [request],
+          )
+        ).rows[0].status,
+      ).toBe("expired");
+    }));
+});
+
+describe("journal booking attribution", () => {
+  it("includes booking-linked refund adjustments in retained proceeds and service ranking", () =>
+    fixture(async (tx) => {
+      const id = await booking(tx, "cancelled");
+      await tx.query(
+        "SELECT beauty.record_financial_ledger($1,'proceeds_pending','booking',$2,$3,'{}'::jsonb,$4::jsonb)",
+        [
+          "ops-fixture-earnings",
+          id,
+          pro,
+          JSON.stringify([
+            { accountCode: "provider_clearing", amountPence: 2000 },
+            { accountCode: "professional_pending", amountPence: -2000 },
+          ]),
+        ],
+      );
+      await tx.query(
+        "SELECT beauty.record_financial_ledger($1,'refund','refund',$2,$3,$4::jsonb,$5::jsonb)",
+        [
+          "ops-fixture-refund",
+          crypto.randomUUID(),
+          pro,
+          JSON.stringify({ bookingId: id }),
+          JSON.stringify([
+            { accountCode: "provider_clearing", amountPence: -500 },
+            { accountCode: "professional_pending", amountPence: 500 },
+          ]),
+        ],
+      );
+      await as(tx, "suite-pro", async () => {
+        const r = await businessReport(
+          tx,
+          pro,
+          new Date().toISOString().slice(0, 10),
+          day,
+        );
+        expect(r.summary.recordedRetainedProceedsPence).toBe(1500);
+        expect(r.serviceEarnings[0].recordedProceedsPence).toBe(1500);
+      });
     }));
 });

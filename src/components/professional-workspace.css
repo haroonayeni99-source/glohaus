@@ -174,3 +174,45 @@
     transition: none;
   }
 }
+/* Match the existing professional Light/Night theme instead of forcing pale
+   links onto light report cards. */
+:root:not([data-theme="night"]) .pro-business-workspace .admin-detail-card {
+  background: var(--white);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:root:not([data-theme="night"]) .pro-business-workspace main a,
+:root:not([data-theme="night"]) .pro-business-overview > a,
+:root:not([data-theme="night"])
+  .pro-business-overview
+  .workspace-section-links
+  a {
+  color: #852044;
+}
+:root:not([data-theme="night"])
+  .pro-business-workspace
+  main
+  .pro-business-sections
+  a {
+  color: #fff2f8;
+}
+:root:not([data-theme="night"])
+  .pro-business-workspace
+  :is(input, select, textarea) {
+  background: var(--white);
+  color: var(--ink);
+  border-color: #946478;
+}
+@media (min-width: 360px) and (max-width: 767px) {
+  .pro-business-overview .pro-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pro-business-overview .pro-stat-grid article {
+    padding: 16px;
+  }
+  .pro-business-overview .pro-stat-grid strong {
+    font-size: 1.3rem;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+}

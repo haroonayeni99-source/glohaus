@@ -6,6 +6,7 @@ import { BusinessOverview } from "@/components/professional-business/overview";
 import type { WorkspaceOverview } from "@/modules/professional-business/workspace";
 const q = new URLSearchParams(location.search);
 document.documentElement.dataset.theme = q.get("theme") || "light";
+localStorage.setItem("glohaus-theme", document.documentElement.dataset.theme);
 const data = {
   collectedDepositsPence: 0,
   waitingRequests: 0,

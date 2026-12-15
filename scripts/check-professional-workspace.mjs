@@ -40,6 +40,9 @@ try {
           await page.addStyleTag({
             path: "src/components/professional-workspace.css",
           });
+          expect(
+            await page.evaluate(() => document.documentElement.dataset.theme),
+          ).toBe(theme);
           await expect(
             page.getByRole("heading", {
               name: "Your business, connected",

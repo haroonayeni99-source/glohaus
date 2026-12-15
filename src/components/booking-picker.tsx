@@ -1,4 +1,5 @@
 "use client";
+import { WaitingHoldStatus } from "@/components/professional-business/final-forms";
 import { channelSchema } from "@/modules/professional-business/operations-domain";
 import { LoadingDots } from "./loading-dots";
 
@@ -163,6 +164,7 @@ export function BookingPicker({
   const invalidVerifiedDeposit =
     !!service &&
     !fullPrepayment &&
+    !policy?.trustedDepositExemption &&
     !isRequiredDepositWithinLimit(service.price_pence, service.deposit_pence);
   const effectiveBookingFeePence = policy?.bookingFeePence ?? bookingFeePence;
   const amountDueNowPence = service
@@ -645,6 +647,9 @@ export function BookingPicker({
               </p>
             )}
 
+          {waitingListEnabled && initialSelection?.waitlistOfferId && (
+            <WaitingHoldStatus offerId={initialSelection.waitlistOfferId} />
+          )}
           <div className="booking-deposit-callout">
             <CircleHelp size={18} aria-hidden />
             <div>
@@ -655,7 +660,9 @@ export function BookingPicker({
                     ? "Starter booking · full payment online"
                     : fullPrepayment
                       ? "Full service payment · " + money(service.price_pence)
-                      : "Deposit · " + money(service.deposit_pence)}
+                      : (policy?.trustedDepositExemption
+                          ? "Mandatory service advance · "
+                          : "Deposit · ") + money(service.deposit_pence)}
               </strong>
               <span>
                 {invalidVerifiedDeposit
@@ -675,7 +682,9 @@ export function BookingPicker({
                   ? depositLimitMessage(service.price_pence)
                   : starterFullPrepayment
                     ? "Starter professionals cannot switch this booking to a zero-payment or cash-only booking."
-                    : "Verified professional deposits must be between 15% and 40% of the service price."}
+                    : policy?.trustedDepositExemption
+                      ? "Your discretionary deposit is waived. The existing mandatory platform advance and booking fee remain payable."
+                      : "Verified professional deposits must be between 15% and 40% of the service price."}
               </small>
               {invalidVerifiedDeposit && (
                 <Link href="/explore">Find another professional →</Link>
@@ -825,10 +834,15 @@ export function BookingPicker({
                   }}
                 />
                 <span>
-                  Pay deposit online —{" "}
+                  {policy?.trustedDepositExemption
+                    ? "Pay mandatory advance online — "
+                    : "Pay deposit online — "}
                   {money(
-                    (policy?.requiredDepositPence ??
-                      listedService!.deposit_pence) + effectiveBookingFeePence,
+                    (policy?.trustedDepositExemption
+                      ? policy.depositPence
+                      : (policy?.requiredDepositPence ??
+                        listedService!.deposit_pence)) +
+                      effectiveBookingFeePence,
                   )}{" "}
                   including booking fee. Pay the balance at the appointment,
                   including cash if agreed.
@@ -871,6 +885,7 @@ export function BookingPicker({
             </button>
           )}
           <PaymentSummary
+            trustedAdvance={!!policy?.trustedDepositExemption}
             servicePricePence={policyService!.price_pence}
             depositPence={policyService!.deposit_pence}
             bookingFeePence={policy?.bookingFeePence ?? bookingFeePence}

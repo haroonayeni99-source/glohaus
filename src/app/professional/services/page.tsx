@@ -48,7 +48,7 @@ export default async function ServicesPage() {
   ]);
   return (
     <div className="pro-app">
-      <ProfessionalNavigation active="more" displayName={account.displayName} />
+      <ProfessionalNavigation active="more" displayName={account.displayName} professionalId={account.professionalId} />
       <main id="main" className="pro-main pro-management-page">
         <Link href="/professional/tools" className="pro-back-link">
           ← Business tools

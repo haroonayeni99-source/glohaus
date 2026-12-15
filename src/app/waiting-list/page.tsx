@@ -1,3 +1,8 @@
+import {
+  ReserveWaitingSlot,
+  WaitingDeliveryPreferences,
+  ReleaseWaitingSlot,
+} from "@/components/professional-business/final-forms";
 import "@/components/professional-business/business.css";
 import Link from "next/link";
 import { z } from "zod";
@@ -63,7 +68,21 @@ export default async function Page({
         [a.id],
       )
     ).rows;
+    const delivery = (
+      await db.query<{ email_enabled: boolean; push_enabled: boolean }>(
+        "SELECT email_enabled,push_enabled FROM beauty.customer_waitlist_preferences WHERE customer_id=$1",
+        [a.id],
+      )
+    ).rows[0];
+    const holds = (
+      await db.query<{ id: string; expires_at: string; starts_at: string }>(
+        "SELECT id,expires_at,starts_at FROM beauty.waitlist_slot_holds WHERE customer_id=$1 AND status='held' AND expires_at>now() ORDER BY expires_at",
+        [a.id],
+      )
+    ).rows;
     return {
+      holds,
+      delivery,
       service:
         service && businessSuiteReady(service.professional_id) ? service : null,
       requests,
@@ -76,7 +95,12 @@ export default async function Page({
       className="pro-main pro-management-page professional-business-page"
     >
       <Link href="/account">← Your account</Link>
-      <h1>Your waiting list</h1><p><Link href="/account/rebooking">Manage optional rebooking reminders</Link></p>
+      <h1>Your waiting list</h1>
+      <p>
+        <Link href="/account/rebooking">
+          Manage optional rebooking reminders
+        </Link>
+      </p>
       <p>
         Ask to hear when an appointment opens. This does not reserve a slot,
         create a booking or authorise a payment. Review the current service
@@ -99,6 +123,31 @@ export default async function Page({
           />
         </section>
       )}
+      <details className="admin-detail-card">
+        <summary>Waiting-list offer alerts</summary>
+        <WaitingDeliveryPreferences
+          emailEnabled={data.delivery?.email_enabled ?? true}
+          pushEnabled={data.delivery?.push_enabled ?? true}
+        />
+      </details>
+      <section>
+        <h2>Your temporary reservations</h2>
+        {data.holds.map((h) => (
+          <p key={h.id}>
+            Held until{" "}
+            {new Date(h.expires_at).toLocaleTimeString("en-GB", {
+              timeZone: "Europe/London",
+            })}{" "}
+            London. <ReleaseWaitingSlot id={h.id} />
+          </p>
+        ))}
+        {!data.holds.length && (
+          <p>
+            No active temporary reservation. An invitation alone does not
+            reserve a slot.
+          </p>
+        )}
+      </section>
       <section>
         <h2>Recent availability alerts</h2>
         {data.offers.length ? (
@@ -111,6 +160,10 @@ export default async function Page({
                   timeStyle: "short",
                 }).format(new Date(o.starts_at))}{" "}
                 ·{" "}
+                <ReserveWaitingSlot
+                  offerId={o.id}
+                  href={`/p/${o.slug}?via=waiting_list&offer=${o.id}&bookService=${o.service_id}&bookDate=${new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(o.starts_at))}&bookTime=${encodeURIComponent(new Date(o.starts_at).toISOString())}`}
+                />{" "}
                 <Link
                   href={`/p/${o.slug}?via=waiting_list&offer=${o.id}&bookService=${o.service_id}&bookDate=${new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(o.starts_at))}&bookTime=${encodeURIComponent(new Date(o.starts_at).toISOString())}`}
                 >

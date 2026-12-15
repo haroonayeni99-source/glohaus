@@ -329,7 +329,7 @@ export default async function Booking({
       <div className="pro-app">
         <ProfessionalNavigation
           active="bookings"
-          displayName={account.displayName}
+          displayName={account.displayName} professionalId={account.professionalId}
         />
         <main id="main" className="pro-main pro-list-page">
           <section className="pro-editor-surface catalog-page">

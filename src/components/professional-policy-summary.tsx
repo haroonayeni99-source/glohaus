@@ -23,8 +23,12 @@ export function ProfessionalPolicySummary({
       {showPrice && (
         <p className="policy-material">
           <strong>
-            {policy.fullPrepayment ? "Service prepayment" : "Deposit"}:{" "}
-            {money(policy.depositPence)}
+            {policy.trustedDepositExemption
+              ? "Mandatory service advance"
+              : policy.fullPrepayment
+                ? "Service prepayment"
+                : "Deposit"}
+            : {money(policy.depositPence)}
           </strong>{" "}
           · Booking fee {money(policy.bookingFeePence)} · Pay now{" "}
           <strong>{money(policy.depositPence + policy.bookingFeePence)}</strong>
@@ -34,7 +38,15 @@ export function ProfessionalPolicySummary({
       <dl>
         <div>
           <dt>Booking payment</dt>
-          <dd>{paymentRequirement === "full" ? "Full payment online is required before the appointment." : policy.fullPrepayment ? "The full service price is paid online at booking." : "Pay the deposit or choose to pay in full online. Any remaining balance is due at the appointment, including cash if agreed with the professional."}</dd>
+          <dd>
+            {policy.trustedDepositExemption
+              ? "Your professional’s discretionary deposit is waived for this booking. The mandatory platform advance and booking fee still apply. The advance counts toward the service price; the remaining service balance is due at the appointment."
+              : paymentRequirement === "full"
+                ? "Full payment online is required before the appointment."
+                : policy.fullPrepayment
+                  ? "The full service price is paid online at booking."
+                  : "Pay the deposit or choose to pay in full online. Any remaining balance is due at the appointment, including cash if agreed with the professional."}
+          </dd>
         </div>
         <div>
           <dt>Cancellation notice</dt>
@@ -128,8 +140,8 @@ export function ProfessionalPolicySummary({
       )}
       <p>
         Custom instructions cannot remove your statutory rights, impose
-        automatic penalties or override GLOHAUS refund protections. Payment
-        for the online booking is handled securely through GLOHAUS.
+        automatic penalties or override GLOHAUS refund protections. Payment for
+        the online booking is handled securely through GLOHAUS.
       </p>
       <p>
         For an online booking, you can cancel an unperformed service without

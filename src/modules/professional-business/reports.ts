@@ -1,3 +1,8 @@
+import {
+  offplatformReport,
+  historicalCapacity,
+  reviewedRetention,
+} from "./final-repository";
 import "server-only";
 import type { SqlClient } from "@/modules/accounts/repository";
 import { businessStatement } from "./repository";
@@ -16,6 +21,9 @@ export async function businessReport(
   const statement = await businessStatement(db, pro, from, to),
     activity = await operationsAnalytics(db, pro, from, to);
   const retention = await customRetention(db, pro, from, to);
+  const directPayments = await offplatformReport(db, from, to);
+  const capacity = await historicalCapacity(db, from, to);
+  const policyProtection = await reviewedRetention(db, from, to);
   const wallet = await professionalWallet(db),
     payouts = await professionalPayoutSummary(db);
   const earnedAccounts = new Set([
@@ -35,7 +43,12 @@ export async function businessReport(
       .filter((e) => !e.voided)
       .reduce((s, e) => s + n(e.amount_pence), 0);
   const ledgerBookingIds = [
-    ...new Set(earnings.map((e) => String(e.bookingId || "")).filter(Boolean)),
+    ...new Set([
+      ...earnings.map((e) => String(e.bookingId || "")).filter(Boolean),
+      ...directPayments.receipts
+        .filter((r) => !r.voided && r.apply_to_balance && !!r.booking_id)
+        .map((r) => r.booking_id!),
+    ]),
   ];
   const ledgerBookings = ledgerBookingIds.length
     ? (
@@ -52,7 +65,12 @@ export async function businessReport(
   const ledgerBookingMap = new Map(ledgerBookings.map((b) => [b.id, b]));
   const serviceEarnings = new Map<
     string,
-    { serviceId: string; service: string; recordedProceedsPence: number }
+    {
+      serviceId: string;
+      service: string;
+      recordedProceedsPence: number;
+      professionallyRecordedReceiptsPence: number;
+    }
   >();
   for (const entry of earnings) {
     const b = ledgerBookingMap.get(String(entry.bookingId));
@@ -61,8 +79,24 @@ export async function businessReport(
       serviceId: b.service_id,
       service: b.service_name,
       recordedProceedsPence: 0,
+      professionallyRecordedReceiptsPence: 0,
     };
     row.recordedProceedsPence += n(entry.amountPence);
+    serviceEarnings.set(b.service_id, row);
+  }
+  for (const receipt of directPayments.receipts.filter(
+    (r) => !r.voided && r.apply_to_balance && !!r.booking_id,
+  )) {
+    if (!receipt.booking_id) continue;
+    const b = ledgerBookingMap.get(receipt.booking_id);
+    if (!b) continue;
+    const row = serviceEarnings.get(b.service_id) || {
+      serviceId: b.service_id,
+      service: b.service_name,
+      recordedProceedsPence: 0,
+      professionallyRecordedReceiptsPence: 0,
+    };
+    row.professionallyRecordedReceiptsPence += Number(receipt.amount_pence);
     serviceEarnings.set(b.service_id, row);
   }
   const bookings = statement.bookings,
@@ -84,6 +118,7 @@ export async function businessReport(
       capturedPence: number;
       refundedPence: number;
       completedServiceValuePence: number;
+      professionallyRecordedReceiptsPence: number;
     }
   >();
   for (
@@ -97,6 +132,7 @@ export async function businessReport(
       capturedPence: 0,
       refundedPence: 0,
       completedServiceValuePence: 0,
+      professionallyRecordedReceiptsPence: 0,
     });
   }
   for (const b of bookings) {
@@ -110,12 +146,18 @@ export async function businessReport(
       capturedPence: 0,
       refundedPence: 0,
       completedServiceValuePence: 0,
+      professionallyRecordedReceiptsPence: 0,
     };
     row.capturedPence += n(b.capturedPence);
     row.refundedPence += n(b.refundedPence);
     if (b.status === "completed")
       row.completedServiceValuePence += n(b.serviceValuePence);
     months.set(month, row);
+  }
+  for (const r of directPayments.receipts.filter((r) => !r.voided)) {
+    const month = r.received_on.slice(0, 7),
+      m = months.get(month);
+    if (m) m.professionallyRecordedReceiptsPence += Number(r.amount_pence);
   }
   const schedule = n(activity.summary.currentScheduleMinutes),
     booked = n(activity.summary.bookedMinutes);
@@ -185,17 +227,27 @@ export async function businessReport(
         .filter((l) => affected.has(String(l.bookingId)))
         .reduce((s, l) => s + n(l.amountPence), 0),
     },
-    serviceEarnings: [...serviceEarnings.values()].sort(
-      (a, b) => b.recordedProceedsPence - a.recordedProceedsPence,
-    ),
+    serviceEarnings: [...serviceEarnings.values()]
+      .map((s) => ({
+        ...s,
+        combinedRecordedPence:
+          s.recordedProceedsPence + s.professionallyRecordedReceiptsPence,
+      }))
+      .sort((a, b) => b.combinedRecordedPence - a.combinedRecordedPence),
+    directPayments,
+    policyProtection,
+    capacity,
     retention,
     months: [...months.values()].sort((a, b) => a.month.localeCompare(b.month)),
     wallet,
     payouts,
     statement,
     methodology: [
+      "Reviewed retained proceeds use selected cancellation/no-show appointment dates, approved retention reviews and actual all-time booking-linked professional journal proceeds, capped at reviewed loss and the original upfront amount. Open/lost disputes and pending reviews are excluded; this is actual reviewed retention, not a counterfactual avoided-loss estimate.",
+      "Off-platform receipts are entered by the professional, not verified by Stripe. Receipt totals use received dates; outstanding balances use selected appointment start dates and all recorded settlements. Void entries correct bookkeeping only and do not refund money. Refund/dispute allocation gaps remain unknown.",
+      "Observed historical capacity integrates append-only states from their observation times, excludes future time and subtracts working-hour gaps, blocked periods/holidays and supported external busy intervals. Appointment and travel buffers count as occupied capacity. Times before recording, unknown markers and stale calendar periods are not reconstructed; coverage is reported explicitly.",
       "Appointment figures use London start dates; payment amounts are current snapshots, not cash received within that date range. Journal entries use recording dates.",
-      "Service earnings use booking-linked journal movements in the recording period, including linked refund/chargeback metadata. Unallocated or product entries are excluded from the service ranking; these are proceeds, not settled net profit.",
+      "Service earnings use booking-linked journal movements in the recording period, including linked refund/chargeback metadata. Professionally recorded off-platform receipts use received dates and are shown separately. The combined service ranking includes both sources; unallocated/product entries are excluded. These are recorded proceeds, not verified settled net profit.",
       "Recorded earnings sum payment/proceeds/refund/chargeback movements on professional pending, available, reserved and disputed accounts. Wallet snapshots and payout history are current/all-time, not period totals.",
       "Quoted commission and processing costs are original quotes, not final settled fees. Recorded earnings after recorded expenses excludes unrecorded costs and tax and is not taxable profit.",
       "Scheduled remaining service amounts use a fully captured, unrefunded original quote; off-platform settlements are unknown and refunded bookings are excluded. Requested deposits are not proof of collection.",

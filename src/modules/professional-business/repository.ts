@@ -52,7 +52,13 @@ export async function clientRecord(
       [pro, customer],
     )
   ).rows[0];
-  return { notes, history, spending };
+  const directReceipts = (
+    await db.query<{ amount_pence: string }>(
+      "SELECT coalesce(sum(r.amount_pence),0)::text AS amount_pence FROM beauty.professional_recorded_payments r JOIN beauty.bookings b ON b.id=r.booking_id WHERE b.professional_id=$1 AND b.customer_id=$2 AND NOT EXISTS(SELECT 1 FROM beauty.professional_payment_voids v WHERE v.payment_id=r.id)",
+      [pro, customer],
+    )
+  ).rows[0];
+  return { notes, history, spending, directReceipts };
 }
 export async function saveClientNote(
   db: SqlClient,

@@ -14,7 +14,7 @@ export default async function Page() {
     <div className="pro-app">
       <ProfessionalNavigation
         active="wallet"
-        displayName={result.account.displayName}
+        displayName={result.account.displayName} professionalId={result.account.professionalId}
       />
       <main id="main" className="pro-main pro-management-page">
         <p className="pro-kicker">GLOHAUS PRO</p>

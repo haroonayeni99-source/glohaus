@@ -3,7 +3,7 @@ import Link from "next/link";
 const steps = [
   {
     title: "Review your booking protection",
-    text: "Check your existing cancellation rules, deposits and reminders. Record attendance from the appointment. Exceptional circumstances and disputes continue through the existing review process.",
+    text: "Check your existing cancellation rules, deposits and reminders. Record attendance from the appointment. Eligible returning clients can receive a discretionary deposit exemption through trusted-client controls; mandatory platform payment and full-prepayment requirements remain. Exceptional circumstances and disputes keep the existing review process.",
     href: "/professional/policies",
     action: "Open booking policies",
   },
@@ -21,19 +21,19 @@ const steps = [
   },
   {
     title: "Use your waiting list",
-    text: "Clients can request availability for a service, date range and London-time window. A cancelled or rescheduled slot can invite a matching client to check and book. An invitation does not hold the appointment or make a payment.",
-    href: "#waiting",
+    text: "Clients can request availability for a service, date range and London-time window. A cancelled or rescheduled slot can invite a matching client to check and book. An invitation alone does not hold the appointment. Clients can explicitly claim a short exclusive reservation, release it, or let it expire. Ordinary policy and payment checkout still apply.",
+    href: "/professional/business/waiting",
     action: "View waiting-list requests",
   },
   {
     title: "Keep financial records",
-    text: "Choose a reporting period, record business expenses and download your records as CSV. Voiding an expense keeps its audit trail. Use your wallet for actual balances and payouts; recorded service value and captured payments are different figures.",
-    href: "#finance",
+    text: "Choose a reporting period, record business expenses, separately record payments actually received outside GLOHAUS, and download PDF or CSV records. Voiding an expense keeps its audit trail. Use your wallet for actual balances and payouts; recorded service value and captured payments are different figures.",
+    href: "/professional/business/reports",
     action: "Open financial records",
   },
   {
     title: "Understand your business",
-    text: "Review attendance and your busiest days here. The Business Hub adds returning clients, popular services and acquisition sources. Use the same reporting period when comparing figures and allow enough completed appointments for useful patterns.",
+    text: "Review attendance and your busiest days here. The Business Hub adds returning clients, popular services and acquisition sources. Observed capacity starts when recording begins and includes blocks, buffers and supported calendar commitments; unknown earlier periods are not reconstructed. Use the same reporting period when comparing figures.",
     href: "/professional/performance",
     action: "Open your Business Hub",
   },

@@ -10,10 +10,12 @@ export function PaymentSummary({
   servicePricePence,
   depositPence,
   bookingFeePence = null,
+  trustedAdvance = false,
 }: {
   servicePricePence: number;
   depositPence: number;
   bookingFeePence?: number | null;
+  trustedAdvance?: boolean;
 }) {
   const hasFee = bookingFeePence !== null;
   return (
@@ -24,7 +26,13 @@ export function PaymentSummary({
         <strong>{money(servicePricePence)}</strong>
       </div>
       <div>
-        <span>{depositPence === servicePricePence ? "Full service payment" : "Deposit due now"}</span>
+        <span>
+          {trustedAdvance
+            ? "Mandatory service advance"
+            : depositPence === servicePricePence
+              ? "Full service payment"
+              : "Deposit due now"}
+        </span>
         <strong>{money(depositPence)}</strong>
       </div>
       {hasFee && (
@@ -49,8 +57,8 @@ export function PaymentSummary({
       </div>
       {!hasFee && (
         <p className="payment-summary-note">
-          The professional-required deposit remains capped at 40% of the
-          service price.
+          The professional-required deposit remains capped at 40% of the service
+          price.
         </p>
       )}
     </section>

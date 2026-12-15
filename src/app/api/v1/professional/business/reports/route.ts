@@ -27,6 +27,44 @@ export async function GET(request: Request) {
           v,
           k.endsWith("Pence") ? "pence" : "count_or_percent",
         ]),
+      ...Object.entries(r.capacity).map(([k, v]) => [
+        "observed_historical_capacity",
+        k,
+        v,
+        k.endsWith("Minutes") ? "minutes" : "metadata_or_percent",
+      ]),
+      [
+        "professional_recorded_receipts",
+        "netReceivedPence",
+        r.directPayments.receipts
+          .filter((r) => !r.voided)
+          .reduce((sum, r) => sum + Number(r.amount_pence), 0),
+        "pence_not_stripe_verified",
+      ],
+      [
+        "service_settlements",
+        "knownOutstandingPence",
+        r.directPayments.knownOutstandingPence,
+        "pence",
+      ],
+      [
+        "service_settlements",
+        "unreconciledBookings",
+        r.directPayments.unreconciledBookings,
+        "bookings",
+      ],
+      ...r.directPayments.receipts.map((p) => [
+        "professional_recorded_receipt",
+        `${p.id} ${p.description || "Linked booking"} ${p.received_on} ${p.method} ${p.apply_to_balance ? "applied" : "unallocated"} ${p.voided ? "voided" : "active"}`,
+        p.amount_pence,
+        "pence_not_stripe_verified",
+      ]),
+      ...Object.entries(r.policyProtection).map(([k, v]) => [
+        "reviewed_policy_protection",
+        k,
+        v,
+        k.endsWith("Pence") ? "pence" : "bookings",
+      ]),
       ...Object.entries(r.retention).map(([k, v]) => [
         "qualified_retention",
         k,
@@ -42,6 +80,12 @@ export async function GET(request: Request) {
         s.service,
         s.recordedProceedsPence,
         "pence",
+      ]),
+      ...r.serviceEarnings.map((s) => [
+        "service_professional_recorded_receipts",
+        s.service,
+        s.professionallyRecordedReceiptsPence,
+        "pence_not_stripe_verified",
       ]),
       ...r.summary.services.map((s) => [
         "completed_service",
@@ -66,6 +110,12 @@ export async function GET(request: Request) {
         m.month,
         m.capturedPence - m.refundedPence,
         "net_captured_pence",
+      ]),
+      ...r.months.map((m) => [
+        "month_professional_recorded_receipts",
+        m.month,
+        m.professionallyRecordedReceiptsPence,
+        "pence_received_dates_not_stripe_verified",
       ]),
       ...r.methodology.map((s) => ["methodology", s, "", ""]),
     ];

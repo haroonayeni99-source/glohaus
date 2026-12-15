@@ -23,7 +23,7 @@ export function ProfessionalClientDirectory({
 }) {
   return (
     <div className="pro-app">
-      <ProfessionalNavigation active="clients" displayName={displayName} />
+      <ProfessionalNavigation active="clients" displayName={displayName} businessSuiteEnabled={businessSuiteEnabled} />
       <main id="main" className="pro-main pro-list-page pro-clients-page">
         <p className="pro-kicker">YOUR CLIENTS</p>
         <h1>Clients who have booked with you.</h1>

@@ -99,7 +99,7 @@ export default async function ProfessionalWalletPage() {
     <div className="pro-app">
       <ProfessionalNavigation
         active="wallet"
-        displayName={result.account.displayName}
+        displayName={result.account.displayName} professionalId={result.account.professionalId}
       />
       <main id="main" className="pro-main pro-list-page">
         <p className="pro-kicker">GLOHAUS WALLET</p>

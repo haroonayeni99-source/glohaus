@@ -143,7 +143,7 @@ export default async function MessagesPage({
       <div className="pro-app">
         <ProfessionalNavigation
           active="more"
-          displayName={account.displayName}
+          displayName={account.displayName} professionalId={account.professionalId}
         />
         <main id="main" className="pro-main pro-message-page">
           {centre}

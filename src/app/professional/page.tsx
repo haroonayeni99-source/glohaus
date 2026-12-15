@@ -1,3 +1,9 @@
+import { BusinessOverview } from "@/components/professional-business/overview";
+import { workspaceOverview } from "@/modules/professional-business/workspace";
+import {
+  businessSuiteReady,
+  statementPeriod,
+} from "@/modules/professional-business/domain";
 import { myActivity } from "@/modules/professional-activity/repository";
 import { professionalSetupProgress } from "@/modules/professionals/setup";
 import { pageAccount } from "@/lib/page-access";
@@ -8,7 +14,11 @@ import { AccessMessage } from "@/components/access-message";
 import { professionalDashboard } from "@/modules/dashboard/repository";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Your professional workspace" };
-export default async function Page() {
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ from?: string; to?: string }>;
+}) {
   const result = await pageAccount("professional");
   if (!result.account)
     return (
@@ -22,8 +32,54 @@ export default async function Page() {
   const setup = await withIdentity(result.account.authId, (db) =>
     professionalSetupProgress(db, result.account!.professionalId!),
   );
-  const activity = await withIdentity(result.account.authId, myActivity).catch(() => null);
+  const activity = await withIdentity(result.account.authId, myActivity).catch(
+    () => null,
+  );
+  let businessOverview: React.ReactNode = null;
+  if (businessSuiteReady(result.account.professionalId!)) {
+    const params = await searchParams;
+    const period = statementPeriod(
+      new URLSearchParams(
+        Object.entries(params).filter(
+          (x): x is [string, string] => typeof x[1] === "string",
+        ),
+      ),
+    );
+    if (!period)
+      businessOverview = (
+        <p role="alert">
+          Choose a valid reporting period of no more than 366 days.
+        </p>
+      );
+    else {
+      const overview = await withIdentity(result.account.authId, (db) =>
+        workspaceOverview(
+          db,
+          result.account!.professionalId!,
+          period.from,
+          period.to,
+        ),
+      ).catch(() => {
+        console.error("Professional business overview unavailable");
+        return null;
+      });
+      businessOverview = overview ? (
+        <BusinessOverview data={overview} {...period} />
+      ) : (
+        <p role="alert">
+          Business reporting is temporarily unavailable. Your appointments and
+          existing workspace remain accessible. Please refresh to retry.
+        </p>
+      );
+    }
+  }
   return (
-    <ProfessionalDashboard account={result.account} data={data} setup={setup} activity={activity} />
+    <ProfessionalDashboard
+      businessOverview={businessOverview}
+      account={result.account}
+      data={data}
+      setup={setup}
+      activity={activity}
+    />
   );
 }

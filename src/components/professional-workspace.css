@@ -1,0 +1,218 @@
+/* Scoped to professionals whose existing business-suite gate permits access. */
+.pro-workspace-sidebar {
+  display: none;
+}
+.pro-workspace-bottom {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 45;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+  background: #20191e;
+  border-top: 1px solid #76505f;
+}
+.pro-workspace-bottom a {
+  min-height: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: #ddcbd3;
+  font-size: 0.67rem;
+  text-decoration: none;
+}
+.pro-workspace-bottom a[aria-current="page"] {
+  color: #ffb9d3;
+  background: #4c293c;
+  border-radius: 10px;
+}
+.pro-app:has(> .pro-workspace-bottom) {
+  padding-bottom: 100px;
+}
+.pro-workspace-sidebar a:focus-visible,
+.pro-workspace-bottom a:focus-visible {
+  outline: 3px solid #ffbad6;
+  outline-offset: -3px;
+}
+.pro-business-overview {
+  margin-block: 24px;
+}
+.pro-business-overview .pro-stat-grid {
+  margin-top: 18px;
+}
+.pro-overview-period {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  margin-block: 18px;
+}
+.pro-overview-period label {
+  display: grid;
+  gap: 6px;
+}
+.pro-overview-period input {
+  min-height: 44px;
+  max-width: 100%;
+  background: #282027;
+  color: #fff4f9;
+  border: 1px solid #795568;
+  border-radius: 8px;
+  padding: 8px;
+  color-scheme: dark;
+}
+.pro-business-sections {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 16px;
+  margin-block: 24px;
+}
+.pro-business-sections a {
+  padding: 22px;
+  border: 1px solid #705063;
+  border-radius: 18px;
+  color: #fff2f8;
+  text-decoration: none;
+  background: linear-gradient(140deg, #392331, #231d25);
+  display: grid;
+  gap: 8px;
+}
+.pro-business-sections a:hover {
+  border-color: #f5a5c7;
+}
+.pro-business-sections span,
+.pro-overview-help {
+  color: #dfc5d3;
+  line-height: 1.6;
+}
+.pro-business-workspace .professional-business-page {
+  min-height: 75dvh;
+}
+.pro-business-workspace .admin-detail-card {
+  background: #251f26;
+  color: #fff1f8;
+  border: 1px solid #705063;
+  border-radius: 16px;
+  padding: 22px;
+  margin-block: 18px;
+}
+.pro-business-workspace .workspace-section-links {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-block: 18px;
+}
+.pro-business-workspace main a {
+  color: #ffc2dd;
+}
+.pro-business-workspace :is(input, select, textarea) {
+  color: #fff2f8;
+  background: #302630;
+  border-color: #95697d;
+}
+@media (min-width: 1100px) {
+  .pro-workspace-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 240px;
+    overflow-y: auto;
+    z-index: 35;
+    padding: 100px 14px 24px;
+    background: #211920;
+    border-right: 1px solid #654657;
+  }
+  .pro-workspace-sidebar a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    min-height: 46px;
+    border-radius: 10px;
+    color: #e0cbd5;
+    font-size: 0.84rem;
+    text-decoration: none;
+  }
+  .pro-workspace-sidebar a[aria-current="page"],
+  .pro-workspace-sidebar a:hover {
+    color: #ffd5e8;
+    background: #4c293c;
+  }
+  .pro-workspace-sidebar .pro-workspace-guide {
+    margin-top: 20px;
+    border: 1px solid #805469;
+  }
+  .pro-workspace-header {
+    position: relative;
+    z-index: 36;
+  }
+  .pro-app:has(> .pro-workspace-sidebar) {
+    padding-left: 240px;
+  }
+  .pro-app:has(> .pro-workspace-sidebar) > .pro-header {
+    margin-left: -240px;
+  }
+  .pro-workspace-bottom {
+    display: none;
+  }
+}
+@media (max-width: 1099px) {
+  .pro-workspace-header .pro-header-shortcuts,
+  .pro-workspace-header .pro-account-name {
+    display: none;
+  }
+  .pro-app:has(> .pro-workspace-bottom) .pro-main {
+    padding-inline: clamp(16px, 4vw, 36px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pro-business-sections a {
+    transition: none;
+  }
+}
+/* Match the existing professional Light/Night theme instead of forcing pale
+   links onto light report cards. */
+:root:not([data-theme="night"]) .pro-business-workspace .admin-detail-card {
+  background: var(--white);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:root:not([data-theme="night"]) .pro-business-workspace main a,
+:root:not([data-theme="night"]) .pro-business-overview > a,
+:root:not([data-theme="night"])
+  .pro-business-overview
+  .workspace-section-links
+  a {
+  color: #852044;
+}
+:root:not([data-theme="night"])
+  .pro-business-workspace
+  main
+  .pro-business-sections
+  a {
+  color: #fff2f8;
+}
+:root:not([data-theme="night"])
+  .pro-business-workspace
+  :is(input, select, textarea) {
+  background: var(--white);
+  color: var(--ink);
+  border-color: #946478;
+}
+@media (min-width: 360px) and (max-width: 767px) {
+  .pro-business-overview .pro-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pro-business-overview .pro-stat-grid article {
+    padding: 16px;
+  }
+  .pro-business-overview .pro-stat-grid strong {
+    font-size: 1.3rem;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+}

@@ -45,7 +45,7 @@ export default async function Bookings({
     <div className="pro-app">
       <ProfessionalNavigation
         active="bookings"
-        displayName={account.displayName}
+        displayName={account.displayName} professionalId={account.professionalId}
       />
       <main id="main" className="pro-main pro-list-page">
         <p className="pro-kicker">YOUR APPOINTMENTS</p>

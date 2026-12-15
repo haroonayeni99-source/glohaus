@@ -24,9 +24,23 @@ export default async function Page() {
   const a = access.account;
   if (!businessSuiteReady(a.professionalId!)) notFound();
   const data = await withIdentity(a.authId, async (db) => ({
+    holds: (
+      await db.query<{
+        data: {
+          id: string;
+          startsAt: string;
+          expiresAt: string;
+          customerName: string;
+        }[];
+      }>("SELECT beauty.my_waitlist_reservations() AS data")
+    ).rows[0].data,
     settings: (
-      await db.query<{ mode: string; offer_minutes: number }>(
-        "SELECT mode,offer_minutes FROM beauty.professional_waitlist_settings WHERE professional_id=$1",
+      await db.query<{
+        mode: string;
+        offer_minutes: number;
+        reservation_minutes: number;
+      }>(
+        "SELECT mode,offer_minutes,reservation_minutes FROM beauty.professional_waitlist_settings WHERE professional_id=$1",
         [a.professionalId],
       )
     ).rows[0],
@@ -46,18 +60,38 @@ export default async function Page() {
     ).rows,
   }));
   return (
-    <main className="pro-main pro-management-page professional-business-page">
+    <main id="main" className="pro-main pro-management-page professional-business-page">
       <Link href="/professional/business">← Business workspace</Link>
       <h1>Waiting-list management</h1>
       <WaitingSettings
         mode={data.settings?.mode || "both"}
         minutes={data.settings?.offer_minutes || 30}
+        reservationMinutes={data.settings?.reservation_minutes || 5}
       />
       <p>
         Manual offers use the same matching and notification safeguards as
         automatic offers. Offers are invitations; normal first-come booking and
-        payment checks still apply. No exclusive reservation is created.
+        payment checks still apply. Clients can explicitly claim an offer to
+        start a short exclusive reservation; merely viewing an invitation
+        creates no hold.
       </p>
+      <section>
+        <h2>Active exclusive reservations</h2>
+        {data.holds.map((h) => (
+          <p key={h.id}>
+            {h.customerName} ·{" "}
+            {new Date(h.startsAt).toLocaleString("en-GB", {
+              timeZone: "Europe/London",
+            })}{" "}
+            · Held until{" "}
+            {new Date(h.expiresAt).toLocaleTimeString("en-GB", {
+              timeZone: "Europe/London",
+            })}
+            . Payment is not confirmed by a reservation.
+          </p>
+        ))}
+        {!data.holds.length && <p>No active exclusive reservation.</p>}
+      </section>
       {data.requests.map((r) => (
         <details
           key={r.id}

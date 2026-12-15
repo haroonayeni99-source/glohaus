@@ -12,8 +12,8 @@ export async function PUT(request: Request) {
     await withAccount("professional", async (db, a) => {
       requireBusinessSuite(a.professionalId!);
       await db.query(
-        "INSERT INTO beauty.professional_waitlist_settings(professional_id,mode,offer_minutes) VALUES($1,$2,$3) ON CONFLICT(professional_id) DO UPDATE SET mode=excluded.mode,offer_minutes=excluded.offer_minutes",
-        [a.professionalId, p.data.mode, p.data.offerMinutes],
+        "INSERT INTO beauty.professional_waitlist_settings(professional_id,mode,offer_minutes,reservation_minutes) VALUES($1,$2,$3,coalesce($4,5)) ON CONFLICT(professional_id) DO UPDATE SET mode=excluded.mode,offer_minutes=excluded.offer_minutes,reservation_minutes=coalesce($4,beauty.professional_waitlist_settings.reservation_minutes)",
+        [a.professionalId, p.data.mode, p.data.offerMinutes,p.data.reservationMinutes??null],
       );
     });
     return json({ saved: true });

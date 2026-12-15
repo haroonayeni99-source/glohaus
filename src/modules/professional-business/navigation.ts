@@ -97,7 +97,7 @@ export function professionalSections(suite: boolean) {
         { label: "Verification", href: "/professional/profile#verification" },
         { label: "Connected accounts", href: "/professional/connections" },
         {
-          label: "Notifications",
+          label: "Notification preferences",
           href: "/professional/settings/notifications",
         },
         { label: "Plans & fees", href: "/professional/plans" },

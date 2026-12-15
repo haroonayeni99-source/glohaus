@@ -237,9 +237,11 @@ export function ArchiveContact({ id }: { id: string }) {
 export function WaitingSettings({
   mode,
   minutes,
+  reservationMinutes=5,
 }: {
   mode: string;
   minutes: number;
+  reservationMinutes?:number;
 }) {
   const [notice, setNotice] = useState(""),
     [busy, setBusy] = useState(false);
@@ -255,6 +257,7 @@ export function WaitingSettings({
           await write("/api/v1/professional/business/waiting", "PUT", {
             mode: f.get("mode"),
             offerMinutes: Number(f.get("minutes")),
+            reservationMinutes:Number(f.get("reservationMinutes")),
           });
           setNotice("Waiting-list settings saved.");
         } catch (e) {
@@ -282,8 +285,9 @@ export function WaitingSettings({
           ))}
         </select>
       </label>
+      <label>Exclusive reservation after a client explicitly claims an offer<select name="reservationMinutes" defaultValue={reservationMinutes}>{[5,10,15].map(m=><option key={m} value={m}>{m} minutes</option>)}</select></label>
       <p>
-        This controls how long invitations appear. It does not reserve a slot or
+        Invitation validity controls how long invitations appear. An invitation alone does not reserve a slot or
         extend a checkout payment hold. Clients choose email/push preferences in
         their own notification settings.
       </p>

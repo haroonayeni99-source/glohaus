@@ -6,7 +6,7 @@ Status key: **Existing** = implemented/deployed foundation; **Added** = implemen
 
 | Area | Individual requirement | Implementation and remaining work |
 |---|---|---|
-| No-show | Trusted-client deposit exemptions | **Missing.** No eligibility or payment exemption engine. Existing deposit/full-payment rules preserved. Requires a separately reviewed gated booking/quote implementation with policy consistency and payment acceptance before activation. |
+| No-show | Trusted-client deposit exemptions | **Added in follow-up, not deployed.** Professional-configured explicit trust, paid completed-visit threshold, expiry, price limit, no-show/dispute/block checks; server-validated accepted quote. Discretionary deposit exemption retains mandatory commission-covering advance and booking fee; mandatory full payment wins. Payment acceptance pending. |
 | No-show | Configurable cancellation periods | **Existing.** Professional policy editor and accepted booking-policy snapshots. No live configuration altered. |
 | No-show | Professional policy controls | **Existing.** Professional policies, safeguards and accepted version acknowledgements. No new penalty or legal wording. |
 | No-show | Attendance records | **Existing.** Completed/cancelled/no-show history with bounded history counts, not fabricated attendance. |
@@ -25,13 +25,13 @@ Status key: **Existing** = implemented/deployed foundation; **Added** = implemen
 | CRM | Consultation forms | **Existing.** Existing consent-based booking preparation/consultation workflow and status, retained private permissions. No duplication into contacts. |
 | CRM | Patch-test records | **Existing.** Existing preparation/patch-test record and status; private health data remains within its existing consent boundary. |
 | CRM | Private notes | **Existing.** Versioned notes, save timestamp, character count and browser exit warning from PR #271 preserved. Contacts have separate operational notes. |
-| CRM | Automated rebooking reminders | **Added / Partial.** Customer-only per-professional opt-in/interval and opt-out, completed-visit requirement, future-booking/block suppression, periodic existing-worker scheduling, claim-time gate checks. In-app delivery implemented; email/push also require existing global promotion permissions. Actual provider delivery/consent UX awaits acceptance; no imported contact can be targeted. |
+| CRM | Automated rebooking reminders | **Added / Partial.** Customer-only per-professional opt-in/interval and opt-out, completed-visit requirement, future-booking/block suppression, periodic existing-worker scheduling, claim-time gate checks. In-app delivery implemented; email additionally requires the existing rebooking marketing consent; push requires existing reminder permission. Follow-up corrects channel checks and adds dedicated in-app reminder classification. Actual provider delivery/consent UX awaits acceptance; no imported contact can be targeted. |
 | CRM | Privacy/consent/isolation | **Added.** FORCE RLS on new private tables, authenticated role/ownership checks, same-origin strict API writes, private/no-store exports. No professional opt-in on behalf of clients. |
 | Waiting | Notification preferences | **Existing.** Customer notification preferences and withdrawal; existing email/push suppression/retry rules preserved. |
 | Waiting | Automatic slot offers | **Existing / Added.** Cancellation/reschedule matching reused; per-professional automatic/manual/both setting added. |
 | Waiting | Manual slot offers | **Added.** Target owned active request, date/time in London, same published-service/hours/busy/block/gate checks as automatic matching; duplicate throttling. |
 | Waiting | Offer response period | **Added.** Configurable 15/30/60/120-minute invitation expiry, capped at appointment start. |
-| Waiting | Exclusive appointment reservation | **Missing.** Invitations do not reserve a slot. Existing checkout holds and concurrency checks remain authoritative. A reservation/claim lifecycle is separate outstanding functionality. |
+| Waiting | Exclusive appointment reservation | **Added in follow-up, not deployed.** Explicit customer claim creates exclusive 5/10/15-minute hold; expiry, release, idempotency and customer/professional locks; atomic conversion into normal checkout. Invitations alone do not reserve. Native concurrency CI and acceptance pending. |
 | Waiting | Management controls | **Added.** Private active list, settings, manual offer and owner-only close request; customers retain withdrawal. First 100 requests displayed. |
 | Waiting | Recovered revenue | **Added / Partial.** Completed bookings linked to a valid customer-consented offer and actual net capture. No claim of causal uplift, net profit or unconsented attribution. |
 | Waiting | Conflict/payment safeguards | **Existing.** Booking busy checks, advisory/row locks and normal checkout/payment guards retained; invitations never bypass checkout. |
@@ -39,7 +39,7 @@ Status key: **Existing** = implemented/deployed foundation; **Added** = implemen
 | Finance | Net earnings | **Added / Partial.** Recorded professional journal proceeds and proceeds less recorded expenses. Not guaranteed profit, settled cash or taxable income; missing/off-platform costs unknown. |
 | Finance | Fees/commissions | **Existing / Added.** Detailed original quote components and recorded ledger; quoted processing/commission explicitly separated from final settlement. No fee changes. |
 | Finance | Deposits | **Added / Partial.** Requested deposits distinguished from proof of collection; actual captured payments separate. Deposit-only allocation cannot be assumed for all records. |
-| Finance | Outstanding balances | **Added / Partial.** Remaining service amount from fully captured/unrefunded original quote, labelled estimate. Off-platform settlements and partial-refund allocations unknown. |
+| Finance | Outstanding balances | **Added / Partial.** Remaining service amount from fully captured/unrefunded original quote, labelled estimate. Follow-up adds audited professional-recorded settlements and unallocated actual receipts, clearly separate from Stripe-verified transactions. Refunded/disputed or unsupported allocations remain unknown; no Stripe balances or fees change. |
 | Finance | Refunds | **Existing / Added.** Actual recorded refunded amounts with detailed records and monthly snapshots; refund execution unchanged. |
 | Finance | Payouts | **Existing / Added.** Current wallet buckets and all-time recorded payouts clearly outside selected-period totals, linked to existing payout status/history. Historical bank reconciliation is not asserted. |
 | Finance | Expenses | **Existing.** Idempotent expense creation, dated category/amount/description, audit-preserving void, existing private CSV. |
@@ -50,15 +50,15 @@ Status key: **Existing** = implemented/deployed foundation; **Added** = implemen
 | Finance | UK tax-year filters | **Added.** Current year from 6 April and prior full 6 April–5 April, London dates. No tax liability calculation. |
 | Finance | Genuine pending/settled/estimated figures | **Added / Partial.** Current pending/available/reserved/processing/disputed buckets separated; quote/schedule/balance estimates labelled. Settlement or bank receipt cannot be inferred solely from capture. |
 | Analytics | Average appointment value | **Added.** Mean completed booked service value, not average captured cash; no data gives empty state. |
-| Analytics | Occupancy | **Partial.** Booked minutes/current recurring timetable, explicitly estimated; not historical actual bookable capacity. |
-| Analytics | Unused availability | **Partial.** Current timetable less booked minutes estimate; breaks/leave/external calendars/buffers/history excluded. True historical capacity audit remains missing. |
+| Analytics | Occupancy | **Added in follow-up, not deployed.** Forward-only timestamped capacity observations; actual recurring hours, gaps, blocks, supported external commitments and treatment buffers. Occupancy uses only known coverage. Unknown past or stale-calendar periods remain unknown. |
+| Analytics | Unused availability | **Added in follow-up, not deployed.** Observed available capacity minus actual occupied intervals, unioned to prevent double counting; unknown history explicitly excluded. Recording begins only when migration is applied. |
 | Analytics | Highest earning services | **Added / Partial.** Booking-linked journal proceeds ranked by service, including refund/chargeback metadata; completed booked value shown separately. Not settled net profit; unallocated/product entries excluded. |
 | Analytics | Busiest days/times | **Added.** Actual active/finished booking counts by London weekday/hour in custom period. |
 | Analytics | Retention | **Existing / Added.** Paid, positive-net, undisputed completed clients; returning-client counts and mature first-visit 30-day cohort. Completion dates explicitly used. |
 | Analytics | Rebooking rates | **Existing / Added.** Qualified clients with current confirmed future booking; counts with denominators, no prediction. |
 | Analytics | Booking/acquisition sources | **Existing / Added / Partial.** Existing Business Hub acquisition measures plus optional consented booking-link channels; unknown/unverified origin not guessed. |
 | Analytics | Waiting-list recovered revenue | **Added / Partial.** See waiting-list recovery limits above. |
-| Analytics | Deposit/policy protected income | **Partial.** Actual journal proceeds retained on recorded cancellations/no-shows. No counterfactual income-protection or avoided-loss figure; causal estimate remains missing. |
+| Analytics | Deposit/policy protected income | **Partial.** Actual journal proceeds retained on recorded cancellations/no-shows. No counterfactual income-protection or avoided-loss figure; follow-up adds review-approved retention capped by actual captures and journal proceeds. Counterfactual avoided loss is deliberately not fabricated. |
 | Analytics | Monthly performance comparison | **Added / Partial.** Adjacent monthly captured/refunded/net snapshots for appointments; no claim these are settlement-date cash flows. |
 | Analytics | Custom periods | **Added.** Validated London date ranges up to 366 days, same API/UI/export filters. |
 | Analytics | Downloadable reports | **Added.** CSV and PDF with methodology, summary, qualified retention and breakdowns; detailed financial CSV retained. |
@@ -83,3 +83,7 @@ Authenticated desktop/mobile, actual provider delivery, payment/refund and simul
 ## Release evidence
 
 PR [#272](https://github.com/haroonayeni99-source/glohaus/pull/272) contains the implementation. Local build, typecheck, lint and secret scan passed; only the existing two loading-screen image warnings remain. Restricted-role automated SQL checks cover import isolation/idempotency, reminder ownership/opt-out/rollout suppression, source attribution, manual offer duration/closure and refund-linked service proceeds. Both migrations applied/checksum-recorded in the isolated and production projects; all four private tables have forced RLS. New private procedures cannot be executed by anonymous or authenticated Data API roles. Native PostgreSQL 17 CI passed on the source revision containing both migrations and refund-adjusted service reporting. The full automatic suite passed 1,923 tests, with two existing skips; production dependency audit reported no known vulnerabilities. Production security warning counts remained unchanged and health scan had no findings. Public-site-gate execution and disabled leaked-password-protection warnings remain pre-existing; no clean platform audit is claimed. Final-head CI, production deployment and gate verification remain to be recorded on PR #272. A malformed first upload was replaced and all 30 uploaded file hashes matched exact local Git blob hashes; that failed preview never reached production.
+
+## Follow-up checkpoint — 15 December 2026
+
+Additional source development is described in `business-final-capabilities-20261215.md`. It is not production deployment evidence. Production remains PR #272 until a subsequent verified release.

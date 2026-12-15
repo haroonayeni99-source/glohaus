@@ -38,7 +38,7 @@ jobs:
           node-version-file: '.nvmrc'
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec vitest run tests/professional-business-domain.test.ts tests/professional-business-api.test.ts tests/professional-business-database.test.ts --maxWorkers=2
+      - run: pnpm exec vitest run tests/professional-business-domain.test.ts tests/professional-business-api.test.ts tests/professional-business-database.test.ts tests/professional-business-final-api.test.ts tests/professional-business-final-forms.test.ts --maxWorkers=2
       - uses: ./.github/actions/prepare-test-browsers
         with:
           webkit: 'true'

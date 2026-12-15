@@ -43,7 +43,7 @@ export default async function Page() {
       <p>
         Email and push also follow your{" "}
         <Link href="/account/notifications">
-          promotional notification preferences
+          rebooking email and reminder push preferences
         </Link>
         . You can turn off a professional below without changing other
         preferences. An email already being sent cannot be recalled.

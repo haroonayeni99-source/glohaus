@@ -200,6 +200,9 @@ export const policyBookingSchema = z.discriminatedUnion("action", [
     .strict(),
 ]);
 export type PolicyPreview = {
+  trustedDepositExemption?: boolean;
+  mandatoryAdvancePence?: number|null;
+  originalRequiredDepositPence?: number;
   serviceOptions?:import("@/modules/taxonomy/domain").TaxonomyQuote;
   token: string;
   generalVersionId: string | null;

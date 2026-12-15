@@ -29,6 +29,7 @@ export const contactsImportSchema = z
 export const waitingSettingsSchema = z
   .object({
     mode: z.enum(["automatic", "manual", "both"]),
+    reservationMinutes:z.union([z.literal(5),z.literal(10),z.literal(15)]).optional(),
     offerMinutes: z.union([
       z.literal(15),
       z.literal(30),

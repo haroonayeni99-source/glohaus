@@ -13,8 +13,9 @@ export async function contactList(db: SqlClient, pro: string, q = "") {
       note: string;
       updated_at: string;
       version: number;
+      recorded_receipts_pence: string;
     }>(
-      "SELECT id,name,email,phone,note,updated_at,version FROM beauty.professional_contacts WHERE professional_id=$1 AND NOT archived AND ($2='' OR strpos(lower(name),lower($2))>0 OR strpos(lower(email),lower($2))>0) ORDER BY name,id LIMIT 10001",
+      "SELECT id,name,email,phone,note,updated_at,version,(SELECT coalesce(sum(r.amount_pence),0)::text FROM beauty.professional_recorded_payments r WHERE r.contact_id=c.id AND r.professional_id=c.professional_id AND NOT EXISTS(SELECT 1 FROM beauty.professional_payment_voids v WHERE v.payment_id=r.id)) AS recorded_receipts_pence FROM beauty.professional_contacts c WHERE professional_id=$1 AND NOT archived AND ($2='' OR strpos(lower(name),lower($2))>0 OR strpos(lower(email),lower($2))>0) ORDER BY name,id LIMIT 10001",
       [pro, q.slice(0, 120)],
     )
   ).rows;

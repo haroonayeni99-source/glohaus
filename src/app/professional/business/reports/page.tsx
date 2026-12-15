@@ -120,6 +120,18 @@ export default async function Page({
         </Link>
       </p>
       <section>
+        <h2>Reviewed proceeds retained under booking protection</h2>
+        <p>
+          {money(report.policyProtection.reviewedRetainedProceedsPence)} across{" "}
+          {report.policyProtection.approvedBookings} approved bookings, capped
+          by actual retained professional proceeds.{" "}
+          {report.policyProtection.pendingReviewBookings} pending reviews and{" "}
+          {report.policyProtection.disputedBookings} disputed bookings are not
+          counted as protected income. This does not estimate losses that might
+          otherwise have occurred.
+        </p>
+      </section>
+      <section>
         <h2>Recorded financial activity</h2>
         <dl>
           {cash.map(([label, value]) => (
@@ -149,7 +161,63 @@ export default async function Page({
         </p>
       </section>
       <section>
-        <h2>Appointments and capacity model</h2>
+        <h2>Professional-recorded receipts and settlements</h2>
+        <p>
+          Off-platform receipts in the selected receipt dates:{" "}
+          {money(
+            report.directPayments.receipts
+              .filter((r) => !r.voided)
+              .reduce((sum, r) => sum + Number(r.amount_pence), 0),
+          )}
+          . These are not Stripe-verified or added to your Stripe balance.
+          Unallocated receipts remain separate from settled service earnings.
+        </p>
+        <p>
+          Known outstanding service balances for selected appointment dates:{" "}
+          {money(report.directPayments.knownOutstandingPence)}.{" "}
+          {report.directPayments.unreconciledBookings} bookings need
+          refund/dispute or missing-quote reconciliation and are excluded from
+          that total.
+        </p>
+        <Link href="/professional/business/settlements">
+          Record an actually received payment or review settlements
+        </Link>
+      </section>
+      <section>
+        <h2>Observed historical capacity</h2>
+        <p>
+          Recording began:{" "}
+          {report.capacity.recordingStartedAt
+            ? new Date(report.capacity.recordingStartedAt).toLocaleString(
+                "en-GB",
+                { timeZone: "Europe/London" },
+              )
+            : "No observation yet"}
+          . No earlier history is invented.
+        </p>
+        <p>
+          Observed capacity: {report.capacity.availableCapacityMinutes} minutes
+          · Occupied including buffers:{" "}
+          {report.capacity.occupiedIncludingBuffersMinutes} minutes · Unused:{" "}
+          {report.capacity.unusedCapacityMinutes} minutes.
+        </p>
+        <p>
+          Occupancy across known capacity:{" "}
+          {report.capacity.occupancyPercent === null
+            ? "No known capacity in this period"
+            : `${report.capacity.occupancyPercent}%`}
+          .
+        </p>
+        <p>
+          Covered elapsed time: {report.capacity.coveredElapsedMinutes} minutes
+          · Unknown elapsed time: {report.capacity.unknownElapsedMinutes}{" "}
+          minutes. Future time is excluded. Working-hour gaps, holidays/blocked
+          periods, treatment/travel buffers and supported external busy
+          commitments are included; stale calendar periods remain unknown.
+        </p>
+      </section>
+      <section>
+        <h2>Appointment activity and current-timetable estimate</h2>
         <p>
           {Number(s.completed)} completed · {Number(s.cancelled)} cancelled ·{" "}
           {Number(s.noShows)} recorded no-shows.
@@ -199,7 +267,7 @@ export default async function Page({
         </p>
       </section>
       <section>
-        <h2>Services by recorded professional proceeds</h2>
+        <h2>Services by recorded proceeds and direct receipts</h2>
         <p>
           Booking-linked journal movements recorded in this period, including
           linked refunds and chargebacks. Excludes unallocated/product entries
@@ -208,7 +276,10 @@ export default async function Page({
         <ul>
           {report.serviceEarnings.map((s) => (
             <li key={s.serviceId}>
-              {s.service} · {money(s.recordedProceedsPence)}
+              {s.service} · Platform journal proceeds{" "}
+              {money(s.recordedProceedsPence)} · Professional-recorded direct
+              receipts {money(s.professionallyRecordedReceiptsPence)} · Combined{" "}
+              {money(s.combinedRecordedPence)}
             </li>
           ))}
         </ul>

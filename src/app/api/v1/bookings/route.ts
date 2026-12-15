@@ -36,6 +36,7 @@ const schema = z
 type Reservation = {
   id: string;
   depositPence: number;
+  trustedDepositExemption?: boolean;
   pricePence: number;
   serviceName: string;
   professionalName: string;
@@ -78,6 +79,10 @@ export async function POST(request: Request) {
         depositPence: service.deposit_pence,
       });
 
+      if (businessSuiteReady(service.professional_id))
+        await db.query(
+          "SELECT set_config('app.business_suite_enabled','true',true)",
+        );
       const reservation = (
         await db.query<{ booking: Reservation }>(
           parsed.data.paymentChoice
@@ -99,6 +104,13 @@ export async function POST(request: Request) {
           ],
         )
       ).rows[0].booking;
+      if (businessSuiteReady(service.professional_id))
+        reservation.trustedDepositExemption = (
+          await db.query<{ valid: boolean }>(
+            "SELECT beauty.my_booking_trusted_advance_valid($1) AS valid",
+            [reservation.id],
+          )
+        ).rows[0]?.valid;
       if (
         parsed.data.sourceConsent &&
         parsed.data.bookingSource &&
@@ -159,6 +171,15 @@ export async function POST(request: Request) {
         return row.deposit_pence === row.price_pence;
       }
 
+      if (businessSuiteReady(row.professional_id)) {
+        const trusted = (
+          await db.query<{ valid: boolean }>(
+            "SELECT beauty.my_booking_trusted_advance_valid($1) AS valid",
+            [booking.id],
+          )
+        ).rows[0]?.valid;
+        if (trusted) return true;
+      }
       return isRequiredDepositWithinLimit(row.price_pence, row.deposit_pence);
     });
     if (!paymentWithinPolicy) throw new AccessError("UNAVAILABLE", 503);
@@ -198,7 +219,9 @@ export async function POST(request: Request) {
                         name:
                           booking.depositPence === booking.pricePence
                             ? `Service payment: ${booking.serviceName} · ${booking.professionalName}`
-                            : `Service deposit: ${booking.serviceName} · ${booking.professionalName}`,
+                            : booking.trustedDepositExemption
+                              ? `Mandatory service advance: ${booking.serviceName} · ${booking.professionalName}`
+                              : `Service deposit: ${booking.serviceName} · ${booking.professionalName}`,
                       },
                     },
                     quantity: 1,

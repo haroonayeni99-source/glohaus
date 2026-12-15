@@ -1,3 +1,4 @@
+import { money } from "@/modules/professionals/domain";
 import "@/components/professional-business/business.css";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -80,6 +81,14 @@ export default async function Page({
           </p>
           {r.note && <p style={{ whiteSpace: "pre-wrap" }}>{r.note}</p>}
           <EditContact contact={r} key={`${r.id}-${r.version}`} />
+          <p>
+            Professional-recorded external receipts:{" "}
+            {money(Number(r.recorded_receipts_pence))}. Not Stripe-verified.{" "}
+            <Link href={`/professional/business/settlements?contact=${r.id}`}>
+              Review this contact’s receipt records
+            </Link>
+            .
+          </p>
           <ArchiveContact id={r.id} />
         </article>
       ))}

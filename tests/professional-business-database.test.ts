@@ -913,3 +913,742 @@ describe("journal booking attribution", () => {
       });
     }));
 });
+
+describe("final business capabilities", () => {
+  it("records real-world bookkeeping separately, guards balances and retains void history", () =>
+    fixture(async (tx) => {
+      const id = await booking(tx, "confirmed");
+      const record = crypto.randomUUID();
+      const date = new Date().toISOString().slice(0, 10);
+      await as(tx, "suite-pro", async () => {
+        await tx.query(
+          "SELECT beauty.record_my_offplatform_payment($1,$2,1000,'cash',$3,'Received directly')",
+          [record, id, date],
+        );
+        await tx.query(
+          "SELECT beauty.record_my_offplatform_payment($1,$2,1000,'cash',$3,'Received directly')",
+          [record, id, date],
+        );
+        const s = (
+          await tx.query<{
+            data: {
+              professionallyRecordedPence: number;
+              outstandingPence: number;
+            };
+          }>("SELECT beauty.my_booking_settlement($1) AS data", [id])
+        ).rows[0].data;
+        expect(s.professionallyRecordedPence).toBe(1000);
+        expect(s.outstandingPence).toBe(3500);
+      });
+      expect(
+        (
+          await tx.query<{ captured_pence: number }>(
+            "SELECT captured_pence FROM beauty.payments WHERE booking_id=$1",
+            [id],
+          )
+        ).rows[0].captured_pence,
+      ).toBe(0);
+      await expect(
+        as(tx, "suite-other-pro", () =>
+          tx.query(
+            "SELECT beauty.record_my_offplatform_payment($1,$2,1000,'cash',$3,'')",
+            [crypto.randomUUID(), id, date],
+          ),
+        ),
+      ).rejects.toThrow();
+      await expect(
+        as(tx, "suite-pro", () =>
+          tx.query(
+            "SELECT beauty.record_my_offplatform_payment($1,$2,4000,'cash',$3,'')",
+            [crypto.randomUUID(), id, date],
+          ),
+        ),
+      ).rejects.toThrow();
+      await as(tx, "suite-pro", () =>
+        tx.query(
+          "SELECT beauty.void_my_offplatform_payment($1,'Entered against wrong booking')",
+          [record],
+        ),
+      );
+      expect(
+        Number(
+          (
+            await tx.query<{ n: number }>(
+              "SELECT count(*) AS n FROM beauty.professional_recorded_payments WHERE id=$1",
+              [record],
+            )
+          ).rows[0].n,
+        ),
+      ).toBe(1);
+    }));
+  it("owns exclusive holds, converts them through normal policy checkout and expires abandoned holds", () =>
+    fixture(async (tx) => {
+      const request = (
+        await as(tx, "suite-other-customer", () =>
+          tx.query<{ id: string }>(
+            "SELECT beauty.join_waitlist($1,$2,$3,0,1440) AS id",
+            [service, day, day],
+          ),
+        )
+      ).rows[0].id;
+      await as(tx, "suite-pro", () =>
+        tx.query("SELECT beauty.offer_my_waitlist_slot($1,$2)", [request, at]),
+      );
+      const offer = (
+        await tx.query<{ id: string }>(
+          "SELECT id FROM beauty.waitlist_offers WHERE request_id=$1",
+          [request],
+        )
+      ).rows[0].id;
+      await expect(
+        as(tx, "suite-customer", () =>
+          tx.query("SELECT beauty.claim_my_waitlist_slot($1)", [offer]),
+        ),
+      ).rejects.toThrow();
+      const held = (
+        await as(tx, "suite-other-customer", () =>
+          tx.query<{ data: { id: string } }>(
+            "SELECT beauty.claim_my_waitlist_slot($1) AS data",
+            [offer],
+          ),
+        )
+      ).rows[0].data;
+      const again = (
+        await as(tx, "suite-other-customer", () =>
+          tx.query<{ data: { id: string } }>(
+            "SELECT beauty.claim_my_waitlist_slot($1) AS data",
+            [offer],
+          ),
+        )
+      ).rows[0].data;
+      expect(again.id).toBe(held.id);
+      await expect(booking(tx, "payment_pending")).rejects.toThrow();
+      const own = await booking(tx, "payment_pending", otherCustomer);
+      expect(
+        (
+          await tx.query<{ status: string; booking_id: string }>(
+            "SELECT status,booking_id FROM beauty.waitlist_slot_holds WHERE id=$1",
+            [held.id],
+          )
+        ).rows[0],
+      ).toEqual({ status: "converted", booking_id: own });
+    }));
+  it("applies trusted exemptions only to qualified customers without changing commissions or mandatory full prepayment", () =>
+    fixture(async (tx) => {
+      for (let i = 0; i < 3; i++) {
+        const id = await booking(tx, "completed");
+        await tx.query(
+          "UPDATE beauty.bookings SET completed_at=now()-interval '3 days' WHERE id=$1",
+          [id],
+        );
+        await tx.query(
+          "UPDATE beauty.payments SET status='paid',captured_pence=1600 WHERE booking_id=$1",
+          [id],
+        );
+      }
+      await as(tx, "suite-pro", async () => {
+        await tx.query(
+          "INSERT INTO beauty.professional_trust_settings(professional_id,enabled) VALUES($1,true)",
+          [pro],
+        );
+        await tx.query(
+          "INSERT INTO beauty.professional_trusted_clients(professional_id,customer_id,enabled,expires_at) VALUES($1,$2,true,now()+interval '90 days')",
+          [pro, customer],
+        );
+      });
+      await as(tx, "suite-customer", async () => {
+        await tx.query(
+          "SELECT set_config('app.business_suite_enabled','true',true)",
+        );
+        const p = (
+          await tx.query<{
+            p: {
+              token: string;
+              trustedDepositExemption: boolean;
+              depositPence: number;
+            };
+          }>(
+            "SELECT beauty.service_payment_policy($1,NULL,'{}','deposit') AS p",
+            [service],
+          )
+        ).rows[0].p;
+        expect(p.trustedDepositExemption).toBe(true);
+        expect(p.depositPence).toBeGreaterThan(0);
+        expect(p.depositPence).toBeLessThan(1500);
+        const b = (
+          await tx.query<{ b: { id: string } }>(
+            "SELECT beauty.reserve_booking_with_payment($1,$2,$3,true,NULL,'{}','deposit') AS b",
+            [service, at, p.token],
+          )
+        ).rows[0].b;
+        expect(
+          (
+            await tx.query<{ valid: boolean }>(
+              "SELECT beauty.my_booking_trusted_advance_valid($1) AS valid",
+              [b.id],
+            )
+          ).rows[0].valid,
+        ).toBe(true);
+        const quote = (
+          await tx.query<{ q: { professionalPlatformFeePence: number } }>(
+            "SELECT beauty.prepare_booking_financial_quote($1) AS q",
+            [b.id],
+          )
+        ).rows[0].q;
+        expect(quote.professionalPlatformFeePence).toBe(p.depositPence);
+        const full = (
+          await tx.query<{
+            p: { trustedDepositExemption?: boolean; depositPence: number };
+          }>("SELECT beauty.service_payment_policy($1,NULL,'{}','full') AS p", [
+            service,
+          ])
+        ).rows[0].p;
+        expect(full.trustedDepositExemption).not.toBe(true);
+        expect(full.depositPence).toBe(4500);
+      });
+      await as(tx, "suite-other-customer", async () => {
+        await tx.query(
+          "SELECT set_config('app.business_suite_enabled','true',true)",
+        );
+        const p = (
+          await tx.query<{ p: { trustedDepositExemption?: boolean } }>(
+            "SELECT beauty.public_service_policy($1) AS p",
+            [service],
+          )
+        ).rows[0].p;
+        expect(p.trustedDepositExemption).not.toBe(true);
+      });
+    }));
+  it("starts capacity recording at observation time rather than reconstructing unknown history", () =>
+    fixture(async (tx) => {
+      await tx.query("SELECT beauty.observe_professional_capacity($1)", [pro]);
+      await as(tx, "suite-pro", async () => {
+        const today = new Date().toISOString().slice(0, 10),
+          previous = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+        const old = (
+          await tx.query<{
+            r: {
+              availableCapacityMinutes: number;
+              unknownElapsedMinutes: number;
+            };
+          }>("SELECT beauty.my_historical_capacity($1,$1) AS r", [previous])
+        ).rows[0].r;
+        expect(old.availableCapacityMinutes).toBe(0);
+        expect(old.unknownElapsedMinutes).toBeGreaterThan(0);
+        const current = (
+          await tx.query<{
+            r: { recordingStartedAt: string; occupancyPercent: number | null };
+          }>("SELECT beauty.my_historical_capacity($1,$1) AS r", [today])
+        ).rows[0].r;
+        expect(current.recordingStartedAt).toBeTruthy();
+      });
+      await as(tx, "suite-other-pro", async () =>
+        expect(
+          (
+            await tx.query(
+              "SELECT * FROM beauty.professional_capacity_observations WHERE professional_id=$1",
+              [pro],
+            )
+          ).rows,
+        ).toHaveLength(0),
+      );
+    }));
+});
+
+describe("observed capacity interval accounting", () => {
+  const payload = {
+    timezone: "Europe/London",
+    horizon: "2026-11-11T00:00:00Z",
+    rules: [
+      [2, 540, 720],
+      [2, 780, 1020],
+    ],
+    paddingMinutes: 15,
+    blocks: [["2026-11-10T11:00:00Z", "2026-11-10T11:30:00Z"]],
+    external: [["2026-11-10T14:00:00Z", "2026-11-10T15:00:00Z"]],
+    externalValidUntil: null,
+    appointments: [["2026-11-10T09:30:00Z", "2026-11-10T10:30:00Z"]],
+  };
+  it("unions intervals, subtracts breaks/blocked time/external commitments and includes buffers without double counting", () =>
+    fixture(async (tx) => {
+      await tx.query(
+        "INSERT INTO beauty.professional_capacity_observations(professional_id,observed_at,transaction_id,data) VALUES($1,'2026-11-10T09:00:00Z',-100,$2::jsonb)",
+        [pro, JSON.stringify(payload)],
+      );
+      await as(tx, "suite-pro", async () => {
+        const r = (
+          await tx.query<{
+            r: {
+              availableCapacityMinutes: number;
+              occupiedIncludingBuffersMinutes: number;
+              unusedCapacityMinutes: number;
+              occupancyPercent: number;
+              unknownElapsedMinutes: number;
+            };
+          }>(
+            "SELECT beauty.my_historical_capacity('2026-11-10','2026-11-10') AS r",
+          )
+        ).rows[0].r;
+        expect(r.availableCapacityMinutes).toBe(270);
+        expect(r.occupiedIncludingBuffersMinutes).toBe(90);
+        expect(r.unusedCapacityMinutes).toBe(180);
+        expect(r.occupancyPercent).toBe(33.33);
+        expect(r.unknownElapsedMinutes).toBe(540);
+      });
+    }));
+  it("marks elapsed periods after external calendar freshness expires as unknown", () =>
+    fixture(async (tx) => {
+      await tx.query(
+        "INSERT INTO beauty.professional_capacity_observations(professional_id,observed_at,transaction_id,data) VALUES($1,'2026-11-10T09:00:00Z',-101,$2::jsonb)",
+        [
+          pro,
+          JSON.stringify({
+            ...payload,
+            externalValidUntil: "2026-11-10T09:30:00Z",
+          }),
+        ],
+      );
+      await as(tx, "suite-pro", async () => {
+        const r = (
+          await tx.query<{
+            r: {
+              availableCapacityMinutes: number;
+              unknownElapsedMinutes: number;
+            };
+          }>(
+            "SELECT beauty.my_historical_capacity('2026-11-10','2026-11-10') AS r",
+          )
+        ).rows[0].r;
+        expect(r.availableCapacityMinutes).toBe(30);
+        expect(r.unknownElapsedMinutes).toBe(1410);
+      });
+    }));
+});
+
+describe("business capability expiry and consent", () => {
+  it("allows an unallocated real receipt without inventing a reconciled balance or changing Stripe", () =>
+    fixture(async (tx) => {
+      const id = await booking(tx, "completed"),
+        record = crypto.randomUUID(),
+        date = new Date().toISOString().slice(0, 10);
+      await tx.query(
+        "UPDATE beauty.payments SET captured_pence=1000,refunded_pence=500 WHERE booking_id=$1",
+        [id],
+      );
+      await as(tx, "suite-pro", async () => {
+        await tx.query(
+          "SELECT beauty.record_my_offplatform_payment($1,$2,500,'cash',$3,'Receipt awaiting reconciliation',false)",
+          [record, id, date],
+        );
+        const s = (
+          await tx.query<{
+            data: {
+              outstandingPence: number | null;
+              professionallyRecordedPence: number;
+              professionallyAppliedPence: number;
+            };
+          }>("SELECT beauty.my_booking_settlement($1) AS data", [id])
+        ).rows[0].data;
+        expect(s.outstandingPence).toBeNull();
+        expect(s.professionallyRecordedPence).toBe(500);
+        expect(s.professionallyAppliedPence).toBe(0);
+        await expect(
+          as(tx, "suite-pro", () =>
+            tx.query(
+              "SELECT beauty.record_my_offplatform_payment($1,$2,500,'cash',$3,'',true)",
+              [crypto.randomUUID(), id, date],
+            ),
+          ),
+        ).rejects.toThrow();
+      });
+      expect(
+        (
+          await tx.query<{ captured_pence: number; refunded_pence: number }>(
+            "SELECT captured_pence,refunded_pence FROM beauty.payments WHERE booking_id=$1",
+            [id],
+          )
+        ).rows[0],
+      ).toEqual({ captured_pence: 1000, refunded_pence: 500 });
+    }));
+  it("ignores expired holds immediately, without waiting for the maintenance worker", () =>
+    fixture(async (tx) => {
+      const req = (
+        await as(tx, "suite-other-customer", () =>
+          tx.query<{ id: string }>(
+            "SELECT beauty.join_waitlist($1,$2,$3,0,1440) AS id",
+            [service, day, day],
+          ),
+        )
+      ).rows[0].id;
+      await as(tx, "suite-pro", () =>
+        tx.query("SELECT beauty.offer_my_waitlist_slot($1,$2)", [req, at]),
+      );
+      const offer = (
+        await tx.query<{ id: string }>(
+          "SELECT id FROM beauty.waitlist_offers WHERE request_id=$1",
+          [req],
+        )
+      ).rows[0].id;
+      await as(tx, "suite-other-customer", () =>
+        tx.query("SELECT beauty.claim_my_waitlist_slot($1)", [offer]),
+      );
+      await tx.query(
+        "UPDATE beauty.waitlist_slot_holds SET expires_at=now()-interval '1 second'",
+      );
+      expect(await booking(tx, "payment_pending")).toBeTruthy();
+    }));
+  it("requires both customer reminder consent and the existing rebooking email preference, including at claim time", () =>
+    fixture(async (tx) => {
+      const id = await booking(tx, "completed");
+      await tx.query(
+        "UPDATE beauty.bookings SET completed_at=now()-interval '40 days' WHERE id=$1",
+        [id],
+      );
+      await as(tx, "suite-customer", () =>
+        tx.query("SELECT beauty.set_my_rebooking_preference($1,true,28)", [
+          pro,
+        ]),
+      );
+      await tx.query(
+        "INSERT INTO beauty.marketing_preferences(user_id,rebooking) VALUES($1,true) ON CONFLICT(user_id) DO UPDATE SET rebooking=true",
+        [customer],
+      );
+      const prepared = await as(
+        tx,
+        "",
+        () =>
+          tx.query<{ n: number }>(
+            "SELECT beauty.prepare_rebooking_reminders(20,NULL) AS n",
+          ),
+        "beauty_payment_worker",
+      );
+      expect(Number(prepared.rows[0].n)).toBe(1);
+      const q = (
+        await tx.query<{ n: number }>(
+          "SELECT count(*) AS n FROM beauty.notification_outbox o JOIN beauty.in_app_notifications i ON i.id=o.notification_id WHERE i.event_key LIKE 'rebooking:%'",
+        )
+      ).rows[0].n;
+      expect(Number(q)).toBe(1);
+      await tx.query(
+        "UPDATE beauty.marketing_preferences SET rebooking=false WHERE user_id=$1",
+        [customer],
+      );
+      const claims = await as(
+        tx,
+        "",
+        () =>
+          tx.query("SELECT * FROM beauty.claim_professional_alert_emails()"),
+        "beauty_payment_worker",
+      );
+      expect(claims.rows).toHaveLength(0);
+    }));
+  it("deduplicates unchanged capacity heartbeats instead of copying the same busy payload repeatedly", () =>
+    fixture(async (tx) => {
+      const before = Number(
+        (
+          await tx.query<{ n: number }>(
+            "SELECT count(*) AS n FROM beauty.professional_capacity_observations WHERE professional_id=$1",
+            [pro],
+          )
+        ).rows[0].n,
+      );
+      await tx.query("SELECT beauty.observe_professional_capacity($1)", [pro]);
+      await tx.query("SELECT beauty.observe_professional_capacity($1)", [pro]);
+      expect(
+        Number(
+          (
+            await tx.query<{ n: number }>(
+              "SELECT count(*) AS n FROM beauty.professional_capacity_observations WHERE professional_id=$1",
+              [pro],
+            )
+          ).rows[0].n,
+        ),
+      ).toBe(before);
+    }));
+});
+
+describe("external receipt ownership and observation failures", () => {
+  it("records an external receipt for an owned private contact without creating a platform booking", () =>
+    fixture(async (tx) => {
+      const contact = crypto.randomUUID(),
+        record = crypto.randomUUID(),
+        date = new Date().toISOString().slice(0, 10);
+      await as(tx, "suite-pro", () =>
+        importContacts(tx, pro, {
+          lawfulBasisConfirmed: true,
+          contacts: [
+            {
+              id: contact,
+              name: "Private external contact",
+              email: "external-fixture@example.test",
+              phone: "",
+              note: "",
+            },
+          ],
+        }),
+      );
+      const before = Number(
+        (
+          await tx.query<{ n: number }>(
+            "SELECT count(*) AS n FROM beauty.bookings",
+          )
+        ).rows[0].n,
+      );
+      await as(tx, "suite-pro", async () => {
+        await tx.query(
+          "SELECT beauty.record_my_external_receipt($1,1200,'bank_transfer',$2,'Received directly','External manicure',$3)",
+          [record, date, contact],
+        );
+        await tx.query(
+          "SELECT beauty.record_my_external_receipt($1,1200,'bank_transfer',$2,'Received directly','External manicure',$3)",
+          [record, date, contact],
+        );
+        const r = (
+          await tx.query<{
+            r: {
+              receipts: {
+                id: string;
+                booking_id: null;
+                apply_to_balance: boolean;
+              }[];
+            };
+          }>("SELECT beauty.my_offplatform_report($1,$1) AS r", [date])
+        ).rows[0].r;
+        expect(r.receipts).toHaveLength(1);
+        expect(r.receipts[0].booking_id).toBeNull();
+        expect(r.receipts[0].apply_to_balance).toBe(false);
+      });
+      await expect(
+        as(tx, "suite-other-pro", () =>
+          tx.query(
+            "SELECT beauty.record_my_external_receipt($1,1200,'cash',$2,'','Foreign contact',$3)",
+            [crypto.randomUUID(), date, contact],
+          ),
+        ),
+      ).rejects.toThrow();
+      await expect(
+        as(tx, "suite-other-pro", () =>
+          tx.query("SELECT beauty.void_my_offplatform_payment($1,'Not mine')", [
+            record,
+          ]),
+        ),
+      ).rejects.toThrow();
+      expect(
+        Number(
+          (
+            await tx.query<{ n: number }>(
+              "SELECT count(*) AS n FROM beauty.bookings",
+            )
+          ).rows[0].n,
+        ),
+      ).toBe(before);
+      await as(tx, "suite-pro", () =>
+        tx.query(
+          "SELECT beauty.void_my_offplatform_payment($1,'Duplicate paper receipt')",
+          [record],
+        ),
+      );
+    }));
+  it("does not roll back a booking when observation fails and records an explicit unknown state", () =>
+    fixture(async (tx) => {
+      await tx.query(
+        "REVOKE SELECT ON beauty.external_calendar_busy FROM beauty_booking_ops",
+      );
+      const id = await booking(tx, "confirmed");
+      await tx.query("SET CONSTRAINTS ALL IMMEDIATE");
+      expect(
+        (
+          await tx.query<{ status: string }>(
+            "SELECT status FROM beauty.bookings WHERE id=$1",
+            [id],
+          )
+        ).rows[0].status,
+      ).toBe("confirmed");
+      const row = (
+        await tx.query<{ data: { unknown?: boolean } }>(
+          "SELECT data FROM beauty.professional_capacity_observations WHERE professional_id=$1 AND transaction_id=txid_current()",
+          [pro],
+        )
+      ).rows[0];
+      expect(row.data.unknown).toBe(true);
+    }));
+});
+
+describe("remaining consent and policy reporting boundaries", () => {
+  it("lets customers suppress waiting-list email without changing essential appointment reminders", () =>
+    fixture(async (tx) => {
+      await as(tx, "suite-other-customer", () =>
+        tx.query("SELECT beauty.set_my_waitlist_delivery(false,false)"),
+      );
+      const req = (
+        await as(tx, "suite-other-customer", () =>
+          tx.query<{ id: string }>(
+            "SELECT beauty.join_waitlist($1,$2,$3,0,1440) AS id",
+            [service, day, day],
+          ),
+        )
+      ).rows[0].id;
+      await as(tx, "suite-pro", () =>
+        tx.query("SELECT beauty.offer_my_waitlist_slot($1,$2)", [req, at]),
+      );
+      expect(
+        Number(
+          (
+            await tx.query<{ n: number }>(
+              "SELECT count(*) AS n FROM beauty.in_app_notifications WHERE kind='waitlist_available'",
+            )
+          ).rows[0].n,
+        ),
+      ).toBe(1);
+      expect(
+        Number(
+          (
+            await tx.query<{ n: number }>(
+              "SELECT count(*) AS n FROM beauty.notification_outbox o JOIN beauty.in_app_notifications i ON i.id=o.notification_id WHERE i.kind='waitlist_available'",
+            )
+          ).rows[0].n,
+        ),
+      ).toBe(0);
+      expect(
+        (
+          await tx.query<{ enabled: boolean }>(
+            "SELECT beauty.notification_allowed($1,'bookings','email') AS enabled",
+            [otherCustomer],
+          )
+        ).rows[0].enabled,
+      ).toBe(true);
+      await as(tx, "suite-customer", async () =>
+        expect(
+          (
+            await tx.query(
+              "SELECT * FROM beauty.customer_waitlist_preferences WHERE customer_id=$1",
+              [otherCustomer],
+            )
+          ).rows,
+        ).toHaveLength(0),
+      );
+    }));
+  it("reports only reviewed retained proceeds backed by actual captures and journals", () =>
+    fixture(async (tx) => {
+      const id = await booking(tx, "cancelled");
+      await tx.query(
+        "UPDATE beauty.payments SET captured_pence=1600 WHERE booking_id=$1",
+        [id],
+      );
+      await tx.query(
+        "INSERT INTO beauty.booking_retention_reviews(booking_id,requested_by,loss_pence,evidence,mitigation,status) SELECT $1,user_id,500,'Synthetic reviewed evidence with adequate detail','Synthetic mitigation with adequate detail','approved' FROM beauty.professional_profiles WHERE id=$2",
+        [id, pro],
+      );
+      await tx.query(
+        "SELECT beauty.record_financial_ledger($1,'proceeds_pending','booking',$2,$3,'{}'::jsonb,$4::jsonb)",
+        [
+          "reviewed-proceeds-fixture",
+          id,
+          pro,
+          JSON.stringify([
+            { accountCode: "provider_clearing", amountPence: 1000 },
+            { accountCode: "professional_pending", amountPence: -1000 },
+          ]),
+        ],
+      );
+      await as(tx, "suite-pro", async () =>
+        expect(
+          (
+            await tx.query<{ r: { reviewedRetainedProceedsPence: number } }>(
+              "SELECT beauty.my_reviewed_retained_proceeds($1,$1) AS r",
+              [day],
+            )
+          ).rows[0].r.reviewedRetainedProceedsPence,
+        ).toBe(500),
+      );
+      await tx.query(
+        "UPDATE beauty.booking_retention_reviews SET status='pending' WHERE booking_id=$1",
+        [id],
+      );
+      await as(tx, "suite-pro", async () =>
+        expect(
+          (
+            await tx.query<{ r: { reviewedRetainedProceedsPence: number } }>(
+              "SELECT beauty.my_reviewed_retained_proceeds($1,$1) AS r",
+              [day],
+            )
+          ).rows[0].r.reviewedRetainedProceedsPence,
+        ).toBe(0),
+      );
+    }));
+});
+
+it.skipIf(process.env.GLOHAUS_NATIVE_DATABASE !== "1")(
+  "serialises simultaneous exclusive claims and checkout on the isolated native PostgreSQL service",
+  async () => {
+    const offers = await db.transaction(async (tx) => {
+      const list: string[] = [];
+      for (const auth of ["suite-customer", "suite-other-customer"]) {
+        const req = (
+          await as(tx, auth, () =>
+            tx.query<{ id: string }>(
+              "SELECT beauty.join_waitlist($1,$2,$3,0,1440) AS id",
+              [service, day, day],
+            ),
+          )
+        ).rows[0].id;
+        await as(tx, "suite-pro", () =>
+          tx.query("SELECT beauty.offer_my_waitlist_slot($1,$2)", [req, at]),
+        );
+        list.push(
+          (
+            await tx.query<{ id: string }>(
+              "SELECT id FROM beauty.waitlist_offers WHERE request_id=$1",
+              [req],
+            )
+          ).rows[0].id,
+        );
+      }
+      return list;
+    });
+    const actors = ["suite-customer", "suite-other-customer"];
+    const claims = await Promise.allSettled(
+      offers.map((offer, i) =>
+        db.transaction((tx) =>
+          as(tx, actors[i], () =>
+            tx.query("SELECT beauty.claim_my_waitlist_slot($1)", [offer]),
+          ),
+        ),
+      ),
+    );
+    expect(claims.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    const winner = claims.findIndex((r) => r.status === "fulfilled");
+    const reservations = await Promise.allSettled(
+      actors.map((auth) =>
+        db.transaction((tx) =>
+          as(
+            tx,
+            auth,
+            async () =>
+              (
+                await tx.query<{ b: { id: string } }>(
+                  "SELECT beauty.reserve_booking($1,$2,beauty.public_service_policy($1)->>'token',true) AS b",
+                  [service, at],
+                )
+              ).rows[0].b.id,
+          ),
+        ),
+      ),
+    );
+    expect(reservations.filter((r) => r.status === "fulfilled")).toHaveLength(
+      1,
+    );
+    expect(reservations[winner].status).toBe("fulfilled");
+    expect(
+      Number(
+        (
+          await db.query<{ n: number }>(
+            "SELECT count(*) AS n FROM beauty.bookings WHERE professional_id=$1 AND starts_at=$2 AND status='payment_pending'",
+            [pro, at],
+          )
+        ).rows[0].n,
+      ),
+    ).toBe(1);
+  },
+);
+

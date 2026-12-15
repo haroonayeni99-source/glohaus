@@ -61,7 +61,7 @@ export default async function Page({
         className="pro-main pro-management-page professional-business-page"
       >
         <Link href="/professional/clients">← Your clients</Link>
-        <h1>Private client record</h1>
+        <h1>Private client record</h1><p><Link href="/professional/business/controls">Manage trusted-client preferences</Link> · <Link href="/professional/business/settlements">Review service settlements and direct payments</Link></p>
         <p>
           All recorded payments with your business:{" "}
           {money(Number(data.spending.captured_pence))} captured ·{" "}
@@ -92,6 +92,7 @@ export default async function Page({
           refunded. These include any customer booking fees and exclude payments
           outside GLOHAUS.
         </p>
+        <p>Separately recorded receipts linked to this client’s GLOHAUS appointments: {money(Number(data.directReceipts.amount_pence))}. These are entered by your business, not verified by Stripe, and may include unallocated receipts. <Link href="/professional/business/settlements">Review settlement allocations</Link>.</p>
         <ClientNotes
           id={id}
           note={data.notes.note}

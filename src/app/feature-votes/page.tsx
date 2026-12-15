@@ -81,7 +81,7 @@ export default async function FeatureVotesPage() {
 
   return professional ? (
     <div className="pro-app">
-      <ProfessionalNavigation active="more" displayName={account.displayName} />
+      <ProfessionalNavigation active="more" displayName={account.displayName} professionalId={account.professionalId} />
       {content}
     </div>
   ) : (

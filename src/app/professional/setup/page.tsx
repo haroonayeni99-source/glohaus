@@ -99,7 +99,7 @@ export default async function ProfessionalSetup() {
   const progressPercent = Math.round((complete / steps.length) * 100);
   return (
     <div className="pro-app">
-      <ProfessionalNavigation active="more" displayName={account.displayName} />
+      <ProfessionalNavigation active="more" displayName={account.displayName} professionalId={account.professionalId} />
       <main id="main" className="pro-main pro-management-page">
         <Link className="back-link" href="/professional">
           ← Your workspace

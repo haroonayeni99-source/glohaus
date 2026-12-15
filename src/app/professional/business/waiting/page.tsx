@@ -60,7 +60,7 @@ export default async function Page() {
     ).rows,
   }));
   return (
-    <main className="pro-main pro-management-page professional-business-page">
+    <main id="main" className="pro-main pro-management-page professional-business-page">
       <Link href="/professional/business">← Business workspace</Link>
       <h1>Waiting-list management</h1>
       <WaitingSettings

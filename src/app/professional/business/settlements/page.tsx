@@ -77,7 +77,7 @@ export default async function Page({
       : data.contacts;
   const s = data.settlement;
   return (
-    <main className="pro-main pro-management-page professional-business-page">
+    <main id="main" className="pro-main pro-management-page professional-business-page">
       <Link href="/professional/business">← Business workspace</Link>
       <h1>Payments received outside GLOHAUS</h1>
       <p>

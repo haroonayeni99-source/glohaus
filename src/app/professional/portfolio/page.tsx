@@ -33,7 +33,7 @@ export default async function Portfolio() {
   const specialities=await withIdentity(account.authId,async db=>{const c=await taxonomyCatalog(db);const s=await mySelection(db);return c.specialities.filter(x=>s.specialityIds.includes(x.id));});
   return (
     <div className="pro-app">
-      <ProfessionalNavigation active="more" displayName={account.displayName} />
+      <ProfessionalNavigation active="more" displayName={account.displayName} professionalId={account.professionalId} />
       <main id="main" className="pro-main pro-management-page">
         <Link href="/professional" className="pro-back-link">← Dashboard</Link>
         <p className="pro-kicker">A LITTLE OF WHAT YOU DO BEST</p>

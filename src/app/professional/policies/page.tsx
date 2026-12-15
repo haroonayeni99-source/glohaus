@@ -20,7 +20,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{service
     <div className="pro-app">
       <ProfessionalNavigation
         active="more"
-        displayName={result.account.displayName}
+        displayName={result.account.displayName} professionalId={result.account.professionalId}
       />
       <main id="main" className="pro-main pro-management-page">
         <p className="pro-kicker">YOUR BUSINESS TERMS</p>

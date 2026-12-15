@@ -1,3 +1,4 @@
+import {BusinessSections} from "@/components/professional-business/overview";
 import Link from "next/link";
 import { businessSuiteReady } from "@/modules/professional-business/domain";
 import {
@@ -137,7 +138,7 @@ export default async function ToolsPage() {
     <div className="pro-app">
       <ProfessionalNavigation
         active="more"
-        displayName={result.account.displayName}
+        displayName={result.account.displayName} professionalId={result.account.professionalId}
       />
       <main id="main" className="pro-main pro-management-page">
         <p className="pro-kicker">MADE FOR YOUR BUSINESS</p>
@@ -145,6 +146,7 @@ export default async function ToolsPage() {
         <p className="pro-page-lead">
           Manage your bookings, Shop, verification, content, money and account tools from one place.
         </p>
+        {businessSuiteReady(result.account.professionalId!) && <BusinessSections/>}
         <nav className="workspace-section-links" aria-label="Business tool groups">{["Business overview","Appointments & clients","Services & portfolio","Shop & selling","Finance","Growth","Business settings"].map((name,i)=><a key={name} href={`#business-group-${i}`}>{name}</a>)}</nav>
         {[
           { name: "Business overview", match: ["/professional", "/professional/performance", "/professional/business"] },

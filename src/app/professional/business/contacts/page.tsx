@@ -33,7 +33,7 @@ export default async function Page({
     contactList(db, a.professionalId!, q),
   );
   return (
-    <main className="pro-main pro-management-page professional-business-page">
+    <main id="main" className="pro-main pro-management-page professional-business-page">
       <Link href="/professional/business">← Business workspace</Link>
       <h1>Your private contact directory</h1>
       <p>

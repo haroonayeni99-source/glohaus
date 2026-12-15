@@ -46,7 +46,7 @@ export default async function Connections({
   };
   return (
     <div className="pro-app">
-      <ProfessionalNavigation active="more" displayName={a.displayName} />
+      <ProfessionalNavigation active="more" displayName={a.displayName} professionalId={a.professionalId} />
       <main id="main" className="pro-main pro-management-page">
         <Link className="pro-back-link" href="/professional/tools">
           ← Business tools

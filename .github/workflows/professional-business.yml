@@ -4,6 +4,10 @@ on:
     paths:
       - 'src/modules/professional-business/**'
       - 'src/components/professional-business/**'
+      - 'src/components/professional-workspace.css'
+      - 'src/components/professional-navigation.tsx'
+      - 'src/components/professional-dashboard.tsx'
+      - 'src/app/professional/page.tsx'
       - 'src/app/professional/business/**'
       - 'src/app/professional/clients/**'
       - 'src/app/waiting-list/**'
@@ -15,6 +19,9 @@ on:
       - 'db/migrations/*professional_business*.sql'
       - 'db/migrations/*business_statement*.sql'
       - 'tests/professional-business*'
+      - 'tests/professional-workspace*'
+      - 'tests/fixtures/professional-workspace-entry.tsx'
+      - 'scripts/check-professional-workspace.mjs'
       - 'tests/fixtures/professional-business-entry.tsx'
       - 'scripts/check-professional-business.mjs'
       - '.github/workflows/professional-business.yml'
@@ -38,16 +45,19 @@ jobs:
           node-version-file: '.nvmrc'
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec vitest run tests/professional-business-domain.test.ts tests/professional-business-api.test.ts tests/professional-business-database.test.ts tests/professional-business-final-api.test.ts tests/professional-business-final-forms.test.ts --maxWorkers=2
+      - run: pnpm exec vitest run tests/professional-business-domain.test.ts tests/professional-business-api.test.ts tests/professional-business-database.test.ts tests/professional-business-final-api.test.ts tests/professional-business-final-forms.test.ts tests/professional-workspace-navigation.test.ts --maxWorkers=2
       - uses: ./.github/actions/prepare-test-browsers
         with:
           webkit: 'true'
       - run: node scripts/check-professional-business.mjs
+      - run: node scripts/check-professional-workspace.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: professional-business-browser-evidence
-          path: reports/professional-business-*.png
+          path: |
+            reports/professional-business-*.png
+            reports/professional-workspace-*.png
   business-suite-postgres:
     runs-on: ubuntu-latest
     timeout-minutes: 8

@@ -1,0 +1,93 @@
+// Automatic component layout checks; not authenticated production acceptance.
+import { chromium, webkit, expect } from "@playwright/test";
+process.env.GLOHAUS_UI_AUDIT_ENTRY =
+  "tests/fixtures/professional-workspace-entry.tsx";
+const { server } = await import("./ui-audit.mjs");
+try {
+  for (const [engine, implementation] of [
+    ["chromium", chromium],
+    ["webkit", webkit],
+  ]) {
+    const browser = await implementation.launch(
+      engine === "chromium"
+        ? {
+            args: ["--no-sandbox"],
+            executablePath: process.env.GLOHAUS_TEST_BROWSER || undefined,
+          }
+        : {},
+    );
+    try {
+      for (const width of [320, 390, 768, 1440])
+        for (const theme of ["light", "night"]) {
+          const page = await browser.newPage({
+              viewport: { width, height: 1000 },
+            }),
+            errors = [];
+          page.on("pageerror", (e) => errors.push(e.message));
+          await page.route("**/api/**", (route) =>
+            route.fulfill({
+              status: 200,
+              json: { notifications: [], unreadCount: 0 },
+            }),
+          );
+          await page.goto(`http://127.0.0.1:3004/professional?theme=${theme}`);
+          await page.addStyleTag({
+            path: "src/components/professional-workspace.css",
+          });
+          await expect(
+            page.getByRole("heading", {
+              name: "Your business, connected",
+              exact: true,
+            }),
+          ).toBeVisible();
+          await expect(
+            page
+              .getByRole("navigation", {
+                name: "Six business management sections",
+              })
+              .getByRole("link"),
+          ).toHaveCount(6);
+          const navigation = page.getByRole("navigation", {
+            name:
+              width >= 1100
+                ? "Professional business navigation"
+                : "Professional mobile navigation",
+            exact: true,
+          });
+          await expect(navigation).toBeVisible();
+          await expect(navigation.locator('[aria-current="page"]')).toHaveCount(
+            1,
+          );
+          for (const link of await navigation.getByRole("link").all()) {
+            const box = await link.boundingBox();
+            expect(box.height).toBeGreaterThanOrEqual(44);
+          }
+          expect(
+            await page.evaluate(
+              () => document.documentElement.scrollWidth <= innerWidth,
+            ),
+          ).toBe(true);
+          expect(errors).toEqual([]);
+          await page.screenshot({
+            path: `reports/professional-workspace-${engine}-${width}-${theme}.png`,
+            fullPage: true,
+          });
+          console.log(
+            JSON.stringify({
+              engine,
+              width,
+              theme,
+              sixSections: true,
+              navigation: true,
+              noOverflow: true,
+            }),
+          );
+          await page.close();
+        }
+    } finally {
+      await browser.close();
+    }
+  }
+} finally {
+  await new Promise((resolve) => server.close(resolve));
+}

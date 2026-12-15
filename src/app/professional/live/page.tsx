@@ -16,7 +16,7 @@ export default async function Page() {
   const eligibility = await withIdentity(account.authId, db => liveEligibility(db, account.professionalId!));
   return (
     <div className="pro-app">
-      <ProfessionalNavigation active="more" displayName={account.displayName} />
+      <ProfessionalNavigation active="more" displayName={account.displayName} professionalId={account.professionalId} />
       <main id="main" className="pro-main pro-management-page">
         <p className="pro-kicker">GLOHAUS LIVE</p>
         <h1>Share your craft, live.</h1>

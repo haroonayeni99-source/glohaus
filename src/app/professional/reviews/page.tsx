@@ -24,7 +24,7 @@ export default async function Reviews() {
   );
   return (
     <div className="pro-app">
-      <ProfessionalNavigation active="more" displayName={account.displayName} />
+      <ProfessionalNavigation active="more" displayName={account.displayName} professionalId={account.professionalId} />
       <main id="main" className="pro-main pro-list-page">
         <Link className="pro-back-link" href="/professional">
           ← Dashboard

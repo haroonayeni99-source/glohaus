@@ -37,7 +37,7 @@ export default async function ProfessionalProductsPage() {
 
   return (
     <div className="pro-app">
-      <ProfessionalNavigation active="more" displayName={account.displayName} />
+      <ProfessionalNavigation active="more" displayName={account.displayName} professionalId={account.professionalId} />
       <main id="main" className="pro-main pro-management-page">
         <p className="pro-kicker">YOUR SHOP</p>
         <h1>Products & stock</h1>

@@ -55,7 +55,7 @@ export default async function Page({
   if (!data) notFound();
   return (
     <div className="pro-app">
-      <ProfessionalNavigation active="clients" displayName={a.displayName} />
+      <ProfessionalNavigation active="clients" displayName={a.displayName} professionalId={a.professionalId} />
       <main
         id="main"
         className="pro-main pro-management-page professional-business-page"

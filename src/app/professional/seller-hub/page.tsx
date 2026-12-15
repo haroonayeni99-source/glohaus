@@ -81,7 +81,7 @@ export default async function SellerHubPage() {
   ];
   return (
     <div className="pro-app">
-      <ProfessionalNavigation active="more" displayName={account.displayName} />
+      <ProfessionalNavigation active="more" displayName={account.displayName} professionalId={account.professionalId} />
       <main id="main" className="pro-main pro-management-page seller-hub">
         <p className="pro-kicker">YOUR PRODUCT BUSINESS</p>
         <h1>Seller Hub</h1>

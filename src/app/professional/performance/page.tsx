@@ -47,7 +47,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{period?
     return {row,referrals,code,popularServices,profile,profileOpens:Number(profileOpens)};
   }).catch(()=>null);
   const money=(pence:number)=>new Intl.NumberFormat("en-GB",{style:"currency",currency:"GBP"}).format(pence/100);
-  return <div className="pro-app"><ProfessionalNavigation active="more" displayName={access.account.displayName} /><main id="main" className="pro-main pro-management-page"><AcquisitionReport data={acquisition}/>
+  return <div className="pro-app"><ProfessionalNavigation active="more" displayName={access.account.displayName} professionalId={access.account.professionalId} /><main id="main" className="pro-main pro-management-page"><AcquisitionReport data={acquisition}/>
     {invitation&&<section className="admin-detail-card" style={{padding:24,marginTop:20}}><h2>Your customer invitation</h2><p>Share this link or QR code with clients; they choose whether to record the invitation. Invitations do not change fees or prove customer ownership.</p><p><a href={`/i/${invitation.token}`}>{`https://glohaus.shop/i/${invitation.token}`}</a></p><a className="button" href="/api/v1/professional/invitation-qr">Download invitation QR code</a></section>}
 
     <Link href="/professional">← Professional dashboard</Link>

@@ -1,3 +1,4 @@
+import { workspaceOverview } from "@/modules/professional-business/workspace";
 import { beforeAll, afterAll, describe, it, expect } from "vitest";
 import { createTestDatabase, applyTestMigrations } from "./test-database";
 import { enrolAccount, type SqlClient } from "@/modules/accounts/repository";
@@ -1035,6 +1036,8 @@ describe("final business capabilities", () => {
     }));
   it("applies trusted exemptions only to qualified customers without changing commissions or mandatory full prepayment", () =>
     fixture(async (tx) => {
+      let capturedBooking = "",
+        capturedAmount = 0;
       for (let i = 0; i < 3; i++) {
         const id = await booking(tx, "completed");
         await tx.query(
@@ -1090,12 +1093,20 @@ describe("final business capabilities", () => {
           ).rows[0].valid,
         ).toBe(true);
         const quote = (
-          await tx.query<{ q: { professionalPlatformFeePence: number } }>(
-            "SELECT beauty.prepare_booking_financial_quote($1) AS q",
-            [b.id],
-          )
+          await tx.query<{
+            q: {
+              professionalPlatformFeePence: number;
+              customerTotalPence: number;
+            };
+          }>("SELECT beauty.prepare_booking_financial_quote($1) AS q", [b.id])
         ).rows[0].q;
         expect(quote.professionalPlatformFeePence).toBe(p.depositPence);
+        capturedBooking = b.id;
+        capturedAmount = quote.customerTotalPence;
+        await tx.query(
+          "SELECT beauty.attach_checkout($1,'cs_trusted_fixture')",
+          [b.id],
+        );
         const full = (
           await tx.query<{
             p: { trustedDepositExemption?: boolean; depositPence: number };
@@ -1117,6 +1128,52 @@ describe("final business capabilities", () => {
           )
         ).rows[0].p;
         expect(p.trustedDepositExemption).not.toBe(true);
+      });
+      await as(
+        tx,
+        "suite-customer",
+        async () => {
+          await tx.query(
+            "SELECT beauty.apply_checkout_payment('evt_trusted_fixture',$1,'cs_trusted_fixture','pi_trusted_fixture',$2,'gbp')",
+            [capturedBooking, capturedAmount],
+          );
+          await tx.query(
+            "SELECT beauty.record_booking_payment_finance($1,'pi_trusted_fixture')",
+            [capturedBooking],
+          );
+          await tx.query(
+            "SELECT beauty.record_booking_payment_finance($1,'pi_trusted_fixture')",
+            [capturedBooking],
+          );
+        },
+        "beauty_payment_worker",
+      );
+      const paid = (
+        await tx.query<{
+          status: string;
+          captured_pence: number;
+          professional_proceeds_pence: number;
+        }>(
+          "SELECT p.status,p.captured_pence,q.professional_proceeds_pence FROM beauty.payments p JOIN beauty.financial_quotes q USING(booking_id) WHERE p.booking_id=$1",
+          [capturedBooking],
+        )
+      ).rows[0];
+      expect(paid).toMatchObject({
+        status: "paid",
+        captured_pence: capturedAmount,
+        professional_proceeds_pence: 0,
+      });
+      await as(tx, "suite-pro", async () => {
+        const data = await workspaceOverview(tx, pro, day, day);
+        expect(data.collectedDepositsPence).toBeGreaterThan(0);
+        expect(data.report.summary.capturedPence).toBeGreaterThanOrEqual(
+          capturedAmount,
+        );
+      });
+      await as(tx, "suite-other-pro", async () => {
+        const data = await workspaceOverview(tx, otherPro, day, day);
+        expect(data.collectedDepositsPence).toBe(0);
+        expect(data.report.summary.capturedPence).toBe(0);
       });
     }));
   it("starts capacity recording at observation time rather than reconstructing unknown history", () =>
@@ -1651,4 +1708,3 @@ it.skipIf(process.env.GLOHAUS_NATIVE_DATABASE !== "1")(
     ).toBe(1);
   },
 );
-

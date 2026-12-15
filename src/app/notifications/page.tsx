@@ -43,7 +43,7 @@ export default async function NotificationsPage({
   if (professional)
     return (
       <div className="pro-app">
-        <ProfessionalNavigation active="more" displayName={result.account.displayName} />
+        <ProfessionalNavigation active="more" displayName={result.account.displayName} professionalId={result.account.professionalId} />
         <main id="main" className="pro-main pro-list-page">
           <p className="pro-kicker">ACTIVITY</p>
           <h1>Your notifications.</h1>

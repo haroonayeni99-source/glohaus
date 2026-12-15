@@ -65,7 +65,7 @@ export default async function Posts() {
   }));
   return (
     <div className="pro-app">
-      <ProfessionalNavigation active="more" displayName={account.displayName} />
+      <ProfessionalNavigation active="more" displayName={account.displayName} professionalId={account.professionalId} />
       <main id="main" className="pro-main pro-management-page">
         <Link className="pro-back-link" href="/professional">
           ← Dashboard

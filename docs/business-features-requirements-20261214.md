@@ -1,6 +1,6 @@
 # Six business features: requirement register
 
-Baseline: production PR #271, commit a728b497b44ad0ef1d9bb666abf72164b73e9808; Vercel dpl_BDFGSLcLH3WLem6yUWnvriLe59FF. This register describes source functionality separately from release and acceptance. New operations work is not deployed until the release evidence below is completed. Nothing in this register authorises public activation.
+Baseline: production PR #272, commit 58dcd78f4b6d71e7ae1036ed97c8bff66270eb13; Vercel dpl_7gdmigN2XYeCJkLM2Zo4CfLEWhWt. This register describes source functionality separately from release and acceptance. New operations work is not deployed until the release evidence below is completed. Nothing in this register authorises public activation.
 
 Status key: **Existing** = implemented/deployed foundation; **Added** = implemented in this change, release evidence required; **Partial** = capability with stated limits; **Missing** = not implemented. All suite additions await authenticated desktop/mobile acceptance. Manual, provider and Stripe sandbox acceptance remain paused by the owner. No feature is ready for public activation yet.
 
@@ -21,13 +21,13 @@ Status key: **Existing** = implemented/deployed foundation; **Added** = implemen
 | CRM | Contact editing/archive | **Added.** Owner-scoped edits with version conflict checks; archive preserves record. No genuine data deleted. |
 | CRM | Database imports | **Added.** Strict CSV preview, lawful-basis confirmation, maximum 500 rows/500KB per batch, email duplicate skipping and retry IDs; no silent overwrites. Operational contacts only, not imported bookings or health records. |
 | CRM | Database exports | **Added.** Private, formula-escaped UTF-8 contact CSV, up to 10,000 active contacts; search narrows displayed first 100. Financial CSV remains separate. |
-| CRM | Spending history | **Added.** All-time recorded captured/refunded/net payments with this professional plus captured-payment appointment count, separate from the latest-100 appointment detail. Includes customer booking fees; off-platform spending unknown. |
+| CRM | Spending history | **Added.** All-time recorded captured/refunded/net payments with this professional plus captured-payment appointment count, separate from the latest-100 appointment detail. Includes customer booking fees. PR #273 adds separate professional-recorded linked receipts and private-contact receipt totals; no false Stripe verification. |
 | CRM | Consultation forms | **Existing.** Existing consent-based booking preparation/consultation workflow and status, retained private permissions. No duplication into contacts. |
 | CRM | Patch-test records | **Existing.** Existing preparation/patch-test record and status; private health data remains within its existing consent boundary. |
 | CRM | Private notes | **Existing.** Versioned notes, save timestamp, character count and browser exit warning from PR #271 preserved. Contacts have separate operational notes. |
-| CRM | Automated rebooking reminders | **Added / Partial.** Customer-only per-professional opt-in/interval and opt-out, completed-visit requirement, future-booking/block suppression, periodic existing-worker scheduling, claim-time gate checks. In-app delivery implemented; email additionally requires the existing rebooking marketing consent; push requires existing reminder permission. Follow-up corrects channel checks and adds dedicated in-app reminder classification. Actual provider delivery/consent UX awaits acceptance; no imported contact can be targeted. |
+| CRM | Automated rebooking reminders | **Added / Partial.** Customer-only per-professional opt-in/interval and opt-out, completed-visit requirement, future-booking/block suppression, periodic existing-worker scheduling, claim-time gate checks. In-app delivery implemented; email additionally requires the existing rebooking marketing consent; push requires existing reminder permission. Follow-up corrects channel checks and adds dedicated in-app reminder classification. Actual provider delivery and authenticated consent UX await acceptance; no imported contact can be targeted. |
 | CRM | Privacy/consent/isolation | **Added.** FORCE RLS on new private tables, authenticated role/ownership checks, same-origin strict API writes, private/no-store exports. No professional opt-in on behalf of clients. |
-| Waiting | Notification preferences | **Existing.** Customer notification preferences and withdrawal; existing email/push suppression/retry rules preserved. |
+| Waiting | Notification preferences | **Added in PR #273.** Customer-owned waiting-list email/push preferences, claim-time suppression and withdrawal; existing global push consent and essential appointment reminders preserved. |
 | Waiting | Automatic slot offers | **Existing / Added.** Cancellation/reschedule matching reused; per-professional automatic/manual/both setting added. |
 | Waiting | Manual slot offers | **Added.** Target owned active request, date/time in London, same published-service/hours/busy/block/gate checks as automatic matching; duplicate throttling. |
 | Waiting | Offer response period | **Added.** Configurable 15/30/60/120-minute invitation expiry, capped at appointment start. |
@@ -78,7 +78,7 @@ Status key: **Existing** = implemented/deployed foundation; **Added** = implemen
 
 Stripe connector exposes only live account `acct_1UHzAcV059Un1dln`. Existing sandbox `acct_1UHzBGV051bQOeWL` was identified, but usable test credentials are not available via current Vercel/Supabase/development bindings. No production secret was copied, live key changed or charge processed. This blocks provider payment acceptance, not the development above. Owner has explicitly paused that acceptance; no action requested now.
 
-Authenticated desktop/mobile, actual provider delivery, payment/refund and simultaneous checkout acceptance remain paused. These are not passed by unit/component fixtures. Public activation remains blocked pending acceptance and closure of the Missing items. Unrelated social/calendar approvals do not establish readiness for this suite.
+Authenticated desktop/mobile, actual provider delivery, payment/refund and simultaneous checkout acceptance remain paused. These are not passed by unit/component fixtures. Public activation remains blocked pending acceptance and the final verified release. Unknown historical capacity, untracked acquisition sources and unreconciled financial allocation are intentional honest data boundaries, not fabricated or placeholder functionality. Unrelated social/calendar approvals do not establish readiness for this suite.
 
 ## Release evidence
 
@@ -87,3 +87,9 @@ PR [#272](https://github.com/haroonayeni99-source/glohaus/pull/272) contains the
 ## Follow-up checkpoint — 15 December 2026
 
 Additional source development is described in `business-final-capabilities-20261215.md`. It is not production deployment evidence. Production remains PR #272 until a subsequent verified release.
+
+## Unified workspace follow-up
+
+PR #273 now connects all six capabilities through a gated desktop sidebar and five-item mobile navigation, shared authenticated business shell, a period-filtered overview and dedicated protection/sharing/finance/analytics pages. Existing clients, waiting lists, contacts, services, wallet, policy, message, shop and connection workflows remain connected. The overview reuses owner-checked financial procedures, genuine payment snapshots, qualified returning-client denominators and current wallet/waiting-list counts. Errors show unavailable states rather than invented totals.
+
+Both PR #273 migrations were applied with checksums to isolated and production projects on 15 December; public rollout and test allowlists remain closed. Source review identifies no additional missing individual capability within the six-feature register. Remaining release checks and authenticated/provider/payment acceptance are separate requirements; no public readiness is claimed here. See `professional-workspace-release-20261215.md` for final evidence.

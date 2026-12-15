@@ -47,11 +47,13 @@ export function ProfessionalDashboard({
   data,
   setup = null,
   activity = null,
+  businessOverview = null,
 }: {
   account: Account;
   data: DashboardData;
   setup?: SetupProgress | null;
   activity?: MyActivity | null;
+  businessOverview?: React.ReactNode;
 }) {
   const businessName = data.profile?.businessName || account.displayName;
   const incomplete =
@@ -63,6 +65,7 @@ export function ProfessionalDashboard({
       <ProfessionalNavigation
         active="dashboard"
         displayName={account.displayName}
+        professionalId={account.professionalId}
       />
       <main id="main" className="pro-main pro-dashboard-home">
         <section className="pro-welcome">
@@ -85,8 +88,17 @@ export function ProfessionalDashboard({
           </Link>
         </section>
 
+        {businessOverview}
         {activity && <ProfessionalActivityStatus initial={activity} />}
-        {setup?.specialities===false&&<p className="form-notice">Please confirm your actual categories and specialities. Your existing services are preserved. <Link href="/professional/services#specialities">Choose specialities →</Link></p>}
+        {setup?.specialities === false && (
+          <p className="form-notice">
+            Please confirm your actual categories and specialities. Your
+            existing services are preserved.{" "}
+            <Link href="/professional/services#specialities">
+              Choose specialities →
+            </Link>
+          </p>
+        )}
         {setup && <ProfessionalNextSteps progress={setup} />}
         {data.access && (
           <section
@@ -254,9 +266,7 @@ export function ProfessionalDashboard({
           ) : (
             <div className="pro-empty-state">
               <CircleDollarSign size={29} aria-hidden />
-              <h3>
-                See more about your bookings
-              </h3>
+              <h3>See more about your bookings</h3>
               <p>
                 Pro and Premium include booking trends, repeat clients and
                 cancellation rates. Compare plans to see what is included.
@@ -344,7 +354,9 @@ export function ProfessionalDashboard({
               <div>
                 <p className="pro-kicker">GROW GLOHAUS</p>
                 <h2>Your referral code</h2>
-                <Link href="/professional/performance">View my performance →</Link>
+                <Link href="/professional/performance">
+                  View my performance →
+                </Link>
               </div>
               <Share2 size={22} aria-hidden />
             </div>

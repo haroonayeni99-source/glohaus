@@ -25,10 +25,16 @@ try {
             errors = [];
           page.on("pageerror", (e) => errors.push(e.message));
           await page.route("**/api/**", (route) =>
-            route.fulfill({
-              status: 200,
-              json: { notifications: [], unreadCount: 0 },
-            }),
+            route.request().url().endsWith("/notifications/stream")
+              ? route.fulfill({
+                  status: 200,
+                  contentType: "text/event-stream",
+                  body: 'event: notifications\ndata: {"unread":0,"notifications":[]}\n\n',
+                })
+              : route.fulfill({
+                  status: 200,
+                  json: { notifications: [], unreadCount: 0 },
+                }),
           );
           await page.goto(`http://127.0.0.1:3004/professional?theme=${theme}`);
           await page.addStyleTag({

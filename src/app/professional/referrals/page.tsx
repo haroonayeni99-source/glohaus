@@ -1,5 +1,4 @@
 import { redirect } from "next/navigation";
-
-export default function ProfessionalReferralsPage() {
-  redirect("/professional#referrals");
+export default function Page() {
+  return redirect("/professional/performance#referrals");
 }

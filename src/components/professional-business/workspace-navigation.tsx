@@ -3,123 +3,114 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   CalendarDays,
-  LayoutDashboard,
+  House,
   UsersRound,
   WalletCards,
   MoreHorizontal,
-  ShieldCheck,
-  Share2,
-  ListOrdered,
   ChartNoAxesCombined,
-  Clock3,
   Scissors,
-  Plug,
+  Images,
+  Settings,
+  ChevronDown,
 } from "lucide-react";
-const sections = [
-  { href: "/professional", label: "Overview", icon: LayoutDashboard },
-  { href: "/professional/bookings", label: "Appointments", icon: CalendarDays },
-  { href: "/professional/availability", label: "Availability", icon: Clock3 },
-  { href: "/professional/clients", label: "Clients", icon: UsersRound },
-  {
-    href: "/professional/business/protection",
-    label: "No-show protection",
-    icon: ShieldCheck,
-  },
-  {
-    href: "/professional/business/sharing",
-    label: "Booking links",
-    icon: Share2,
-  },
-  {
-    href: "/professional/business/waiting",
-    label: "Waiting list",
-    icon: ListOrdered,
-  },
-  {
-    href: "/professional/business/finance",
-    label: "Finances",
-    icon: WalletCards,
-  },
-  {
-    href: "/professional/business/analytics",
-    label: "Analytics",
-    icon: ChartNoAxesCombined,
-  },
-  { href: "/professional/services", label: "Services", icon: Scissors },
-  { href: "/professional/connections", label: "Connections", icon: Plug },
-  {
-    href: "/professional/tools",
-    label: "All business tools",
-    icon: MoreHorizontal,
-  },
-];
+import {
+  professionalSections,
+  sectionForPath,
+} from "@/modules/professional-business/navigation";
 export function workspaceDestination(path: string) {
-  if (path.startsWith("/professional/business/contacts"))
-    return "/professional/clients";
-  if (
-    path.startsWith("/professional/business/controls") ||
-    path.startsWith("/professional/policies")
-  )
-    return "/professional/business/protection";
-  if (
-    path.startsWith("/professional/business/settlements") ||
-    path.startsWith("/professional/wallet") ||
-    path.startsWith("/professional/business/reports")
-  )
-    return "/professional/business/finance";
-  if (path.startsWith("/professional/performance"))
-    return "/professional/business/analytics";
-  return (
-    sections
-      .filter((x) => x.href !== "/professional" && path.startsWith(x.href))
-      .sort((a, b) => b.href.length - a.href.length)[0]?.href ||
-    (path === "/professional" ? path : "/professional/tools")
-  );
+  return sectionForPath(path).href;
 }
-export function WorkspaceNavigation() {
+const icons = [
+  House,
+  CalendarDays,
+  UsersRound,
+  Scissors,
+  Images,
+  WalletCards,
+  ChartNoAxesCombined,
+  Settings,
+];
+export function WorkspaceNavigation({
+  suiteEnabled = true,
+}: {
+  suiteEnabled?: boolean;
+}) {
   const path = usePathname() || "/professional",
-    current = workspaceDestination(path);
+    sections = professionalSections(suiteEnabled),
+    current = sectionForPath(path, suiteEnabled);
   const mobile = [
     sections[0],
     sections[1],
-    sections[3],
-    sections[7],
-    { ...sections[11], label: "More" },
+    sections[2],
+    sections[5],
+    { label: "More", href: "/professional/more", children: [] },
   ];
-  const render = (item: (typeof sections)[number], isMobile = false) => {
-    const Icon = item.icon,
-      selected =
-        isMobile && item.href === "/professional/tools"
-          ? !mobile.slice(0, 4).some((x) => x.href === current)
-          : item.href === current;
-    return (
-      <Link
-        key={item.href}
-        href={item.href}
-        aria-current={selected ? "page" : undefined}
-      >
-        <Icon size={20} aria-hidden />
-        <span>{item.label}</span>
-      </Link>
-    );
-  };
   return (
     <>
       <nav
         className="pro-workspace-sidebar"
         aria-label="Professional business navigation"
       >
-        <p className="pro-kicker">YOUR BUSINESS</p>
-        {sections.map((x) => render(x))}
-        <Link className="pro-workspace-guide" href="/professional/business">
-          Six business tools · setup guide
-        </Link>
+        {sections.map((s, i) => {
+          const Icon = icons[i],
+            active = s.label === current.label;
+          return (
+            <div className="pro-nav-group" key={s.label}>
+              <Link href={s.href} aria-current={active ? "page" : undefined}>
+                <Icon size={19} aria-hidden />
+                <span>{s.label}</span>
+              </Link>
+              {s.children.length > 0 && (
+                <details key={`${s.label}-${current.label}`} open={active}>
+                  <summary aria-label={`${s.label} submenu`}>
+                    <ChevronDown size={16} aria-hidden />
+                  </summary>
+                  <nav aria-label={`${s.label} tools`}>
+                    {s.children.map((c) => (
+                      <Link
+                        href={c.href}
+                        key={c.href}
+                        data-current={
+                          path === c.href.split(/[?#]/)[0] || undefined
+                        }
+                      >
+                        {c.label}
+                      </Link>
+                    ))}
+                  </nav>
+                </details>
+              )}
+            </div>
+          );
+        })}
       </nav>
       <nav
         className="pro-workspace-bottom"
         aria-label="Professional mobile navigation"
       >
-        {mobile.map((x) => render(x, true))}
+        {mobile.map((s, i) => {
+          const Icon = [
+              House,
+              CalendarDays,
+              UsersRound,
+              WalletCards,
+              MoreHorizontal,
+            ][i],
+            active =
+              i === 4
+                ? !mobile.slice(0, 4).some((x) => x.label === current.label)
+                : s.label === current.label;
+          return (
+            <Link
+              key={s.label}
+              href={s.href}
+              aria-current={active ? "page" : undefined}
+            >
+              <Icon size={20} aria-hidden />
+              <span>{s.label}</span>
+            </Link>
+          );
+        })}
       </nav>
     </>
   );

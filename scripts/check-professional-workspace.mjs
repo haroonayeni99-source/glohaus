@@ -45,17 +45,19 @@ try {
           ).toBe(theme);
           await expect(
             page.getByRole("heading", {
-              name: "Your business, connected",
+              name: "Today’s appointments",
               exact: true,
             }),
           ).toBeVisible();
+          await expect(page.locator(".pro-nav-group > a")).toHaveCount(8);
           await expect(
-            page
-              .getByRole("navigation", {
-                name: "Six business management sections",
-              })
-              .getByRole("link"),
-          ).toHaveCount(6);
+            page.getByRole("heading", {
+              name: "Build your community. Unlock LIVE.",
+            }),
+          ).toHaveCount(0);
+          await expect(
+            page.getByRole("heading", { name: "Your referral code" }),
+          ).toHaveCount(0);
           const navigation = page.getByRole("navigation", {
             name:
               width >= 1100
@@ -77,6 +79,32 @@ try {
             ),
           ).toBe(true);
           expect(errors).toEqual([]);
+          if (width === 1440) {
+            const submenu = page.getByLabel("Bookings submenu", {
+              exact: true,
+            });
+            await submenu.focus();
+            await page.keyboard.press("Enter");
+            await expect(
+              page.getByRole("navigation", {
+                name: "Bookings tools",
+                exact: true,
+              }),
+            ).toBeVisible();
+            await page.keyboard.press("Enter");
+            await expect(
+              page.getByRole("navigation", {
+                name: "Bookings tools",
+                exact: true,
+              }),
+            ).toBeHidden();
+          }
+          if (width < 1100) {
+            await expect(navigation.getByRole("link")).toHaveCount(5);
+            await expect(
+              navigation.getByRole("link", { name: "More", exact: true }),
+            ).toHaveAttribute("href", "/professional/more");
+          }
           await page.screenshot({
             path: `reports/professional-workspace-${engine}-${width}-${theme}.png`,
             fullPage: true,
@@ -86,7 +114,7 @@ try {
               engine,
               width,
               theme,
-              sixSections: true,
+              eightSections: true,
               navigation: true,
               noOverflow: true,
             }),

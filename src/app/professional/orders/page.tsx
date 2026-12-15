@@ -26,14 +26,16 @@ export default async function ProfessionalOrdersPage() {
     <div className="pro-app">
       <ProfessionalNavigation
         active="more"
-        displayName={result.account.displayName} professionalId={result.account.professionalId}
+        displayName={result.account.displayName}
+        professionalId={result.account.professionalId}
       />
-      <main id="main" className="pro-main pro-management-page product-orders-page">
-        <p className="pro-kicker">SHOP FULFILMENT</p>
-        <h1>Product orders</h1>
-        <p className="pro-page-lead">
-          Manage confirmed paid orders: mark them as processing, add dispatch tracking or request a refund before shipment.
-        </p>
+      <main
+        id="main"
+        className="pro-main pro-management-page product-orders-page"
+      >
+
+        <h1>Orders</h1>
+        <p className="pro-page-lead">Manage paid orders, dispatch tracking and pre-shipment refund requests.</p>
         <ProductOrderList initialOrders={orders} mode="professional" />
       </main>
     </div>

@@ -4,56 +4,19 @@ import { WorkspaceNavigation } from "./professional-business/workspace-navigatio
 import { ProfessionalNotificationBell } from "./professional-notification-bell";
 import Link from "next/link";
 import {
-  CalendarDays,
   LayoutDashboard,
-  MoreHorizontal,
   Plus,
-  UsersRound,
-  WalletCards,
   ArrowLeftRight,
   ShoppingBag,
+  MoreHorizontal,
 } from "lucide-react";
 import { Brand } from "./brand";
-import { MobileSiteMenu } from "./mobile-site-menu";
 import { AccountControls } from "./account-controls";
 
-const items = [
-  {
-    id: "dashboard",
-    href: "/professional",
-    label: "Dashboard",
-    icon: LayoutDashboard,
-  },
-  {
-    id: "bookings",
-    href: "/professional/bookings",
-    label: "Bookings",
-    icon: CalendarDays,
-  },
-  {
-    id: "clients",
-    href: "/professional/clients",
-    label: "Clients",
-    icon: UsersRound,
-  },
-  {
-    id: "wallet",
-    href: "/professional/wallet",
-    label: "Wallet",
-    icon: WalletCards,
-  },
-  {
-    id: "more",
-    href: "/professional/tools",
-    label: "Tools",
-    icon: MoreHorizontal,
-  },
-] as const;
-
-export type ProfessionalNavigationItem = (typeof items)[number]["id"];
+export type ProfessionalNavigationItem =
+  "dashboard" | "bookings" | "clients" | "wallet" | "more";
 
 export function ProfessionalNavigation({
-  active,
   displayName,
   professionalId,
   businessSuiteEnabled = false,
@@ -67,10 +30,9 @@ export function ProfessionalNavigation({
     businessSuiteEnabled || businessSuiteReady(professionalId || undefined);
   return (
     <>
-      <header className={`pro-header${unified ? " pro-workspace-header" : ""}`}>
+      <header className="pro-header pro-workspace-header">
         <div className="pro-header-brand">
           <Brand pro inverse />
-          <span>PROFESSIONAL DASHBOARD</span>
         </div>
         <div className="pro-header-account">
           <nav
@@ -100,45 +62,16 @@ export function ProfessionalNavigation({
           </span>
           <span className="pro-account-name">{displayName}</span>
           <AccountControls />
-          <MobileSiteMenu signedIn professionalWorkspace />
+          <Link
+            href="/professional/more"
+            className="pro-header-more"
+            aria-label="More navigation"
+          >
+            <MoreHorizontal size={20} aria-hidden />
+          </Link>
         </div>
       </header>
-      {unified ? (
-        <WorkspaceNavigation />
-      ) : (
-        <>
-          <nav className="pro-desktop-nav" aria-label="Professional navigation">
-            {items.map((item) => {
-              const Icon = item.icon;
-              return (
-                <Link
-                  key={item.id}
-                  href={item.href}
-                  aria-current={active === item.id ? "page" : undefined}
-                >
-                  <Icon size={17} aria-hidden />
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav>
-          <nav className="pro-mobile-nav" aria-label="Professional navigation">
-            {items.map((item) => {
-              const Icon = item.icon;
-              return (
-                <Link
-                  key={item.id}
-                  href={item.href}
-                  aria-current={active === item.id ? "page" : undefined}
-                >
-                  <Icon size={19} aria-hidden />
-                  <span>{item.label}</span>
-                </Link>
-              );
-            })}
-          </nav>
-        </>
-      )}
+      <WorkspaceNavigation suiteEnabled={unified} />
     </>
   );
 }

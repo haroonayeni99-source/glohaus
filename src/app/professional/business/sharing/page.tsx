@@ -1,3 +1,4 @@
+import {ContextHelp} from "@/components/professional-business/context-help";
 import Link from "next/link";
 import { pageAccount } from "@/lib/page-access";
 import { withIdentity } from "@/lib/db";
@@ -31,12 +32,12 @@ export default async function Page() {
       id="main"
       className="pro-main pro-management-page professional-business-page"
     >
-      <h1>Shareable booking links</h1>
-      <p>
+      <h1>Booking links</h1>
+      <ContextHelp title="How this works"><p>
         Share your complete booking page or a specific service. Customers review
         current availability, prices and policies before checkout. Sharing never
         books or contacts clients automatically.
-      </p>
+      </p></ContextHelp>
       {data.profile ? (
         <>
           <h2>Your personalised booking page</h2>
@@ -64,11 +65,11 @@ export default async function Page() {
           your booking link.
         </p>
       )}
-      <p>
+      <ContextHelp title="How this works"><p>
         QR downloads and channel-labelled sharing use the existing booking
         links. Source attribution is optional and requires customer consent;
         untracked traffic stays unknown.
-      </p>
+      </p></ContextHelp>
       <Link href="/professional/business/analytics">
         View booking-source reports →
       </Link>

@@ -1,8 +1,14 @@
 import "server-only";
 import type { SqlClient } from "@/modules/accounts/repository";
 import { bookingPage, type BookingRecord } from "@/modules/bookings/repository";
-import { professionalWallet, type WalletOverview } from "@/modules/finance/repository";
-import { liveEligibility, type LiveEligibility } from "@/modules/live/repository";
+import {
+  professionalWallet,
+  type WalletOverview,
+} from "@/modules/finance/repository";
+import {
+  liveEligibility,
+  type LiveEligibility,
+} from "@/modules/live/repository";
 import {
   professionalAccessState,
   type ProfessionalAccessState,
@@ -26,6 +32,15 @@ export type ProfessionalDashboard = {
     openOrders: number;
   };
   upcoming: BookingRecord[];
+  today?: {
+    id: string;
+    service_name: string;
+    customer_name: string;
+    starts_at: Date;
+    ends_at: Date;
+    status: string;
+  }[];
+  todayTotal?: number;
   wallet: WalletOverview | null;
   live: LiveEligibility | null;
   access: ProfessionalAccessState | null;
@@ -79,7 +94,7 @@ export async function professionalDashboard(
         `SELECT
           (SELECT count(*)::integer FROM beauty.bookings b
             WHERE b.professional_id=$1
-              AND b.created_at >= date_trunc('day', now())
+              AND b.created_at >= (date_trunc('day', now() AT TIME ZONE 'Europe/London') AT TIME ZONE 'Europe/London')
               AND b.status IN ('payment_pending','confirmed')) AS new_bookings,
           (SELECT count(*)::integer FROM beauty.bookings b
             WHERE b.professional_id=$1
@@ -136,14 +151,23 @@ export async function professionalDashboard(
   let access: ProfessionalAccessState | null = null;
   let referral: ProfessionalDashboard["referral"] = null;
   if (profile) {
-    try { live = await liveEligibility(db, professionalId); } catch { live = null; }
-    try { access = await professionalAccessState(db, professionalId); } catch { access = null; }
     try {
-      referral = (
-        await db.query<{ data: NonNullable<ProfessionalDashboard["referral"]> }>(
-          "SELECT beauty.my_professional_referral_overview() AS data",
-        )
-      ).rows[0]?.data ?? null;
+      live = await liveEligibility(db, professionalId);
+    } catch {
+      live = null;
+    }
+    try {
+      access = await professionalAccessState(db, professionalId);
+    } catch {
+      access = null;
+    }
+    try {
+      referral =
+        (
+          await db.query<{
+            data: NonNullable<ProfessionalDashboard["referral"]>;
+          }>("SELECT beauty.my_professional_referral_overview() AS data")
+        ).rows[0]?.data ?? null;
     } catch {
       referral = null;
     }
@@ -245,6 +269,7 @@ export async function professionalDashboard(
       openOrders: stats.open_orders,
     },
     upcoming: bookings.bookings.slice(0, 5),
+    ...(await professionalToday(db, professionalId)),
     wallet: wallet ?? null,
     live,
     access,
@@ -268,7 +293,7 @@ export type ProfessionalClient = {
 export async function professionalClients(
   db: SqlClient,
   professionalId: string,
-  options: {q?:string;view?:string} = {},
+  options: { q?: string; view?: string } = {},
 ): Promise<ProfessionalClient[]> {
   return (
     await db.query<ProfessionalClient>(
@@ -287,7 +312,29 @@ export async function professionalClients(
         HAVING ($2='' OR strpos(lower(coalesce(nullif(trim(concat(cp.first_name,' ',cp.last_name)),''),(array_agg(b.customer_name ORDER BY b.created_at DESC,b.id))[1])),lower($2))>0)
         ORDER BY max(b.starts_at) DESC,b.customer_id
         LIMIT 100`,
-      [professionalId,(options.q??"").trim().slice(0,120),options.view==="blocked"],
+      [
+        professionalId,
+        (options.q ?? "").trim().slice(0, 120),
+        options.view === "blocked",
+      ],
     )
   ).rows;
+}
+
+export async function professionalToday(db: SqlClient, professionalId: string) {
+  const rows = (
+    await db.query<{
+      id: string;
+      service_name: string;
+      customer_name: string;
+      starts_at: Date;
+      ends_at: Date;
+      status: string;
+      total: number;
+    }>(
+      `SELECT id,service_name,customer_name,starts_at,ends_at,status,count(*) OVER()::integer AS total FROM beauty.bookings WHERE professional_id=$1 AND (starts_at AT TIME ZONE 'Europe/London')::date=(now() AT TIME ZONE 'Europe/London')::date AND (status IN('confirmed','completed','no_show') OR (status='payment_pending' AND hold_expires_at>now())) ORDER BY starts_at,id LIMIT 201`,
+      [professionalId],
+    )
+  ).rows;
+  return { today: rows.slice(0, 200), todayTotal: rows[0]?.total || 0 };
 }

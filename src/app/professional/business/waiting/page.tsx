@@ -60,20 +60,23 @@ export default async function Page() {
     ).rows,
   }));
   return (
-    <main id="main" className="pro-main pro-management-page professional-business-page">
+    <main
+      id="main"
+      className="pro-main pro-management-page professional-business-page"
+    >
       <Link href="/professional/business">← Business workspace</Link>
-      <h1>Waiting-list management</h1>
-      <WaitingSettings
-        mode={data.settings?.mode || "both"}
-        minutes={data.settings?.offer_minutes || 30}
-        reservationMinutes={data.settings?.reservation_minutes || 5}
-      />
+      <h1>Waiting list</h1>
+      <details className="pro-context-help">
+        <summary>Waiting-list settings</summary>{" "}
+        <WaitingSettings
+          mode={data.settings?.mode || "both"}
+          minutes={data.settings?.offer_minutes || 30}
+          reservationMinutes={data.settings?.reservation_minutes || 5}
+        />
+      </details>
       <p>
-        Manual offers use the same matching and notification safeguards as
-        automatic offers. Offers are invitations; normal first-come booking and
-        payment checks still apply. Clients can explicitly claim an offer to
-        start a short exclusive reservation; merely viewing an invitation
-        creates no hold.
+        An invitation is not a reservation. Clients must claim a temporary hold;
+        normal checkout and payment checks still apply.
       </p>
       <section>
         <h2>Active exclusive reservations</h2>

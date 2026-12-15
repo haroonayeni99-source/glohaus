@@ -175,7 +175,7 @@ export function ProfessionalEditor({
               await send("/api/v1/professional/profile", parsed.data, "PUT");
             }}
           >
-            <h2>Make it yours.</h2>
+
             <div className="field-grid">
               <label>
                 Business / display name

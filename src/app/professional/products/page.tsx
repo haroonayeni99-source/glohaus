@@ -37,14 +37,15 @@ export default async function ProfessionalProductsPage() {
 
   return (
     <div className="pro-app">
-      <ProfessionalNavigation active="more" displayName={account.displayName} professionalId={account.professionalId} />
+      <ProfessionalNavigation
+        active="more"
+        displayName={account.displayName}
+        professionalId={account.professionalId}
+      />
       <main id="main" className="pro-main pro-management-page">
-        <p className="pro-kicker">YOUR SHOP</p>
+
         <h1>Products & stock</h1>
-        <p className="pro-page-lead">
-          Publish products only when the price and stock are accurate. Exact
-          stock and SKU remain private to your professional workspace.
-        </p>
+        <p className="pro-page-lead">Keep prices and stock accurate. Stock and SKU stay private.</p>
         <ProfessionalProductsManager
           initialProducts={data.products}
           assets={data.assets}

@@ -46,16 +46,18 @@ export default async function Connections({
   };
   return (
     <div className="pro-app">
-      <ProfessionalNavigation active="more" displayName={a.displayName} professionalId={a.professionalId} />
+      <ProfessionalNavigation
+        active="more"
+        displayName={a.displayName}
+        professionalId={a.professionalId}
+      />
       <main id="main" className="pro-main pro-management-page">
-        <Link className="pro-back-link" href="/professional/tools">
-          ← Business tools
+        <Link className="pro-back-link" href="/professional/more">
+          ← More
         </Link>
-        <p className="pro-kicker">WORKS ALONGSIDE YOUR BUSINESS</p>
-        <h1>Your calendars. Your work. Connected.</h1>
-        <p className="pro-page-lead">
-          Connect your calendars and social accounts to manage availability and show your work.
-        </p>
+
+        <h1>Connected accounts</h1>
+        <p className="pro-page-lead">Manage your calendars and social accounts.</p>
         <BusinessConnections
           {...JSON.parse(JSON.stringify(data))}
           services={services}

@@ -64,7 +64,7 @@ export default async function Page({
         return null;
       });
       businessOverview = overview ? (
-        <BusinessOverview data={overview} {...period} />
+        <BusinessOverview compact data={overview} {...period} />
       ) : (
         <p role="alert">
           Business reporting is temporarily unavailable. Your appointments and

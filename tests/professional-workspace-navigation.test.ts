@@ -4,6 +4,7 @@ import { describe, it, expect, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 vi.mock("next/navigation", () => ({
   usePathname: () => "/professional/business/settlements",
+  useRouter: () => ({ replace: vi.fn() }),
 }));
 vi.mock("next/link", () => ({
   default: ({
@@ -26,13 +27,13 @@ describe("professional workspace navigation", () => {
       "/professional/business/finance",
     );
     expect(workspaceDestination("/professional/business/controls")).toBe(
-      "/professional/business/protection",
+      "/professional/bookings",
     );
     expect(workspaceDestination("/professional/clients/owned-client")).toBe(
       "/professional/clients",
     );
     expect(workspaceDestination("/professional/orders")).toBe(
-      "/professional/tools",
+      "/professional/services",
     );
   });
   it("provides current section, labelled navigation and all six real destinations", () => {
@@ -61,8 +62,79 @@ describe("professional workspace navigation", () => {
     ).toBe("Finances");
     expect(
       root.querySelector(
-        '.pro-workspace-sidebar a[href="/professional/connections"]',
+        '.pro-workspace-sidebar a[href="/professional/settings"]',
       ),
     ).not.toBeNull();
   });
+});
+
+import { professionalSections } from "@/modules/professional-business/navigation";
+it("keeps gated business links out of ordinary navigation and preserves eight sections", () => {
+  const sections = professionalSections(false);
+  expect(sections.map((s) => s.label)).toEqual([
+    "Home",
+    "Bookings",
+    "Clients",
+    "Services",
+    "Portfolio",
+    "Finances",
+    "Analytics",
+    "Settings",
+  ]);
+  expect(JSON.stringify(sections)).not.toContain("/professional/business");
+  expect(JSON.stringify(sections)).toContain("/professional/seller-hub");
+  expect(JSON.stringify(sections)).toContain("/professional/live");
+  expect(JSON.stringify(sections)).toContain("/professional/referrals");
+});
+
+import { ProfessionalDashboard } from "@/components/professional-dashboard";
+import type { Account } from "@/modules/accounts/domain";
+import type { ProfessionalDashboard as DashboardData } from "@/modules/dashboard/repository";
+const dailyAccount = {
+  displayName: "Fictional Studio",
+  professionalId: "11111111-1111-4111-8111-111111111111",
+} as Account;
+function dailyData(status = "verified") {
+  return {
+    profile: { publicationStatus: "published" },
+    stats: { newBookings: 0, unreadMessages: 0, openOrders: 0 },
+    today: [],
+    todayTotal: 0,
+    wallet: null,
+    access: { status, starterBookingsRemaining: 0 },
+  } as unknown as DashboardData;
+}
+it("keeps the returning verified professional homepage focused on today's work", () => {
+  const root = document.createElement("div");
+  root.innerHTML = renderToStaticMarkup(
+    React.createElement(ProfessionalDashboard, {
+      account: dailyAccount,
+      data: dailyData(),
+      setup: {
+        specialities: true,
+        profile: true,
+        services: true,
+        availability: true,
+        portfolio: true,
+        published: true,
+      },
+    }),
+  );
+  expect(root.querySelector('[aria-label="Verification required"]')).toBeNull();
+  expect(root.querySelector('[aria-label="Setup action"]')).toBeNull();
+  expect(root.textContent).toContain("Today’s appointments");
+  expect(root.textContent).not.toContain("Unlock LIVE");
+  expect(root.textContent).not.toContain("Your referral code");
+});
+it("keeps genuine restrictions and unread-message actions visible", () => {
+  const root = document.createElement("div"),
+    data = dailyData("restricted");
+  data.stats.unreadMessages = 3;
+  root.innerHTML = renderToStaticMarkup(
+    React.createElement(ProfessionalDashboard, { account: dailyAccount, data }),
+  );
+  expect(
+    root.querySelector('[aria-label="Verification required"]')?.textContent,
+  ).toContain("Account action required");
+  expect(root.textContent).toContain("3 unread messages");
 });

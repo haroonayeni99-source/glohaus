@@ -75,14 +75,17 @@ export async function BusinessReports({
         >[])
       : [];
   return (
-    <main id="main" className="pro-main pro-management-page professional-business-page">
+    <main
+      id="main"
+      className="pro-main pro-management-page professional-business-page"
+    >
       <Link href="/professional/business">← Business workspace</Link>
       <h1>
         {view === "finance"
-          ? "Financial management"
+          ? "Finances"
           : view === "analytics"
-            ? "Business analytics"
-            : "Financial and business reports"}
+            ? "Analytics"
+            : "Reports"}
       </h1>
       <p>
         Custom reporting period: {period.from} to {period.to}. London dates.
@@ -123,8 +126,8 @@ export async function BusinessReports({
           Download detailed financial CSV
         </Link>
       </p>
-      <section>
-        <h2>Reviewed proceeds retained under booking protection</h2>
+      <details className="pro-report-breakdown">
+        <summary>Reviewed proceeds retained under booking protection</summary>
         <p>
           {money(report.policyProtection.reviewedRetainedProceedsPence)} across{" "}
           {report.policyProtection.approvedBookings} approved bookings, capped
@@ -134,7 +137,7 @@ export async function BusinessReports({
           counted as protected income. This does not estimate losses that might
           otherwise have occurred.
         </p>
-      </section>
+      </details>
       {view !== "analytics" && (
         <>
           <nav className="workspace-section-links" aria-label="Financial tools">
@@ -239,8 +242,10 @@ export async function BusinessReports({
               are included; stale calendar periods remain unknown.
             </p>
           </section>
-          <section>
-            <h2>Appointment activity and current-timetable estimate</h2>
+          <details className="pro-report-breakdown">
+            <summary>
+              Appointment activity and current-timetable estimate
+            </summary>
             <p>
               {Number(s.completed)} completed · {Number(s.cancelled)} cancelled
               · {Number(s.noShows)} recorded no-shows.
@@ -270,7 +275,7 @@ export async function BusinessReports({
               </Link>
               .
             </p>
-          </section>
+          </details>
           <section>
             <h2>Qualified retention and rebooking</h2>
             <p>
@@ -289,8 +294,8 @@ export async function BusinessReports({
               .
             </p>
           </section>
-          <section>
-            <h2>Services by recorded proceeds and direct receipts</h2>
+          <details className="pro-report-breakdown">
+            <summary>Services by recorded proceeds and direct receipts</summary>
             <p>
               Booking-linked journal movements recorded in this period,
               including linked refunds and chargebacks. Excludes
@@ -311,9 +316,9 @@ export async function BusinessReports({
                 No booking-linked professional proceeds recorded in this period.
               </p>
             )}
-          </section>
-          <section>
-            <h2>Services by completed booked value</h2>
+          </details>
+          <details className="pro-report-breakdown">
+            <summary>Services by completed booked value</summary>
             <ul>
               {rows("services").map((x, i) => (
                 <li key={i}>
@@ -325,9 +330,9 @@ export async function BusinessReports({
             {!rows("services").length && (
               <p>No completed services in this period.</p>
             )}
-          </section>
-          <section>
-            <h2>Busiest days and times</h2>
+          </details>
+          <details className="pro-report-breakdown">
+            <summary>Busiest days and times</summary>
             <ul>
               {rows("times").map((x, i) => (
                 <li key={i}>
@@ -348,9 +353,9 @@ export async function BusinessReports({
                 </li>
               ))}
             </ul>
-          </section>
-          <section>
-            <h2>Consented booking-link sources</h2>
+          </details>
+          <details className="pro-report-breakdown">
+            <summary>Consented booking-link sources</summary>
             <ul>
               {rows("sources").map((x, i) => (
                 <li key={i}>
@@ -369,11 +374,11 @@ export async function BusinessReports({
               attributed to a waiting-list offer. These figures do not prove
               additional profit.
             </p>
-          </section>
+          </details>
         </>
       )}
-      <section>
-        <h2>Monthly payment snapshots</h2>
+      <details className="pro-report-breakdown">
+        <summary>Monthly payment snapshots</summary>
         <p>
           Snapshots for appointments in the selected dates; first and last
           months may be partial.
@@ -388,7 +393,7 @@ export async function BusinessReports({
             </li>
           ))}
         </ul>
-      </section>
+      </details>
       <details>
         <summary>How every figure is calculated</summary>
         <ul>

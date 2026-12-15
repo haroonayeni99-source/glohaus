@@ -23,16 +23,28 @@ export default async function Availability() {
   const { rules, services, lastMinuteSlots, blocks } = await withIdentity(
     account.authId,
     async (db) => ({
-      rules: (await db.query<Rule>(
-        'SELECT weekday,start_minute AS "startMinute",end_minute AS "endMinute" FROM beauty.availability_rules WHERE professional_id=$1 ORDER BY weekday',
-        [account.professionalId],
-      )).rows,
-      services: (await db.query<Service>(
-        "SELECT * FROM beauty.services WHERE professional_id=$1 AND active=true ORDER BY name",
-        [account.professionalId],
-      )).rows,
-      lastMinuteSlots: (await db.query<{ id: string; service_id: string; starts_at: string; ends_at: string; caption: string; service_name: string }>(
-        `SELECT slot.id,slot.service_id,slot.starts_at,slot.ends_at,slot.caption,service.name AS service_name
+      rules: (
+        await db.query<Rule>(
+          'SELECT weekday,start_minute AS "startMinute",end_minute AS "endMinute" FROM beauty.availability_rules WHERE professional_id=$1 ORDER BY weekday',
+          [account.professionalId],
+        )
+      ).rows,
+      services: (
+        await db.query<Service>(
+          "SELECT * FROM beauty.services WHERE professional_id=$1 AND active=true ORDER BY name",
+          [account.professionalId],
+        )
+      ).rows,
+      lastMinuteSlots: (
+        await db.query<{
+          id: string;
+          service_id: string;
+          starts_at: string;
+          ends_at: string;
+          caption: string;
+          service_name: string;
+        }>(
+          `SELECT slot.id,slot.service_id,slot.starts_at,slot.ends_at,slot.caption,service.name AS service_name
          FROM beauty.last_minute_slots slot
          JOIN beauty.services service ON service.id=slot.service_id
          WHERE slot.professional_id=$1
@@ -40,24 +52,39 @@ export default async function Availability() {
            AND slot.expires_at>now()
            AND slot.starts_at>now()
          ORDER BY slot.starts_at`,
-        [account.professionalId],
-      )).rows,
-      blocks: (await db.query<TimeOff>(
-        'SELECT id,starts_at AS "startsAt",ends_at AS "endsAt",label FROM beauty.availability_blocks WHERE professional_id=$1 AND ends_at>now() ORDER BY starts_at LIMIT 100',
-        [account.professionalId],
-      )).rows,
+          [account.professionalId],
+        )
+      ).rows,
+      blocks: (
+        await db.query<TimeOff>(
+          'SELECT id,starts_at AS "startsAt",ends_at AS "endsAt",label FROM beauty.availability_blocks WHERE professional_id=$1 AND ends_at>now() ORDER BY starts_at LIMIT 100',
+          [account.professionalId],
+        )
+      ).rows,
     }),
   );
   return (
     <div className="pro-app">
-      <ProfessionalNavigation active="more" displayName={account.displayName} professionalId={account.professionalId} />
+      <ProfessionalNavigation
+        active="more"
+        displayName={account.displayName}
+        professionalId={account.professionalId}
+      />
       <main id="main" className="pro-main pro-management-page">
-        <Link href="/professional" className="pro-back-link">← Dashboard</Link>
-        <p className="pro-kicker">MAKE SPACE FOR YOUR CLIENTS</p>
-        <h1>Your week, your way.</h1>
-        <p><Link href="/professional/connections#calendar">Connected calendars &amp; appointment buffers →</Link></p>
+        <Link href="/professional" className="pro-back-link">
+          ← Home
+        </Link>
+
+        <h1>Availability</h1>
+        <p>
+          <Link href="/professional/connections#calendar">
+            Connected calendars &amp; appointment buffers →
+          </Link>
+        </p>
         <section className="pro-editor-surface">
-          <AvailabilityCalendar rules={rules} today={calendarDate(new Date())}
+          <AvailabilityCalendar
+            rules={rules}
+            today={calendarDate(new Date())}
             blocks={blocks.map((block) => ({
               ...block,
               startsAt: new Date(block.startsAt).toISOString(),

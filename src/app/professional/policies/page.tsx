@@ -6,8 +6,12 @@ import { ProfessionalPolicyEditor } from "@/components/professional-policy-edito
 import { policyWorkspace } from "@/modules/policies/repository";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Rules & Policies · GLOHAUS PRO" };
-export default async function Page({searchParams}:{searchParams:Promise<{serviceId?:string}>}) {
- const query=await searchParams;
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ serviceId?: string }>;
+}) {
+  const query = await searchParams;
   const result = await pageAccount("professional");
   if (!result.account)
     return (
@@ -20,13 +24,21 @@ export default async function Page({searchParams}:{searchParams:Promise<{service
     <div className="pro-app">
       <ProfessionalNavigation
         active="more"
-        displayName={result.account.displayName} professionalId={result.account.professionalId}
+        displayName={result.account.displayName}
+        professionalId={result.account.professionalId}
       />
       <main id="main" className="pro-main pro-management-page">
-        <p className="pro-kicker">YOUR BUSINESS TERMS</p>
-        <h1>Rules & Policies</h1>
+
+        <h1>Booking policies</h1>
         <section className="pro-editor-surface">
-          <ProfessionalPolicyEditor data={data} initialServiceId={data.services.some(s=>s.id===query.serviceId)?query.serviceId:""} />
+          <ProfessionalPolicyEditor
+            data={data}
+            initialServiceId={
+              data.services.some((s) => s.id === query.serviceId)
+                ? query.serviceId
+                : ""
+            }
+          />
         </section>
       </main>
     </div>

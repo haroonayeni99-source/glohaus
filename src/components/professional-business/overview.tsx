@@ -82,8 +82,10 @@ export function BusinessOverview({
   data,
   from,
   to,
+  compact = false,
 }: {
   data: WorkspaceOverview;
+  compact?: boolean;
   from: string;
   to: string;
 }) {
@@ -117,6 +119,48 @@ export function BusinessOverview({
         : `${r.capacity.occupancyPercent}%`,
     ],
   ];
+  if (compact)
+    return (
+      <section className="pro-home-figures" aria-label="Business figures">
+        <div className="pro-section-header">
+          <h2>Business figures</h2>
+          <details>
+            <summary>
+              {from} – {to}
+            </summary>
+            <ReportingPeriod from={from} to={to} />
+          </details>
+        </div>
+        <div className="pro-stat-grid">
+          {[metrics[1], metrics[2], metrics[4], metrics[3]].map(
+            ([label, value]) => (
+              <article key={label}>
+                <strong>{value}</strong>
+                <span>{label}</span>
+              </article>
+            ),
+          )}
+        </div>
+        {r.directPayments.unreconciledBookings > 0 && (
+          <p className="form-notice">
+            {r.directPayments.unreconciledBookings} balances need
+            reconciliation.
+          </p>
+        )}
+        <details className="pro-context-help">
+          <summary>About these figures</summary>
+          <p>
+            Journal-recorded proceeds are not settled bank receipts or profit.
+            Collected partial deposits exclude refunded/full-prepayment
+            bookings. Outstanding balances exclude unreconciled refunds and
+            disputes.
+          </p>
+          <Link href={`/professional/business/finance?from=${from}&to=${to}`}>
+            Open financial records
+          </Link>
+        </details>
+      </section>
+    );
   return (
     <section
       className="pro-panel pro-business-overview"

@@ -99,16 +99,21 @@ export default async function ProfessionalWalletPage() {
     <div className="pro-app">
       <ProfessionalNavigation
         active="wallet"
-        displayName={result.account.displayName} professionalId={result.account.professionalId}
+        displayName={result.account.displayName}
+        professionalId={result.account.professionalId}
       />
       <main id="main" className="pro-main pro-list-page">
-        <p className="pro-kicker">GLOHAUS WALLET</p>
-        <h1>Money, made clear.</h1>
+
+        <h1>Finances</h1>
         <Link className="button button-light" href="/professional/commission">
           Your commission and founding rewards
         </Link>
         <p className="pro-page-lead">
-          Your balance comes from protected transaction records. A dispute normally holds the disputed amount plus a 50% safety buffer; other eligible funds stay withdrawable unless the reserve is insufficient, multiple disputes are open or another risk restriction requires a full freeze.
+          Your balance comes from protected transaction records. A dispute
+          normally holds the disputed amount plus a 50% safety buffer; other
+          eligible funds stay withdrawable unless the reserve is insufficient,
+          multiple disputes are open or another risk restriction requires a full
+          freeze.
         </p>
 
         <section
@@ -334,7 +339,8 @@ export default async function ProfessionalWalletPage() {
               </span>
             </div>
             <p>
-              Withdraw from your released balance. The exact Instant fee appears before submission and cannot take your wallet below zero.
+              Withdraw from your released balance. The exact Instant fee appears
+              before submission and cannot take your wallet below zero.
             </p>
             <WithdrawalForm
               availablePence={withdrawablePence}
@@ -369,7 +375,8 @@ export default async function ProfessionalWalletPage() {
             <PayoutDashboardButton />
           ) : access.verified && hasStripeAccount ? (
             <p className="form-notice" role="status">
-              Stripe payout management is not ready yet. Your wallet balance remains recorded and protected.
+              Stripe payout management is not ready yet. Your wallet balance
+              remains recorded and protected.
             </p>
           ) : (
             <ConnectButton
@@ -386,7 +393,10 @@ export default async function ProfessionalWalletPage() {
             </span>
             <h2>How money moves</h2>
             <p>
-              Service deposits become eligible 24 hours after completion if the appointment remains clear. Product proceeds become eligible 48 hours after the customer confirms tracked delivery; the dispute and hold rules above still apply.
+              Service deposits become eligible 24 hours after completion if the
+              appointment remains clear. Product proceeds become eligible 48
+              hours after the customer confirms tracked delivery; the dispute
+              and hold rules above still apply.
             </p>
           </div>
           <WalletCards className="pro-wallet-symbol" aria-hidden />

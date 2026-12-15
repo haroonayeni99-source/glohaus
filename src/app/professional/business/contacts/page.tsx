@@ -33,13 +33,15 @@ export default async function Page({
     contactList(db, a.professionalId!, q),
   );
   return (
-    <main id="main" className="pro-main pro-management-page professional-business-page">
+    <main
+      id="main"
+      className="pro-main pro-management-page professional-business-page"
+    >
       <Link href="/professional/business">← Business workspace</Link>
-      <h1>Your private contact directory</h1>
+      <h1>Contacts</h1>
       <p>
-        Manual contacts are separate from GLOHAUS customer accounts and booking
-        history. Records are visible only to your professional account. No
-        messages, invitations or marketing permissions are created.
+        Private contacts, separate from GLOHAUS accounts. Adding or importing a
+        contact creates no account, message or marketing consent.
       </p>
       <Link href="/professional/clients">
         View clients with GLOHAUS appointments

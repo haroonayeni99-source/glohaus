@@ -45,31 +45,32 @@ export default async function Bookings({
     <div className="pro-app">
       <ProfessionalNavigation
         active="bookings"
-        displayName={account.displayName} professionalId={account.professionalId}
+        displayName={account.displayName}
+        professionalId={account.professionalId}
       />
       <main id="main" className="pro-main pro-list-page">
-        <p className="pro-kicker">YOUR APPOINTMENTS</p>
-        <h1>Keep your booking week in view.</h1>
-        <p className="pro-page-lead">
-          Each status comes from the protected appointment record. Deposits are
-          shown here after payment verification.
-        </p>
-        <div className="pro-stat-grid pro-booking-summary">
-          <article>
-            <strong>{money(data.totals.captured)}</strong>
-            <span>Deposits captured</span>
-          </article>
-          <article>
-            <strong>{money(data.totals.refunded)}</strong>
-            <span>Refunded</span>
-          </article>
-          <article>
-            <strong>
-              {money(data.totals.captured - data.totals.refunded)}
-            </strong>
-            <span>Net deposits before Stripe fees</span>
-          </article>
-        </div>
+
+        <h1>Bookings</h1>
+        <p className="pro-page-lead">Manage appointments and history. Payment amounts are verified captures.</p>
+        <details className="pro-context-help">
+          <summary>Payment summary</summary>{" "}
+          <div className="pro-stat-grid pro-booking-summary">
+            <article>
+              <strong>{money(data.totals.captured)}</strong>
+              <span>Captured payments (including fees)</span>
+            </article>
+            <article>
+              <strong>{money(data.totals.refunded)}</strong>
+              <span>Refunded</span>
+            </article>
+            <article>
+              <strong>
+                {money(data.totals.captured - data.totals.refunded)}
+              </strong>
+              <span>Net captured before processing costs</span>
+            </article>
+          </div>
+        </details>
         <section className="pro-panel pro-bookings-list-panel">
           <BookingNavigation
             view={options.view}

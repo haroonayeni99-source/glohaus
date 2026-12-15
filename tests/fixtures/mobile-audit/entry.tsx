@@ -23,7 +23,7 @@ import { BottomNavigation } from "@/components/bottom-navigation";
 import { CartManager } from "@/components/cart-manager";
 import { ExploreMapExperience } from "@/components/explore-map-experience";
 import AccountPage from "@/app/account/page";
-import ToolsPage from "@/app/professional/tools/page";
+import ToolsPage from "@/app/professional/more/page";
 import AdminPage from "@/app/admin/page";
 import {
   account,

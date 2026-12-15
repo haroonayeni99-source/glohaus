@@ -77,14 +77,16 @@ export default async function Page({
       : data.contacts;
   const s = data.settlement;
   return (
-    <main id="main" className="pro-main pro-management-page professional-business-page">
+    <main
+      id="main"
+      className="pro-main pro-management-page professional-business-page"
+    >
       <Link href="/professional/business">← Business workspace</Link>
-      <h1>Payments received outside GLOHAUS</h1>
+      <h1>Payment records</h1>
       <p>
-        Record cash, bank transfers or external card payments you actually
-        received. These private bookkeeping entries are professional-recorded,
-        not Stripe-verified. They do not create a payment, change Stripe
-        balances, change platform fees or authorise a refund.
+        Record only payments actually received. These are professional-recorded,
+        not Stripe-verified. Records do not change Stripe balances or platform
+        fees, or authorise a refund.
       </p>
       <details className="admin-detail-card">
         <summary>Record a receipt not linked to a GLOHAUS appointment</summary>

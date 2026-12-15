@@ -1,6 +1,6 @@
 export const dynamic = "force-dynamic";
 
-import { taxonomyCatalog,mySelection } from "@/modules/taxonomy/repository";
+import { taxonomyCatalog, mySelection } from "@/modules/taxonomy/repository";
 import Link from "next/link";
 import { pageAccount } from "@/lib/page-access";
 import { withIdentity } from "@/lib/db";
@@ -20,7 +20,11 @@ export default async function Posts() {
     );
   const account = result.account!;
   const data = await withIdentity(account.authId, async (db) => ({
-    specialities:await (async()=>{const c=await taxonomyCatalog(db);const s=await mySelection(db);return c.specialities.filter(x=>s.specialityIds.includes(x.id));})(),
+    specialities: await (async () => {
+      const c = await taxonomyCatalog(db);
+      const s = await mySelection(db);
+      return c.specialities.filter((x) => s.specialityIds.includes(x.id));
+    })(),
     assets: (
       await db.query<{
         id: string;
@@ -65,13 +69,17 @@ export default async function Posts() {
   }));
   return (
     <div className="pro-app">
-      <ProfessionalNavigation active="more" displayName={account.displayName} professionalId={account.professionalId} />
+      <ProfessionalNavigation
+        active="more"
+        displayName={account.displayName}
+        professionalId={account.professionalId}
+      />
       <main id="main" className="pro-main pro-management-page">
         <Link className="pro-back-link" href="/professional">
-          ← Dashboard
+          ← Home
         </Link>
-        <p className="pro-kicker">YOUR VOICE. YOUR CRAFT.</p>
-        <h1>Let your work be discovered.</h1>
+
+        <h1>Posts</h1>
         <section className="pro-editor-surface">
           <PostEditor {...data} />
         </section>

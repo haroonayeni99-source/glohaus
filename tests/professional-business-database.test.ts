@@ -1,3 +1,4 @@
+import { professionalToday } from "@/modules/dashboard/repository";
 import { workspaceOverview } from "@/modules/professional-business/workspace";
 import { beforeAll, afterAll, describe, it, expect } from "vitest";
 import { createTestDatabase, applyTestMigrations } from "./test-database";
@@ -1634,6 +1635,23 @@ describe("remaining consent and policy reporting boundaries", () => {
       );
     }));
 });
+
+it("loads today's London schedule through professional row isolation", () =>
+  fixture(async (tx) => {
+    const id = await booking(tx, "completed");
+    await tx.query(
+      "UPDATE beauty.bookings SET starts_at=date_trunc('day',now() AT TIME ZONE 'Europe/London') AT TIME ZONE 'Europe/London'+interval '12 hours',ends_at=(date_trunc('day',now() AT TIME ZONE 'Europe/London') AT TIME ZONE 'Europe/London')+interval '12 hours'+make_interval(mins=>duration_minutes) WHERE id=$1",
+      [id],
+    );
+    await as(tx, "suite-pro", async () => {
+      const result = await professionalToday(tx, pro);
+      expect(result.todayTotal).toBe(1);
+      expect(result.today[0].id).toBe(id);
+    });
+    await as(tx, "suite-other-pro", async () => {
+      expect((await professionalToday(tx, pro)).todayTotal).toBe(0);
+    });
+  }));
 
 it.skipIf(process.env.GLOHAUS_NATIVE_DATABASE !== "1")(
   "serialises simultaneous exclusive claims and checkout on the isolated native PostgreSQL service",

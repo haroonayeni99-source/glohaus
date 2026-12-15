@@ -1,13 +1,29 @@
 import { expect, test } from "@playwright/test";
 
-test("professional referral campaign link reaches the existing protected dashboard section", async ({
+test("professional referral campaign link reaches the protected Analytics section", async ({
   page,
 }) => {
   await page.goto("/professional/referrals");
-  await expect(page).toHaveURL(/\/professional#referrals$/);
+  await expect(page).toHaveURL(/\/professional\/performance#referrals$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "We couldn’t load your account right now.",
   );
+});
+
+test("legacy professional tools redirect preserves the account boundary", async ({
+  page,
+}) => {
+  await page.goto("/professional/tools");
+  await expect(page).toHaveURL(/\/professional\/more$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "We couldn’t load your account right now.",
+  );
+  await expect(
+    page.getByRole("navigation", {
+      name: "Professional business navigation",
+      exact: true,
+    }),
+  ).toHaveCount(0);
 });
 
 test("public entry works on mobile and desktop", async ({ page }, testInfo) => {
@@ -264,7 +280,12 @@ test("Following requires a customer session on Share", async ({ page }) => {
 
   await expect(page.locator(".glohaus-intro")).toBeHidden({ timeout: 8000 });
   await page.getByRole("link", { name: "Following feed", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Sign in to see your Following feed.", exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("heading", {
+      name: "Sign in to see your Following feed.",
+      exact: true,
+    }),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(/\/sign-in\?returnTo=.*share.*feed.*following/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
@@ -273,17 +294,23 @@ test("Following requires a customer session on Share", async ({ page }) => {
 });
 
 for (const collection of ["feed=following", "view=saved"]) {
-  test(`Discover filters retain ${collection} without reloading the document`, async ({ page }) => {
+  test(`Discover filters retain ${collection} without reloading the document`, async ({
+    page,
+  }) => {
     await page.goto(`/share?${collection}`);
     await expect(page.locator(".glohaus-intro")).toBeHidden({ timeout: 8000 });
     const documents: string[] = [];
-    page.on("request", request => {
+    page.on("request", (request) => {
       if (request.resourceType() === "document") documents.push(request.url());
     });
     await page.getByText("Filter by speciality", { exact: true }).click();
-    await page.getByRole("button", { name: "Filter Discover", exact: true }).click();
+    await page
+      .getByRole("button", { name: "Filter Discover", exact: true })
+      .click();
     await expect(page).toHaveURL(/categoryId=/);
-    expect(new URL(page.url()).searchParams.get(collection.split("=")[0])).toBe(collection.split("=")[1]);
+    expect(new URL(page.url()).searchParams.get(collection.split("=")[0])).toBe(
+      collection.split("=")[1],
+    );
     expect(documents).toEqual([]);
     await expect(page.locator(".glohaus-intro")).toHaveCount(0);
   });

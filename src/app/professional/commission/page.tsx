@@ -14,11 +14,12 @@ export default async function Page() {
     <div className="pro-app">
       <ProfessionalNavigation
         active="wallet"
-        displayName={result.account.displayName} professionalId={result.account.professionalId}
+        displayName={result.account.displayName}
+        professionalId={result.account.professionalId}
       />
       <main id="main" className="pro-main pro-management-page">
-        <p className="pro-kicker">GLOHAUS PRO</p>
-        <h1>Your commission and founding rewards.</h1>
+
+        <h1>Commission</h1>
         <ProfessionalCommissionPanel data={data} />
       </main>
     </div>

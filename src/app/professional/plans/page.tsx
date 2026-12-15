@@ -59,11 +59,12 @@ export default async function ProfessionalPlansPage() {
     <div className="pro-app">
       <ProfessionalNavigation
         active="more"
-        displayName={result.account.displayName} professionalId={result.account.professionalId}
+        displayName={result.account.displayName}
+        professionalId={result.account.professionalId}
       />
       <main id="main" className="pro-main pro-management-page">
-        <p className="pro-kicker">GLOHAUS PRO PRICING</p>
-        <h1>Your fees, clearly explained.</h1>
+
+        <h1>Plans & fees</h1>
         <p className="pro-page-lead">
           Starter is free to use. Identity verification is separate from your
           subscription plan: verification unlocks higher-trust marketplace

@@ -25,8 +25,8 @@ export function ProfessionalClientDirectory({
     <div className="pro-app">
       <ProfessionalNavigation active="clients" displayName={displayName} businessSuiteEnabled={businessSuiteEnabled} />
       <main id="main" className="pro-main pro-list-page pro-clients-page">
-        <p className="pro-kicker">YOUR CLIENTS</p>
-        <h1>Clients who have booked with you.</h1>
+
+        <h1>Clients</h1>
         <p className="pro-page-lead">
           See your clients’ names and any photos they have added. Blocking a
           client prevents new bookings with you. Existing appointments, messages

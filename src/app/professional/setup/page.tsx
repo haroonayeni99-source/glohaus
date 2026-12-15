@@ -53,7 +53,7 @@ export default async function ProfessionalSetup() {
       ),
     ]);
     return {
-      taxonomy:await mySelection(db),
+      taxonomy: await mySelection(db),
       profile,
       services: services.rows[0].count,
       availability: availability.rows[0].count,
@@ -62,7 +62,12 @@ export default async function ProfessionalSetup() {
     };
   });
   const steps = [
-    ["Categories & specialities","Confirm every speciality you offer under your existing account.","/professional/services#specialities",Boolean(progress.taxonomy.confirmedAt)],
+    [
+      "Categories & specialities",
+      "Confirm every speciality you offer under your existing account.",
+      "/professional/services#specialities",
+      Boolean(progress.taxonomy.confirmedAt),
+    ],
     [
       "Your professional page",
       "Business name, profile image, location and client contact preferences.",
@@ -99,7 +104,11 @@ export default async function ProfessionalSetup() {
   const progressPercent = Math.round((complete / steps.length) * 100);
   return (
     <div className="pro-app">
-      <ProfessionalNavigation active="more" displayName={account.displayName} professionalId={account.professionalId} />
+      <ProfessionalNavigation
+        active="more"
+        displayName={account.displayName}
+        professionalId={account.professionalId}
+      />
       <main id="main" className="pro-main pro-management-page">
         <Link className="back-link" href="/professional">
           ← Your workspace
@@ -107,9 +116,7 @@ export default async function ProfessionalSetup() {
         <p className="eyebrow">
           PROFESSIONAL SETUP · {complete} OF {steps.length} STEPS COMPLETE
         </p>
-        <h1>
-          Build your page, <em>one simple step at a time.</em>
-        </h1>
+        <h1>Profile setup</h1>
         <p className="lead">
           You control what becomes public. Complete the essentials, then share
           your work when you are ready.
@@ -174,11 +181,16 @@ export default async function ProfessionalSetup() {
             {progressPercent}%
           </progress>
           <p>
-            Setup progress covers your profile, services, hours and portfolio. Verification is separate; check your status above for booking limits and available features.
+            Setup progress covers your profile, services, hours and portfolio.
+            Verification is separate; check your status above for booking limits
+            and available features.
           </p>
           <p>
             <Link href={next?.[2] || "/professional/profile"}>
-              {next ? `Next: ${next[0]}` : "Setup complete — review your profile"} →
+              {next
+                ? `Next: ${next[0]}`
+                : "Setup complete — review your profile"}{" "}
+              →
             </Link>
           </p>
         </section>
@@ -216,13 +228,27 @@ export default async function ProfessionalSetup() {
                   )}
                 </span>
                 <Link className="button small" href={href}>
-                  {done ? "Edit" : ["Choose specialities", "Add profile details", "Add services", "Set working hours", "Add your work", "Publish your page"][index]}
+                  {done
+                    ? "Edit"
+                    : [
+                        "Choose specialities",
+                        "Add profile details",
+                        "Add services",
+                        "Set working hours",
+                        "Add your work",
+                        "Publish your page",
+                      ][index]}
                 </Link>
               </div>
             </article>
           ))}
         </section>
-        <p><Link href="/professional/launch">Launch support for newly qualified professionals and academy graduates →</Link></p>
+        <p>
+          <Link href="/professional/launch">
+            Launch support for newly qualified professionals and academy
+            graduates →
+          </Link>
+        </p>
         <Link className="button" href="/professional">
           Go to your business workspace
         </Link>

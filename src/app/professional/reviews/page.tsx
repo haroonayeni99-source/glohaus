@@ -24,13 +24,17 @@ export default async function Reviews() {
   );
   return (
     <div className="pro-app">
-      <ProfessionalNavigation active="more" displayName={account.displayName} professionalId={account.professionalId} />
+      <ProfessionalNavigation
+        active="more"
+        displayName={account.displayName}
+        professionalId={account.professionalId}
+      />
       <main id="main" className="pro-main pro-list-page">
         <Link className="pro-back-link" href="/professional">
-          ← Dashboard
+          ← Home
         </Link>
-        <p className="pro-kicker">FEEDBACK FROM REAL APPOINTMENTS</p>
-        <h1>Your work, in their words.</h1>
+
+        <h1>Reviews</h1>
         <div className="pro-stat-grid pro-review-summary">
           <article>
             <strong>
@@ -45,10 +49,7 @@ export default async function Reviews() {
             <span>Visible appointment reviews</span>
           </article>
         </div>
-        <p className="pro-page-lead">
-          Only customers with completed appointments can leave a review. Reviews
-          hidden by moderation do not appear on your public profile.
-        </p>
+        <p className="pro-page-lead">Reviews from completed appointments. Moderated reviews stay off your public profile.</p>
         {reviews.length ? (
           <section className="pro-review-list">
             {reviews.map((review) => (
@@ -65,10 +66,26 @@ export default async function Reviews() {
                   </span>
                 </div>
                 <p>{review.body}</p>
-                {review.feedback && <details><summary>Private feedback for your business</summary>
-                  <dl>{reviewQuestions.map(([key,question]) => review.feedback?.answers[key] ? <div key={key}><dt>{question}</dt><dd>{answerLabel(review.feedback.answers[key]!)}</dd></div> : null)}</dl>
-                  {review.feedback.privateSuggestion && <p>{review.feedback.privateSuggestion}</p>}
-                </details>}
+                {review.feedback && (
+                  <details>
+                    <summary>Private feedback for your business</summary>
+                    <dl>
+                      {reviewQuestions.map(([key, question]) =>
+                        review.feedback?.answers[key] ? (
+                          <div key={key}>
+                            <dt>{question}</dt>
+                            <dd>
+                              {answerLabel(review.feedback.answers[key]!)}
+                            </dd>
+                          </div>
+                        ) : null,
+                      )}
+                    </dl>
+                    {review.feedback.privateSuggestion && (
+                      <p>{review.feedback.privateSuggestion}</p>
+                    )}
+                  </details>
+                )}
                 {review.response && (
                   <p>
                     Professional response ({review.response.status}):{" "}

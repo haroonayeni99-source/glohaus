@@ -1,3 +1,4 @@
+import { ContextHelp } from "./context-help";
 import "@/components/professional-business/business.css";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -48,9 +49,7 @@ export async function TrustControlsView({
       className="pro-main pro-management-page professional-business-page"
     >
       <Link href="/professional/business">← Business workspace</Link>
-      <h1>
-        {protection ? "No-show protection" : "Trusted-client deposit controls"}
-      </h1>
+      <h1>{protection ? "No-show protection" : "Trusted clients"}</h1>
       {protection && (
         <>
           <p>
@@ -87,13 +86,20 @@ export async function TrustControlsView({
         cancellation rights do not change.
       </p>
       <p>
-        Clients must have the required paid completed visits, an unexpired trust
-        preference, no recent no-show, no unresolved or lost payment dispute and
-        no client block. Mandatory full payment, starter restrictions and
-        customer-chosen full payment always take priority. An exemption is
-        unavailable where the financial contract cannot support it, including a
-        zero commission advance.
+        Mandatory full payment always takes priority. An exemption requires a
+        positive commission advance.
       </p>
+      <ContextHelp title="Client eligibility">
+        {" "}
+        <p>
+          Clients must have the required paid completed visits, an unexpired
+          trust preference, no recent no-show, no unresolved or lost payment
+          dispute and no client block. Mandatory full payment, starter
+          restrictions and customer-chosen full payment always take priority. An
+          exemption is unavailable where the financial contract cannot support
+          it, including a zero commission advance.
+        </p>
+      </ContextHelp>
       <TrustSettings
         enabled={data.settings?.enabled || false}
         minimum={data.settings?.minimum_completed || 3}

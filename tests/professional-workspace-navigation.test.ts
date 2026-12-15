@@ -20,6 +20,9 @@ import {
 import { BusinessSections } from "@/components/professional-business/overview";
 describe("professional workspace navigation", () => {
   it("maps related workflows to their section without hiding existing tools", () => {
+    expect(workspaceDestination("/account/bookings/owned-appointment")).toBe(
+      "/professional/bookings",
+    );
     expect(workspaceDestination("/professional/business/contacts")).toBe(
       "/professional/clients",
     );

@@ -114,6 +114,7 @@ export function professionalSections(suite: boolean) {
 }
 export function sectionForPath(path: string, suite = true) {
   const sections = professionalSections(suite);
+  if (path.startsWith("/account/bookings")) return sections[1];
   if (
     path.startsWith("/professional/business/controls") ||
     path.startsWith("/professional/business/protection") ||

@@ -224,7 +224,7 @@ export async function syncProfessional(
             if (existing?.fingerprint === fingerprint) continue;
             if (++changes > 15) throw Error("SYNC_FAILED"); // Bound each worker run; completed mappings make retries incremental.
             const write = async (db: SqlClient) => {
-              if (lease.provider === "google") {
+              if (["google", "outlook"].includes(lease.provider)) {
                 // Serialise each bounded remote write with disconnect/reconnect,
                 // and keep its mapping in the same transaction.
                 const current = await db.query("SELECT id FROM beauty.business_connections WHERE id=$1 AND professional_id=$2 AND secret_ciphertext=$3 AND status<>'disconnected' AND lease_until>now() FOR UPDATE", [id, professionalId, tokenCipher]);
@@ -242,15 +242,7 @@ export async function syncProfessional(
                   [id, booking.id],
                 );
             };
-            if (lease.provider === "google") await withIdentity(authId, write);
-            else {
-              // Preserve the established Outlook write/mapping transaction boundary.
-              const eventId = await exportBooking(lease.provider, tokens, booking, existing?.event_id);
-              await withIdentity(authId, async db => {
-                if (eventId) await db.query("INSERT INTO beauty.calendar_exports(connection_id,booking_id,event_id,fingerprint) VALUES($1,$2,$3,$4) ON CONFLICT(connection_id,booking_id) DO UPDATE SET event_id=EXCLUDED.event_id,fingerprint=EXCLUDED.fingerprint", [id, booking.id, eventId, fingerprint]);
-                else await db.query("DELETE FROM beauty.calendar_exports WHERE connection_id=$1 AND booking_id=$2", [id, booking.id]);
-              });
-            }
+            await withIdentity(authId, write);
           }
         }
         const currentExports = await withIdentity(

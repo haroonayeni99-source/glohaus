@@ -226,7 +226,7 @@ export default async function ProfessionalWalletPage() {
                         Response saved in GLOHAUS for this closed dispute.
                       </small>
                     )}
-                    <Link href={`/professional/bookings/${dispute.bookingId}`}>
+                    <Link href={`/account/bookings/${dispute.bookingId}`}>
                       View booking <ArrowUpRight size={15} aria-hidden />
                     </Link>
                   </article>

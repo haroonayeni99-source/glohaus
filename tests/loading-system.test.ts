@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import React from "react";
+import React, { act } from "react";
+import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
 const state = vi.hoisted(() => ({ pending: false }));
@@ -10,20 +11,33 @@ vi.mock("next/link", () => ({
 }));
 import Link from "@/components/branded-link";
 import { LoadingSkeleton, ActionLoading } from "@/components/loading-system";
-it("flow follows framework pending state without click timers or fake completion", () => {
+it("flow stays outside transformed navigation and clears with the framework lifecycle", async () => {
+  const host = document.createElement("div");
+  host.style.transform = "translateX(0)";
+  document.body.append(host);
+  const root = createRoot(host);
   state.pending = false;
-  expect(
-    renderToStaticMarkup(React.createElement(Link, { href: "/shop" }, "Shop")),
-  ).not.toContain("gh-navigation-flow");
+  await act(async () =>
+    root.render(React.createElement(Link, { href: "/shop" }, "Shop")),
+  );
+  expect(document.querySelector(".gh-navigation-flow")).toBeNull();
   state.pending = true;
-  expect(
-    renderToStaticMarkup(React.createElement(Link, { href: "/shop" }, "Shop")),
-  ).toContain("gh-navigation-flow");
+  await act(async () =>
+    root.render(React.createElement(Link, { href: "/shop" }, "Shop")),
+  );
+  expect(document.querySelector(".gh-navigation-flow")?.parentElement).toBe(
+    document.body,
+  );
+  expect(host.querySelector(".gh-navigation-flow")).toBeNull();
   state.pending = false;
-  expect(
-    renderToStaticMarkup(React.createElement(Link, { href: "/shop" }, "Shop")),
-  ).not.toContain("gh-navigation-flow");
+  await act(async () =>
+    root.render(React.createElement(Link, { href: "/shop" }, "Shop")),
+  );
+  expect(document.querySelector(".gh-navigation-flow")).toBeNull();
+  await act(async () => root.unmount());
+  host.remove();
 });
+
 it.each(["list", "cards", "finance", "profile", "portfolio"] as const)(
   "renders a data-free %s placeholder with one status",
   (layout) => {

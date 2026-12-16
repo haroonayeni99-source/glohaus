@@ -24,7 +24,7 @@ it("flow follows framework pending state without click timers or fake completion
     renderToStaticMarkup(React.createElement(Link, { href: "/shop" }, "Shop")),
   ).not.toContain("gh-navigation-flow");
 });
-it.each(["list", "cards", "finance", "profile"] as const)(
+it.each(["list", "cards", "finance", "profile", "portfolio"] as const)(
   "renders a data-free %s placeholder with one status",
   (layout) => {
     const html = renderToStaticMarkup(

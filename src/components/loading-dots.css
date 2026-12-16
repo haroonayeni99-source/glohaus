@@ -71,3 +71,10 @@
 .gh-action-content {position:relative;}
 .gh-action-content > [aria-hidden="true"] {position:absolute;top:calc(100% + 2px);left:50%;transform:translateX(-50%);}
 .gh-action-content .glohaus-loading-dots {height:5px;margin:0;gap:2px;}
+/* Reserve the destination media ratios rather than collapsing into short bars. */
+.glohaus-page-pending--discover .gh-skeleton-item > span:first-child,
+.gh-skeleton--portfolio .gh-skeleton-item > span:first-child,
+.gh-skeleton--profile .gh-skeleton-item:not(:first-child) > span:first-child {height:auto;aspect-ratio:9/16;}
+.glohaus-page-pending--shop .gh-skeleton-item > span:first-child {height:auto;aspect-ratio:1;}
+.gh-skeleton--profile .gh-skeleton-item:first-child > span:first-child {height:64px;width:64px;border-radius:50%;}
+.gh-skeleton--finance::after {content:"";display:block;height:240px;margin-top:24px;border:1px solid var(--ui-border,#b97d6940);border-radius:12px;background:repeating-linear-gradient(to bottom,transparent 0 35px,var(--ui-surface-muted,#b97d6918) 35px 36px);}

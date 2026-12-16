@@ -1,5 +1,5 @@
 import { LoadingDots } from "./loading-dots";
-export type SkeletonLayout = "cards" | "list" | "finance" | "profile";
+export type SkeletonLayout = "cards" | "list" | "finance" | "profile" | "portfolio";
 /** Render only inside an actual Suspense/loading boundary; contains no guessed records. */
 export function LoadingSkeleton({
   layout = "cards",

@@ -4,7 +4,7 @@ Approved artwork, wordmark assets, slogan and initial metallic reflection remain
 
 Flow delegates real pending lifetime to Next useLinkStatus; modified/external/download/hash navigation retains Next Link behaviour. It does not invent percentages or wait for a timer. Default Next prefetch remains intact; no aggressive private-route prefetch or cross-account cache is added.
 
-Skeletons contain no guessed account data. Dedicated list, finance, card and profile patterns are used at route boundaries. Existing persistent business navigation remains outside its child fallback. Routes that render their own authenticated navigation cannot retain that navigation during their entire replacement without a wider layout restructure; this release does not invent account identity to display private navigation.
+Skeletons contain no guessed account data. Dedicated list, finance, card, portfolio and profile patterns are used at route boundaries. Existing persistent business navigation remains outside its child fallback. Routes that render their own authenticated navigation cannot retain that navigation during their entire replacement without a wider layout restructure; this release does not invent account identity to display private navigation.
 
 Pulse reuses the shared LoadingDots component. Its existing short display threshold suppresses flashes; it never delays completion or starts a request. Action wraps existing pending/disabled controls, leaves idle labels untouched, and does not replace server idempotency. Existing success/error messages and form state are preserved. String-valued multi-action state is matched to its active target. Reduced-motion removes animations.
 
@@ -294,3 +294,5 @@ The Unified loading experience workflow captures desktop/mobile, light/night exa
 ## Release
 
 Required workflows, compilation, typecheck, lint, full tests and new loading browser/performance checks must pass before merge. No database migration is required. Verify READY production commit, aliases, anonymous private-route protection, logs and unchanged rollout flags. Rollback is the existing PR #275 deployment dpl_5o7hmHD2KXw3VYqaN9aPKCp4nXnH, retaining data and gates. Final evidence is recorded in the PR to avoid another source-only deployment cycle.
+
+Media placeholders reserve portrait ratios for discovery/portfolios, square product media for Shop, a profile avatar/header and ledger space below finance summary cards.

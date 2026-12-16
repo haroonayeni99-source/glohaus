@@ -59,6 +59,7 @@ Outlook uses existing permissions only (ReadBasic import; ReadWrite for opted ex
 
 - Preserve authentication, owner-scoped SQL, FORCE RLS, encrypted tokens, same-origin writes, webhook/cron authentication and no-store private exports.
 - Native SQL concurrency and isolation CI and responsive browser/security suites remain mandatory before merge. Provider HTTP mocks do not establish provider acceptance.
+- Final CI found newly published `GHSA-rfgr-cjwv-66j6` in transitive semver 6.3.1 and 7.8.5. The follow-up pins patched 6.3.2 and 7.8.6 within their existing majors, without upgrading unrelated packages or weakening the audit gate. Final-head dependency audit must pass.
 - Existing database advisor warnings, including disabled leaked-password protection and intentional public-site gate execution, are not silently “fixed” by widening access or changing subscriptions. The latest platform scan had no critical findings; existing warnings require tracked risk review before broad launch.
 - Notification scheduling exists; actual email/push delivery, retry/recovery under provider failure and consent withdrawal need acceptance evidence. Never treat a queued notification as delivered.
 - No live Stripe secrets/settings, prices, commissions, legal policies, genuine records or approval gates were changed.

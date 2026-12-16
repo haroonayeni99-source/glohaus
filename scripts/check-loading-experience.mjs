@@ -53,7 +53,7 @@ try {
       await page
         .getByRole("button", { name: "Start example operation" })
         .click();
-      await page.getByRole("status", { name: "Loading" }).first().waitFor();
+      await page.getByRole("status", { name: "Loading", exact: true }).first().waitFor();
       await page.screenshot({
         path: `reports/loading/${device}-${theme}.png`,
         fullPage: true,

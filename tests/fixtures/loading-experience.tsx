@@ -10,7 +10,7 @@ function Demo() {
   return (
     <main>
       <header>
-        <img src="/images/glohaus-wordmark.png" alt="GLOHAUS" />
+        <img className="example-logo-light" src="/images/glohaus-wordmark.png" alt="GLOHAUS" />
         <img className="example-logo-night" src="/images/glohaus-wordmark-night.png" alt="GLOHAUS"/><h1>Shared loading examples</h1>
         <p>
           Controlled component examples, not a live account or acceptance

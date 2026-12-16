@@ -6,6 +6,9 @@ on:
       - 'tests/fixtures/loading-experience.tsx'
       - 'scripts/*loading*.mjs'
       - '.github/workflows/loading-experience.yml'
+concurrency:
+  group: loading-experience-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:

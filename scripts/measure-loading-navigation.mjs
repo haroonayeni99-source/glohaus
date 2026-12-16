@@ -10,7 +10,7 @@ const browser = await chromium.launch({
 });
 const results = {
   method:
-    "Public /about → /privacy → /terms client navigation on local production builds, same runner, no database/provider credentials. Five warm samples per viewport; includes click and committed URL. Not authenticated or production latency acceptance.",
+    "Public /about → /privacy → /terms client navigation on local production builds, same runner, no database/provider credentials. Five warm cycles per viewport; includes click, committed URL and visible destination content with no route fallback. Not authenticated or production latency acceptance.",
   samples: [],
 };
 try {
@@ -61,12 +61,24 @@ try {
           viewport: { width, height: 900 },
         });
         await page.goto(`http://127.0.0.1:${port}/about`);
-        await page.locator(".glohaus-intro").waitFor({state:"detached"});
+        await page.locator(".glohaus-intro").waitFor({ state: "detached" });
         for (let i = 0; i < 5; i++)
           for (const path of ["/privacy", "/terms", "/about"]) {
             const start = performance.now();
             await page.locator(`a[href="${path}"]`).first().click();
             await page.waitForURL(`**${path}`);
+            const heading = {
+              "/privacy": "Privacy Policy",
+              "/terms": "Terms of Use",
+              "/about": "Beauty, community and independent professionals.",
+            }[path];
+            await page
+              .getByRole("heading", { level: 1, name: heading, exact: true })
+              .waitFor();
+            await page
+              .locator("[data-glohaus-route-pending]")
+              .first()
+              .waitFor({ state: "detached" });
             results.samples.push({
               version,
               device,

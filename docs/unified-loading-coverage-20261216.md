@@ -289,7 +289,7 @@ Public platform label reads are memoised with React cache for one server render 
 
 ## Examples and performance
 
-The Unified loading experience workflow captures desktop/mobile, light/night examples of all four behaviours, with explicit controlled-example labels. They are not live authenticated acceptance. It checks indicators disappear when the example operation completes. Navigation measurement compares real local production builds of the PR base and proposed source, using identical warm public routes and viewport sizes on the same runner. It reports samples, median and p95; fixture/local public-route results cannot establish database-heavy authenticated production performance. Provider, manual account and Stripe acceptance remain paused. Raw measurement and screenshot artifacts are retained with the workflow.
+The Unified loading experience workflow captures desktop/mobile, light/night examples of all four behaviours, with explicit controlled-example labels. They are not live authenticated acceptance. It checks indicators disappear when the example operation completes. Navigation measurement compares real local production builds of the PR base and proposed source, using identical warm public routes and viewport sizes on the same runner. It waits for visible destination content and removal of the route fallback, not just a changed URL, then reports samples, median and p95; fixture/local public-route results cannot establish database-heavy authenticated production performance. Provider, manual account and Stripe acceptance remain paused. Raw measurement and screenshot artifacts are retained with the workflow.
 
 ## Release
 

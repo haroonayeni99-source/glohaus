@@ -304,3 +304,5 @@ Action scope: the shared client control records only a weak DOM-key activation m
 Single-service public pages use a policy panel and appointment-action placeholder rather than the discovery card grid. Public route headers and bottom navigation remain available in their shared fallback.
 
 Private route boundaries reuse their professional/admin main-container classes, so a persistent sidebar cannot overlap the placeholder. Public timing checks select a visible navigation link rather than a hidden responsive header copy.
+
+The professional Home today query now uses half-open UTC bounds computed from London midnights, rather than applying a date cast to every stored appointment. Its existing professional/start/id index is confirmed present in production. The isolated PostgreSQL fixture checks identical spring/fall/winter results and owner filtering, and records EXPLAIN ANALYZE timings for 100,000 explicitly synthetic records. These query timings are not production latency or authenticated acceptance. The original public-route navigation samples, including their slow outlier, remain evidence rather than being discarded.

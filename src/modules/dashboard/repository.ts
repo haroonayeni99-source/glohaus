@@ -332,7 +332,7 @@ export async function professionalToday(db: SqlClient, professionalId: string) {
       status: string;
       total: number;
     }>(
-      `SELECT id,service_name,customer_name,starts_at,ends_at,status,count(*) OVER()::integer AS total FROM beauty.bookings WHERE professional_id=$1 AND (starts_at AT TIME ZONE 'Europe/London')::date=(now() AT TIME ZONE 'Europe/London')::date AND (status IN('confirmed','completed','no_show') OR (status='payment_pending' AND hold_expires_at>now())) ORDER BY starts_at,id LIMIT 201`,
+      `SELECT id,service_name,customer_name,starts_at,ends_at,status,count(*) OVER()::integer AS total FROM beauty.bookings WHERE professional_id=$1 AND starts_at >= ((now() AT TIME ZONE 'Europe/London')::date::timestamp AT TIME ZONE 'Europe/London') AND starts_at < (((now() AT TIME ZONE 'Europe/London')::date + 1)::timestamp AT TIME ZONE 'Europe/London') AND (status IN('confirmed','completed','no_show') OR (status='payment_pending' AND hold_expires_at>now())) ORDER BY starts_at,id LIMIT 201`,
       [professionalId],
     )
   ).rows;

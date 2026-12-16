@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { useEffect, useRef, useState } from "react";
 import type { ArrivalState } from "@/modules/arrival/domain";
 import {
@@ -239,9 +240,9 @@ export function AutomaticJourneyRoute({
           />
           Use Google Maps to calculate this appointment journey
         </label>
-        <button className="button" disabled={busy || !origin.trim()}>
+        <button className="button" disabled={busy || !origin.trim()}><ActionLoading busy={Boolean(busy)}>
           {busy ? "Calculating…" : "Calculate and save journey"}
-        </button>
+        </ActionLoading></button>
       </form>
       {currentResult && (
         <div className="google-route-estimate">
@@ -278,9 +279,9 @@ export function AutomaticJourneyRoute({
         </p>
       )}
       {status.automaticUpdates && (
-        <button type="button" disabled={busy} onClick={() => void stop()}>
+        <button type="button" disabled={busy} onClick={() => void stop()}><ActionLoading busy={Boolean(busy)}>
           Stop automatic route updates
-        </button>
+        </ActionLoading></button>
       )}
       {notice && <p role="status">{notice}</p>}
     </div>

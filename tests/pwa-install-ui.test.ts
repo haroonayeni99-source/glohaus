@@ -4,7 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 const nav = vi.hoisted(() => ({ pathname: "/" }));
 vi.mock("next/navigation", () => ({ usePathname: () => nav.pathname }));
-vi.mock("next/link", () => ({
+vi.mock("next/link", () => ({ useLinkStatus: () => ({ pending: false }),
   default: (props: object) => React.createElement("a", props),
 }));
 let root: Root, container: HTMLDivElement;

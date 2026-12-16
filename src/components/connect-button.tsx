@@ -1,6 +1,7 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { VerificationRequirements } from "./verification-requirements";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { useState } from "react";
 import { BadgeCheck, CircleAlert, ShieldCheck } from "lucide-react";
 
@@ -115,13 +116,13 @@ export function ConnectButton({
             setBusy(false);
           }
         }}
-      >
+      ><ActionLoading busy={Boolean(busy)}>
         {busy
           ? "Opening Stripe…"
           : status === "pending"
             ? "Continue verification"
             : "Complete professional verification"}
-      </button>
+      </ActionLoading></button>
       {!runtimeReady && (
         <p role="status" className="form-notice">
           Professional verification is temporarily unavailable because the

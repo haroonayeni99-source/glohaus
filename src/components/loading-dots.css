@@ -1,41 +1,51 @@
-/* Scoped to the small pending indicator; the approved entrance is unchanged. */
-.glohaus-loading-dots {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 28px;
-  margin-inline: 8px;
-  vertical-align: middle;
+/* One pending-only system. Approved entrance assets and timeline are independent. */
+:root {
+  --gh-loading-metal:linear-gradient(110deg,var(--rose-dark,#87354f),var(--rose,#b54f70),var(--ui-text,#855247));
+  --gh-loading-time:1.2s;
 }
-.glohaus-loading-dots > span {
-  width: 12px;
-  height: 12px;
-  flex: 0 0 12px;
-  border-radius: 50%;
-  background: var(--plum, #e8438a);
-  box-shadow: 0 0 0 1px var(--paper, #fff);
-  animation: glohaus-dot-bounce 1s ease-in-out infinite;
+.glohaus-loading-dots {display:inline-flex;align-items:center;justify-content:center;gap:4px;height:18px;margin-inline:4px;vertical-align:middle;}
+.glohaus-loading-dots > span {width:5px;height:5px;flex:0 0 5px;border-radius:50%;background:var(--gh-loading-metal);animation:gh-pulse var(--gh-loading-time) ease-in-out infinite;}
+.glohaus-loading-dots > span:nth-child(2) {animation-delay:120ms;}
+.glohaus-loading-dots > span:nth-child(3) {animation-delay:240ms;}
+@keyframes gh-pulse {0%,100%{opacity:.45;transform:scale(.85)}50%{opacity:1;transform:scale(1)}}
+.gh-navigation-flow {position:fixed;inset:0 0 auto;height:2px;z-index:9999;pointer-events:none;background:var(--gh-loading-metal);background-size:200% 100%;animation:gh-flow var(--gh-loading-time) linear infinite;}
+@keyframes gh-flow {from{background-position:200% 0}to{background-position:0 0}}
+.glohaus-page-pending.glohaus-page-pending--dots {display:grid;place-items:center;padding:24px 0;}
+.glohaus-page-pending-centre {width:100%;display:block;min-height:24px;}
+.gh-skeleton {width:100%;padding:24px;min-height:50vh;}
+.gh-skeleton-heading {width:35%;height:28px;margin-bottom:24px;}
+.gh-skeleton-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;}
+.gh-skeleton-item {min-height:190px;padding:18px;border:1px solid var(--ui-border,#b97d6940);border-radius:14px;}
+.gh-skeleton-item span {display:block;height:14px;margin-bottom:12px;width:80%;}
+.gh-skeleton-item span:first-child {height:96px;width:100%;}
+.gh-skeleton-heading,.gh-skeleton-item span {border-radius:6px;background:var(--ui-surface-muted,#b97d6918);}
+.gh-skeleton--list .gh-skeleton-grid {grid-template-columns:1fr;}
+.gh-skeleton--list .gh-skeleton-item {min-height:76px;display:flex;gap:16px;align-items:center;}
+.gh-skeleton--list .gh-skeleton-item span:first-child {height:40px;width:40px;flex-shrink:0;}
+.gh-skeleton--finance .gh-skeleton-grid {grid-template-columns:repeat(4,minmax(0,1fr));}
+.gh-skeleton--finance .gh-skeleton-item {min-height:110px;}
+.gh-skeleton--finance .gh-skeleton-item span:first-child {height:30px;}
+.gh-skeleton--finance::after {content:"";display:block;height:240px;margin-top:24px;border:1px solid var(--ui-border,#b97d6940);border-radius:12px;background:repeating-linear-gradient(to bottom,transparent 0 35px,var(--ui-surface-muted,#b97d6918) 35px 36px);}
+.gh-skeleton--profile .gh-skeleton-item:first-child {grid-column:1/-1;}
+.glohaus-page-pending--discover .gh-skeleton-item > span:first-child,
+.gh-skeleton--portfolio .gh-skeleton-item > span:first-child,
+.gh-skeleton--profile .gh-skeleton-item:not(:first-child) > span:first-child {height:auto;aspect-ratio:9/16;}
+.glohaus-page-pending--shop .gh-skeleton-item > span:first-child {height:auto;aspect-ratio:1;}
+.gh-skeleton--profile .gh-skeleton-item:first-child > span:first-child {height:64px;width:64px;border-radius:50%;}
+.glohaus-page-pending--service .gh-skeleton-grid {grid-template-columns:1fr;}
+.glohaus-page-pending--service .gh-skeleton-item:nth-child(n+3) {display:none;}
+.glohaus-page-pending--service .gh-skeleton-item:first-child {min-height:190px;}
+.glohaus-page-pending--service .gh-skeleton-item:first-child > span:first-child {height:24px;}
+.glohaus-page-pending--service .gh-skeleton-item:nth-child(2) {min-height:48px;}
+.glohaus-page-pending--service .gh-skeleton-item:nth-child(2) > span:first-child {height:18px;margin:0;}
+.glohaus-page-pending--service .gh-skeleton-item:nth-child(2) > span:not(:first-child) {display:none;}
+/* Absolute indicator placement retains the button's existing width. */
+.gh-action-content {position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;}
+.gh-action-content > [aria-hidden="true"] {position:absolute;top:calc(100% + 2px);left:50%;transform:translateX(-50%);display:flex;line-height:0;pointer-events:none;}
+.gh-action-content .glohaus-loading-dots {height:5px;margin:0;gap:2px;}
+@media(max-width:640px) {
+  .gh-skeleton-grid,.gh-skeleton--finance .gh-skeleton-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .gh-skeleton--list .gh-skeleton-grid,.glohaus-page-pending--service .gh-skeleton-grid {grid-template-columns:1fr;}
+  .gh-skeleton {padding:16px;}
 }
-.glohaus-loading-dots > span:nth-child(2) { animation-delay: 120ms; }
-.glohaus-loading-dots > span:nth-child(3) { animation-delay: 240ms; }
-@keyframes glohaus-dot-bounce {
-  0%, 60%, 100% { transform: translateY(0); }
-  30% { transform: translateY(-7px); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .glohaus-loading-dots > span { animation: none; }
-}
-
-/* Only route fallbacks: keep the header/navigation outside this content area. */
-.glohaus-page-pending.glohaus-page-pending--dots {
-  display: grid;
-  place-items: center;
-  padding: 24px 0;
-}
-.glohaus-page-pending-centre {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 24px;
-}
+@media(prefers-reduced-motion:reduce) {.glohaus-loading-dots > span,.gh-navigation-flow {animation:none;}}

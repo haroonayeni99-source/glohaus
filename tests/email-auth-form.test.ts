@@ -209,7 +209,7 @@ describe("sign-in entry copy", () => {
   ] as const)("labels %s/%s explicitly without changing its audience", (mode, audience, ownerEntry, title, button) => {
     const markup = renderToStaticMarkup(EmailAuthForm({ mode, audience, ownerEntry, redirectTo: "/admin" }));
     expect(markup).toContain(`<h1>${title}</h1>`);
-    expect(markup).toContain(`>${button}</button>`);
+    expect(markup.match(/<button[^>]*>(.*?)<\/button>/s)?.[1].replace(/<[^>]*>/g, "")).toBe(button);
     if (mode === "sign-in" && audience === "customer" && ownerEntry) {
       expect(markup).toContain("assigned Owner or Admin access");
       expect(markup).toContain("Need a separate customer account?");

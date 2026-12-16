@@ -1,6 +1,7 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import {
   activityDate,
   type MyActivity,
@@ -97,9 +98,9 @@ export function ProfessionalActivityStatus({
                 setBusy(false);
               }
             }}
-          >
+          ><ActionLoading busy={Boolean(busy)}>
             Start my seven-day boost
-          </button>
+          </ActionLoading></button>
         </>
       )}
       <p role="status" aria-live="polite">

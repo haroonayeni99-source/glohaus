@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 
 import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -276,9 +277,9 @@ export function AdminCategoryManager({
           type="button"
           disabled={busy || draft !== null}
           onClick={() => open()}
-        >
+        ><ActionLoading busy={Boolean(busy)}>
           <Plus size={17} aria-hidden /> Add category
-        </button>
+        </ActionLoading></button>
       </div>
       {notice && (
         <p className="category-feedback category-success" role="status">
@@ -470,17 +471,17 @@ export function AdminCategoryManager({
             </div>
           </details>
           <div className="category-form-actions">
-            <button className="category-primary" disabled={busy}>
+            <button className="category-primary" disabled={busy}><ActionLoading busy={Boolean(busy)}>
               {busy ? "Saving…" : draft.id ? "Save changes" : "Create category"}
-            </button>
+            </ActionLoading></button>
             <button
               className="category-secondary"
               type="button"
               disabled={busy}
               onClick={close}
-            >
+            ><ActionLoading busy={Boolean(busy)}>
               Cancel
-            </button>
+            </ActionLoading></button>
           </div>
         </form>
       )}
@@ -549,10 +550,10 @@ export function AdminCategoryManager({
                 aria-label={`Edit ${category.name}`}
                 disabled={busy || draft !== null}
                 onClick={() => open(category)}
-              >
+              ><ActionLoading busy={Boolean(busy)}>
                 <Pencil size={15} aria-hidden />
                 Edit
-              </button>
+              </ActionLoading></button>
               <button
                 className="category-secondary"
                 type="button"
@@ -588,9 +589,9 @@ export function AdminCategoryManager({
                     false,
                   )
                 }
-              >
+              ><ActionLoading busy={Boolean(busy)}>
                 {category.active ? "Hide" : "Show"}
-              </button>
+              </ActionLoading></button>
             </div>
           </article>
         ))}

@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { useState } from "react";
 import type { ArrivalConfig } from "@/modules/arrival/domain";
 import "./appointment-arrival.css";
@@ -177,9 +178,9 @@ export function AdminArrival({
               schedule is configured and verified. Review the privacy assessment
               before enabling location features.
             </p>
-            <button className="button" disabled={busy}>
+            <button className="button" disabled={busy}><ActionLoading busy={Boolean(busy)}>
               Save feature controls
-            </button>
+            </ActionLoading></button>
           </form>
         </details>
       )}
@@ -202,7 +203,7 @@ export function AdminArrival({
             placeholder="Full booking ID"
           />
         </label>
-        <button disabled={busy}>Check communication records</button>
+        <button disabled={busy}><ActionLoading busy={Boolean(busy)}>Check communication records</ActionLoading></button>
       </form>
       <p>
         Queued means saved for delivery. Sent means accepted by the email
@@ -311,7 +312,7 @@ export function AdminArrival({
                     required
                   />
                 </label>
-                <button disabled={busy}>Resend failed arrival notice</button>
+                <button disabled={busy}><ActionLoading busy={Boolean(busy)}>Resend failed arrival notice</ActionLoading></button>
               </form>
             )}
         </article>
@@ -338,7 +339,7 @@ export function AdminArrival({
             This appends a correction to the timeline and preserves original
             evidence. It does not adjust payments.
           </p>
-          <button disabled={busy}>Record review outcome</button>
+          <button disabled={busy}><ActionLoading busy={Boolean(busy)}>Record review outcome</ActionLoading></button>
         </form>
       )}
       {!data.events.length && !data.communications.length && (

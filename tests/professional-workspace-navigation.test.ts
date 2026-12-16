@@ -6,7 +6,7 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/professional/business/settlements",
   useRouter: () => ({ replace: vi.fn() }),
 }));
-vi.mock("next/link", () => ({
+vi.mock("next/link", () => ({ useLinkStatus: () => ({ pending: false }),
   default: ({
     children,
     ...props

@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { GeographicMap } from "./geographic-map";
@@ -202,17 +203,17 @@ export function ProfessionalLocationEditor() {
           type="button"
           disabled={busy || !ready}
           onClick={findPostcode}
-        >
+        ><ActionLoading busy={Boolean(busy)}>
           Find postcode area
-        </button>
+        </ActionLoading></button>
         <button
           className="button secondary"
           type="button"
           disabled={busy || !ready}
           onClick={useDevice}
-        >
+        ><ActionLoading busy={Boolean(busy)}>
           Use my location at the studio
-        </button>
+        </ActionLoading></button>
       </div>
       <small>
         Postcode lookup shares the business postcode with Postcodes.io. It finds
@@ -263,18 +264,18 @@ export function ProfessionalLocationEditor() {
           type="button"
           disabled={!ready || busy || !point || !consent}
           onClick={() => save()}
-        >
+        ><ActionLoading busy={Boolean(busy)}>
           Publish public pin
-        </button>
+        </ActionLoading></button>
         {saved && (
           <button
             className="button secondary"
             type="button"
             disabled={busy}
             onClick={() => save(true)}
-          >
+          ><ActionLoading busy={Boolean(busy)}>
             Remove public pin
-          </button>
+          </ActionLoading></button>
         )}
       </div>
     </section>

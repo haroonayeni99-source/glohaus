@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { PublicHeader } from "@/components/public-header";
 import { ContactForm } from "@/components/contact-form";
 import { publicViewerSignedIn } from "@/lib/public-viewer";

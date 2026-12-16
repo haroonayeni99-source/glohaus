@@ -1,8 +1,9 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import {
   Heart,
@@ -627,12 +628,12 @@ export function ExploreMapExperience({
                     aria-pressed={follow[pro.id]?.following ?? false}
                     disabled={saving !== null}
                     onClick={() => void save(pro)}
-                  >
+                  ><ActionLoading busy={saving === pro.id}>
                     <Heart
                       size={19}
                       fill={follow[pro.id]?.following ? "currentColor" : "none"}
                     />
-                  </button>
+                  </ActionLoading></button>
                 </div>
                 <div className="discovery-card-copy">
                   {pro.boosted && (

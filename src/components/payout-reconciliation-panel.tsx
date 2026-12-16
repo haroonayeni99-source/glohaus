@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { useState } from "react";
 type Check = {
   id: string;
@@ -50,9 +51,9 @@ export function PayoutReconciliationPanel() {
           type="button"
           disabled={busy}
           onClick={() => void check()}
-        >
+        ><ActionLoading busy={Boolean(busy)}>
           {busy ? "Checking…" : "Check recent payouts"}
-        </button>
+        </ActionLoading></button>
       </div>
       {message && <p role="status">{message}</p>}
       {checks?.map((row) => (

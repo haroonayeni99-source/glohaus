@@ -1,5 +1,5 @@
 import "@/components/professional-business/business.css";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { z } from "zod";
 import { notFound } from "next/navigation";
 import { pageAccount } from "@/lib/page-access";

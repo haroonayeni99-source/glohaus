@@ -9,7 +9,7 @@ import { BookingPoliciesPanel } from "@/components/booking-policies-panel";
 import { bookingPolicy } from "@/modules/policies/repository";
 import { RefundAppealForm } from "@/components/refund-appeal-form";
 import { ReviewForm } from "@/components/review-form";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { notFound, redirect } from "next/navigation";
 import { isCheckoutReturn } from "@/modules/payments/return-url";
 import { z } from "zod";

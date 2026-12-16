@@ -1,6 +1,7 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { pushBrowserState, registerPwaWorker } from "@/lib/pwa-client";
 
 export function CustomerAppointmentPush({
@@ -129,13 +130,13 @@ export function CustomerAppointmentPush({
         </Link>{" "}
         · <Link href="/install">Installation help</Link>
       </p>
-      <button type="button" disabled={busy} onClick={() => void register()}>
+      <button type="button" disabled={busy} onClick={() => void register()}><ActionLoading busy={Boolean(busy)}>
         Enable phone notifications on this device
-      </button>
+      </ActionLoading></button>
       {subscriptionId && (
-        <button type="button" disabled={busy} onClick={() => void test()}>
+        <button type="button" disabled={busy} onClick={() => void test()}><ActionLoading busy={Boolean(busy)}>
           Send a test notification to this device
-        </button>
+        </ActionLoading></button>
       )}
       <p>
         <small>

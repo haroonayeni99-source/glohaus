@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { useId, useState } from "react";
 import {
   caseKinds,
@@ -90,9 +91,9 @@ export function SupportOperationsPanel({
         Owner-only review. This records decisions and follow-up dates; it does
         not export personal data, remove evidence or change financial records.
       </p>
-      <button type="button" disabled={busy} onClick={() => void load()}>
+      <button type="button" disabled={busy} onClick={() => void load()}><ActionLoading busy={Boolean(busy)}>
         {busy ? "Loading…" : data ? "Refresh review" : "Open review"}
-      </button>
+      </ActionLoading></button>
       {notice && <p role="status">{notice}</p>}
       {queue && (
         <>
@@ -207,9 +208,9 @@ export function SupportOperationsPanel({
               Review reason and actions taken
               <textarea name="reason" minLength={10} maxLength={500} required />
             </label>
-            <button className="button" disabled={busy}>
+            <button className="button" disabled={busy}><ActionLoading busy={Boolean(busy)}>
               Record privacy / retention review
-            </button>
+            </ActionLoading></button>
           </form>
           <p>
             To finish a data request, record proportionate identity review and

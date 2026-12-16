@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { SpecialityEditor } from "./speciality-editor";
 import { ServiceClassificationFields,ServiceOptionsEditor } from "./service-classification-fields";
 import type { TaxonomyCatalog,ProfessionalSelection } from "@/modules/taxonomy/domain";
@@ -7,7 +8,7 @@ import { ProfessionalLocationEditor } from "./professional-location-editor";
 import { useLabels } from "./platform-labels";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import Image from "next/image";
 import { DepositSelector } from "./deposit-selector";
 import { maximumRequiredDepositPence } from "@/modules/bookings/deposit-policy";
@@ -362,9 +363,9 @@ export function ProfessionalEditor({
               )}
             </label>
             <div className="editor-actions">
-              <button className="button" disabled={busy}>
+              <button className="button" disabled={busy}><ActionLoading busy={Boolean(busy)}>
                 Save profile
-              </button>
+              </ActionLoading></button>
               {initial.publicationStatus === "published" && (
                 <Link className="text-link" href={`/p/${initial.slug}`}>
                   View public page
@@ -504,9 +505,9 @@ export function ProfessionalEditor({
                         setBusy(false);
                       }
                     }}
-                  >
+                  ><ActionLoading busy={Boolean(busy)}>
                     Deactivate
-                  </button>
+                  </ActionLoading></button>
                 )}
               </article>
             ))}
@@ -664,9 +665,9 @@ export function ProfessionalEditor({
               verified={verificationStatus === "verified"}
             />
             <div className="editor-actions">
-              <button className="button" disabled={busy}>
+              <button className="button" disabled={busy}><ActionLoading busy={Boolean(busy)}>
                 {editing ? "Save service" : "Add service"}
-              </button>
+              </ActionLoading></button>
               {editing && (
                 <button
                   type="button"

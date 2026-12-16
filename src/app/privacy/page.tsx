@@ -1,6 +1,6 @@
 import { PolicyPage } from "@/components/policy-page";
 import { retentionSchedule } from "@/modules/support/operations";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 
 export const metadata = { title: "Privacy Policy" };
 

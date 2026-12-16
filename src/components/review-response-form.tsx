@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 export function ReviewResponseForm({
@@ -61,9 +62,9 @@ export function ReviewResponseForm({
             required
           />
         </label>
-        <button disabled={busy} className="button">
+        <button disabled={busy} className="button"><ActionLoading busy={Boolean(busy)}>
           Save response
-        </button>
+        </ActionLoading></button>
         {notice && <p role="status">{notice}</p>}
       </form>
     </details>

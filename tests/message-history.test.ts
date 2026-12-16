@@ -4,7 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { MessageCentre } from "@/components/message-centre";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }) }));
-vi.mock("next/link", () => ({ default: ({ children, ...props }: React.ComponentProps<"a">) => React.createElement("a", props, children) }));
+vi.mock("next/link", () => ({ useLinkStatus: () => ({ pending: false }), default: ({ children, ...props }: React.ComponentProps<"a">) => React.createElement("a", props, children) }));
 let root: Root;
 let container: HTMLDivElement;
 const message = (id: string, role: "customer" | "professional") => ({ id, booking_id: null, sender_role: role, body: `${role} message ${id}`, created_at: `2026-10-10T10:00:0${id}Z` });

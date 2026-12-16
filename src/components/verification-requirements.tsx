@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { useState } from "react";
 type Requirements = {
   started: boolean;
@@ -39,9 +40,9 @@ export function VerificationRequirements() {
             setBusy(false);
           }
         }}
-      >
+      ><ActionLoading busy={Boolean(busy)}>
         {busy ? "Checking requirements…" : "Check remaining requirements"}
-      </button>
+      </ActionLoading></button>
       {notice && (
         <p role="status" className="form-notice">
           {notice}

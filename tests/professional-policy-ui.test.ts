@@ -12,7 +12,7 @@ import {
   type PolicyWorkspace,
 } from "@/modules/policies/domain";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
-vi.mock("next/link", () => ({
+vi.mock("next/link", () => ({ useLinkStatus: () => ({ pending: false }),
   default: ({
     children,
     ...props

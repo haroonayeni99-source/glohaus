@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { X } from "lucide-react";
 import type { PublicProfessional } from "@/modules/professionals/domain";
 import { money } from "@/modules/professionals/domain";

@@ -1,6 +1,7 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { useState } from "react";
 import type { ProfessionalPresentationInput } from "@/modules/professionals/domain";
 
@@ -132,9 +133,9 @@ export function ProfessionalProfileCustomization({
       </div>
 
       <div className="editor-actions">
-        <button className="button" type="button" disabled={busy} onClick={() => void save()}>
+        <button className="button" type="button" disabled={busy} onClick={() => void save()}><ActionLoading busy={Boolean(busy)}>
           {busy ? "Saving…" : "Save presentation"}
-        </button>
+        </ActionLoading></button>
         <Link className="text-link" href={`/profile-examples?style=${settings.profileStyle}`}>
           Explore example profiles
         </Link>

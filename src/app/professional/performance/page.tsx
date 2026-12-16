@@ -9,7 +9,7 @@ import {
 } from "@/modules/professionals/business-insights";
 import { AcquisitionReport } from "@/components/acquisition-report";
 import type { AcquisitionOverview } from "@/modules/admin/acquisition";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { ReferralShareActions } from "@/components/referral-share-actions";
 import { pageAccount } from "@/lib/page-access";
 import { withAccount } from "@/lib/api-account";

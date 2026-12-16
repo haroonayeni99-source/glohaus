@@ -1,8 +1,9 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 
 import { customerNameSchema } from "@/modules/accounts/customer-profile-domain";
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { signedInDestination } from "@/lib/auth-flow";
@@ -293,16 +294,16 @@ export function EmailAuthForm({
             GLOHAUS confirmation email. If the first link has expired or does
             not open correctly, request a fresh one below.
           </p>
-          <button type="button" onClick={resendConfirmation} disabled={pending}>
+          <button type="button" onClick={resendConfirmation} disabled={pending}><ActionLoading busy={Boolean(pending)}>
             {pending ? "Sending…" : "Resend verification email"}
-          </button>
+          </ActionLoading></button>
         </div>
       )}
       {error && <p role="alert">{error}</p>}
       <button
         className="button full-width"
         disabled={pending || Boolean(confirmationEmail)}
-      >
+      ><ActionLoading busy={Boolean(pending)}>
         {pending
           ? "Please wait…"
           : mode === "sign-up"
@@ -312,7 +313,7 @@ export function EmailAuthForm({
               : professional
                 ? "Sign in to GLOHAUS PRO"
                 : "Sign in as customer"}
-      </button>
+      </ActionLoading></button>
       <p className="auth-switch">
         {mode === "sign-in" ? (
           <>

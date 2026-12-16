@@ -1,6 +1,7 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, MessageCircle, Send } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -354,10 +355,10 @@ export function MessageCentre({
                     disabled={loadingOlder}
                     onClick={() => void loadOlder()}
                   >
-                    {loadingOlder ? "Loading earlier messages…" : "Load earlier messages"}
+                    <ActionLoading busy={loadingOlder}>{loadingOlder ? "Loading earlier messages…" : "Load earlier messages"}</ActionLoading>
                   </button>
                   <button type="button" disabled={loadingOlder} onClick={() => void loadOlder(true)}>
-                    View full conversation
+                    <ActionLoading busy={loadingOlder}>View full conversation</ActionLoading>
                   </button>
                 </div>
               )}
@@ -402,9 +403,9 @@ export function MessageCentre({
                       type="button"
                       onClick={() => setBody(prompt)}
                       disabled={busy}
-                    >
+                    ><ActionLoading busy={Boolean(busy)}>
                       {prompt}
-                    </button>
+                    </ActionLoading></button>
                   ))}
                 </div>
               )}
@@ -423,9 +424,9 @@ export function MessageCentre({
                 type="submit"
                 disabled={busy || !body.trim()}
                 aria-label="Send message"
-              >
+              ><ActionLoading busy={Boolean(busy)}>
                 <Send size={18} aria-hidden />
-              </button>
+              </ActionLoading></button>
               {notice && (
                 <p className="message-notice" role="status">
                   {notice}

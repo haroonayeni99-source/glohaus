@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { bookingCalendarDownload } from "@/modules/bookings/calendar-download";
 import { CalendarPlus, Check, MessageCircle, ArrowRight } from "lucide-react";
 import { money } from "@/modules/professionals/domain";

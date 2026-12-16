@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { requireAdminResponse } from "@/lib/admin-response";
@@ -82,9 +83,9 @@ export function AdminLabelEditor({ initial }: { initial: Labels }) {
           disabled={busy}
         />
       </label>
-      <button className="button" disabled={busy}>
+      <button className="button" disabled={busy}><ActionLoading busy={Boolean(busy)}>
         Save display names
-      </button>
+      </ActionLoading></button>
       <p role="status">{notice}</p>
     </form>
   );

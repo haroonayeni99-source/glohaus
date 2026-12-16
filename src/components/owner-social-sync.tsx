@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { OwnerSocialOverview } from "@/modules/business-tools/domain";
@@ -68,9 +69,9 @@ export function OwnerSocialSync({ initial }: { initial: OwnerSocialOverview }) {
           Reason for global change
           <input name="reason" minLength={5} maxLength={500} required />
         </label>
-        <button className="button" disabled={busy}>
+        <button className="button" disabled={busy}><ActionLoading busy={Boolean(busy)}>
           Save global portfolio setting
-        </button>
+        </ActionLoading></button>
       </form>
       <div className="admin-table-scroll">
         <table>
@@ -139,9 +140,9 @@ export function OwnerSocialSync({ initial }: { initial: OwnerSocialOverview }) {
               Reason for this professional’s change
               <input name="reason" required minLength={5} maxLength={500} />
             </label>
-            <button className="button" disabled={busy}>
+            <button className="button" disabled={busy}><ActionLoading busy={Boolean(busy)}>
               Save professional portfolio setting
-            </button>
+            </ActionLoading></button>
           </form>
         </details>
       ))}

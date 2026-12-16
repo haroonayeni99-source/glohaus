@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { useState, type CSSProperties } from "react";
 import { MapPin } from "lucide-react";
 import {

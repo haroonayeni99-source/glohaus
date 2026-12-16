@@ -1,7 +1,8 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { supportInputSchema, supportTopics } from "@/modules/support/domain";
 
 export function ContactForm({
@@ -162,9 +163,9 @@ export function ContactForm({
           {error}
         </p>
       )}
-      <button className="button" type="submit" disabled={busy}>
+      <button className="button" type="submit" disabled={busy}><ActionLoading busy={Boolean(busy)}>
         {busy ? "Sending…" : "Send request"}
-      </button>
+      </ActionLoading></button>
     </form>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { useState } from "react";
 import { Clock3, X } from "lucide-react";
 import type { PublicStory } from "@/modules/stories/domain";

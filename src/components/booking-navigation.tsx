@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import type { ReactNode } from "react";
 import { bookingViews, type BookingView } from "@/modules/bookings/listing";
 export function BookingNavigation({

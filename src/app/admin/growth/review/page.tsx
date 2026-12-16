@@ -1,9 +1,10 @@
+import { PendingSubmitButton } from "@/components/pending-submit-button";
 import {
   sourceLabels,
   type AcquisitionOverview,
 } from "@/modules/admin/acquisition";
 import { resolveCustomerSource } from "./actions";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { pageAccount } from "@/lib/page-access";
 import { withOwner } from "@/modules/admin/repository";
 import {
@@ -196,7 +197,7 @@ export default async function Page({
                     required
                   />
                 </label>
-                <button className="button">Record Owner decision</button>
+                <PendingSubmitButton className="button">Record Owner decision</PendingSubmitButton>
               </form>
             </details>
           ))
@@ -241,9 +242,9 @@ export default async function Page({
           money.
         </p>
         <form action={refreshGrowthAudit}>
-          <button type="submit" className="button small">
+          <PendingSubmitButton type="submit" className="button small">
             Refresh qualifying bookings and referrals
-          </button>
+          </PendingSubmitButton>
         </form>
         {params.refresh === "success" && (
           <p role="status">Audit refresh completed.</p>
@@ -281,9 +282,9 @@ export default async function Page({
           or withheld by this review tool.
         </p>
         <form action={detectReferralRisks}>
-          <button type="submit" className="button small">
+          <PendingSubmitButton type="submit" className="button small">
             Scan existing referrals for risk indicators
-          </button>
+          </PendingSubmitButton>
         </form>
         {params.risks === "checked" && (
           <p role="status">Risk scan completed.</p>
@@ -340,9 +341,9 @@ export default async function Page({
                         required
                       />
                     </label>
-                    <button className="button small" type="submit">
+                    <PendingSubmitButton className="button small" type="submit">
                       Record review decision
-                    </button>
+                    </PendingSubmitButton>
                   </form>
                 )}
               </article>
@@ -400,9 +401,9 @@ export default async function Page({
                 max={10000000}
               />
             </label>
-            <button type="submit" className="button small">
+            <PendingSubmitButton type="submit" className="button small">
               Save private proposal
-            </button>
+            </PendingSubmitButton>
           </form>
         ) : (
           <p role="alert">Professional list unavailable.</p>
@@ -452,22 +453,22 @@ export default async function Page({
                         >
                           <input type="hidden" name="id" value={g.id} />
                           {g.state === "proposed" && (
-                            <button name="state" value="approved" type="submit">
+                            <PendingSubmitButton name="state" value="approved" type="submit">
                               Approve proposal
-                            </button>
+                            </PendingSubmitButton>
                           )}
                           {g.state === "approved" && (
-                            <button
+                            <PendingSubmitButton
                               name="state"
                               value="fulfilled"
                               type="submit"
                             >
                               Mark externally fulfilled
-                            </button>
+                            </PendingSubmitButton>
                           )}
-                          <button name="state" value="cancelled" type="submit">
+                          <PendingSubmitButton name="state" value="cancelled" type="submit">
                             Cancel
-                          </button>
+                          </PendingSubmitButton>
                         </form>
                       )}
                     </td>

@@ -1,5 +1,5 @@
 import { WorkspaceIntro } from "@/components/workspace-intro";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { pageAccount } from "@/lib/page-access";
 import { AccessMessage } from "@/components/access-message";
 import { PublicHeader } from "@/components/public-header";

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { withIdentity } from "@/lib/db";
 import { customerProfile } from "@/modules/accounts/customer-profile";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import {
   UserRound,
   Bell,

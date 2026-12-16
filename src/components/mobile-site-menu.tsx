@@ -2,7 +2,7 @@
 
 import { useSignedIn } from "./auth-session";
 
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { Menu } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { ThemeToggle } from "./theme-toggle";

@@ -1,7 +1,8 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import {
   clearAnalyticsIdentity,
   startEngagement,
@@ -130,17 +131,17 @@ export function EngagementPreferences() {
               className="button secondary"
               disabled={busy}
               onClick={() => choose("rejected")}
-            >
+            ><ActionLoading busy={Boolean(busy)}>
               Reject analytics
-            </button>
+            </ActionLoading></button>
             <button
               type="button"
               className="button"
               disabled={busy}
               onClick={() => choose("accepted")}
-            >
+            ><ActionLoading busy={Boolean(busy)}>
               Allow analytics
-            </button>
+            </ActionLoading></button>
           </div>
         </>
       ) : (

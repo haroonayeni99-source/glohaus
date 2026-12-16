@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { AdminToolHelp } from "@/components/admin-tool-guide";
 import { FoundingProgrammeControls } from "@/components/founding-programme-controls";
 import type { ProgrammeOverview } from "@/modules/commission/programme";

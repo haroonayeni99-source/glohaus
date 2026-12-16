@@ -1,5 +1,5 @@
 import { publicMetadata, publicPages } from "@/lib/public-seo";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import {
   ArrowUpRight,
   CalendarCheck,

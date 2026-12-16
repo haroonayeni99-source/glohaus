@@ -1,6 +1,6 @@
 import { ReviewResponseForm } from "@/components/review-response-form";
 import { ContentReportButton } from "@/components/content-report-button";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { Star } from "lucide-react";
 import { pageAccount } from "@/lib/page-access";
 import { withIdentity } from "@/lib/db";

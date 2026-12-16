@@ -1,6 +1,7 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { useSyncExternalStore, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { pushBrowserState, registerPwaWorker } from "@/lib/pwa-client";
 import {
   mandatoryEmail,
@@ -247,9 +248,9 @@ export function ProfessionalNotificationSettings({
             busy || !supported || !pushConfigured || permission === "denied"
           }
           onClick={() => void enable()}
-        >
+        ><ActionLoading busy={Boolean(busy)}>
           Enable this device
-        </button>
+        </ActionLoading></button>
         {settings.devices.map((device) => (
           <div className="pro-notification-device" key={device.id}>
             <span>
@@ -267,16 +268,16 @@ export function ProfessionalNotificationSettings({
                   type="button"
                   disabled={busy || !pushConfigured}
                   onClick={() => void deviceAction(device, "test")}
-                >
+                ><ActionLoading busy={Boolean(busy)}>
                   Send test
-                </button>
+                </ActionLoading></button>
                 <button
                   type="button"
                   disabled={busy}
                   onClick={() => void deviceAction(device, "disable")}
-                >
+                ><ActionLoading busy={Boolean(busy)}>
                   Disable device
-                </button>
+                </ActionLoading></button>
               </span>
             )}
           </div>

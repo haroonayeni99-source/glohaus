@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 
 import { useState } from "react";
 import { ExternalLink } from "lucide-react";
@@ -41,12 +42,12 @@ export function PayoutDashboardButton() {
         className="button"
         disabled={busy}
         onClick={() => void openDashboard()}
-      >
+      ><ActionLoading busy={Boolean(busy)}>
         <ExternalLink size={16} aria-hidden />
         {busy
           ? "Opening Stripe…"
           : "Manage payout details in Stripe"}
-      </button>
+      </ActionLoading></button>
       {message && (
         <p className="form-notice" role="status">
           {message}

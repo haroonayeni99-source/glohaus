@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { withIdentity } from "@/lib/db";
 import { marketingPreferences } from "@/lib/marketing-preferences";
 import { MarketingPreferencesForm } from "./marketing-preferences-form";

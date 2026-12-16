@@ -1,4 +1,4 @@
-import { LoadingDots } from "./loading-dots";
+import { LoadingSkeleton } from "./loading-system";
 import { PublicHeader } from "./public-header";
 import { BottomNavigation } from "./bottom-navigation";
 
@@ -23,7 +23,7 @@ export function PageLoading({ area = "home" }: { area?: Area }) {
         aria-busy="true"
       >
         <div className="glohaus-page-pending-centre">
-          <LoadingDots />
+          <LoadingSkeleton layout={area === "account" ? "list" : area === "profile" ? "profile" : "cards"} />
           <span className="sr-only">
             Loading {area === "home" ? "this page" : titles[area].toLowerCase()}…
           </span>

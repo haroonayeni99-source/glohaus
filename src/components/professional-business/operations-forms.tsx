@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -93,9 +94,9 @@ export function ContactEntry() {
         business reason to store these details and permission to transfer them
         here.
       </label>
-      <button className="button" disabled={busy}>
+      <button className="button" disabled={busy}><ActionLoading busy={Boolean(busy)}>
         {busy ? "Saving…" : "Add private contact"}
-      </button>
+      </ActionLoading></button>
       <p role="status">{notice}</p>
     </form>
   );
@@ -191,9 +192,9 @@ export function ContactsImport() {
             setBusy(false);
           }
         }}
-      >
+      ><ActionLoading busy={Boolean(busy)}>
         Import private contacts
-      </button>
+      </ActionLoading></button>
       <p role="status">{notice}</p>
     </div>
   );
@@ -227,9 +228,9 @@ export function ArchiveContact({ id }: { id: string }) {
             setBusy(false);
           }
         }}
-      >
+      ><ActionLoading busy={Boolean(busy)}>
         Archive contact
-      </button>
+      </ActionLoading></button>
       <span role="status">{notice}</span>
     </>
   );
@@ -291,9 +292,9 @@ export function WaitingSettings({
         extend a checkout payment hold. Clients choose email/push preferences in
         their own notification settings.
       </p>
-      <button className="button" disabled={busy}>
+      <button className="button" disabled={busy}><ActionLoading busy={Boolean(busy)}>
         Save waiting-list settings
-      </button>
+      </ActionLoading></button>
       <p role="status">{notice}</p>
     </form>
   );
@@ -345,9 +346,9 @@ export function ManualWaitingOffer({
         Choose a slot more than 30 minutes ahead. Current working hours, busy
         times, client blocks and request preferences are checked again.
       </p>
-      <button className="button" disabled={busy}>
+      <button className="button" disabled={busy}><ActionLoading busy={Boolean(busy)}>
         Offer this slot
-      </button>
+      </ActionLoading></button>
       <p role="status">{notice}</p>
     </form>
   );
@@ -418,9 +419,9 @@ export function EditContact({
           Private operational note
           <textarea name="note" defaultValue={contact.note} maxLength={4000} />
         </label>
-        <button className="button" disabled={busy}>
+        <button className="button" disabled={busy}><ActionLoading busy={Boolean(busy)}>
           Save contact
-        </button>
+        </ActionLoading></button>
         <p role="status">{notice}</p>
       </form>
     </details>
@@ -457,9 +458,9 @@ export function CloseWaitingRequest({ id }: { id: string }) {
             setBusy(false);
           }
         }}
-      >
+      ><ActionLoading busy={Boolean(busy)}>
         Close waiting-list request
-      </button>
+      </ActionLoading></button>
       <p role="status">{notice}</p>
     </div>
   );

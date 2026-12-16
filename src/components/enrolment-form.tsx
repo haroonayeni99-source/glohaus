@@ -1,5 +1,6 @@
 "use client";
-import Link from "next/link";
+import { ActionLoading } from "@/components/loading-system";
+import Link from "@/components/branded-link";
 import { useState } from "react";
 import { ArrowUpRight, Heart, Scissors, LoaderCircle } from "lucide-react";
 
@@ -137,14 +138,14 @@ export function EnrolmentForm({
           pending ||
           (role === "professional" && (!adultConfirmed || !professionalTermsAccepted))
         }
-      >
+      ><ActionLoading busy={Boolean(pending)}>
         {pending ? "Creating your workspace…" : "Create my workspace"}
         {pending ? (
           <LoaderCircle className="spin" size={18} aria-hidden />
         ) : (
           <ArrowUpRight size={18} aria-hidden />
         )}
-      </button>
+      </ActionLoading></button>
     </form>
   );
 }

@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { useState } from "react";
 export function RebookingPreference({
   professionalId,
@@ -52,9 +53,9 @@ export function RebookingPreference({
           ))}
         </select>
       </label>
-      <button className="button" disabled={busy}>
+      <button className="button" disabled={busy}><ActionLoading busy={Boolean(busy)}>
         Save reminder choice
-      </button>
+      </ActionLoading></button>
       <p role="status">{notice}</p>
     </form>
   );

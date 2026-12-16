@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import type { OwnerAuthAccount } from "@/modules/admin/repository";
 
 function when(value: string | null) {

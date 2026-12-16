@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { useState } from "react";
 import { Heart, Bookmark, Share2 } from "lucide-react";
 import { ContentReportButton } from "./content-report-button";
@@ -68,19 +69,19 @@ export function PostActions({
         aria-pressed={value.liked}
         aria-label={`${value.liked ? "Unlike" : "Like"} ${title}`}
         onClick={() => toggle("liked")}
-      >
+      ><ActionLoading busy={Boolean(busy)}>
         <Heart fill={value.liked ? "currentColor" : "none"} />
         <span>Like</span>
-      </button>
+      </ActionLoading></button>
       <button
         disabled={busy}
         aria-pressed={value.saved}
         aria-label={`${value.saved ? "Unsave" : "Save"} ${title}`}
         onClick={() => toggle("saved")}
-      >
+      ><ActionLoading busy={Boolean(busy)}>
         <Bookmark fill={value.saved ? "currentColor" : "none"} />
         <span>Save</span>
-      </button>
+      </ActionLoading></button>
       <button
         aria-label={`Share ${title}`}
         aria-expanded={Boolean(shareUrl)}

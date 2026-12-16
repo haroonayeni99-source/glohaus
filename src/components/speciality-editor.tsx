@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type {
@@ -147,9 +148,9 @@ export function SpecialityEditor({
       <button
         className="button"
         disabled={busy || !selected.length || !selected.includes(primary)}
-      >
+      ><ActionLoading busy={Boolean(busy)}>
         {busy ? "Saving…" : "Save specialities"}
-      </button>
+      </ActionLoading></button>
       <p role="status">{notice}</p>
     </form>
   );

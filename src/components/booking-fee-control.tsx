@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { requireAdminResponse } from "@/lib/admin-response";
 
 import { useState } from "react";
@@ -65,9 +66,9 @@ export function BookingFeeControl({ initial }: { initial: OwnerBookingFeeRule })
           placeholder="e.g. Increase booking fee to cover payment processing"
         />
       </label>
-      <button className="button" disabled={busy}>
+      <button className="button" disabled={busy}><ActionLoading busy={Boolean(busy)}>
         {busy ? "Saving…" : "Update booking fee"}
-      </button>
+      </ActionLoading></button>
       {notice && <p className="form-notice" role="status">{notice}</p>}
     </form>
   );

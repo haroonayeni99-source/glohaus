@@ -1,8 +1,9 @@
 import "server-only";
+import { cache } from "react";
 import { withIdentity } from "@/lib/db";
 import { defaultLabels, type Labels } from "./domain";
 import type { SqlClient } from "@/modules/accounts/repository";
-export async function publicLabels(): Promise<Labels> {
+export const publicLabels = cache(async function publicLabels(): Promise<Labels> {
   if (!process.env.DATABASE_URL) return defaultLabels;
   try {
     return await withIdentity("", async (db) => ({
@@ -18,7 +19,7 @@ export async function publicLabels(): Promise<Labels> {
   } catch {
     return defaultLabels;
   }
-}
+});
 
 
 export type PublicCategory = {

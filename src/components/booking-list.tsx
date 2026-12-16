@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { CalendarDays, ChevronRight, Clock } from "lucide-react";
 import { money } from "@/modules/professionals/domain";
 import type { BookingRecord } from "@/modules/bookings/repository";

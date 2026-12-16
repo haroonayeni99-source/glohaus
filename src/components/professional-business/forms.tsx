@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 async function send(url: string, method: string, body: unknown) {
@@ -104,9 +105,9 @@ export function ClientNotes({
         health information out of this note; use the existing consent-based
         booking preparation process for consultations and patch tests.
       </p>
-      <button className="button" disabled={busy}>
+      <button className="button" disabled={busy}><ActionLoading busy={Boolean(busy)}>
         {busy ? "Saving…" : "Save private note"}
-      </button>
+      </ActionLoading></button>
       {notice && <p role="status">{notice}</p>}
     </form>
   );
@@ -210,9 +211,9 @@ export function ExpenseForm() {
           pattern="[0-9]+(\.[0-9]{1,2})?"
         />
       </label>
-      <button className="button" disabled={busy}>
+      <button className="button" disabled={busy}><ActionLoading busy={Boolean(busy)}>
         {busy ? "Saving…" : "Record expense"}
-      </button>
+      </ActionLoading></button>
       {notice && <p role="status">{notice}</p>}
     </form>
   );
@@ -246,9 +247,9 @@ export function VoidExpense({ id }: { id: string }) {
             setBusy(false);
           }
         }}
-      >
+      ><ActionLoading busy={Boolean(busy)}>
         {busy ? "Saving…" : "Void expense"}
-      </button>
+      </ActionLoading></button>
       {notice && <span role="status">{notice}</span>}
     </span>
   );
@@ -449,9 +450,9 @@ export function WaitingListForm({
         dates with this professional. Email and push follow my notification
         preferences. I will review current prices and policies before booking.
       </label>
-      <button className="button" disabled={busy}>
+      <button className="button" disabled={busy}><ActionLoading busy={Boolean(busy)}>
         {busy ? "Saving…" : "Join or update waiting list"}
-      </button>
+      </ActionLoading></button>
       {notice && <p role="status">{notice}</p>}
     </form>
   );
@@ -477,9 +478,9 @@ export function WithdrawWaiting({ id }: { id: string }) {
             setBusy(false);
           }
         }}
-      >
+      ><ActionLoading busy={Boolean(busy)}>
         Leave waiting list
-      </button>
+      </ActionLoading></button>
       {notice && <p role="status">{notice}</p>}
     </div>
   );

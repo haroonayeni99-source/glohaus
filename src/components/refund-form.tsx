@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 export function RefundForm({ bookingId,noticeHours=24 }: { bookingId: string;noticeHours?:number }) {
@@ -77,9 +78,9 @@ export function RefundForm({ bookingId,noticeHours=24 }: { bookingId: string;not
           Explain your decision without including medical or sensitive details.
         </small>
       </label>
-      <button className="button" disabled={busy}>
+      <button className="button" disabled={busy}><ActionLoading busy={Boolean(busy)}>
         Record decision and issue any refund
-      </button>
+      </ActionLoading></button>
       {notice && (
         <p className="form-notice" role="status">
           {notice}

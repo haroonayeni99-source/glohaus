@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { useMemo, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { PublicHeader } from "@/components/public-header";

@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -102,9 +103,9 @@ export function OwnerMarketingPanel({initial}:{initial:Overview}) {
             <Megaphone size={20} aria-hidden />
             <h4>{name}</h4>
             <p>{description}</p>
-            <button disabled={Boolean(busy)} onClick={()=>void launch(key,name)}>
+            <button disabled={Boolean(busy)} onClick={()=>void launch(key,name)}><ActionLoading busy={busy === key}>
               {busy===key?"Queueing…":"Launch preset"}
-            </button>
+            </ActionLoading></button>
           </article>
         ))}
       </div>
@@ -116,9 +117,9 @@ export function OwnerMarketingPanel({initial}:{initial:Overview}) {
             <Megaphone size={20} aria-hidden />
             <h4>{name}</h4>
             <p>{description}</p>
-            <button disabled={Boolean(busy)} onClick={()=>void launch(key,name)}>
+            <button disabled={Boolean(busy)} onClick={()=>void launch(key,name)}><ActionLoading busy={busy === key}>
               {busy===key?"Queueing…":"Launch preset"}
-            </button>
+            </ActionLoading></button>
           </article>
         ))}
       </div>
@@ -142,9 +143,9 @@ export function OwnerMarketingPanel({initial}:{initial:Overview}) {
           <input name="durationDays" type="number" min={1} max={90} step={1} defaultValue={7} required aria-describedby="vote-duration-help" />
         </label>
         <p id="vote-duration-help">Choose 1–90 days. Voting closes automatically; final results stay visible.</p>
-        <button className="button" disabled={Boolean(busy)}>
+        <button className="button" disabled={Boolean(busy)}><ActionLoading busy={busy === "poll"}>
           <ThumbsUp size={17} aria-hidden /> {busy==="poll"?"Publishing…":"Publish private vote"}
-        </button>
+        </ActionLoading></button>
       </form>
 
       <section className="owner-feature-results" aria-label="Feature vote results">
@@ -163,7 +164,7 @@ export function OwnerMarketingPanel({initial}:{initial:Overview}) {
           </article>
         ))}
         {!initial.features?.length && <p>No feature votes have been published yet.</p>}
-        <button type="button" className="feature-vote-button" onClick={() => router.refresh()} disabled={Boolean(busy)}>Refresh vote results</button>
+        <button type="button" className="feature-vote-button" onClick={() => router.refresh()} disabled={Boolean(busy)}><ActionLoading busy={false}>Refresh vote results</ActionLoading></button>
       </section>
 
       <h3>Recent campaign performance</h3>

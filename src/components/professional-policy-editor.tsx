@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -387,30 +388,30 @@ export function ProfessionalPolicyEditor({ data,initialServiceId="" }: { data: P
           screening and informed consent must be completed separately.
         </p>
         <div className="editor-actions">
-          <button className="button" disabled={busy}>
+          <button className="button" disabled={busy}><ActionLoading busy={Boolean(busy)}>
             Save draft
-          </button>
+          </ActionLoading></button>
           <button
             type="button"
             disabled={busy}
             onClick={() => setPreview((v) => !v)}
-          >
+          ><ActionLoading busy={Boolean(busy)}>
             Preview
-          </button>
+          </ActionLoading></button>
           <button
             type="button"
             disabled={busy}
             onClick={() => dialog.current?.showModal()}
-          >
+          ><ActionLoading busy={Boolean(busy)}>
             Publish policies
-          </button>
+          </ActionLoading></button>
           <button
             type="button"
             disabled={busy || !scope?.published_version_id}
             onClick={() => void save("unpublish")}
-          >
+          ><ActionLoading busy={Boolean(busy)}>
             Unpublish
-          </button>
+          </ActionLoading></button>
           <button
             type="button"
             disabled={busy}
@@ -420,9 +421,9 @@ export function ProfessionalPolicyEditor({ data,initialServiceId="" }: { data: P
                 "GLOHAUS template loaded into the draft. Save or publish when ready.",
               );
             }}
-          >
+          ><ActionLoading busy={Boolean(busy)}>
             Load GLOHAUS template
-          </button>
+          </ActionLoading></button>
         </div>
       </form>
       {notice && (
@@ -489,12 +490,12 @@ export function ProfessionalPolicyEditor({ data,initialServiceId="" }: { data: P
           className="button"
           disabled={busy}
           onClick={() => void save("publish")}
-        >
+        ><ActionLoading busy={Boolean(busy)}>
           Confirm publication
-        </button>
-        <button disabled={busy} onClick={() => dialog.current?.close()}>
+        </ActionLoading></button>
+        <button disabled={busy} onClick={() => dialog.current?.close()}><ActionLoading busy={Boolean(busy)}>
           Cancel
-        </button>
+        </ActionLoading></button>
       </dialog>
     </div>
   );

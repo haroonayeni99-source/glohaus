@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { requireAdminResponse } from "@/lib/admin-response";
 
 import { useState } from "react";
@@ -103,7 +104,7 @@ export function OwnerControls({
           Reason
           <input name="reason" required minLength={5} maxLength={500} placeholder="e.g. Platform operations administrator" />
         </label>
-        <button className="button" disabled={busy || !adminCandidate}>Add admin</button>
+        <button className="button" disabled={busy || !adminCandidate}><ActionLoading busy={Boolean(busy)}>Add admin</ActionLoading></button>
       </form>
       {delegation && (
         <form
@@ -127,7 +128,7 @@ export function OwnerControls({
             <textarea name="reason" required minLength={5} maxLength={500} />
           </label>
           <div className="editor-actions">
-            <button className="button" disabled={busy}>Confirm change</button>
+            <button className="button" disabled={busy}><ActionLoading busy={Boolean(busy)}>Confirm change</ActionLoading></button>
             <button type="button" onClick={() => setDelegation(null)}>Cancel</button>
           </div>
         </form>
@@ -169,7 +170,7 @@ export function OwnerControls({
             <textarea name="reason" required minLength={5} maxLength={500} />
           </label>
           <div className="editor-actions">
-            <button className="button" disabled={busy}>Save permissions</button>
+            <button className="button" disabled={busy}><ActionLoading busy={Boolean(busy)}>Save permissions</ActionLoading></button>
             <button type="button" onClick={() => setSelected(null)}>Cancel</button>
           </div>
         </form>

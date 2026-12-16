@@ -34,7 +34,7 @@ vi.mock("next/navigation", () => ({
     throw new Error("NOT_FOUND");
   },
 }));
-vi.mock("next/link", () => ({
+vi.mock("next/link", () => ({ useLinkStatus: () => ({ pending: false }),
   default: (props: object) => React.createElement("a", props),
 }));
 vi.mock("next/image", () => ({

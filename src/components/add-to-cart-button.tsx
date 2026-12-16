@@ -1,6 +1,7 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { useRouter } from "next/navigation";
 import { ShoppingBag } from "lucide-react";
 import { useState } from "react";
@@ -73,10 +74,10 @@ export function AddToCartButton({
         disabled={disabled || busy}
         data-analytics-action="add_to_cart"
         onClick={add}
-      >
+      ><ActionLoading busy={Boolean(busy)}>
         <ShoppingBag size={15} aria-hidden />
         {disabled ? disabledLabel : busy ? "Adding…" : "Add to cart"}
-      </button>
+      </ActionLoading></button>
       {notice && (
         <small className="shop-add-notice" role="status">
           {notice}

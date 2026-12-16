@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { londonDay } from "@/modules/professional-business/domain";
@@ -87,9 +88,9 @@ export function TrustSettings({
           defaultValue={(maximum / 100).toFixed(2)}
         />
       </label>
-      <button className="button" disabled={busy}>
+      <button className="button" disabled={busy}><ActionLoading busy={Boolean(busy)}>
         Save trust controls
-      </button>
+      </ActionLoading></button>
       <p role="status">{notice}</p>
     </form>
   );
@@ -143,9 +144,9 @@ export function TrustedClient({
           ))}
         </select>
       </label>
-      <button className="button small" disabled={busy}>
+      <button className="button small" disabled={busy}><ActionLoading busy={Boolean(busy)}>
         Save client preference
-      </button>
+      </ActionLoading></button>
       <p role="status">{notice}</p>
     </form>
   );
@@ -292,9 +293,9 @@ export function RecordPayment({
         received this money outside GLOHAUS. This is my bookkeeping record, not
         a Stripe-verified transaction.
       </label>
-      <button className="button" disabled={busy}>
+      <button className="button" disabled={busy}><ActionLoading busy={Boolean(busy)}>
         Record received payment
-      </button>
+      </ActionLoading></button>
       <p role="status">{notice}</p>
     </form>
   );
@@ -326,9 +327,9 @@ export function VoidRecordedPayment({ id }: { id: string }) {
             setBusy(false);
           }
         }}
-      >
+      ><ActionLoading busy={Boolean(busy)}>
         Void entry
-      </button>
+      </ActionLoading></button>
       <p role="status">{notice}</p>
     </div>
   );
@@ -365,9 +366,9 @@ export function ReserveWaitingSlot({
             setBusy(false);
           }
         }}
-      >
+      ><ActionLoading busy={Boolean(busy)}>
         Reserve temporarily and review
-      </button>
+      </ActionLoading></button>
       <span role="status">{notice}</span>
     </span>
   );
@@ -393,9 +394,9 @@ export function ReleaseWaitingSlot({ id }: { id: string }) {
             setBusy(false);
           }
         }}
-      >
+      ><ActionLoading busy={Boolean(busy)}>
         Release reservation
-      </button>
+      </ActionLoading></button>
       <span role="status">{notice}</span>
     </span>
   );
@@ -468,9 +469,9 @@ export function WaitingHoldStatus({ offerId }: { offerId: string }) {
               setBusy(false);
             }
           }}
-        >
+        ><ActionLoading busy={Boolean(busy)}>
           Release this reservation
-        </button>
+        </ActionLoading></button>
       )}
       <span role="status">{notice}</span>
     </aside>
@@ -522,9 +523,9 @@ export function WaitingDeliveryPreferences({
         remain visible here if you turn off email and push. An alert already
         being sent cannot be recalled.
       </p>
-      <button className="button" disabled={busy}>
+      <button className="button" disabled={busy}><ActionLoading busy={Boolean(busy)}>
         Save offer alert preferences
-      </button>
+      </ActionLoading></button>
       <p role="status">{notice}</p>
     </form>
   );

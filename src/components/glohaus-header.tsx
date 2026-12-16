@@ -2,7 +2,7 @@
 
 import { useSignedIn } from "./auth-session";
 
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { usePathname } from "next/navigation";
 import { Bell, Search, ShoppingBag } from "lucide-react";
 import { MobileSiteMenu } from "./mobile-site-menu";

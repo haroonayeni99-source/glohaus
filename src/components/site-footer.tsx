@@ -1,6 +1,6 @@
 "use client";
 import { usePathname } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { Brand } from "./brand";
 
 export function SiteFooter() {

@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 
 import { Flag, X } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -136,9 +137,9 @@ export function ContentReportButton({
                 defaultValue={context}
               />
             </label>
-            <button className="button" disabled={busy}>
+            <button className="button" disabled={busy}><ActionLoading busy={Boolean(busy)}>
               {busy ? "Submitting…" : "Submit report"}
-            </button>
+            </ActionLoading></button>
             {notice && (
               <p className="form-notice" role="status">
                 {notice}

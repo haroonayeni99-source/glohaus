@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { DiscoverNavigation } from "./discover-navigation";
 import { SocialPortfolio } from "./social-portfolio";
 import type { PublicSocialPost } from "@/modules/business-tools/domain";
@@ -19,7 +20,7 @@ import {
 } from "@/modules/engagement/domain";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import Form from "next/form";
 import {
   ArrowDown,
@@ -671,7 +672,7 @@ export function DiscoveryFeed({
                   disabled={loadingMore}
                   onClick={loadMore}
                 >
-                  {loadingMore ? "Loading inspiration…" : "More inspiration"}
+                  <ActionLoading busy={loadingMore}>{loadingMore ? "Loading inspiration…" : "More inspiration"}</ActionLoading>
                 </button>
                 <p>Discover more work from the community.</p>
               </div>

@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { useState } from "react";
 import type { RegulatoryOverview } from "@/modules/taxonomy/regulatory";
 
@@ -108,9 +109,9 @@ export function OwnerServiceSafeguards({
         className="button secondary"
         disabled={busy}
         onClick={() => void load()}
-      >
+      ><ActionLoading busy={Boolean(busy)}>
         {data ? "Refresh provider checks" : "Open provider checks"}
-      </button>
+      </ActionLoading></button>
       {notice && <p role="status">{notice}</p>}
       {refreshNeeded && (
         <p>

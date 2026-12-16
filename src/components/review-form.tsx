@@ -1,7 +1,8 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import {
   reviewQuestions,
   answerOptions,
@@ -182,13 +183,13 @@ export function ReviewForm({ bookingId }: { bookingId: string }) {
         </Link>
         . Your rating can be positive, mixed or negative.
       </p>
-      <button className="button" disabled={busy || published}>
+      <button className="button" disabled={busy || published}><ActionLoading busy={Boolean(busy)}>
         {published
           ? "Review published"
           : busy
             ? "Publishing…"
             : "Publish review"}
-      </button>
+      </ActionLoading></button>
       {notice && (
         <p role="status" className="form-notice">
           {notice}

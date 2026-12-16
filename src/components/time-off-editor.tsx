@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { timeOffSchema, type TimeOff } from "@/modules/availability/domain";
@@ -115,9 +116,9 @@ export function TimeOffEditor({ initial }: { initial: TimeOff[] }) {
             disabled={busy}
           />
         </label>
-        <button className="button" disabled={busy}>
+        <button className="button" disabled={busy}><ActionLoading busy={Boolean(busy)}>
           Save time off
-        </button>
+        </ActionLoading></button>
       </form>
       {notice && (
         <p role="status" className="form-notice">
@@ -167,9 +168,9 @@ export function TimeOffEditor({ initial }: { initial: TimeOff[] }) {
                     setBusy(false);
                   }
                 }}
-              >
+              ><ActionLoading busy={Boolean(busy)}>
                 Remove
-              </button>
+              </ActionLoading></button>
             </li>
           ))}
         </ul>

@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 
 import { useState } from "react";
 import { useCurrentTime } from "@/components/use-current-time";
@@ -89,11 +90,11 @@ export function OwnerUserActions({
               type="button"
               disabled={busy}
               onClick={() => setMode(user.public_hidden_at ? "show" : "hide")}
-            >
+            ><ActionLoading busy={Boolean(busy)}>
               {user.public_hidden_at
                 ? "Show account & content"
                 : "Hide account & content"}
-            </button>
+            </ActionLoading></button>
             {restricted ? (
               <button
                 type="button"
@@ -105,9 +106,9 @@ export function OwnerUserActions({
                     reason: "Owner manually lifted timed account restriction",
                   })
                 }
-              >
+              ><ActionLoading busy={Boolean(busy)}>
                 Lift restriction
-              </button>
+              </ActionLoading></button>
             ) : (
               <button type="button" onClick={() => setMode("restrict")}>
                 Restrict
@@ -123,9 +124,9 @@ export function OwnerUserActions({
             disabled={busy}
             title="Delete this GLOHAUS account and hide its public content"
             onClick={() => setMode("delete")}
-          >
+          ><ActionLoading busy={Boolean(busy)}>
             {user.deleted_at ? "Finish sign-in cleanup" : "Delete"}
-          </button>
+          </ActionLoading></button>
         )}
       </div>
 
@@ -164,11 +165,11 @@ export function OwnerUserActions({
             <textarea name="reason" required minLength={5} maxLength={500} />
           </label>
           <div className="editor-actions">
-            <button className="button" disabled={busy}>
+            <button className="button" disabled={busy}><ActionLoading busy={Boolean(busy)}>
               {mode === "hide"
                 ? "Hide account & content"
                 : "Show account & content"}
-            </button>
+            </ActionLoading></button>
             <button type="button" onClick={() => setMode(null)}>
               Cancel
             </button>
@@ -217,9 +218,9 @@ export function OwnerUserActions({
             Access lifts automatically when the selected time expires.
           </small>
           <div className="editor-actions">
-            <button className="button" disabled={busy}>
+            <button className="button" disabled={busy}><ActionLoading busy={Boolean(busy)}>
               Apply restriction
-            </button>
+            </ActionLoading></button>
             <button type="button" onClick={() => setMode(null)}>
               Cancel
             </button>
@@ -261,9 +262,9 @@ export function OwnerUserActions({
             <input name="confirmation" required autoComplete="off" />
           </label>
           <div className="editor-actions">
-            <button className="owner-danger-button" disabled={busy}>
+            <button className="owner-danger-button" disabled={busy}><ActionLoading busy={Boolean(busy)}>
               Delete account
-            </button>
+            </ActionLoading></button>
             <button type="button" onClick={() => setMode(null)}>
               Cancel
             </button>

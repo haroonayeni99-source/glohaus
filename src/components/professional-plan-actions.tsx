@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 
 import { useState } from "react";
 
@@ -89,9 +90,9 @@ export function ProfessionalPlanActions({
           type="button"
           disabled={busy !== null}
           onClick={() => void manageBilling()}
-        >
+        ><ActionLoading busy={busy === "portal"}>
           {busy === "portal" ? "Opening Stripe…" : "Manage subscription"}
-        </button>
+        </ActionLoading></button>
         {message && (
           <p className="form-notice" role="status">
             {message}
@@ -132,11 +133,11 @@ export function ProfessionalPlanActions({
               className="button"
               disabled={!accepted || !ready || busy !== null}
               onClick={() => void choosePlan(plan)}
-            >
+            ><ActionLoading busy={busy === plan}>
               {busy === plan
                 ? "Opening Stripe…"
                 : `${details.name} · ${money(details.monthlyPricePence)}/month · ${planPercent(details.serviceCommissionBasisPoints)}`}
-            </button>
+            </ActionLoading></button>
           );
         })}
       </div>

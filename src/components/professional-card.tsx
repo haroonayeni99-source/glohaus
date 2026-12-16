@@ -2,7 +2,7 @@ import { PlatformLabel } from "./platform-labels";
 import { ProfessionalVerificationBadges } from "./professional-verification-badges";
 import Image from "next/image";
 import { serviceDeepLink } from "@/modules/taxonomy/domain";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { MapPin, Star, ArrowUpRight, CalendarCheck2, Sparkles } from "lucide-react";
 import { money, type PublicProfessional } from "@/modules/professionals/domain";
 export function ProfessionalCard({

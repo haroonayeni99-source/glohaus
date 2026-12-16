@@ -17,7 +17,7 @@ const mocks = vi.hoisted(() => ({
 }));
 const router = { refresh: mocks.refresh };
 vi.mock("next/navigation", () => ({ useRouter: () => router, usePathname: () => "/" }));
-vi.mock("next/link", () => ({
+vi.mock("next/link", () => ({ useLinkStatus: () => ({ pending: false }),
   default: (props: object) => React.createElement("a", props),
 }));
 vi.mock("@/lib/session-navigation", () => ({ finishSignOut: mocks.finish }));

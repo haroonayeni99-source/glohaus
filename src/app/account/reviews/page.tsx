@@ -1,5 +1,5 @@
 import { WorkspaceIntro } from "@/components/workspace-intro";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { Star } from "lucide-react";
 import { pageAccount } from "@/lib/page-access";
 import { withIdentity } from "@/lib/db";

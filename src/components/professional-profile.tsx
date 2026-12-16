@@ -1,7 +1,7 @@
 import {ContentReportButton} from "@/components/content-report-button";
 import { PlatformLabel } from "./platform-labels";
 import { ProfessionalDirections } from "./professional-directions";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { ProfessionalVerificationBadges } from "./professional-verification-badges";
 import { FollowProfessionalButton } from "./follow-professional-button";
 import { ViewportVideo } from "./viewport-video";

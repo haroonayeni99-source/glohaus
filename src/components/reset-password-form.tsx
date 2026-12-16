@@ -1,7 +1,8 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { createClient } from "@/lib/supabase/client";
 
 export function ResetPasswordForm({
@@ -173,9 +174,9 @@ export function ResetPasswordForm({
         />
       </label>
       {error && <p role="alert">{error}</p>}
-      <button className="button full-width" disabled={pending}>
+      <button className="button full-width" disabled={pending}><ActionLoading busy={Boolean(pending)}>
         {pending ? "Updating…" : "Update password"}
-      </button>
+      </ActionLoading></button>
     </form>
   );
 }

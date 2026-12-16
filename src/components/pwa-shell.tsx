@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import {
   dismissInstall,
   promptInstall,

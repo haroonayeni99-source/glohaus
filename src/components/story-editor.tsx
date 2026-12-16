@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import Image from "next/image";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -119,9 +120,9 @@ export function StoryEditor({
                     setBusy(false);
                   }
                 }}
-              >
+              ><ActionLoading busy={Boolean(busy)}>
                 Remove
-              </button>
+              </ActionLoading></button>
             </article>
           ))}
         </div>
@@ -214,9 +215,9 @@ export function StoryEditor({
         <button
           className="button"
           disabled={busy || uploading || !selectedAsset}
-        >
+        ><ActionLoading busy={Boolean(busy)}>
           {busy ? "Publishing…" : "Add to Story"}
-        </button>
+        </ActionLoading></button>
       </form>
       {notice && (
         <p className="form-notice" role="status">

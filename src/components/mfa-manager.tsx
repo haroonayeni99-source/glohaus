@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -140,9 +141,9 @@ export function MfaManager() {
               router.replace("/admin");
               router.refresh();
             }}
-          >
+          ><ActionLoading busy={Boolean(busy)}>
             Continue to Owner/Admin
-          </button>
+          </ActionLoading></button>
           {verifiedFactor && (
             <button
               className="button"
@@ -153,9 +154,9 @@ export function MfaManager() {
                 setMessage("");
                 setVerifyAgain(true);
               }}
-            >
+            ><ActionLoading busy={Boolean(busy)}>
               Verify again for Admin
-            </button>
+            </ActionLoading></button>
           )}
         </>
       )}
@@ -166,9 +167,9 @@ export function MfaManager() {
           type="button"
           disabled={busy}
           onClick={startEnrollment}
-        >
+        ><ActionLoading busy={Boolean(busy)}>
           {busy ? "Starting…" : "Set up authenticator app"}
-        </button>
+        </ActionLoading></button>
       )}
 
       {qrCode && (
@@ -211,13 +212,13 @@ export function MfaManager() {
               type="button"
               disabled={busy || code.length !== 6}
               onClick={() => verifyFactor(verifiedFactor?.id)}
-            >
+            ><ActionLoading busy={Boolean(busy)}>
               {busy
                 ? "Verifying…"
                 : qrCode
                   ? "Enable two-step verification"
                   : "Verify and open Admin"}
-            </button>
+            </ActionLoading></button>
           </>
         )}
 

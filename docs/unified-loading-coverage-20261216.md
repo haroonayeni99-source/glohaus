@@ -302,3 +302,5 @@ Server-action forms: 12 submit buttons in Owner growth/review and invitation for
 Action scope: the shared client control records only a weak DOM-key activation marker. At the actual pending edge it claims the clicked/implicit submitter; a shared form-level disabled flag cannot create competing indicators on every sibling. Independently pending actions retain their own indicator until completion. Idle button text, default actions, native named payloads and server idempotency are preserved. Message history and discovery pagination use the same Pulse, as do connection-result refreshes; no additional data request is introduced.
 
 Single-service public pages use a policy panel and appointment-action placeholder rather than the discovery card grid. Public route headers and bottom navigation remain available in their shared fallback.
+
+Private route boundaries reuse their professional/admin main-container classes, so a persistent sidebar cannot overlap the placeholder. Public timing checks select a visible navigation link rather than a hidden responsive header copy.

@@ -65,7 +65,7 @@ try {
         for (let i = 0; i < 5; i++)
           for (const path of ["/privacy", "/terms", "/about"]) {
             const start = performance.now();
-            await page.locator(`a[href="${path}"]`).first().click();
+            await page.locator(`a[href="${path}"]:visible`).last().click();
             await page.waitForURL(`**${path}`);
             const heading = {
               "/privacy": "Privacy Policy",

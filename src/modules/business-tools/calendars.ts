@@ -1,4 +1,5 @@
 import "server-only";
+import { exportOutlookBooking } from "./outlook-calendar";
 import {
   googleEventsUrl,
   googleDateBoundary,
@@ -141,64 +142,7 @@ export async function exportBooking(
 ) {
   if (provider === "google")
     return exportGoogleBooking(tokens, booking, eventId);
-  const headers = bearer(tokens.accessToken),
-    cancelled = !["confirmed", "completed"].includes(booking.status);
-  const base = "https://graph.microsoft.com/v1.0/me/events";
-  const id = eventId || null;
-  if (cancelled) {
-    if (id) {
-      const response = await fetch(`${base}/${encodeURIComponent(id)}`, {
-        method: "DELETE",
-        headers,
-        cache: "no-store",
-        redirect: "error",
-        signal: AbortSignal.timeout(8000),
-      });
-      if (!response.ok && ![404, 410].includes(response.status))
-        throw Error(
-          [401, 403].includes(response.status)
-            ? "RECONNECT_REQUIRED"
-            : "SYNC_FAILED",
-        );
-    }
-    return null;
-  }
-  const body = {
-    subject: "GLOHAUS appointment",
-    sensitivity: "private",
-    showAs: "busy",
-    start: {
-      dateTime: new Date(booking.starts_at).toISOString(),
-      timeZone: "UTC",
-    },
-    end: {
-      dateTime: new Date(booking.ends_at).toISOString(),
-      timeZone: "UTC",
-    },
-    ...(!eventId ? { transactionId: booking.id } : {}),
-  };
-  if (eventId) {
-    const result = await providerJson(
-      `${base}/${encodeURIComponent(eventId)}`,
-      { method: "PATCH", headers, body: JSON.stringify(body) },
-    );
-    return String(result.id);
-  }
-  const response = await fetch(base, {
-    method: "POST",
-    headers,
-    body: JSON.stringify(body),
-    cache: "no-store",
-    redirect: "error",
-    signal: AbortSignal.timeout(8000),
-  });
-  if (!response.ok)
-    throw Error(
-      [401, 403].includes(response.status)
-        ? "RECONNECT_REQUIRED"
-        : "SYNC_FAILED",
-    );
-  const result = await response.json();
-  if (!result.id) throw Error("SYNC_FAILED");
-  return String(result.id);
+  if (provider === "outlook")
+    return exportOutlookBooking(tokens, booking, eventId);
+  throw Error("SYNC_FAILED");
 }

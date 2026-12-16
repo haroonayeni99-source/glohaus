@@ -1,12 +1,12 @@
 # Six business features: requirement register
 
-Baseline: production PR #272, commit 58dcd78f4b6d71e7ae1036ed97c8bff66270eb13; Vercel dpl_7gdmigN2XYeCJkLM2Zo4CfLEWhWt. This register describes source functionality separately from release and acceptance. New operations work is not deployed until the release evidence below is completed. Nothing in this register authorises public activation.
+Baseline updated 16 December 2026: PRs #272, #273 and #274 are merged and deployed. Current production is commit `adba9540469b8d46937cd8da3a62606f5662e8aa`, Vercel `dpl_J3CZkqRWDgDZEXQsv9E8vqZYLirg`. This register separates implementation from acceptance; public activation remains unauthorised.
 
-Status key: **Existing** = implemented/deployed foundation; **Added** = implemented in this change, release evidence required; **Partial** = capability with stated limits; **Missing** = not implemented. All suite additions await authenticated desktop/mobile acceptance. Manual, provider and Stripe sandbox acceptance remain paused by the owner. No feature is ready for public activation yet.
+Status key: **Existing** = implemented/deployed foundation; **Added** = implemented and deployed in PRs #272–#273; **Partial** = capability with stated limits; **Missing** = not implemented. All suite additions await authenticated desktop/mobile acceptance. Manual, provider and Stripe sandbox acceptance remain paused by the owner. No feature is ready for public activation yet.
 
 | Area | Individual requirement | Implementation and remaining work |
 |---|---|---|
-| No-show | Trusted-client deposit exemptions | **Added in follow-up, not deployed.** Professional-configured explicit trust, paid completed-visit threshold, expiry, price limit, no-show/dispute/block checks; server-validated accepted quote. Discretionary deposit exemption retains mandatory commission-covering advance and booking fee; mandatory full payment wins. Payment acceptance pending. |
+| No-show | Trusted-client deposit exemptions | **Implemented and deployed in PR #273.** Professional-configured explicit trust, paid completed-visit threshold, expiry, price limit, no-show/dispute/block checks; server-validated accepted quote. Discretionary deposit exemption retains mandatory commission-covering advance and booking fee; mandatory full payment wins. Payment acceptance pending. |
 | No-show | Configurable cancellation periods | **Existing.** Professional policy editor and accepted booking-policy snapshots. No live configuration altered. |
 | No-show | Professional policy controls | **Existing.** Professional policies, safeguards and accepted version acknowledgements. No new penalty or legal wording. |
 | No-show | Attendance records | **Existing.** Completed/cancelled/no-show history with bounded history counts, not fabricated attendance. |
@@ -31,7 +31,7 @@ Status key: **Existing** = implemented/deployed foundation; **Added** = implemen
 | Waiting | Automatic slot offers | **Existing / Added.** Cancellation/reschedule matching reused; per-professional automatic/manual/both setting added. |
 | Waiting | Manual slot offers | **Added.** Target owned active request, date/time in London, same published-service/hours/busy/block/gate checks as automatic matching; duplicate throttling. |
 | Waiting | Offer response period | **Added.** Configurable 15/30/60/120-minute invitation expiry, capped at appointment start. |
-| Waiting | Exclusive appointment reservation | **Added in follow-up, not deployed.** Explicit customer claim creates exclusive 5/10/15-minute hold; expiry, release, idempotency and customer/professional locks; atomic conversion into normal checkout. Invitations alone do not reserve. Native concurrency CI and acceptance pending. |
+| Waiting | Exclusive appointment reservation | **Implemented and deployed in PR #273.** Explicit customer claim creates exclusive 5/10/15-minute hold; expiry, release, idempotency and customer/professional locks; atomic conversion into normal checkout. Invitations alone do not reserve. Native concurrency CI passed; live acceptance remains paused. |
 | Waiting | Management controls | **Added.** Private active list, settings, manual offer and owner-only close request; customers retain withdrawal. First 100 requests displayed. |
 | Waiting | Recovered revenue | **Added / Partial.** Completed bookings linked to a valid customer-consented offer and actual net capture. No claim of causal uplift, net profit or unconsented attribution. |
 | Waiting | Conflict/payment safeguards | **Existing.** Booking busy checks, advisory/row locks and normal checkout/payment guards retained; invitations never bypass checkout. |
@@ -50,8 +50,8 @@ Status key: **Existing** = implemented/deployed foundation; **Added** = implemen
 | Finance | UK tax-year filters | **Added.** Current year from 6 April and prior full 6 April–5 April, London dates. No tax liability calculation. |
 | Finance | Genuine pending/settled/estimated figures | **Added / Partial.** Current pending/available/reserved/processing/disputed buckets separated; quote/schedule/balance estimates labelled. Settlement or bank receipt cannot be inferred solely from capture. |
 | Analytics | Average appointment value | **Added.** Mean completed booked service value, not average captured cash; no data gives empty state. |
-| Analytics | Occupancy | **Added in follow-up, not deployed.** Forward-only timestamped capacity observations; actual recurring hours, gaps, blocks, supported external commitments and treatment buffers. Occupancy uses only known coverage. Unknown past or stale-calendar periods remain unknown. |
-| Analytics | Unused availability | **Added in follow-up, not deployed.** Observed available capacity minus actual occupied intervals, unioned to prevent double counting; unknown history explicitly excluded. Recording begins only when migration is applied. |
+| Analytics | Occupancy | **Implemented and deployed in PR #273.** Forward-only timestamped capacity observations; actual recurring hours, gaps, blocks, supported external commitments and treatment buffers. Occupancy uses only known coverage. Unknown past or stale-calendar periods remain unknown. |
+| Analytics | Unused availability | **Implemented and deployed in PR #273.** Observed available capacity minus actual occupied intervals, unioned to prevent double counting; unknown history explicitly excluded. Recording began with the production migration on 15 December 2026; earlier unknown capacity is not inferred. |
 | Analytics | Highest earning services | **Added / Partial.** Booking-linked journal proceeds ranked by service, including refund/chargeback metadata; completed booked value shown separately. Not settled net profit; unallocated/product entries excluded. |
 | Analytics | Busiest days/times | **Added.** Actual active/finished booking counts by London weekday/hour in custom period. |
 | Analytics | Retention | **Existing / Added.** Paid, positive-net, undisputed completed clients; returning-client counts and mature first-visit 30-day cohort. Completion dates explicitly used. |
@@ -72,7 +72,7 @@ Status key: **Existing** = implemented/deployed foundation; **Added** = implemen
 - Migrations: `20261214203522_professional_business_operations.sql` and `20261214210013_business_statement_booking_references.sql`. Additive private tables/functions; existing matcher/read procedures are extended only after checking the expected prior definition. No real-user DML, price changes or new subscriptions.
 - Both application and database suite gates remain disabled, test allowlists empty. No public activation is authorised by passing CI.
 - Release order: automatic checks, apply/check migration in isolated project, native PostgreSQL CI, production migration with checksum history, merge/deploy with flags off, verify production deployment/gates/logs. Record exact refs below when completed.
-- Rollback: keep both gates off, promote PR #271 deployment `dpl_BDFGSLcLH3WLem6yUWnvriLe59FF`; preserve additive tables/history. Never edit an applied migration or drop customer data.
+- Rollback: keep both gates off, promote verified PR #273 deployment `dpl_NwytC5wbNcPNsD8ugCcMKVzMTKz1` if the workspace release requires rollback; preserve additive tables/history. Never edit an applied migration or drop customer data.
 
 ## External blockers and paused work
 
@@ -82,14 +82,19 @@ Authenticated desktop/mobile, actual provider delivery, payment/refund and simul
 
 ## Release evidence
 
-PR [#272](https://github.com/haroonayeni99-source/glohaus/pull/272) contains the implementation. Local build, typecheck, lint and secret scan passed; only the existing two loading-screen image warnings remain. Restricted-role automated SQL checks cover import isolation/idempotency, reminder ownership/opt-out/rollout suppression, source attribution, manual offer duration/closure and refund-linked service proceeds. Both migrations applied/checksum-recorded in the isolated and production projects; all four private tables have forced RLS. New private procedures cannot be executed by anonymous or authenticated Data API roles. Native PostgreSQL 17 CI passed on the source revision containing both migrations and refund-adjusted service reporting. The full automatic suite passed 1,923 tests, with two existing skips; production dependency audit reported no known vulnerabilities. Production security warning counts remained unchanged and health scan had no findings. Public-site-gate execution and disabled leaked-password-protection warnings remain pre-existing; no clean platform audit is claimed. Final-head CI, production deployment and gate verification remain to be recorded on PR #272. A malformed first upload was replaced and all 30 uploaded file hashes matched exact local Git blob hashes; that failed preview never reached production.
+PR [#272](https://github.com/haroonayeni99-source/glohaus/pull/272) contains the implementation. Local build, typecheck, lint and secret scan passed; only the existing two loading-screen image warnings remain. Restricted-role automated SQL checks cover import isolation/idempotency, reminder ownership/opt-out/rollout suppression, source attribution, manual offer duration/closure and refund-linked service proceeds. Both migrations applied/checksum-recorded in the isolated and production projects; all four private tables have forced RLS. New private procedures cannot be executed by anonymous or authenticated Data API roles. Native PostgreSQL 17 CI passed on the source revision containing both migrations and refund-adjusted service reporting. The full automatic suite passed 1,923 tests, with two existing skips; production dependency audit reported no known vulnerabilities. Production security warning counts remained unchanged and health scan had no findings. Public-site-gate execution and disabled leaked-password-protection warnings remain pre-existing; no clean platform audit is claimed. Final-head CI, deployment and gate checks were completed for PRs #272–#274. A malformed first upload was replaced and all 30 uploaded file hashes matched exact local Git blob hashes; that failed preview never reached production.
 
 ## Follow-up checkpoint — 15 December 2026
 
-Additional source development is described in `business-final-capabilities-20261215.md`. It is not production deployment evidence. Production remains PR #272 until a subsequent verified release.
+Additional source development is described in `business-final-capabilities-20261215.md`. PR #273 is now merged and production-deployed; its two immutable migrations are checksum-recorded in both isolated and production projects.
 
 ## Unified workspace follow-up
 
 PR #273 now connects all six capabilities through a gated desktop sidebar and five-item mobile navigation, shared authenticated business shell, a period-filtered overview and dedicated protection/sharing/finance/analytics pages. Existing clients, waiting lists, contacts, services, wallet, policy, message, shop and connection workflows remain connected. The overview reuses owner-checked financial procedures, genuine payment snapshots, qualified returning-client denominators and current wallet/waiting-list counts. Errors show unavailable states rather than invented totals.
 
 Both PR #273 migrations were applied with checksums to isolated and production projects on 15 December; public rollout and test allowlists remain closed. Source review identifies no additional missing individual capability within the six-feature register. Remaining release checks and authenticated/provider/payment acceptance are separate requirements; no public readiness is claimed here. See `professional-workspace-release-20261215.md` for final evidence.
+
+
+## Verified workspace release — 16 December 2026
+
+PR #274 deployed the simplified daily Home and shared eight-section workspace. All four workflows and 17 foundation jobs passed; 1,950 tests passed (three skipped), with 16 automated Chromium/WebKit responsive cases. Production homepage returned HTTP 200; protected routes remained protected; checked error/fatal logs were empty. Both suite gates remained off and the test allowlist empty. These are automatic/release checks, not authenticated manual or provider acceptance. See `final-launch-readiness-20261216.md` for the continuing audit and controlled release criteria.

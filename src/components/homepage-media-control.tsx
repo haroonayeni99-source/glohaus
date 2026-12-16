@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { requireAdminResponse } from "@/lib/admin-response";
 
 import { readImageFile } from "@/lib/image-file";
@@ -147,9 +148,9 @@ export function HomepageMediaControl({
       </label>
 
       <div className="editor-actions">
-        <button className="button" disabled={busy || reason.trim().length < 5}>
+        <button className="button" disabled={busy || reason.trim().length < 5}><ActionLoading busy={Boolean(busy)}>
           {busy ? "Saving…" : "Save homepage images"}
-        </button>
+        </ActionLoading></button>
         <button
           type="button"
           disabled={busy}
@@ -159,9 +160,9 @@ export function HomepageMediaControl({
             if (!reason.trim()) setReason("Restore original homepage images");
             setNotice("Defaults selected. Save to apply.");
           }}
-        >
+        ><ActionLoading busy={Boolean(busy)}>
           Use GLOHAUS defaults
-        </button>
+        </ActionLoading></button>
       </div>
 
       {notice && <p className="form-notice" role="status">{notice}</p>}

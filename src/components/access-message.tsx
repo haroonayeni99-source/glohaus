@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { LockKeyhole, ArrowUpRight } from "lucide-react";
 import type { AccessError } from "@/modules/accounts/domain";
 

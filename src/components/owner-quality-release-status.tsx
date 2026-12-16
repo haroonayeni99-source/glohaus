@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 
 import { useEffect, useState } from "react";
 
@@ -74,9 +75,9 @@ export function OwnerQualityReleaseStatus() {
         <p style={{ margin: 0 }}>Live GitHub Actions status for your production code and scheduled monitoring.</p>
       </div>
       <button type="button" onClick={() => void refresh()} disabled={busy}
-        style={{ border: "1px solid #ad6b91", padding: "10px 14px", borderRadius: 10, background: "#f9e7f1", color: "#592440", fontWeight: 700 }}>
+        style={{ border: "1px solid #ad6b91", padding: "10px 14px", borderRadius: 10, background: "#f9e7f1", color: "#592440", fontWeight: 700 }}><ActionLoading busy={Boolean(busy)}>
         {busy ? "Refreshing…" : "Refresh checks"}
-      </button>
+      </ActionLoading></button>
     </div>
     {error && <p role="alert" style={{ color: "#922b49" }}>Status unavailable: {error}. Release remains unverified.</p>}
     {data && <>

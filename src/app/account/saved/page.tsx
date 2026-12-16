@@ -1,7 +1,7 @@
 import { WorkspaceIntro } from "@/components/workspace-intro";
 import { DiscoverNavigation } from "@/components/discover-navigation";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { Bookmark } from "lucide-react";
 import { pageAccount } from "@/lib/page-access";
 import { withIdentity } from "@/lib/db";

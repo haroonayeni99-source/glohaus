@@ -1,7 +1,8 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import type {
   ConnectionStatus,
   Provider,
@@ -239,11 +240,11 @@ export function BusinessConnections({
               disabled={busy || (!ready[provider] && provider !== "outlook")}
               onClick={provider === "outlook" && !ready[provider] ? () => setOutlookWarningVisible(true) : undefined}
               aria-describedby={!ready[provider] && (provider !== "outlook" || outlookWarningVisible) ? `calendar-${provider}-unavailable` : undefined}
-            >
+            ><ActionLoading busy={Boolean(busy)}>
               {ready[provider]
                 ? `Connect ${names[provider]}`
                 : `Connect ${names[provider]} — unavailable`}
-            </button>
+            </ActionLoading></button>
           </form>
         ))}
         <details>
@@ -291,9 +292,9 @@ export function BusinessConnections({
               <input type="checkbox" required />I have permission to connect
               this calendar.
             </label>
-            <button className="button" disabled={busy || !ready.ics}>
+            <button className="button" disabled={busy || !ready.ics}><ActionLoading busy={Boolean(busy)}>
               {ready.ics ? "Connect calendar" : "Calendar setup required"}
-            </button>
+            </ActionLoading></button>
           </form>
         </details>
         <form
@@ -339,9 +340,9 @@ export function BusinessConnections({
               ))}
             </select>
           </label>
-          <button className="button" disabled={busy || refreshing}>
+          <button className="button" disabled={busy || refreshing}><ActionLoading busy={Boolean(busy)}>
             Save buffers
-          </button>
+          </ActionLoading></button>
           <Link href="/professional/availability">
             Edit working hours, breaks and time off →
           </Link>
@@ -444,9 +445,9 @@ export function BusinessConnections({
               defaultValue={portfolio.max_visible_posts}
             />
           </label>
-          <button className="button" disabled={busy || refreshing}>
+          <button className="button" disabled={busy || refreshing}><ActionLoading busy={Boolean(busy)}>
             Save portfolio settings
-          </button>
+          </ActionLoading></button>
         </form>
         {(["instagram", "tiktok"] as const).map((provider) => (
           <form
@@ -482,11 +483,11 @@ export function BusinessConnections({
               className="button"
               disabled={busy || !ready[provider]}
               aria-describedby={!ready[provider] ? `social-${provider}-unavailable` : undefined}
-            >
+            ><ActionLoading busy={Boolean(busy)}>
               {ready[provider]
                 ? `Connect ${names[provider]}`
                 : "Provider setup required — use post links below"}
-            </button>
+            </ActionLoading></button>
           </form>
         ))}
         <div className="business-connection">
@@ -528,9 +529,9 @@ export function BusinessConnections({
             This is my work, I have the necessary permissions, and I consent to
             displaying it on GLOHAUS.
           </label>
-          <button className="button" disabled={busy || refreshing}>
+          <button className="button" disabled={busy || refreshing}><ActionLoading busy={Boolean(busy)}>
             Add post link
-          </button>
+          </ActionLoading></button>
         </form>
       </section>
       <section className="pro-editor-surface">
@@ -633,9 +634,9 @@ export function BusinessConnections({
                       outside that recent window stops appearing publicly;
                       original posts are not deleted.
                     </small>
-                    <button className="button" disabled={busy || refreshing}>
+                    <button className="button" disabled={busy || refreshing}><ActionLoading busy={Boolean(busy)}>
                       Save connection settings
-                    </button>
+                    </ActionLoading></button>
                   </form>
                 )}
                 <div className="business-actions">
@@ -648,9 +649,9 @@ export function BusinessConnections({
                         (!portfolio.sync_allowed || !ready[c.provider]))
                     }
                     onClick={() => void action({ action: "sync", id: c.id }, "connections", "POST", c.provider)}
-                  >
+                  ><ActionLoading busy={Boolean(busy)}>
                     {busy ? "Working…" : ["google", "outlook", "ics"].includes(c.provider) ? "Sync calendar now" : c.provider === "instagram" ? "Refresh Instagram posts" : "Refresh public videos / sync now"}
-                  </button>
+                  </ActionLoading></button>
                   <button
                     className="button button-secondary"
                     disabled={busy || refreshing}
@@ -662,9 +663,9 @@ export function BusinessConnections({
                       )
                         void action({ action: "disconnect", id: c.id });
                     }}
-                  >
+                  ><ActionLoading busy={Boolean(busy)}>
                     Disconnect
-                  </button>
+                  </ActionLoading></button>
                 </div>
               </>
             )}
@@ -748,9 +749,9 @@ export function BusinessConnections({
                     defaultValue={p.sort_order}
                   />
                 </label>
-                <button className="button" disabled={busy || refreshing}>
+                <button className="button" disabled={busy || refreshing}><ActionLoading busy={Boolean(busy)}>
                   {busy ? "Saving…" : "Save post"}
-                </button>
+                </ActionLoading></button>
               </>
             )}
             <button
@@ -758,9 +759,9 @@ export function BusinessConnections({
               className="button button-secondary"
               disabled={busy || refreshing}
               onClick={() => void action({ id: p.id }, "social", "DELETE")}
-            >
+            ><ActionLoading busy={Boolean(busy)}>
               Remove from display
-            </button>
+            </ActionLoading></button>
           </form>
         ))}
       </section>

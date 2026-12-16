@@ -1,7 +1,8 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { requireAdminResponse } from "@/lib/admin-response";
 import type { ExampleVisibility } from "@/modules/professionals/example-visibility";
 
@@ -91,9 +92,9 @@ export function OwnerExampleProfiles({
         className="button"
         disabled={busy}
         onClick={() => void save()}
-      >
+      ><ActionLoading busy={Boolean(busy)}>
         {busy ? "Saving…" : "Save example visibility"}
-      </button>{" "}
+      </ActionLoading></button>{" "}
       <Link href="/explore">View live listings</Link>
       {notice && (
         <p role="status" className="form-notice">

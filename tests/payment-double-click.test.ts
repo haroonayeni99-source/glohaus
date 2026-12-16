@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 import { BookingActions } from "@/components/booking-actions";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
-vi.mock("next/link", () => ({ default: "a" }));
+vi.mock("next/link", () => ({ useLinkStatus: () => ({ pending: false }), default: "a" }));
 
 it("sends one payment request for immediate repeat clicks, then permits retry after failure", async () => {
   let finish!: (response: unknown) => void;

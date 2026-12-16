@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ArrivalAction, ArrivalState } from "@/modules/arrival/domain";
 import { directionsUrl, lateness } from "@/modules/arrival/domain";
@@ -380,9 +381,9 @@ export function AppointmentArrival({
                 <input type="checkbox" required />I confirm this is the agreed
                 appointment location.
               </label>
-              <button className="button" disabled={busy || !point}>
+              <button className="button" disabled={busy || !point}><ActionLoading busy={Boolean(busy)}>
                 Save location and notify customer
-              </button>
+              </ActionLoading></button>
             </form>
           </details>
         )}
@@ -420,9 +421,9 @@ export function AppointmentArrival({
               onClick={() =>
                 void run({ action: "acknowledge", version: a.version })
               }
-            >
+            ><ActionLoading busy={Boolean(busy)}>
               I’ve reviewed the location and arrival instructions
-            </button>
+            </ActionLoading></button>
           )}
           {data.config.smartArrival && (
             <div className="arrival-records">
@@ -462,17 +463,17 @@ export function AppointmentArrival({
                     busy || !a.enabled || !data.windowOpen || !a.acknowledged_at
                   }
                   onClick={() => void (active ? stop() : start())}
-                >
+                ><ActionLoading busy={Boolean(busy)}>
                   {active ? "Stop Smart Arrival" : "Enable Smart Arrival"}
-                </button>
+                </ActionLoading></button>
               )}
               <button
                 type="button"
                 disabled={busy || !data.windowOpen || Boolean(a.manual_at)}
                 onClick={() => void run({ action: "manual" })}
-              >
+              ><ActionLoading busy={Boolean(busy)}>
                 I’ve arrived
-              </button>
+              </ActionLoading></button>
               <small>
                 Location permission is optional. Closed or backgrounded browsers
                 cannot reliably detect arrival. If detection fails, check in
@@ -486,16 +487,16 @@ export function AppointmentArrival({
                 type="button"
                 disabled={busy || !data.windowOpen || Boolean(a.attendance_at)}
                 onClick={() => void run({ action: "attendance" })}
-              >
+              ><ActionLoading busy={Boolean(busy)}>
                 Confirm physical attendance
-              </button>
+              </ActionLoading></button>
               <button
                 type="button"
                 disabled={busy || !a.attendance_at || Boolean(a.started_at)}
                 onClick={() => void run({ action: "started" })}
-              >
+              ><ActionLoading busy={Boolean(busy)}>
                 Record appointment started
-              </button>
+              </ActionLoading></button>
               <small>
                 These actions do not complete the service, charge fees or change
                 the booking’s payment status.
@@ -532,9 +533,9 @@ export function AppointmentArrival({
               Share estimated arrival (optional)
               <input name="eta" type="datetime-local" />
             </label>
-            <button disabled={busy}>
+            <button disabled={busy}><ActionLoading busy={Boolean(busy)}>
               Notify my professional I’m running late
-            </button>
+            </ActionLoading></button>
             <small>No automatic cancellation or penalty is applied.</small>
           </form>
         )}
@@ -557,7 +558,7 @@ export function AppointmentArrival({
                 required
               />
             </label>
-            <button disabled={busy}>Request a review</button>
+            <button disabled={busy}><ActionLoading busy={Boolean(busy)}>Request a review</ActionLoading></button>
             <p>
               Original timestamps are preserved. GLOHAUS can add a recorded
               correction after review.
@@ -742,9 +743,9 @@ function CustomerJourney({
           />
           Send optional departure reminders
         </label>
-        <button className="button" disabled={busy || routingBusy}>
+        <button className="button" disabled={busy || routingBusy}><ActionLoading busy={Boolean(busy)}>
           Save journey plan
-        </button>
+        </ActionLoading></button>
       </form>
       {data.plan && (
         <p>
@@ -761,9 +762,9 @@ function CustomerJourney({
           type="button"
           disabled={busy}
           onClick={() => void submit({ action: "reminders", enabled: false })}
-        >
+        ><ActionLoading busy={Boolean(busy)}>
           Stop travel reminders
-        </button>
+        </ActionLoading></button>
       )}
       <CustomerAppointmentPush bookingId={bookingId} publicKey={publicKey} />
       <small>

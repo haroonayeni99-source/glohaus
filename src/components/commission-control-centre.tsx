@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type {
@@ -195,13 +196,13 @@ export function CommissionControlCentre({
             Reason for this control change
             <input name="reason" required minLength={5} maxLength={500} />
           </label>
-          <button className="button" disabled={busy}>
+          <button className="button" disabled={busy}><ActionLoading busy={Boolean(busy)}>
             {data.settings.enabled
               ? data.settings.new_promotions_enabled
                 ? "Review emergency pause"
                 : "Review resume promotions"
               : "Review Owner activation"}
-          </button>
+          </ActionLoading></button>
         </form>
       </section>
       <section className="commission-box">
@@ -261,9 +262,9 @@ export function CommissionControlCentre({
               !data.settings.enabled ||
               !data.settings.new_promotions_enabled
             }
-          >
+          ><ActionLoading busy={Boolean(busy)}>
             Review rule
-          </button>
+          </ActionLoading></button>
         </form>
       </section>
       <section className="commission-box">
@@ -313,9 +314,9 @@ export function CommissionControlCentre({
               !data.settings.enabled ||
               !data.settings.new_promotions_enabled
             }
-          >
+          ><ActionLoading busy={Boolean(busy)}>
             Review 14-day trial
-          </button>
+          </ActionLoading></button>
         </form>
         {data.founding.map((f) => (
           <article className="commission-rule" key={f.professional_id}>
@@ -357,9 +358,9 @@ export function CommissionControlCentre({
                   Participation review reason
                   <input name="reason" required minLength={5} maxLength={500} />
                 </label>
-                <button className="button" disabled={busy}>
+                <button className="button" disabled={busy}><ActionLoading busy={Boolean(busy)}>
                   Review 30-day reward
-                </button>
+                </ActionLoading></button>
               </form>
             )}
           </article>
@@ -443,9 +444,9 @@ export function CommissionControlCentre({
                         maxLength={500}
                       />
                     </label>
-                    <button className="button button-light" disabled={busy}>
+                    <button className="button button-light" disabled={busy}><ActionLoading busy={Boolean(busy)}>
                       Review early end
-                    </button>
+                    </ActionLoading></button>
                   </form>
                 )}
             </article>
@@ -505,9 +506,9 @@ export function CommissionControlCentre({
           <button
             className="button"
             disabled={busy || !data.professionals.length}
-          >
+          ><ActionLoading busy={Boolean(busy)}>
             Run simulation
-          </button>
+          </ActionLoading></button>
         </form>
         {simulation && (
           <div className="commission-rule" role="status">
@@ -640,16 +641,16 @@ export function CommissionControlCentre({
               className="button"
               disabled={busy}
               onClick={() => void confirm()}
-            >
+            ><ActionLoading busy={Boolean(busy)}>
               {busy ? "Saving…" : "Confirm financial change"}
-            </button>
+            </ActionLoading></button>
             <button
               className="button button-light"
               disabled={busy}
               onClick={() => setDraft(null)}
-            >
+            ><ActionLoading busy={Boolean(busy)}>
               Cancel
-            </button>
+            </ActionLoading></button>
           </>
         )}
       </dialog>

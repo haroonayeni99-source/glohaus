@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { AdminCategoryManager } from "./admin-category-manager";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -289,9 +290,9 @@ export function AdminTaxonomyManager({ data }: { data: TaxonomyOverview }) {
             Reason for audit log
             <input name="reason" required minLength={5} maxLength={500} />
           </label>
-          <button className="button" disabled={busy}>
+          <button className="button" disabled={busy}><ActionLoading busy={Boolean(busy)}>
             Save {kind}
-          </button>
+          </ActionLoading></button>
         </form>
       )}
       <details>
@@ -333,9 +334,9 @@ export function AdminTaxonomyManager({ data }: { data: TaxonomyOverview }) {
             Reason
             <input name="reason" required minLength={5} maxLength={500} />
           </label>
-          <button className="button" disabled={busy}>
+          <button className="button" disabled={busy}><ActionLoading busy={Boolean(busy)}>
             Merge specialities
-          </button>
+          </ActionLoading></button>
         </form>
       </details>
       <details>
@@ -380,9 +381,9 @@ export function AdminTaxonomyManager({ data }: { data: TaxonomyOverview }) {
             Reason
             <input name="reason" required minLength={5} maxLength={500} />
           </label>
-          <button className="button" disabled={busy}>
+          <button className="button" disabled={busy}><ActionLoading busy={Boolean(busy)}>
             Save categorisation decision
-          </button>
+          </ActionLoading></button>
         </form>
       </details>
       <h3>Demand & professional coverage</h3>

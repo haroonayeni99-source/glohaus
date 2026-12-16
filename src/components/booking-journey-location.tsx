@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { GeographicMap } from "./geographic-map";
@@ -356,17 +357,17 @@ export function BookingJourneyLocation({
               type="button"
               disabled={busy || !enabled}
               onClick={startSharing}
-            >
+            ><ActionLoading busy={Boolean(busy)}>
               {state.active ? "Refresh live sharing" : "Start sharing"}
-            </button>
+            </ActionLoading></button>
             {state.sharing && (
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => void stopSharing()}
-              >
+              ><ActionLoading busy={Boolean(busy)}>
                 Stop sharing
-              </button>
+              </ActionLoading></button>
             )}
           </div>
           <small>

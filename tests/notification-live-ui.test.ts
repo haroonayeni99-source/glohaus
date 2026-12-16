@@ -4,7 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { beforeEach, afterEach, it, expect, vi } from "vitest";
 import { ProfessionalNotificationBell } from "@/components/professional-notification-bell";
 import { NotificationInbox } from "@/components/notification-inbox";
-vi.mock("next/link", () => ({
+vi.mock("next/link", () => ({ useLinkStatus: () => ({ pending: false }),
   default: (props: object) => React.createElement("a", props),
 }));
 class FakeSource extends EventTarget {

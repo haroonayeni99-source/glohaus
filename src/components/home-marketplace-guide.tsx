@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/branded-link";
 export function HomeMarketplaceGuide() {
   return (
     <section

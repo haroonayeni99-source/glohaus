@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import Image from "next/image";
 import { readImageFile } from "@/lib/image-file";
 import { useRef, useState } from "react";
@@ -183,13 +184,13 @@ export function ProfilePhotoEditor({
             to use this image.
           </label>
           <div className="editor-actions">
-            <button className="button" disabled={busy || preparing || !preview}>
+            <button className="button" disabled={busy || preparing || !preview}><ActionLoading busy={Boolean(busy)}>
               {busy
                 ? "Saving…"
                 : currentPhoto
                   ? "Save new photo"
                   : "Save profile photo"}
-            </button>
+            </ActionLoading></button>
             {currentPhoto && (
               <button
                 className="text-link"
@@ -221,9 +222,9 @@ export function ProfilePhotoEditor({
                     setBusy(false);
                   }
                 }}
-              >
+              ><ActionLoading busy={Boolean(busy)}>
                 Remove photo
-              </button>
+              </ActionLoading></button>
             )}
           </div>
         </form>

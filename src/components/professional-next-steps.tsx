@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { setupSteps, type SetupProgress } from "@/modules/professionals/setup";
 const stepGuidance = {
   specialities:"Confirm the categories and specialities you offer under your existing account.",

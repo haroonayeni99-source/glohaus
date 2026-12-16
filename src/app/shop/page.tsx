@@ -7,7 +7,7 @@ import {
 } from "@/modules/shop/catalogue";
 import { publicMetadata, publicPages } from "@/lib/public-seo";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import Form from "next/form";
 import {
   ArrowRight,

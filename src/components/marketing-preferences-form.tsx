@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 
 import "./marketing-preferences.css";
 
@@ -161,9 +162,9 @@ export function MarketingPreferencesForm({
         className="text-link"
         disabled={busy}
         onClick={() => void save(marketingPreferences({}))}
-      >
+      ><ActionLoading busy={Boolean(busy)}>
         Unsubscribe from all optional marketing
-      </button>
+      </ActionLoading></button>
       {notice && (
         <p className="form-notice" role="status">
           {notice}

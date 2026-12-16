@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { AdminProfessionalActivity } from "@/components/admin-professional-activity";
 import { ProfessionalActivityStatus } from "@/components/professional-activity-status";
 import type { ActivityOverview } from "@/modules/professional-activity/domain";
-vi.mock("next/link", () => ({
+vi.mock("next/link", () => ({ useLinkStatus: () => ({ pending: false }),
   default: ({
     children,
     ...props

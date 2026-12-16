@@ -41,7 +41,7 @@ vi.mock("@/modules/accounts/repository", () => ({
     roles: mocks.roles,
   }),
 }));
-vi.mock("next/link", () => ({
+vi.mock("next/link", () => ({ useLinkStatus: () => ({ pending: false }),
   default: (props: object) => React.createElement("a", props),
 }));
 let root: Root,

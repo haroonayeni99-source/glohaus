@@ -1,6 +1,6 @@
 import { WorkspaceIntro } from "@/components/workspace-intro";
 import { DiscoverNavigation } from "@/components/discover-navigation";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { Users, MapPin, ArrowUpRight } from "lucide-react";
 import { pageAccount } from "@/lib/page-access";
 import { withIdentity } from "@/lib/db";

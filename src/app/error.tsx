@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 export default function ErrorPage({ reset }: { reset: () => void }) {
   return (
     <main id="main" className="standalone-message">

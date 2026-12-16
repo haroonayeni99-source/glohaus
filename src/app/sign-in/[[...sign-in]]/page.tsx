@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { redirect } from "next/navigation";
 import { productionAuthUrl } from "@/lib/preview-auth";
 import { authConfigured } from "@/lib/config";

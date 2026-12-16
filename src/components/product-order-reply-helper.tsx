@@ -1,7 +1,7 @@
 "use client";
 import "./seller-tools.css";
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import type { ProductOrder } from "@/modules/shop/domain";
 import { orderReplyDraft } from "@/modules/shop/seller";
 

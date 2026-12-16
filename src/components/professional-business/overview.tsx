@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import type { WorkspaceOverview } from "@/modules/professional-business/workspace";
 import { money } from "@/modules/professionals/domain";
 import { reportingPresets } from "@/modules/professional-business/domain";

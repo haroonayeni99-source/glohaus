@@ -1,5 +1,5 @@
 import { AppIcon } from "./app-icon";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { PublicHeader } from "@/components/public-header";
 
 export function PolicyPage({

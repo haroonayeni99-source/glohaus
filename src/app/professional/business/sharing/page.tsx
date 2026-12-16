@@ -1,5 +1,5 @@
 import {ContextHelp} from "@/components/professional-business/context-help";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { pageAccount } from "@/lib/page-access";
 import { withIdentity } from "@/lib/db";
 import { AccessMessage } from "@/components/access-message";

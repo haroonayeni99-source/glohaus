@@ -4,7 +4,7 @@ import {createRoot,type Root} from 'react-dom/client';
 import {beforeEach,afterEach,it,expect,vi} from 'vitest';
 import {OurWork} from '@/components/our-work';
 import type{PublicSocialPost}from '@/modules/business-tools/domain';
-vi.mock('next/link',()=>({default:(props:object)=>React.createElement('a',props)}));
+vi.mock('next/link',()=>({ useLinkStatus: () => ({ pending: false }),default:(props:object)=>React.createElement('a',props)}));
 vi.mock('next/image',()=>({default:({unoptimized,...props}:React.ImgHTMLAttributes<HTMLImageElement>&{unoptimized?:boolean})=>{void unoptimized;return React.createElement('img',props);}}));
 let host:HTMLDivElement,root:Root;let stopped:WeakMap<HTMLMediaElement,boolean>;
 const post:PublicSocialPost={id:'instagram',platform:'instagram',original_url:'https://www.instagram.com/reel/EXAMPLE/',caption:'Instagram work',publication_status:'published',source_created_at:null,service_id:null,sort_order:0,media_type:'video',has_thumbnail:true,professional_id:'fixture',slug:'fixture',business_name:'Fixture',service_name:null,price_pence:null};

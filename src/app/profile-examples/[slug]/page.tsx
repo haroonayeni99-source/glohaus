@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { notFound } from "next/navigation";
 import { ProfessionalProfile } from "@/components/professional-profile";
 import { PublicHeader } from "@/components/public-header";

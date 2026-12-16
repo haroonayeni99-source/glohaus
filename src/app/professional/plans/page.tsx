@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { ProfessionalPlanCards } from "@/components/professional-plan-cards";
 import { professionalPlanOffers } from "@/modules/payments/plan-offers";
 import { planPercent as percent } from "@/modules/professionals/plan-pricing";

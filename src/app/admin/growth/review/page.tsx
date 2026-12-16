@@ -3,7 +3,7 @@ import {
   type AcquisitionOverview,
 } from "@/modules/admin/acquisition";
 import { resolveCustomerSource } from "./actions";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { pageAccount } from "@/lib/page-access";
 import { withOwner } from "@/modules/admin/repository";
 import {

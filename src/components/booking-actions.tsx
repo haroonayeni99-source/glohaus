@@ -1,7 +1,7 @@
 "use client";
 import { LoadingDots } from "./loading-dots";
 import { useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { MessageCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 export function BookingActions({

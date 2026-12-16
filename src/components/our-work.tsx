@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { ChevronDown, ChevronUp, Pin, Play, Pause, Volume2, VolumeX, X } from "lucide-react";
 import type { PublicSocialPost } from "@/modules/business-tools/domain";
 import { SocialThumbnail } from "./social-portfolio";

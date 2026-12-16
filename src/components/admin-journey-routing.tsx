@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { useEffect, useState } from "react";
 import type { RoutingOverview } from "@/modules/journey-routing/domain";
 
@@ -158,7 +159,7 @@ export function AdminJourneyRouting({ owner }: { owner: boolean }) {
                 Reason for change
                 <input name="reason" minLength={5} maxLength={500} required />
               </label>
-              <button disabled={busy}>Save routing controls</button>
+              <button disabled={busy}><ActionLoading busy={Boolean(busy)}>Save routing controls</ActionLoading></button>
             </form>
           )}
         </>

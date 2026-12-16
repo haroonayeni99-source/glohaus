@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import Image from "next/image";
 import type { PublicSocialPost } from "@/modules/business-tools/domain";
 import { socialPostLink } from "@/modules/business-tools/domain";

@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 
 import { useEffect, useState } from "react";
 import { ThumbsDown, ThumbsUp } from "lucide-react";
@@ -23,7 +24,7 @@ export function FeatureVotes({ initial }: { initial: FeatureVoteItem[] }) {
   }, []);
 
   async function choose(item: FeatureVoteItem, choice: "like" | "dislike") {
-    setBusy(item.id); setNotice("");
+    setBusy(`${item.id}:${choice}`); setNotice("");
     try {
       const response = await fetch("/api/v1/features/vote", {
         method: "POST", headers: { "Content-Type": "application/json" },
@@ -63,10 +64,10 @@ export function FeatureVotes({ initial }: { initial: FeatureVoteItem[] }) {
                   className={`feature-vote-button${item.my_choice === choice ? " is-voted" : ""}`}
                   aria-pressed={item.my_choice === choice}
                   disabled={Boolean(busy) || !item.voting_open}
-                  onClick={() => void choose(item, choice)}>
+                  onClick={() => void choose(item, choice)}><ActionLoading busy={busy === `${item.id}:${choice}`}>
                   {choice === "like" ? <ThumbsUp size={17} aria-hidden /> : <ThumbsDown size={17} aria-hidden />}
                   {choice === "like" ? "Like" : "Dislike"} · {choice === "like" ? item.vote_count : item.dislike_count}
-                </button>
+                </ActionLoading></button>
               ))}
             </div>
             <p className="feature-vote-total" aria-live="polite">{item.total_count} total {item.total_count === 1 ? "vote" : "votes"} · {item.total_count ? Math.round(item.vote_count / item.total_count * 100) : 0}% liked</p>

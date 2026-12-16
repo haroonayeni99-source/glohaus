@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -75,13 +76,13 @@ export function DisputeResponseForm({
           }).format(new Date(deadline))}
         </small>
       )}
-      <button className="button" disabled={busy || statement.trim().length < 20}>
+      <button className="button" disabled={busy || statement.trim().length < 20}><ActionLoading busy={Boolean(busy)}>
         {busy
           ? "Saving…"
           : initialStatement
             ? "Update dispute response"
             : "Save dispute response"}
-      </button>
+      </ActionLoading></button>
       {notice && <p className="form-notice" role="status">{notice}</p>}
     </form>
   );

@@ -1,5 +1,5 @@
 import { AccountControls } from "@/components/account-controls";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { pageAccount } from "@/lib/page-access";
 import { AccessMessage } from "@/components/access-message";
 import { ProfessionalNavigation } from "@/components/professional-navigation";

@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import Image from "next/image";
 import { readImageFile } from "@/lib/image-file";
 import {
@@ -290,9 +291,9 @@ export function PortfolioEditor({ assets,specialities=[] }: { assets: PortfolioA
           <input type="checkbox" required />I have permission to share this
           media, including consent from anyone pictured.
         </label>
-        <button className="button" disabled={busy}>
+        <button className="button" disabled={busy}><ActionLoading busy={Boolean(busy)}>
           {busy ? "Uploading…" : "Upload media"}
-        </button>
+        </ActionLoading></button>
         {busy && (
           <div className="portfolio-upload-feedback" role="status" aria-live="polite">
             <span>{uploadStage || "Preparing your upload…"}</span>
@@ -369,7 +370,7 @@ export function PortfolioEditor({ assets,specialities=[] }: { assets: PortfolioA
               <small>
                 {asset.media_type} · {asset.publication_status}
               </small>
-              {!!specialities.length&&<form onSubmit={async e=>{e.preventDefault();const specialityIds=new FormData(e.currentTarget).getAll("specialityId");setBusy(true);try{const r=await fetch(`/api/v1/professional/portfolio/${asset.id}`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({specialityIds})});if(!r.ok)throw Error();setNotice("Portfolio specialities saved.");router.refresh();}catch{setNotice("Could not save portfolio specialities.");}finally{setBusy(false);}}}><fieldset><legend>Shown under</legend>{specialities.map(s=><label className="policy-check" key={s.id}><input type="checkbox" name="specialityId" value={s.id} defaultChecked={asset.speciality_ids?.includes(s.id)}/>{s.name}</label>)}</fieldset><button disabled={busy}>Save specialities</button></form>}
+              {!!specialities.length&&<form onSubmit={async e=>{e.preventDefault();const specialityIds=new FormData(e.currentTarget).getAll("specialityId");setBusy(true);try{const r=await fetch(`/api/v1/professional/portfolio/${asset.id}`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({specialityIds})});if(!r.ok)throw Error();setNotice("Portfolio specialities saved.");router.refresh();}catch{setNotice("Could not save portfolio specialities.");}finally{setBusy(false);}}}><fieldset><legend>Shown under</legend>{specialities.map(s=><label className="policy-check" key={s.id}><input type="checkbox" name="specialityId" value={s.id} defaultChecked={asset.speciality_ids?.includes(s.id)}/>{s.name}</label>)}</fieldset><button disabled={busy}><ActionLoading busy={Boolean(busy)}>Save specialities</ActionLoading></button></form>}
               <button
                 disabled={busy}
                 className="button small"
@@ -402,11 +403,11 @@ export function PortfolioEditor({ assets,specialities=[] }: { assets: PortfolioA
                     setBusy(false);
                   }
                 }}
-              >
+              ><ActionLoading busy={Boolean(busy)}>
                 {asset.publication_status === "published"
                   ? "Hide media"
                   : "Publish media"}
-              </button>
+              </ActionLoading></button>
               <button
                 type="button"
                 className="button small"
@@ -424,9 +425,9 @@ export function PortfolioEditor({ assets,specialities=[] }: { assets: PortfolioA
                     setNotice(error instanceof Error ? error.message : "Could not delete media.");
                   } finally { setBusy(false); }
                 }}
-              >
+              ><ActionLoading busy={Boolean(busy)}>
                 Delete permanently
-              </button>
+              </ActionLoading></button>
             </div>
           </article>
         ))}

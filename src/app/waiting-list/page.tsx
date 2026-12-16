@@ -4,7 +4,7 @@ import {
   ReleaseWaitingSlot,
 } from "@/components/professional-business/final-forms";
 import "@/components/professional-business/business.css";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { z } from "zod";
 import { pageAccount } from "@/lib/page-access";
 import { withIdentity } from "@/lib/db";

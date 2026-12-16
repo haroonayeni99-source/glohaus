@@ -6,7 +6,7 @@ import { LoadingDots } from "./loading-dots";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { z } from "zod";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { ArrowLeft, CalendarDays, CircleHelp, LockKeyhole } from "lucide-react";
 import { ViewportVideo } from "./viewport-video";
 import { optionSearch } from "@/modules/taxonomy/domain";

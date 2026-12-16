@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 export function ClientBlockControl({
@@ -77,17 +78,17 @@ export function ClientBlockControl({
                   setBusy(false);
                 }
               }}
-            >
+            ><ActionLoading busy={Boolean(busy)}>
               {busy ? "Saving…" : blocked ? "Yes, unblock" : "Yes, block"}
-            </button>
+            </ActionLoading></button>
             <button
               type="button"
               className="text-link"
               disabled={busy}
               onClick={() => setConfirming(false)}
-            >
+            ><ActionLoading busy={Boolean(busy)}>
               Cancel
-            </button>
+            </ActionLoading></button>
           </div>
         </div>
       )}

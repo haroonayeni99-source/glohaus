@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -55,8 +56,8 @@ export function DiscoverFollowButton({
       aria-pressed={state.following}
       disabled={busy}
       onClick={toggle}
-    >
+    ><ActionLoading busy={Boolean(busy)}>
       {busy ? "Updating…" : state.following ? "Following" : "Follow"}
-    </button>
+    </ActionLoading></button>
   );
 }

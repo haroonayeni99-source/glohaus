@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Service } from "@/modules/professionals/domain";
@@ -100,9 +101,9 @@ export function LastMinuteEditor({
                     setBusy(false);
                   }
                 }}
-              >
+              ><ActionLoading busy={Boolean(busy)}>
                 Withdraw
-              </button>
+              </ActionLoading></button>
             </article>
           ))}
         </div>
@@ -219,9 +220,9 @@ export function LastMinuteEditor({
             required
           />
         </label>
-        <button className="button" disabled={busy || !services.length}>
+        <button className="button" disabled={busy || !services.length}><ActionLoading busy={Boolean(busy)}>
           {busy ? "Publishing…" : "Promote this slot"}
-        </button>
+        </ActionLoading></button>
       </form>
       {notice && <p className="form-notice" role="status">{notice}</p>}
     </section>

@@ -1,6 +1,6 @@
 import { LegacyBusinessAnchor } from "@/components/professional-business/legacy-home-anchor";
 import "@/components/professional-business/business.css";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { notFound } from "next/navigation";
 import { pageAccount } from "@/lib/page-access";
 import { AccessMessage } from "@/components/access-message";

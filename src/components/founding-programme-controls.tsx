@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { AdminToolHelp } from "@/components/admin-tool-guide";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -104,11 +105,11 @@ export function FoundingProgrammeControls({
                 <input type="checkbox" name="confirmed" value="yes" required />{" "}
                 I confirm this programme status change.
               </label>
-              <button disabled={busy} className="button">
+              <button disabled={busy} className="button"><ActionLoading busy={Boolean(busy)}>
                 {data.programme.state === "open"
                   ? "Close programme"
                   : "Open programme"}
-              </button>
+              </ActionLoading></button>
             </form>
           )}
           {!retired && (
@@ -143,9 +144,9 @@ export function FoundingProgrammeControls({
                   I understand retirement is permanent and existing benefits are
                   protected.
                 </label>
-                <button disabled={busy} className="button danger">
+                <button disabled={busy} className="button danger"><ActionLoading busy={Boolean(busy)}>
                   Permanently retire programme
-                </button>
+                </ActionLoading></button>
               </form>
             </details>
           )}
@@ -201,9 +202,9 @@ export function FoundingProgrammeControls({
               <input type="checkbox" name="confirmed" value="yes" required />{" "}
               Save proposals only; keep live pricing unchanged.
             </label>
-            <button disabled={busy} className="button">
+            <button disabled={busy} className="button"><ActionLoading busy={Boolean(busy)}>
               Save draft rates
-            </button>
+            </ActionLoading></button>
           </form>
         </section>
       )}

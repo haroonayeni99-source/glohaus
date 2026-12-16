@@ -1,7 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import { mySelection } from "@/modules/taxonomy/repository";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { ArrowUpRight, Check, Circle } from "lucide-react";
 import { pageAccount } from "@/lib/page-access";
 import { withIdentity } from "@/lib/db";

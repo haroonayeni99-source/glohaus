@@ -1,6 +1,6 @@
 import { AcquisitionReport } from "@/components/acquisition-report";
 import type { AcquisitionOverview } from "@/modules/admin/acquisition";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { saveRewardDraft } from "./reward-action";
 import { pageAccount } from "@/lib/page-access";
 import { AuthFrame } from "@/components/auth-frame";

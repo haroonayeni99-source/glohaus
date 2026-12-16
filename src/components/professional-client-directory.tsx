@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { CalendarDays, UserRoundCheck } from "lucide-react";
 import { ProfessionalNavigation } from "./professional-navigation";
 import { ClientBlockControl } from "./client-block-control";

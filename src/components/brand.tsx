@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { AppIcon } from "./app-icon";
 import { Crown } from "lucide-react";
 import { useProfessionalAccount } from "./auth-session";

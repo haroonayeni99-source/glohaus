@@ -1,6 +1,7 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { useMemo, useState } from "react";
 import { ProductDescriptionHelper } from "./product-description-helper";
 import type {
@@ -354,9 +355,9 @@ export function ProfessionalProductsManager({
               <option value="archived">Archived</option>
             </select>
           </label>
-          <button className="pro-pink-button" disabled={busy}>
+          <button className="pro-pink-button" disabled={busy}><ActionLoading busy={Boolean(busy)}>
             {busy ? "Saving…" : editing ? "Save changes" : "Create product"}
-          </button>
+          </ActionLoading></button>
           {notice && (
             <p className="form-notice" role="status">
               {notice}

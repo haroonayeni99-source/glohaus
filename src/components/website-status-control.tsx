@@ -1,8 +1,9 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { requireAdminResponse } from "@/lib/admin-response";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { Globe2, LockKeyhole } from "lucide-react";
 
 export function WebsiteStatusControl({ initialEnabled }: { initialEnabled: boolean }) {
@@ -59,10 +60,10 @@ export function WebsiteStatusControl({ initialEnabled }: { initialEnabled: boole
         aria-pressed={enabled}
         disabled={busy}
         onClick={() => void change(!enabled)}
-      >
+      ><ActionLoading busy={Boolean(busy)}>
         <span aria-hidden />
         {busy ? "Saving..." : enabled ? "Turn website OFF" : "Turn website ON"}
-      </button>
+      </ActionLoading></button>
       {!enabled && (
         <div className="website-status-preview">
           <div>

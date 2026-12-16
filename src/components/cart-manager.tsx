@@ -2,7 +2,7 @@
 import { LoadingDots } from "./loading-dots";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 import type { CartOverview } from "@/modules/shop/domain";

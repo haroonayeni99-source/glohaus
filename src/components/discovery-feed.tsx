@@ -19,7 +19,7 @@ import {
 } from "@/modules/engagement/domain";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import Form from "next/form";
 import {
   ArrowDown,

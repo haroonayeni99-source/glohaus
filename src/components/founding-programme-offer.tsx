@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { withIdentity } from "@/lib/db";
 export async function FoundingProgrammeOffer() {
   const open = await withIdentity(

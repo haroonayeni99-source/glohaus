@@ -4,7 +4,7 @@ import { readPublicEnvironment } from "@/lib/public-runtime-config";
 import { useEffect, useRef, useState } from "react";
 import { loadMapLibre, supportsMapGraphics } from "@/lib/maplibre-client";
 import type { Map as MapLibreMap, Marker as MapLibreMarker } from "maplibre-gl";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { GeographicMap } from "./geographic-map";
 import {
   distanceMiles,

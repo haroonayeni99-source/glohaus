@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { notFound } from "next/navigation";
 import { withIdentity } from "@/lib/db";
 import { acceptInvitation } from "./actions";

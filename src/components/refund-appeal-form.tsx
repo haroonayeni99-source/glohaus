@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -47,9 +48,9 @@ export function RefundAppealForm({ bookingId }: { bookingId: string }) {
         Why should this be reviewed?
         <textarea name="reason" minLength={5} maxLength={500} required />
       </label>
-      <button className="button" disabled={busy}>
+      <button className="button" disabled={busy}><ActionLoading busy={Boolean(busy)}>
         Send appeal
-      </button>
+      </ActionLoading></button>
       {notice && (
         <p className="form-notice" role="status">
           {notice}

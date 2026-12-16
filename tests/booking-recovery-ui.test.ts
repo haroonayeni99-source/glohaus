@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
 import { BookingPicker } from "@/components/booking-picker";
 import { defaultPolicy } from "@/modules/policies/domain";
-vi.mock("next/link", () => ({ default: (p: object) => React.createElement("a", p) }));
+vi.mock("next/link", () => ({ useLinkStatus: () => ({ pending: false }), default: (p: object) => React.createElement("a", p) }));
 const date = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London" }).format(new Date());
 const startsAt = `${date}T12:00:00.000Z`;
 const policy = { token: "d".repeat(32), rules: defaultPolicy, pricePence: 5000, depositPence: 1500, bookingFeePence: 100, fullPrepayment: false, requiredDepositPence: 1500, paymentRequirement: "deposit_or_full", generalCustomRules: "", serviceCustomRules: "", timezone: "Europe/London" };

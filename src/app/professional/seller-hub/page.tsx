@@ -1,7 +1,7 @@
 import "@/components/seller-tools.css";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Seller Hub · GLOHAUS PRO" };
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import {
   PackageCheck,
   ShoppingBag,

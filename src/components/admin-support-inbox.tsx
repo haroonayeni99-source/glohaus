@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { useEffect, useRef, useState } from "react";
 import { SupportMailPanel } from "@/components/support-mail-panel";
 import { SupportOperationsPanel } from "@/components/support-operations";
@@ -186,9 +187,9 @@ export function AdminSupportInbox({
           type="button"
           disabled={saving || Boolean(busy)}
           onClick={() => void refreshCase()}
-        >
+        ><ActionLoading busy={Boolean(saving)}>
           Refresh case history
-        </button>
+        </ActionLoading></button>
       )}
       {owner && <SupportMailPanel />}
       {owner && (
@@ -273,14 +274,14 @@ export function AdminSupportInbox({
               <button
                 disabled={saving || Boolean(busy) || Boolean(refreshNeeded)}
                 className="button"
-              >
+              ><ActionLoading busy={Boolean(saving)}>
                 Save response and status
-              </button>
+              </ActionLoading></button>
             </fieldset>
           </form>
-          <button disabled={saving} onClick={closeCase}>
+          <button disabled={saving} onClick={closeCase}><ActionLoading busy={Boolean(saving)}>
             Close case details
-          </button>
+          </ActionLoading></button>
         </section>
       )}
       <div className="service-edit-list">
@@ -320,9 +321,9 @@ export function AdminSupportInbox({
                 type="button"
                 disabled={saving || busy === item.id}
                 onClick={() => openCase(item.id)}
-              >
+              ><ActionLoading busy={Boolean(saving)}>
                 {busy === item.id ? "Loading…" : "Open case / reply"}
-              </button>
+              </ActionLoading></button>
             </div>
           </article>
         ))}

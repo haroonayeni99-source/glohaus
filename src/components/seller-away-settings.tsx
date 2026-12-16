@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import "./seller-tools.css";
 import { useState } from "react";
 import {
@@ -99,9 +100,9 @@ export function SellerAwaySettings({
           need fulfilling. Customers with an already-reserved checkout may
           complete it before it expires.
         </p>
-        <button type="submit" disabled={busy}>
+        <button type="submit" disabled={busy}><ActionLoading busy={Boolean(busy)}>
           {busy ? "Saving…" : "Save Time Away"}
-        </button>
+        </ActionLoading></button>
         {notice && <p role="status">{notice}</p>}
       </form>
     </section>

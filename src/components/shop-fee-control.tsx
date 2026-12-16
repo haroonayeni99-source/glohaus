@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { requireAdminResponse } from "@/lib/admin-response";
 
 import { useState } from "react";
@@ -125,9 +126,9 @@ export function ShopFeeControl({
         Stripe processing costs remain a GloHaus platform cost in the current
         separate-charges-and-transfers model. The percentage is not hard-coded.
       </small>
-      <button className="button" disabled={busy}>
+      <button className="button" disabled={busy}><ActionLoading busy={Boolean(busy)}>
         {busy ? "Saving…" : initial ? "Update Shop commission" : "Activate Shop commission"}
-      </button>
+      </ActionLoading></button>
       {notice && <p className="form-notice" role="status">{notice}</p>}
     </form>
   );

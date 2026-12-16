@@ -12,7 +12,7 @@ const threads = {
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
 }));
-vi.mock("next/link", () => ({
+vi.mock("next/link", () => ({ useLinkStatus: () => ({ pending: false }),
   default: ({ children, ...props }: React.ComponentProps<"a">) =>
     React.createElement("a", props, children),
 }));

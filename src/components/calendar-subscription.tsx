@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { useRef, useState } from "react";
 export function CalendarSubscription() {
   const [url, setUrl] = useState("");
@@ -29,8 +30,8 @@ export function CalendarSubscription() {
     <p>See your GLOHAUS appointments in Apple Calendar or another calendar that supports subscriptions. Updates travel one way from GLOHAUS; manage bookings here. Your calendar controls refresh timing.</p>
     <p>The feed includes appointment times only, from the last 90 days through the next year. Keep its private link secret: anyone with it can see those times.</p>
       <p>To disconnect, revoke access here, then remove the subscribed GLOHAUS calendar in Apple Calendar. Replacing a link also revokes the old link; subscribe again with the new URL.</p>
-    <button type="button" className="button" disabled={busy} onClick={() => void change("regenerate")}>Create / replace private subscription link</button>{" "}
-    <button type="button" className="button secondary" disabled={busy} onClick={() => void change("revoke")}>Revoke subscription access</button>
+    <button type="button" className="button" disabled={busy} onClick={() => void change("regenerate")}><ActionLoading busy={Boolean(busy)}>Create / replace private subscription link</ActionLoading></button>{" "}
+    <button type="button" className="button secondary" disabled={busy} onClick={() => void change("revoke")}><ActionLoading busy={Boolean(busy)}>Revoke subscription access</ActionLoading></button>
     {url && <div>
       <p><a className="button" href={url.replace(/^https:/, "webcal:")} referrerPolicy="no-referrer">Subscribe to Calendar</a></p>
       <label>Private calendar URL<input readOnly type="url" value={url} onFocus={event => event.currentTarget.select()} /></label>

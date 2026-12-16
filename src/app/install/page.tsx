@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { PublicHeader } from "@/components/public-header";
 import { publicViewerSignedIn } from "@/lib/public-viewer";
 import { InstallButton } from "@/components/pwa-shell";

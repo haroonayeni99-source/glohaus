@@ -1,7 +1,8 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 
 import { useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import {
   activityDate,
   type ActivityOverview,
@@ -143,14 +144,14 @@ export function AdminProfessionalActivity({
             onChange={(event) => setQuery(event.target.value)}
           />
         </label>
-        <button disabled={busy}>Search activity</button>
+        <button disabled={busy}><ActionLoading busy={Boolean(busy)}>Search activity</ActionLoading></button>
         <button
           type="button"
           disabled={busy}
           onClick={() => void refresh(appliedQuery, data.page)}
-        >
+        ><ActionLoading busy={Boolean(busy)}>
           Refresh list
-        </button>
+        </ActionLoading></button>
       </form>
       <p>
         {data.total} professionals match. Checked {activityDate(data.asOf)}{" "}
@@ -225,25 +226,25 @@ export function AdminProfessionalActivity({
                     type="button"
                     disabled={busy || !pro.can_offer}
                     onClick={() => review(pro, "offer_boost")}
-                  >
+                  ><ActionLoading busy={Boolean(busy)}>
                     {labels.offer_boost}
-                  </button>
+                  </ActionLoading></button>
                   {pro.hidden_at ? (
                     <button
                       type="button"
                       disabled={busy}
                       onClick={() => review(pro, "restore")}
-                    >
+                    ><ActionLoading busy={Boolean(busy)}>
                       {labels.restore}
-                    </button>
+                    </ActionLoading></button>
                   ) : (
                     <button
                       type="button"
                       disabled={busy || !pro.can_hide}
                       onClick={() => review(pro, "hide")}
-                    >
+                    ><ActionLoading busy={Boolean(busy)}>
                       {labels.hide}
-                    </button>
+                    </ActionLoading></button>
                   )}
                 </>
               )}
@@ -262,17 +263,17 @@ export function AdminProfessionalActivity({
           type="button"
           disabled={busy || data.page === 0}
           onClick={() => void refresh(appliedQuery, data.page - 1)}
-        >
+        ><ActionLoading busy={Boolean(busy)}>
           Previous page
-        </button>
+        </ActionLoading></button>
         <span>Page {data.page + 1}</span>
         <button
           type="button"
           disabled={busy || (data.page + 1) * 50 >= data.total}
           onClick={() => void refresh(appliedQuery, data.page + 1)}
-        >
+        ><ActionLoading busy={Boolean(busy)}>
           Next page
-        </button>
+        </ActionLoading></button>
       </div>
       <p role="status" aria-live="polite">
         {notice}
@@ -309,12 +310,12 @@ export function AdminProfessionalActivity({
                   dialog.current?.close();
                   setDecision(null);
                 }}
-              >
+              ><ActionLoading busy={Boolean(busy)}>
                 Cancel decision
-              </button>
-              <button type="button" disabled={busy} onClick={() => void save()}>
+              </ActionLoading></button>
+              <button type="button" disabled={busy} onClick={() => void save()}><ActionLoading busy={Boolean(busy)}>
                 Confirm decision
-              </button>
+              </ActionLoading></button>
             </div>
             {notice && <p role="alert">{notice}</p>}
           </>

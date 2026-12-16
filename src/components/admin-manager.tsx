@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { AdminSection } from "@/components/admin-workspace-view";
 import { requireAdminResponse } from "@/lib/admin-response";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -190,9 +191,9 @@ export function AdminManager({
             </small>
           </label>
           <div className="editor-actions">
-            <button disabled={busy} className="button">
+            <button disabled={busy} className="button"><ActionLoading busy={Boolean(busy)}>
               Save decision
-            </button>
+            </ActionLoading></button>
             <button type="button" onClick={() => setSelection(null)}>
               Cancel
             </button>
@@ -519,7 +520,7 @@ export function AdminManager({
                   placeholder="Reason for decision"
                   aria-label={`Decision reason for ${pro.business_name}`}
                 />
-                <button disabled={busy}>Save LIVE access</button>
+                <button disabled={busy}><ActionLoading busy={Boolean(busy)}>Save LIVE access</ActionLoading></button>
               </form>
             </article>
           ))}

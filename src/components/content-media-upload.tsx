@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { upload } from "@vercel/blob/client";
@@ -236,9 +237,9 @@ export function ContentMediaUpload({
             onUploading(!completed);
           }
         }}
-      >
+      ><ActionLoading busy={Boolean(busy)}>
         {busy ? "Uploading…" : "Upload and attach"}
-      </button>
+      </ActionLoading></button>
       {file && (
         <button
           type="button"

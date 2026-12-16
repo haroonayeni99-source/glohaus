@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import {
   ContentMediaUpload,
   type ContentMediaAsset,
@@ -63,9 +64,9 @@ export function PostEditor({
                 setEditing(post);
                 setSelectedAsset(post.asset_id || "");
               }}
-            >
+            ><ActionLoading busy={Boolean(busy)}>
               Edit
-            </button>
+            </ActionLoading></button>
           </article>
         ))}
       </div>
@@ -193,9 +194,9 @@ export function PostEditor({
           </select>
         </label>
         <div className="editor-actions">
-          <button className="button" disabled={busy || uploading}>
+          <button className="button" disabled={busy || uploading}><ActionLoading busy={Boolean(busy)}>
             Save post
-          </button>
+          </ActionLoading></button>
           {editing && (
             <button
               type="button"
@@ -204,9 +205,9 @@ export function PostEditor({
                 setEditing(null);
                 setSelectedAsset("");
               }}
-            >
+            ><ActionLoading busy={Boolean(busy)}>
               Cancel
-            </button>
+            </ActionLoading></button>
           )}
         </div>
       </form>

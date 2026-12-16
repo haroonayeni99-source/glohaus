@@ -4,7 +4,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { publicTaxonomyCatalog } from "@/modules/taxonomy/public-catalog";
 import { emptyTaxonomy } from "@/modules/taxonomy/domain";
 import { publicMetadata, publicPages } from "@/lib/public-seo";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { PublicHeader } from "@/components/public-header";
 import { BottomNavigation } from "@/components/bottom-navigation";
 import { ExploreMapExperience } from "@/components/explore-map-experience";

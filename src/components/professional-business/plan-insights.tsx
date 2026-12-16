@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import type { ProfessionalDashboard } from "@/modules/dashboard/repository";
 import { money } from "@/modules/professionals/domain";
 export function PlanInsights({ data }: { data: ProfessionalDashboard }) {

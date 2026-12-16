@@ -1,5 +1,6 @@
 "use client";
-import Link from "next/link";
+import { ActionLoading } from "@/components/loading-system";
+import Link from "@/components/branded-link";
 import { useRef, useState } from "react";
 import type { PolicyAdminOverview } from "@/modules/policies/domain";
 import { ProfessionalPolicySummary } from "./professional-policy-summary";
@@ -77,7 +78,7 @@ export function AdminProfessionalPolicies({
             onChange={(e) => setBookingId(e.target.value)}
           />
         </label>
-        <button disabled={busy}>Search policies</button>
+        <button disabled={busy}><ActionLoading busy={Boolean(busy)}>Search policies</ActionLoading></button>
       </form>
       <label>
         Reason for the next review decision
@@ -135,23 +136,23 @@ export function AdminProfessionalPolicies({
                 <button
                   disabled={busy}
                   onClick={() => review({ action: "approve", versionId: v.id })}
-                >
+                ><ActionLoading busy={Boolean(busy)}>
                   Approve publication
-                </button>
+                </ActionLoading></button>
                 <button
                   disabled={busy}
                   onClick={() => review({ action: "reject", versionId: v.id })}
-                >
+                ><ActionLoading busy={Boolean(busy)}>
                   Reject publication
-                </button>
+                </ActionLoading></button>
               </>
             )}
             <button
               disabled={busy || v.review_status === "flagged"}
               onClick={() => review({ action: "flag", versionId: v.id })}
-            >
+            ><ActionLoading busy={Boolean(busy)}>
               Flag for policy concerns
-            </button>
+            </ActionLoading></button>
           </article>
         ))
       ) : (
@@ -197,9 +198,9 @@ export function AdminProfessionalPolicies({
                     approved: true,
                   })
                 }
-              >
+              ><ActionLoading busy={Boolean(busy)}>
                 Approve evidenced loss
-              </button>
+              </ActionLoading></button>
               <button
                 disabled={busy}
                 onClick={() =>
@@ -209,9 +210,9 @@ export function AdminProfessionalPolicies({
                     approved: false,
                   })
                 }
-              >
+              ><ActionLoading busy={Boolean(busy)}>
                 Reject retention
-              </button>
+              </ActionLoading></button>
             </>
           )}
         </article>
@@ -293,18 +294,18 @@ export function AdminProfessionalPolicies({
               setBusy(false);
             }
           }}
-        >
+        ><ActionLoading busy={Boolean(busy)}>
           Confirm review decision
-        </button>
+        </ActionLoading></button>
         <button
           disabled={busy}
           onClick={() => {
             setDraft(null);
             dialog.current?.close();
           }}
-        >
+        ><ActionLoading busy={Boolean(busy)}>
           Cancel
-        </button>
+        </ActionLoading></button>
       </dialog>
     </div>
   );

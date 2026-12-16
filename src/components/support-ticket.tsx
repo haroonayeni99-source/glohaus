@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { SupportCase } from "@/modules/support/cases";
 const subscribeHash = (callback: () => void) => {
@@ -175,9 +176,9 @@ export function SupportTicket({ id }: { id: string }) {
                 Owner review of this decision (appeal)
               </label>
             )}
-            <button disabled={busy} className="button">
+            <button disabled={busy} className="button"><ActionLoading busy={Boolean(busy)}>
               Send message
-            </button>
+            </ActionLoading></button>
           </form>
           <h2>Private evidence</h2>
           <p>
@@ -207,9 +208,9 @@ export function SupportTicket({ id }: { id: string }) {
                 Description
                 <input name="caption" minLength={3} maxLength={200} required />
               </label>
-              <button disabled={busy} className="button">
+              <button disabled={busy} className="button"><ActionLoading busy={Boolean(busy)}>
                 Upload private screenshot
-              </button>
+              </ActionLoading></button>
             </form>
           )}
           <p>

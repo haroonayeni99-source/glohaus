@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { ProfessionalCommissionOverview } from "@/modules/commission/domain";
@@ -119,9 +120,9 @@ export function ProfessionalCommissionPanel({
                 Would you use GLOHAUS again, and why?
                 <textarea name="useAgain" required maxLength={500} />
               </label>
-              <button className="button" disabled={busy}>
+              <button className="button" disabled={busy}><ActionLoading busy={Boolean(busy)}>
                 {busy ? "Saving…" : "Submit feedback"}
-              </button>
+              </ActionLoading></button>
               <p role="status">{notice}</p>
             </form>
           )}

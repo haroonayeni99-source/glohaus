@@ -1,7 +1,7 @@
 "use client";
 
 import { openAdminSection } from "@/components/admin-workspace-view";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   BadgeCheck,

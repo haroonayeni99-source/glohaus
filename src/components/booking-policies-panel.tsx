@@ -1,6 +1,7 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { money } from "@/modules/professionals/domain";
@@ -186,7 +187,7 @@ export function BookingPoliciesPanel({
               Reason
               <input name="reason" required minLength={5} maxLength={500} />
             </label>
-            <button disabled={busy || !selected}>Request reschedule</button>
+            <button disabled={busy || !selected}><ActionLoading busy={Boolean(busy)}>Request reschedule</ActionLoading></button>
           </form>
         )}
       {pendingReschedule.map((event) => (
@@ -209,9 +210,9 @@ export function BookingPoliciesPanel({
                     accepted: true,
                   })
                 }
-              >
+              ><ActionLoading busy={Boolean(busy)}>
                 Approve available time
-              </button>
+              </ActionLoading></button>
               <label>
                 Reason if declining this request
                 <textarea
@@ -234,9 +235,9 @@ export function BookingPoliciesPanel({
                     reason: declineReason,
                   })
                 }
-              >
+              ><ActionLoading busy={Boolean(busy)}>
                 Decline request with explanation
-              </button>
+              </ActionLoading></button>
             </>
           )}
         </div>
@@ -288,7 +289,7 @@ export function BookingPoliciesPanel({
             Reason
             <textarea name="reason" required minLength={5} maxLength={500} />
           </label>
-          <button disabled={busy}>Record arrival decision</button>
+          <button disabled={busy}><ActionLoading busy={Boolean(busy)}>Record arrival decision</ActionLoading></button>
         </form>
       )}
       {!professional &&
@@ -311,9 +312,9 @@ export function BookingPoliciesPanel({
                   accepted: true,
                 })
               }
-            >
+            ><ActionLoading busy={Boolean(busy)}>
               Agree to this shorter service
-            </button>
+            </ActionLoading></button>
             <button
               disabled={busy}
               onClick={() =>
@@ -323,9 +324,9 @@ export function BookingPoliciesPanel({
                   accepted: false,
                 })
               }
-            >
+            ><ActionLoading busy={Boolean(busy)}>
               Decline shorter service
-            </button>
+            </ActionLoading></button>
           </div>
         ))}
       <h3>Private appointment preparation</h3>
@@ -405,7 +406,7 @@ export function BookingPoliciesPanel({
             />
             I have completed the required patch test, if applicable.
           </label>
-          <button disabled={busy}>Save preparation information</button>
+          <button disabled={busy}><ActionLoading busy={Boolean(busy)}>Save preparation information</ActionLoading></button>
           {data.requirements?.health_consent_at && (
             <button
               type="button"
@@ -414,9 +415,9 @@ export function BookingPoliciesPanel({
                 setHealthConsent(false);
                 void action({ action: "withdraw_health" });
               }}
-            >
+            ><ActionLoading busy={Boolean(busy)}>
               Withdraw consent and remove health information
-            </button>
+            </ActionLoading></button>
           )}
         </form>
       )}
@@ -445,9 +446,9 @@ export function BookingPoliciesPanel({
         <button
           disabled={busy}
           onClick={() => void action({ action: "withdraw_health" })}
-        >
+        ><ActionLoading busy={Boolean(busy)}>
           Withdraw consent and remove health information
-        </button>
+        </ActionLoading></button>
       )}
       <div className="policy-photos">
         {data.photos.map((photo) => (
@@ -480,9 +481,9 @@ export function BookingPoliciesPanel({
                     setBusy(false);
                   }
                 }}
-              >
+              ><ActionLoading busy={Boolean(busy)}>
                 Remove photograph
-              </button>
+              </ActionLoading></button>
             )}
           </figure>
         ))}
@@ -555,9 +556,9 @@ export function BookingPoliciesPanel({
           <button
             disabled={busy}
             onClick={() => void action({ action: "ready", confirmed: true })}
-          >
+          ><ActionLoading busy={Boolean(busy)}>
             Confirm preparation checks completed
-          </button>
+          </ActionLoading></button>
           <p>
             Verify the actual consultation, photographs and patch test as
             appropriate. Complete legally required screening and informed
@@ -617,7 +618,7 @@ export function BookingPoliciesPanel({
                 required
               />
             </label>
-            <button disabled={busy}>Submit for Admin review</button>
+            <button disabled={busy}><ActionLoading busy={Boolean(busy)}>Submit for Admin review</ActionLoading></button>
           </form>
         )}
       {data.retention && (

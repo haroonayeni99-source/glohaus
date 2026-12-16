@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { useState } from "react";
 import { sourceLabels } from "@/modules/admin/acquisition";
 export function CustomerSourceConfirmation({
@@ -56,9 +57,9 @@ export function CustomerSourceConfirmation({
           <input type="checkbox" name="confirmed" value="yes" required /> This
           is my own answer, to the best of my knowledge.
         </label>
-        <button className="button" disabled={busy}>
+        <button className="button" disabled={busy}><ActionLoading busy={Boolean(busy)}>
           Save source confirmation
-        </button>
+        </ActionLoading></button>
         {notice && <p role="status">{notice}</p>}
       </form>
     </details>
@@ -104,9 +105,9 @@ export function ProfessionalSourceChallenge({
           Evidence and reason
           <textarea name="reason" minLength={10} maxLength={1000} required />
         </label>
-        <button disabled={busy} className="button">
+        <button disabled={busy} className="button"><ActionLoading busy={Boolean(busy)}>
           Request review
-        </button>
+        </ActionLoading></button>
         {notice && <p role="status">{notice}</p>}
       </form>
     </details>

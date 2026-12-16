@@ -3,7 +3,7 @@ import {
   mySelection,
   serviceOptions,
 } from "@/modules/taxonomy/repository";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { pageAccount } from "@/lib/page-access";
 import { withIdentity } from "@/lib/db";
 import { AccessMessage } from "@/components/access-message";

@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { useState } from "react";
 type MailOverview = {
   enabled: boolean;
@@ -93,13 +94,13 @@ export function SupportMailPanel({ caseId }: { caseId?: string }) {
         matching email address; it does not prove identity or publish email
         replies on the website.
       </p>
-      <button type="button" disabled={busy} onClick={() => void load()}>
+      <button type="button" disabled={busy} onClick={() => void load()}><ActionLoading busy={Boolean(busy)}>
         {busy
           ? "Loading…"
           : data
             ? "Refresh email status"
             : "Open email status"}
-      </button>
+      </ActionLoading></button>
       {error && <p role="status">{error}</p>}
       {data && (
         <>
@@ -169,9 +170,9 @@ export function SupportMailPanel({ caseId }: { caseId?: string }) {
                 maxLength={36}
               />
             </label>
-            <button disabled={busy || !data?.enabled || !data?.configured}>
+            <button disabled={busy || !data?.enabled || !data?.configured}><ActionLoading busy={Boolean(busy)}>
               Queue existing email to Gmail
-            </button>
+            </ActionLoading></button>
           </form>
         </details>
       )}

@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 
 import { useEffect, useRef, useState } from "react";
 import { Room, RoomEvent, Track, type LocalTrack } from "livekit-client";
@@ -115,8 +116,8 @@ export function LiveBroadcast({ host = false, sessionId, enabled = true }: { hos
     {host && !connected && <label>Broadcast title<input maxLength={120} value={title} onChange={event => setTitle(event.target.value)} placeholder="What are you sharing today?" /></label>}
     {error && <p role="alert">{error}</p>}
     {!enabled && <p>LIVE connection setup is pending. You can return when it is ready.</p>}
-    {!connected ? <button className="pro-dark-button" disabled={!enabled || busy || (host && !title.trim())} onClick={() => void join()}>{busy ? "Connecting…" : host ? "Go LIVE" : "Watch LIVE"}</button> : <button className="pro-dark-button" disabled={busy} onClick={() => void endBroadcast()}>{host ? "End broadcast" : "Leave broadcast"}</button>}
-    {host && !connected && hasActiveSession && <button disabled={busy} onClick={() => void endBroadcast()}>End the previous broadcast</button>}
+    {!connected ? <button className="pro-dark-button" disabled={!enabled || busy || (host && !title.trim())} onClick={() => void join()}><ActionLoading busy={Boolean(busy)}>{busy ? "Connecting…" : host ? "Go LIVE" : "Watch LIVE"}</ActionLoading></button> : <button className="pro-dark-button" disabled={busy} onClick={() => void endBroadcast()}><ActionLoading busy={Boolean(busy)}>{host ? "End broadcast" : "Leave broadcast"}</ActionLoading></button>}
+    {host && !connected && hasActiveSession && <button disabled={busy} onClick={() => void endBroadcast()}><ActionLoading busy={Boolean(busy)}>End the previous broadcast</ActionLoading></button>}
     {host && watchUrl && <label>Share your broadcast<input readOnly value={watchUrl} onFocus={event => event.target.select()} /></label>}
     {host && <p>Your camera and microphone are shared only after you choose Go LIVE. Close the broadcast with End broadcast.</p>}
   </section>;

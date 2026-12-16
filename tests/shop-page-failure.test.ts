@@ -23,7 +23,7 @@ vi.mock("@/components/bottom-navigation", () => ({
 vi.mock("@/components/add-to-cart-button", () => ({
   AddToCartButton: () => null,
 }));
-vi.mock("next/link", () => ({
+vi.mock("next/link", () => ({ useLinkStatus: () => ({ pending: false }),
   default: ({
     children,
     ...props

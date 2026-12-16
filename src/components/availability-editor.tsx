@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -129,9 +130,9 @@ export function AvailabilityEditor({ initial }: { initial: Rule[] }) {
           {notice}
         </p>
       )}
-      <button className="button" disabled={busy}>
+      <button className="button" disabled={busy}><ActionLoading busy={Boolean(busy)}>
         Save working hours
-      </button>
+      </ActionLoading></button>
     </form>
   );
 }

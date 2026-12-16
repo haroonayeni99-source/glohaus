@@ -7,7 +7,7 @@ const m = vi.hoisted(() => ({ refresh: vi.fn() }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: m.refresh }),
 }));
-vi.mock("next/link", () => ({
+vi.mock("next/link", () => ({ useLinkStatus: () => ({ pending: false }),
   default: (p: object) => React.createElement("a", p),
 }));
 const connection = {

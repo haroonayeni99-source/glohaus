@@ -1,6 +1,6 @@
 import { money } from "@/modules/professionals/domain";
 import "@/components/professional-business/business.css";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { notFound } from "next/navigation";
 import { pageAccount } from "@/lib/page-access";
 import { withIdentity } from "@/lib/db";

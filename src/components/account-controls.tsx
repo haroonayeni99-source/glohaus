@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { finishSignOut } from "@/lib/session-navigation";
@@ -27,9 +28,9 @@ export function AccountControls() {
             setBusy(false);
           }
         }}
-      >
+      ><ActionLoading busy={Boolean(busy)}>
         {busy ? "Signing out…" : "Sign out"}
-      </button>
+      </ActionLoading></button>
       {error && (
         <span className="form-notice" role="alert">
           {error}

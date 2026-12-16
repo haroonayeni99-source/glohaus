@@ -1,5 +1,5 @@
 import {FoundingProgrammeOffer} from "@/components/founding-programme-offer";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { redirect } from "next/navigation";
 import { productionAuthUrl } from "@/lib/preview-auth";
 import { BriefcaseBusiness, ChevronRight, UserRound } from "lucide-react";

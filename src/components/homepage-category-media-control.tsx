@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 
 import "@/app/homepage-category-media.css";
 
@@ -235,9 +236,9 @@ export function HomepageCategoryMediaControl({
                       `Restore ${device} ${slot.label} category default`,
                     );
                 }}
-              >
+              ><ActionLoading busy={Boolean(busy)}>
                 Use default for {slot.label}
-              </button>
+              </ActionLoading></button>
             </div>
           );
         })}
@@ -257,9 +258,9 @@ export function HomepageCategoryMediaControl({
               setReason(current => current.trim() || `Add ${device} homepage category thumbnail`);
               setNotice("New category added to your draft. Enter its name, choose an image and save to publish.");
             }}
-          >
+          ><ActionLoading busy={Boolean(busy)}>
             + Add another category thumbnail
-          </button>
+          </ActionLoading></button>
         </div>
       )}
       <small>
@@ -279,9 +280,9 @@ export function HomepageCategoryMediaControl({
         />
       </label>
       <div className="editor-actions">
-        <button className="button" disabled={busy || reason.trim().length < 5}>
+        <button className="button" disabled={busy || reason.trim().length < 5}><ActionLoading busy={Boolean(busy)}>
           {busy ? "Saving…" : "Save category changes"}
-        </button>
+        </ActionLoading></button>
       </div>
       {notice && (
         <p className="form-notice" role="status">

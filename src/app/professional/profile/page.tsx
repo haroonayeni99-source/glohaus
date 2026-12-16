@@ -2,7 +2,7 @@ import { myActivity } from "@/modules/professional-activity/repository";
 import { ProfessionalActivityStatus } from "@/components/professional-activity-status";
 export const dynamic = "force-dynamic";
 
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { ConnectButton } from "@/components/connect-button";
 import { ProfilePhotoEditor } from "@/components/profile-photo-editor";
 import { pageAccount } from "@/lib/page-access";

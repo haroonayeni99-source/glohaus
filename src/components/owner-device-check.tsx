@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { useEffect, useState } from "react";
 
 export function OwnerDeviceCheck() {

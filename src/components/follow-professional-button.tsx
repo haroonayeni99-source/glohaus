@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Heart } from "lucide-react";
@@ -52,10 +53,10 @@ export function FollowProfessionalButton({
         onClick={toggle}
         disabled={busy}
         aria-pressed={following}
-      >
+      ><ActionLoading busy={Boolean(busy)}>
         <Heart size={17} fill={following ? "currentColor" : "none"} aria-hidden />
         {busy ? "Updating…" : following ? "Following" : "Follow"}
-      </button>
+      </ActionLoading></button>
       <span className="follower-count">
         <strong>{count.toLocaleString("en-GB")}</strong>{" "}
         {count === 1 ? "follower" : "followers"}

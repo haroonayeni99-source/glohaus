@@ -1,7 +1,8 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import { createClient } from "@/lib/supabase/client";
 
 const PRODUCTION_HOSTS = new Set(["glohaus.shop", "www.glohaus.shop"]);
@@ -85,9 +86,9 @@ export function ForgotPasswordForm() {
       </label>
       {message && <p role="status">{message}</p>}
       {error && <p role="alert">{error}</p>}
-      <button className="button full-width" disabled={pending || sent}>
+      <button className="button full-width" disabled={pending || sent}><ActionLoading busy={Boolean(pending)}>
         {pending ? "Sending…" : sent ? "Reset link sent" : "Send reset link"}
-      </button>
+      </ActionLoading></button>
       <p className="auth-switch">
         <Link href="/sign-in">Back to sign in</Link>
       </p>

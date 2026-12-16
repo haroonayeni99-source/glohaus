@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 type Choice = { id: string; summary: string; timeZone: string };
@@ -62,9 +63,9 @@ export function GoogleCalendarSelection({ id }: { id: string }) {
   }
   return (
     <div>
-      <button type="button" disabled={busy} onClick={() => void load()}>
+      <button type="button" disabled={busy} onClick={() => void load()}><ActionLoading busy={Boolean(busy)}>
         {busy ? "Working…" : "Choose or view Google calendar"}
-      </button>
+      </ActionLoading></button>
       {calendars.length > 0 && (
         <div>
           <label>
@@ -88,9 +89,9 @@ export function GoogleCalendarSelection({ id }: { id: string }) {
               type="button"
               disabled={busy || !selected}
               onClick={() => void save()}
-            >
+            ><ActionLoading busy={Boolean(busy)}>
               Use this calendar
-            </button>
+            </ActionLoading></button>
           )}
           <p>
             This calendar is fixed after selection to protect existing events.

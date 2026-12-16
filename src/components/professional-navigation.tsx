@@ -2,7 +2,7 @@ import "./professional-workspace.css";
 import { businessSuiteReady } from "@/modules/professional-business/domain";
 import { WorkspaceNavigation } from "./professional-business/workspace-navigation";
 import { ProfessionalNotificationBell } from "./professional-notification-bell";
-import Link from "next/link";
+import Link from "@/components/branded-link";
 import {
   LayoutDashboard,
   Plus,

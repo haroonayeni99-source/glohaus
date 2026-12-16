@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 
 import { useMemo, useRef, useState } from "react";
 
@@ -167,9 +168,9 @@ export function WithdrawalForm({
           className="button"
           disabled={!valid || busy !== null || withdrawalsBlocked}
           onClick={() => void withdraw("standard")}
-        >
+        ><ActionLoading busy={busy === "standard"}>
           {busy === "standard" ? "Starting…" : "Standard withdrawal · Free"}
-        </button>
+        </ActionLoading></button>
         <button
           type="button"
           className="button button-secondary"
@@ -182,9 +183,9 @@ export function WithdrawalForm({
             instantBank < 40
           }
           onClick={() => void withdraw("instant")}
-        >
+        ><ActionLoading busy={busy === "instant"}>
           {busy === "instant" ? "Starting…" : "Instant withdrawal · 4%"}
-        </button>
+        </ActionLoading></button>
       </div>
 
       {withdrawalsBlocked && (

@@ -1,4 +1,5 @@
 "use client";
+import { ActionLoading } from "@/components/loading-system";
 import Image from "next/image";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -87,9 +88,9 @@ export function CustomerProfileEditor({
             disabled={busy}
           />
         </label>
-        <button className="button" disabled={busy}>
+        <button className="button" disabled={busy}><ActionLoading busy={Boolean(busy)}>
           {busy ? "Saving…" : "Save name"}
-        </button>
+        </ActionLoading></button>
       </form>
       <form
         onSubmit={async (event) => {
@@ -170,9 +171,9 @@ export function CustomerProfileEditor({
           This is my photo and I have permission to use it.
         </label>
         <div className="editor-actions">
-          <button className="button" disabled={busy || !preview}>
+          <button className="button" disabled={busy || !preview}><ActionLoading busy={Boolean(busy)}>
             {busy ? "Saving…" : "Save photo"}
-          </button>
+          </ActionLoading></button>
           {hasPhoto && (
             <button
               type="button"
@@ -191,9 +192,9 @@ export function CustomerProfileEditor({
                   setPreview("");
                 }
               }}
-            >
+            ><ActionLoading busy={Boolean(busy)}>
               Remove photo
-            </button>
+            </ActionLoading></button>
           )}
         </div>
       </form>

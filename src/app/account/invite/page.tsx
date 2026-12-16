@@ -1,3 +1,4 @@
+import { PendingSubmitButton } from "@/components/pending-submit-button";
 import Link from "@/components/branded-link";
 import { pageAccount } from "@/lib/page-access";
 import { AuthFrame } from "@/components/auth-frame";
@@ -28,7 +29,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{claim?:
         <label htmlFor="claim-referral">Received a referral code? Claim within 24 hours of joining.</label>
         <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
           <input id="claim-referral" name="code" defaultValue={invitedCode} minLength={18} maxLength={18} pattern="GC[A-Fa-f0-9]{16}" placeholder="GC…" required />
-          <button type="submit" className="button small">Claim invitation</button>
+          <PendingSubmitButton type="submit" className="button small">Claim invitation</PendingSubmitButton>
         </div>
       </form>
       {claim==="success"&&<p role="status">Invitation registered. No rewards have been issued.</p>}

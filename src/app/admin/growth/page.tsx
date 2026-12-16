@@ -1,3 +1,4 @@
+import { PendingSubmitButton } from "@/components/pending-submit-button";
 import { AcquisitionReport } from "@/components/acquisition-report";
 import type { AcquisitionOverview } from "@/modules/admin/acquisition";
 import Link from "@/components/branded-link";
@@ -121,7 +122,7 @@ export default async function GrowthPage({ searchParams }: { searchParams: Promi
         <label>Minimum qualifying completed paid bookings (1 to 5)
           <input type="number" name="minimumBookings" min="1" max="5" step="1" required defaultValue={rewardDraft?.minimumCompletedBookings??1}/>
         </label>
-        <button className="button" type="submit">Save draft settings (rewards stay off)</button>
+        <PendingSubmitButton className="button" type="submit">Save draft settings (rewards stay off)</PendingSubmitButton>
       </form>
       {params.rewardDraft==="saved"&&<p role="status">Draft saved. Rewards remain disabled.</p>}
       {params.rewardDraft==="invalid"&&<p role="alert">Invalid reward settings. No changes saved.</p>}

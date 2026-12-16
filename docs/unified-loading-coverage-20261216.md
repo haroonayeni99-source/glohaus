@@ -296,3 +296,5 @@ The Unified loading experience workflow captures desktop/mobile, light/night exa
 Required workflows, compilation, typecheck, lint, full tests and new loading browser/performance checks must pass before merge. No database migration is required. Verify READY production commit, aliases, anonymous private-route protection, logs and unchanged rollout flags. Rollback is the existing PR #275 deployment dpl_5o7hmHD2KXw3VYqaN9aPKCp4nXnH, retaining data and gates. Final evidence is recorded in the PR to avoid another source-only deployment cycle.
 
 Media placeholders reserve portrait ratios for discovery/portfolios, square product media for Shop, a profile avatar/header and ledger space below finance summary cards.
+
+Server-action forms: 12 submit buttons in Owner growth/review and invitation forms additionally use React useFormStatus. Existing name/value/form action payloads are retained; all submit controls are disabled during a real server action while only the selected named action shows busy feedback. These controls do not invent a client pending timer or invoke an extra request.

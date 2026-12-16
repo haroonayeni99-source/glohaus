@@ -1,3 +1,4 @@
+import { PendingSubmitButton } from "@/components/pending-submit-button";
 import Link from "@/components/branded-link";
 import { notFound } from "next/navigation";
 import { withIdentity } from "@/lib/db";
@@ -60,7 +61,7 @@ export default async function Page({
           <input type="checkbox" name="consent" value="yes" required /> Record
           this invitation to help explain how I found the professional.
         </label>
-        <button className="button">Record invitation and continue</button>
+        <PendingSubmitButton className="button">Record invitation and continue</PendingSubmitButton>
       </form>
       {query.result === "unavailable" && (
         <p role="alert">

@@ -43,7 +43,7 @@ function Demo() {
       <article>
         <h2>Action · Save</h2>
         <button disabled={busy}>
-          <ActionLoading busy={busy}>
+          <ActionLoading busy={busy} matched={busy}>
             {busy ? "Saving…" : "Saved"}
           </ActionLoading>
         </button>

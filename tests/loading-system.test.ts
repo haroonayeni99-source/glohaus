@@ -52,7 +52,7 @@ it.each(["list", "cards", "finance", "profile", "portfolio"] as const)(
 it("action keeps the original action label and removes busy state on completion", () => {
   expect(
     renderToStaticMarkup(
-      React.createElement(ActionLoading, { busy: true }, "Save"),
+      React.createElement(ActionLoading, { busy: true, matched: true }, "Save"),
     ),
   ).toContain('aria-busy="true"');
   const idle = renderToStaticMarkup(
@@ -60,4 +60,71 @@ it("action keeps the original action label and removes busy state on completion"
   );
   expect(idle).not.toContain("glohaus-loading-dots");
   expect(idle).toContain("Saved");
+});
+
+it("shows one submitter for a shared busy flag and preserves independent concurrent actions", async () => {
+  function Actions() {
+    const [first, setFirst] = React.useState(false),
+      [second, setSecond] = React.useState(false);
+    return React.createElement(
+      React.Fragment,
+      null,
+      React.createElement(
+        "button",
+        { type: "button", onClick: () => setFirst(true) },
+        React.createElement(ActionLoading, { busy: first }, "Save first"),
+      ),
+      React.createElement(
+        "button",
+        { type: "button", disabled: first },
+        React.createElement(
+          ActionLoading,
+          { busy: first },
+          "Other disabled action",
+        ),
+      ),
+      React.createElement(
+        "button",
+        { type: "button", onClick: () => setSecond(true) },
+        React.createElement(
+          ActionLoading,
+          { busy: second },
+          "Independent action",
+        ),
+      ),
+      React.createElement(
+        "button",
+        {
+          type: "button",
+          onClick: () => {
+            setFirst(false);
+            setSecond(false);
+          },
+        },
+        "Complete",
+      ),
+    );
+  }
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  await act(async () => root.render(React.createElement(Actions)));
+  const buttons = host.querySelectorAll("button");
+  await act(async () => buttons[0].click());
+  expect(
+    host.querySelectorAll('.gh-action-content[aria-busy="true"]'),
+  ).toHaveLength(1);
+  expect(
+    buttons[1].querySelector(".gh-action-content")?.getAttribute("aria-busy"),
+  ).toBe("false");
+  await act(async () => buttons[2].click());
+  expect(
+    host.querySelectorAll('.gh-action-content[aria-busy="true"]'),
+  ).toHaveLength(2);
+  await act(async () => buttons[3].click());
+  expect(
+    host.querySelectorAll('.gh-action-content[aria-busy="true"]'),
+  ).toHaveLength(0);
+  await act(async () => root.unmount());
+  host.remove();
 });

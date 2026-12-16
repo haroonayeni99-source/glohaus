@@ -1,5 +1,5 @@
-import { LoadingDots } from "./loading-dots";
-export type SkeletonLayout = "cards" | "list" | "finance" | "profile" | "portfolio";
+export type SkeletonLayout =
+  "cards" | "list" | "finance" | "profile" | "portfolio";
 /** Render only inside an actual Suspense/loading boundary; contains no guessed records. */
 export function LoadingSkeleton({
   layout = "cards",
@@ -27,23 +27,4 @@ export function LoadingSkeleton({
     </div>
   );
 }
-/** Mount inside the button only while its existing request/transition is pending. */
-export function ActionLoading({
-  busy,
-  children,
-}: {
-  busy: boolean;
-  children?: React.ReactNode;
-}) {
-  if (!busy) return <>{children}</>;
-  return (
-    <span className="gh-action-content" aria-busy={busy}>
-      {busy && (
-        <span aria-hidden="true">
-          <LoadingDots />
-        </span>
-      )}
-      {children}
-    </span>
-  );
-}
+export { ActionLoading } from "./action-loading";

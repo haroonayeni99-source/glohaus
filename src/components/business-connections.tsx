@@ -1,4 +1,5 @@
 "use client";
+import { LoadingDots } from "@/components/loading-dots";
 import { ActionLoading } from "@/components/loading-system";
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -159,6 +160,7 @@ export function BusinessConnections({
           aria-atomic="true"
         >
           <p>
+            {!busy && refreshing && <span aria-hidden="true"><LoadingDots /></span>}
             {busy
               ? "Updating your connection or portfolio…"
               : refreshing

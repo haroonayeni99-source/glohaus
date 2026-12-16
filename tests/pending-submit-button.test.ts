@@ -36,5 +36,5 @@ it("preserves submit payloads and disables repeat server actions only while pend
     React.createElement(PendingSubmitButton, null, "Save"),
   );
   expect(html).not.toContain('disabled=""');
-  expect(html).not.toContain("gh-action-content");
+  expect(html).toContain('aria-busy="false"');
 });

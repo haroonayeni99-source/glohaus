@@ -355,10 +355,10 @@ export function MessageCentre({
                     disabled={loadingOlder}
                     onClick={() => void loadOlder()}
                   >
-                    {loadingOlder ? "Loading earlier messages…" : "Load earlier messages"}
+                    <ActionLoading busy={loadingOlder}>{loadingOlder ? "Loading earlier messages…" : "Load earlier messages"}</ActionLoading>
                   </button>
                   <button type="button" disabled={loadingOlder} onClick={() => void loadOlder(true)}>
-                    View full conversation
+                    <ActionLoading busy={loadingOlder}>View full conversation</ActionLoading>
                   </button>
                 </div>
               )}

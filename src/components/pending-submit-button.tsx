@@ -21,7 +21,9 @@ export function PendingSubmitButton({
       disabled={disabled || pending}
       aria-busy={active}
     >
-      <ActionLoading busy={active}>{children}</ActionLoading>
+      <ActionLoading busy={active} matched={active}>
+        {children}
+      </ActionLoading>
     </button>
   );
 }

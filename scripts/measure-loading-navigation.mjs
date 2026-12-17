@@ -57,9 +57,11 @@ try {
         ["desktop", 1440],
         ["mobile", 390],
       ]) {
-        const page = await browser.newPage({
+        const context = await browser.newContext({
+          recordVideo: { dir: "reports/loading", size: { width, height: 900 } },
           viewport: { width, height: 900 },
         });
+        const page = await context.newPage();
         await page.goto(`http://127.0.0.1:${port}/about`);
         await page.locator(".glohaus-intro").waitFor({ state: "detached" });
         for (let i = 0; i < 5; i++)
@@ -86,7 +88,11 @@ try {
               ms: Math.round((performance.now() - start) * 10) / 10,
             });
           }
-        await page.close();
+        const video = page.video();
+        await context.close();
+        await video.saveAs(
+          `reports/loading/${version}-${device}-navigation.webm`,
+        );
       }
     } finally {
       server.kill("SIGTERM");

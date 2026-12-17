@@ -1,4 +1,5 @@
 "use client";
+import { useLayoutPublicNavigation } from "./public-navigation-context";
 
 import { useSignedIn } from "./auth-session";
 
@@ -27,13 +28,17 @@ type ActiveItem =
 const privateItems = new Set(["bookings", "messages", "profile"]);
 
 export function BottomNavigation({
+  layoutOwned = false,
   active,
   signedIn: initialSignedIn = false,
 }: {
+  layoutOwned?: boolean;
   active?: ActiveItem;
   signedIn?: boolean;
 }) {
   const signedIn = useSignedIn(initialSignedIn);
+  const owned = useLayoutPublicNavigation();
+  if (owned && !layoutOwned) return null;
   return (
     <nav className="glohaus-bottom-nav" aria-label="Mobile navigation">
       {items.map((item) => {

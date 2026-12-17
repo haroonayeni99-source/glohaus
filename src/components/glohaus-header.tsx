@@ -1,4 +1,5 @@
 "use client";
+import { useLayoutPublicNavigation } from "./public-navigation-context";
 
 import { useSignedIn } from "./auth-session";
 
@@ -10,9 +11,11 @@ import { Brand } from "./brand";
 
 /** Shared public header for customer, profile and professional pages. */
 export function GlohausHeader({
+  layoutOwned = false,
   professional = false,
   signedIn: initialSignedIn = false,
 }: {
+  layoutOwned?: boolean;
   professional?: boolean;
   signedIn?: boolean;
 }) {
@@ -32,6 +35,8 @@ export function GlohausHeader({
       ? "Professional sign in"
       : "Sign in";
 
+  const owned = useLayoutPublicNavigation();
+  if (owned && !layoutOwned) return null;
   return (
     <header className="glohaus-header">
       <Brand pro={professional} inverse showIcon />

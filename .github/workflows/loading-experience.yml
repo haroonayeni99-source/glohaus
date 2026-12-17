@@ -29,6 +29,7 @@ jobs:
       - uses: ./.github/actions/prepare-test-browsers
       - run: pnpm exec vitest run tests/dashboard-today-query.test.ts --maxWorkers=1
       - run: node scripts/check-loading-experience.mjs
+      - run: node scripts/check-loading-transitions.mjs
       - name: Build production baseline
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
@@ -45,4 +46,6 @@ jobs:
         if: always()
         with:
           name: unified-loading-evidence
-          path: reports/loading
+          path: |
+            reports/loading
+            reports/loading-transitions

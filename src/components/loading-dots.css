@@ -1,7 +1,8 @@
 /* One pending-only system. Approved entrance assets and timeline are independent. */
 :root {
   --gh-loading-metal:linear-gradient(110deg,var(--rose-dark,#87354f),var(--rose,#b54f70),var(--ui-text,#855247));
-  --gh-loading-time:1.2s;
+  --gh-loading-time:1.8s;
+  --gh-skeleton-tone:color-mix(in srgb,var(--ui-text,#855247) 7%,transparent);
 }
 .glohaus-loading-dots {display:inline-flex;align-items:center;justify-content:center;gap:4px;height:18px;margin-inline:4px;vertical-align:middle;}
 .glohaus-loading-dots > span {width:5px;height:5px;flex:0 0 5px;border-radius:50%;background:var(--gh-loading-metal);animation:gh-pulse var(--gh-loading-time) ease-in-out infinite;}
@@ -12,20 +13,20 @@
 @keyframes gh-flow {from{background-position:200% 0}to{background-position:0 0}}
 .glohaus-page-pending.glohaus-page-pending--dots {display:grid;place-items:center;padding:24px 0;}
 .glohaus-page-pending-centre {width:100%;display:block;min-height:24px;}
-.gh-skeleton {width:100%;padding:24px;min-height:50vh;}
+.gh-skeleton {width:100%;padding:24px;min-height:35vh;isolation:isolate;overflow:hidden;contain:paint;animation:gh-placeholder-reveal 160ms ease-out 120ms both;}
 .gh-skeleton-heading {width:35%;height:28px;margin-bottom:24px;}
 .gh-skeleton-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;}
-.gh-skeleton-item {min-height:190px;padding:18px;border:1px solid var(--ui-border,#b97d6940);border-radius:14px;}
+.gh-skeleton-item {min-height:190px;padding:18px;border:0;box-shadow:none;outline:0;border-radius:14px;}
 .gh-skeleton-item span {display:block;height:14px;margin-bottom:12px;width:80%;}
 .gh-skeleton-item span:first-child {height:96px;width:100%;}
-.gh-skeleton-heading,.gh-skeleton-item span {border-radius:6px;background:var(--ui-surface-muted,#b97d6918);}
+.gh-skeleton-heading,.gh-skeleton-item span {border-radius:6px;background:linear-gradient(105deg,var(--gh-skeleton-tone) 35%,color-mix(in srgb,var(--rose,#b54f70) 10%,transparent) 50%,var(--gh-skeleton-tone) 65%);background-size:240% 100%;animation:gh-shimmer 2.4s linear infinite;}
 .gh-skeleton--list .gh-skeleton-grid {grid-template-columns:1fr;}
 .gh-skeleton--list .gh-skeleton-item {min-height:76px;display:flex;gap:16px;align-items:center;}
 .gh-skeleton--list .gh-skeleton-item span:first-child {height:40px;width:40px;flex-shrink:0;}
 .gh-skeleton--finance .gh-skeleton-grid {grid-template-columns:repeat(4,minmax(0,1fr));}
 .gh-skeleton--finance .gh-skeleton-item {min-height:110px;}
 .gh-skeleton--finance .gh-skeleton-item span:first-child {height:30px;}
-.gh-skeleton--finance::after {content:"";display:block;height:240px;margin-top:24px;border:1px solid var(--ui-border,#b97d6940);border-radius:12px;background:repeating-linear-gradient(to bottom,transparent 0 35px,var(--ui-surface-muted,#b97d6918) 35px 36px);}
+.gh-skeleton--finance::after {content:"";display:block;height:240px;margin-top:24px;border:0;box-shadow:none;outline:0;border-radius:12px;background:repeating-linear-gradient(to bottom,transparent 0 35px,var(--gh-skeleton-tone) 35px 36px);}
 .gh-skeleton--profile .gh-skeleton-item:first-child {grid-column:1/-1;}
 .glohaus-page-pending--discover .gh-skeleton-item > span:first-child,
 .gh-skeleton--portfolio .gh-skeleton-item > span:first-child,
@@ -49,3 +50,15 @@
   .gh-skeleton {padding:16px;}
 }
 @media(prefers-reduced-motion:reduce) {.glohaus-loading-dots > span,.gh-navigation-flow {animation:none;}}
+
+.gh-skeleton--services .gh-skeleton-grid {grid-template-columns:1fr;}
+.gh-skeleton--services .gh-skeleton-item {min-height:140px;}
+.gh-skeleton--services .gh-skeleton-item span:first-child {height:24px;width:40%;}
+@keyframes gh-shimmer {from{background-position:240% 0}to{background-position:0 0}}
+@keyframes gh-placeholder-reveal {from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce) {.gh-skeleton,.gh-skeleton-heading,.gh-skeleton-item span {animation:none;}}
+
+/* A route fallback is in normal flow, never an overlay over retained content. */
+[data-glohaus-route-pending] {position:relative;inset:auto;z-index:auto;}
+.admin-persistent-content {min-width:0;}
+.admin-persistent-content > .admin-workspace {display:block;min-width:0;min-height:0;grid-template-columns:none;}

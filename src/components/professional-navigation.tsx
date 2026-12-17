@@ -1,3 +1,4 @@
+import { PageNavigation } from "./persistent-navigation";
 import "./professional-workspace.css";
 import { businessSuiteReady } from "@/modules/professional-business/domain";
 import { WorkspaceNavigation } from "./professional-business/workspace-navigation";
@@ -29,7 +30,7 @@ export function ProfessionalNavigation({
   const unified =
     businessSuiteEnabled || businessSuiteReady(professionalId || undefined);
   return (
-    <>
+    <PageNavigation>
       <header className="pro-header pro-workspace-header">
         <div className="pro-header-brand">
           <Brand pro inverse />
@@ -72,6 +73,6 @@ export function ProfessionalNavigation({
         </div>
       </header>
       <WorkspaceNavigation suiteEnabled={unified} />
-    </>
+    </PageNavigation>
   );
 }

@@ -1,3 +1,5 @@
+import { PageNavigation } from "./persistent-navigation";
+import { OwnerWorkspaceHeader } from "./owner-workspace-header";
 import Link from "@/components/branded-link";
 import {
   BadgeCheck,
@@ -181,48 +183,7 @@ export function OwnerDashboardOverview({
 
   return (
     <>
-      <header className="owner-topbar">
-        <div>
-          <h1>GLOHAUS {isOwner ? "Owner" : "Admin"} Control Centre</h1>
-          <p>
-            Find an account, review what needs attention or choose a tool below.
-          </p>
-        </div>
-        <div className="owner-topbar-actions">
-          <OwnerAdminSearch
-            users={data.users}
-            professionals={(data.professionalTrust ?? []).map((pro) => ({
-              id: pro.id,
-              business_name: pro.business_name,
-            }))}
-            bookings={bookings.map((booking) => ({
-              id: booking.id,
-              service_name: booking.service_name,
-              professional_name: booking.professional_name,
-              customer_name: booking.customer_name,
-            }))}
-          />
-          <div className="owner-date-chip">
-            <CalendarDays size={16} aria-hidden />
-            <span>
-              {new Intl.DateTimeFormat("en-GB", {
-                day: "numeric",
-                month: "short",
-                year: "numeric",
-                timeZone: "Europe/London",
-              }).format(new Date())}
-              <small>{isOwner ? "Owner" : "Admin"} workspace</small>
-            </span>
-          </div>
-          <div className="owner-profile-chip">
-            <span>{account.displayName.slice(0, 1).toUpperCase()}</span>
-            <div>
-              <strong>{account.displayName}</strong>
-              <small>{isOwner ? "Owner" : "Admin"} · GLOHAUS</small>
-            </div>
-          </div>
-        </div>
-      </header>
+      <PageNavigation><OwnerWorkspaceHeader account={account} search={<OwnerAdminSearch users={data.users} professionals={(data.professionalTrust ?? []).map(pro=>({id:pro.id,business_name:pro.business_name}))} bookings={bookings.map(booking=>({id:booking.id,service_name:booking.service_name,professional_name:booking.professional_name,customer_name:booking.customer_name}))}/>}/></PageNavigation>
 
       <section id="overview" className="owner-dashboard-overview">
         <div className="admin-task-intro">

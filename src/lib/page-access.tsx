@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { recordProfessionalVisit } from "@/modules/professional-activity/repository";
 import "server-only";
 import { redirect } from "next/navigation";
@@ -16,7 +17,7 @@ import {
   type Account,
 } from "@/modules/accounts/domain";
 
-export async function pageAccount(
+export const pageAccount = cache(async function pageAccount(
   role?: Role,
   returnTo?: string,
 ): Promise<
@@ -67,4 +68,4 @@ export async function pageAccount(
     });
     return { account: null, error: "UNAVAILABLE" };
   }
-}
+});

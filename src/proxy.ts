@@ -1,3 +1,4 @@
+import { legalPublicPaths } from "@/modules/legal/identity";
 import { readPublicEnvironment } from "@/lib/public-runtime-config";
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
@@ -17,10 +18,15 @@ const maintenanceExempt = [
 
 function isMaintenanceExempt(pathname: string) {
   // Legal notices remain public even when customer bookings are paused.
-  if (pathname === "/privacy" || pathname === "/terms") return true;
+  if ((legalPublicPaths as readonly string[]).includes(pathname)) return true;
   // Authentication entry and recovery must remain usable while the site is
   // paused. Exempt these exact pages, never the professional workspace.
-  if (["/professional/sign-in", "/forgot-password", "/reset-password"].includes(pathname)) return true;
+  if (
+    ["/professional/sign-in", "/forgot-password", "/reset-password"].includes(
+      pathname,
+    )
+  )
+    return true;
   // Crawlers still need the real discovery files while the Owner pauses the
   // public site. Never rewrite XML or robots.txt to an HTML maintenance page.
   if (pathname === "/robots.txt" || pathname === "/sitemap.xml") return true;
@@ -169,10 +175,19 @@ async function routeProxy(request: NextRequest) {
 export default async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
   // Webhooks and API bodies retain their existing processing and signatures.
-  if (path === "/api" || path.startsWith("/api/") || path.startsWith("/_next/") || /\.[a-z0-9]+$/i.test(path))
+  if (
+    path === "/api" ||
+    path.startsWith("/api/") ||
+    path.startsWith("/_next/") ||
+    /\.[a-z0-9]+$/i.test(path)
+  )
     return routeProxy(request);
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
-  const policy = contentSecurityPolicy(nonce, process.env.NODE_ENV === "development", request.nextUrl.protocol === "https:");
+  const policy = contentSecurityPolicy(
+    nonce,
+    process.env.NODE_ENV === "development",
+    request.nextUrl.protocol === "https:",
+  );
   request.headers.set("x-nonce", nonce);
   request.headers.set("Content-Security-Policy", policy);
   const response = await routeProxy(request);

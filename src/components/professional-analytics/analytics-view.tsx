@@ -198,12 +198,7 @@ export function AnalyticsView({ data }: { data: AnalyticsData }) {
     () => aggregateSeries(data, grain, metric),
     [data, grain, metric],
   );
-  const primary: Metric[] = [
-    "gross",
-    "earnings",
-    "bookings",
-    "returningCustomers",
-  ];
+  const primary: Metric[] = ["gross", "earnings", "bookings", "average"];
   const days = data.days.length;
   const presets = [
     { label: "Day", from: data.period.to },
@@ -215,7 +210,7 @@ export function AnalyticsView({ data }: { data: AnalyticsData }) {
     (c) => c.available && (c.bookings || c.channel === "unknown"),
   );
   const maxBookings = Math.max(1, ...observed.map((c) => c.bookings || 0));
-  const download = `/api/v1/professional/business/analytics?from=${data.period.from}&to=${data.period.to}&format=csv`;
+  const download = `/api/v1/professional/business/analytics?from=${data.period.from}&to=${data.period.to}&format=csv&grain=${grain}&metric=${metric}`;
   return (
     <main id="main" className="pro-main pro-management-page gh-analytics">
       <h1>Analytics</h1>
@@ -230,40 +225,48 @@ export function AnalyticsView({ data }: { data: AnalyticsData }) {
           </Link>
         ))}
       </nav>
-      <form
-        key={`${data.period.from}:${data.period.to}`}
-        className="gh-analytics-toolbar"
-        onSubmit={(e) => {
-          e.preventDefault();
-          const f = new FormData(e.currentTarget);
-          const q = new URLSearchParams({
-            from: String(f.get("from")),
-            to: String(f.get("to")),
-          });
-          startTransition(() =>
-            router.push(`/professional/business/analytics?${q}`),
-          );
-        }}
-      >
-        <label>
-          From
-          <input
-            type="date"
-            name="from"
-            defaultValue={data.period.from}
-            required
-          />
-        </label>
-        <label>
-          To
-          <input type="date" name="to" defaultValue={data.period.to} required />
-        </label>
-        <button className="button" disabled={pending}>
-          <ActionLoading busy={pending} matched={pending}>
-            {pending ? "Updating…" : "Update period"}
-          </ActionLoading>
-        </button>
-      </form>
+      <details className="gh-analytics-dates">
+        <summary>Custom date range</summary>
+        <form
+          key={`${data.period.from}:${data.period.to}`}
+          className="gh-analytics-toolbar"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const f = new FormData(e.currentTarget);
+            const q = new URLSearchParams({
+              from: String(f.get("from")),
+              to: String(f.get("to")),
+            });
+            startTransition(() =>
+              router.push(`/professional/business/analytics?${q}`),
+            );
+          }}
+        >
+          <label>
+            From
+            <input
+              type="date"
+              name="from"
+              defaultValue={data.period.from}
+              required
+            />
+          </label>
+          <label>
+            To
+            <input
+              type="date"
+              name="to"
+              defaultValue={data.period.to}
+              required
+            />
+          </label>
+          <button className="button" disabled={pending}>
+            <ActionLoading busy={pending} matched={pending}>
+              {pending ? "Updating…" : "Update period"}
+            </ActionLoading>
+          </button>
+        </form>
+      </details>
       <dl className="gh-analytics-summary">
         {primary.map((m) => {
           const delta = change(data.totals[m], data.previousTotals[m]);
@@ -309,6 +312,7 @@ export function AnalyticsView({ data }: { data: AnalyticsData }) {
           <label>
             Metric
             <select
+              aria-label="Metric"
               value={metric}
               onChange={(e) => setMetric(e.target.value as Metric)}
             >
@@ -322,6 +326,7 @@ export function AnalyticsView({ data }: { data: AnalyticsData }) {
           <label>
             Group by
             <select
+              aria-label="Group by"
               value={grain}
               onChange={(e) => setGrain(e.target.value as Grain)}
             >

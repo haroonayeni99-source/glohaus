@@ -54,10 +54,8 @@ function Demo() {
     >
       <aside
         style={{
-          position: "fixed",
-          left: 0,
-          right: 0,
-          bottom: 0,
+          position: "relative",
+
           zIndex: 9999,
           padding: "5px 12px",
           font: "12px system-ui",

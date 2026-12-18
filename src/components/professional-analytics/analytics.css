@@ -17,3 +17,9 @@
 
 :root[data-theme="night"] .gh-analytics {--chart-copper:var(--rose,#b54f70);}
 .gh-analytics section[aria-label="Customer acquisition"] table {min-width:560px;}
+
+.gh-analytics-toolbar input[type="checkbox"] {width:18px;height:18px;min-height:18px;margin:0 8px 0 0;accent-color:var(--rose);}
+.gh-analytics-toolbar input[type="date"] {min-width:0;box-sizing:border-box;}
+.gh-analytics-summary small {line-height:1.4;}
+.pro-header .gh-workspace-switcher>summary {color:#ffd3e6;}
+@media(max-width:640px){.gh-analytics-summary{margin-block:18px 24px;gap:14px;}.gh-analytics-summary>div{padding-bottom:12px;}.gh-analytics-toolbar label:has(input[type="checkbox"]){flex-basis:100%;}}

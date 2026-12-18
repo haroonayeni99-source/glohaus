@@ -1,6 +1,6 @@
 "use client";
 
-import { useSignedIn } from "./auth-session";
+import { useSignedIn, useProfessionalAccount } from "./auth-session";
 
 import Link from "@/components/branded-link";
 import { Menu } from "lucide-react";
@@ -58,6 +58,7 @@ export function MobileSiteMenu({
   canAccessAdmin?: boolean;
 }) {
   const signedIn = useSignedIn(initialSignedIn);
+  const professionalAccount = useProfessionalAccount();
   const ref = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     function closeOutside(event: PointerEvent) {
@@ -125,6 +126,7 @@ export function MobileSiteMenu({
             className="mobile-menu-account"
             aria-label="Mobile account links"
           >
+            {signedIn && professionalAccount && <Link href="/professional">Professional Hub</Link>}
             {accountLinks.map(([label, href]) => (
               <Link key={href} href={protectedHref(href)} className={["/account/bookings", "/messages", "/account"].includes(href) ? "menu-primary-duplicate" : undefined}>
                 {label}

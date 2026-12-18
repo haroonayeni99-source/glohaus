@@ -424,9 +424,14 @@ test("public policy pages are reachable on mobile and desktop", async ({
   for (const [route, heading] of pages) {
     await page.goto(route);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
-    await expect(
-      page.getByText("Draft for legal review", { exact: false }),
-    ).toBeVisible();
+    await expect(page.locator(".policy-updated")).toContainText(
+      route === "/privacy"
+        ? "Effective"
+        : "Draft update for final legal and business-information review",
+    );
+    await expect(page.locator(".policy-updated")).toContainText(
+      "Version 2026-12-18",
+    );
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,

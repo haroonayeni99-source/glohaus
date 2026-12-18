@@ -57,6 +57,7 @@ try {
   for (const path of paths) {
     const response = await page.goto(`${base}/${path}`);
     expect(response.status()).toBe(200);
+    await page.locator(".glohaus-intro").waitFor({ state: "detached" });
     await expect(page.locator("main#main h1")).toHaveCount(1);
     await expect(
       page
@@ -77,7 +78,7 @@ try {
       await expect(page.locator("#tiktok")).toContainText(
         "awaiting production approval",
       );
-      expect(await page.locator("main").innerText()).not.toMatch(
+      expect(await page.locator("main#main").innerText()).not.toMatch(
         /Blackthorne|Cator Street|SE15 6PD|GLOHAUS Ltd/,
       );
     }

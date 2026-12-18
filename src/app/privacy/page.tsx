@@ -230,10 +230,11 @@ export default function PrivacyPage() {
           When enabled, connecting an eligible Instagram professional account or
           TikTok account lets GLOHAUS retrieve eligible media identifiers,
           links, captions, dates and previews for your portfolio. New imports
-          remain private drafts until you choose to publish them. Published work
-          identifies its source. Disconnecting hides linked imported work.
-          Instagram also provides deauthorisation and data-deletion
-          notifications to GLOHAUS.
+          default to private drafts. Publication follows your chosen controls;
+          separately enabled automatic publication requires the professional’s
+          opt-in. Published work identifies its source. Disconnecting hides
+          linked imported work. Instagram also provides deauthorisation and
+          data-deletion notifications to GLOHAUS.
         </p>
         <p>
           Where booking subscriptions are enabled, a private calendar link

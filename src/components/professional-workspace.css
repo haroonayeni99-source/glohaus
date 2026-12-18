@@ -439,3 +439,5 @@
 .pro-more-grid nav a { min-height:44px; display:flex; align-items:center; font-size:.88rem; }
 .pro-workspace-sidebar .pro-nav-group details a { min-height:44px; }
 .pro-app .pro-main :is(button,.button,summary) { min-height:44px; }
+
+.pro-persistent-workspace .pro-app { min-height:0; padding-bottom:0; background:transparent; }

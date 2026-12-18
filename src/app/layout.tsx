@@ -1,3 +1,4 @@
+import { SiteNavigationShell } from "@/components/site-navigation-shell";
 import { Suspense } from "react";
 import { PageLoading } from "@/components/page-loading";
 import { EngagementPreferences } from "@/components/engagement-preferences";
@@ -67,7 +68,7 @@ async function PlatformContent({ children }: { children: React.ReactNode }) {
   ]);
   return (
     <AuthSessionProvider initialSignedIn={signedIn}>
-      <PlatformLabelsProvider labels={labels}>{children}</PlatformLabelsProvider>
+      <PlatformLabelsProvider labels={labels}><SiteNavigationShell>{children}</SiteNavigationShell></PlatformLabelsProvider>
     </AuthSessionProvider>
   );
 }

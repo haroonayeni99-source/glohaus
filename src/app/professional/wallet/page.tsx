@@ -5,22 +5,13 @@ import {
   ShieldCheck,
   WalletCards,
 } from "lucide-react";
-import { pageAccount } from "@/lib/page-access";
-import { withIdentity } from "@/lib/db";
+import { loadWalletPageData } from "@/lib/wallet-page-data";
 import { AccessMessage } from "@/components/access-message";
-import {
-  professionalWallet,
-  professionalPayoutSummary,
-  professionalDisputeOverview,
-  releaseMatureBookingProceeds,
-  releaseMatureProductProceeds,
-} from "@/modules/finance/repository";
 import { money } from "@/modules/professionals/domain";
 import { ProfessionalNavigation } from "@/components/professional-navigation";
 import { ConnectButton } from "@/components/connect-button";
 import { PayoutDashboardButton } from "@/components/payout-dashboard-button";
 import { WithdrawalForm } from "@/components/withdrawal-form";
-import { professionalAccessState } from "@/modules/professionals/verification";
 import { DisputeResponseForm } from "@/components/dispute-response-form";
 import { paymentReady } from "@/modules/payments/stripe";
 
@@ -28,51 +19,13 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "GLOHAUS Wallet" };
 
 export default async function ProfessionalWalletPage() {
-  const result = await pageAccount("professional");
-  if (!result.account)
+  const { result, finance } = await loadWalletPageData();
+  if (!result.account || !finance)
     return (
       <div className="standalone-message">
-        <AccessMessage code={result.error} />
+        <AccessMessage code={result.error ?? "UNAVAILABLE"} />
       </div>
     );
-
-  const finance = await withIdentity(result.account.authId, async (db) => {
-    await releaseMatureProductProceeds(db);
-    await releaseMatureBookingProceeds(db);
-    await db.query("SELECT beauty.recover_my_outstanding_obligation()");
-    const wallet = await professionalWallet(db);
-    const payouts = await professionalPayoutSummary(db);
-    const disputes = await professionalDisputeOverview(db);
-    const pricing = (
-      await db.query<{
-        data: {
-          planName: string;
-          monthlyPricePence: number;
-          serviceCommissionBasisPoints: number;
-          productCommissionBasisPoints: number;
-          instantWithdrawalBasisPoints: number;
-        };
-      }>("SELECT beauty.my_professional_pricing() AS data")
-    ).rows[0].data;
-    const access = await professionalAccessState(
-      db,
-      result.account!.professionalId!,
-    );
-    const paymentAccount = (
-      await db.query<{ stripe_account_id: string }>(
-        "SELECT stripe_account_id FROM beauty.professional_payment_accounts WHERE professional_id=$1",
-        [result.account!.professionalId],
-      )
-    ).rows[0];
-    return {
-      wallet,
-      payouts,
-      disputes,
-      pricing,
-      access,
-      hasStripeAccount: Boolean(paymentAccount?.stripe_account_id),
-    };
-  });
   const { wallet, payouts, disputes, pricing, access, hasStripeAccount } =
     finance;
   const openDisputes = disputes.disputes.filter((dispute) =>
@@ -103,7 +56,6 @@ export default async function ProfessionalWalletPage() {
         professionalId={result.account.professionalId}
       />
       <main id="main" className="pro-main pro-list-page">
-
         <h1>Finances</h1>
         <Link className="button button-light" href="/professional/commission">
           Your commission and founding rewards

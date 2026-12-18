@@ -57,11 +57,16 @@ try {
         ["desktop", 1440],
         ["mobile", 390],
       ]) {
-        const page = await browser.newPage({
+        const context = await browser.newContext({
+          recordVideo: { dir: "reports/loading", size: { width, height: 900 } },
           viewport: { width, height: 900 },
         });
+        const page = await context.newPage();
         await page.goto(`http://127.0.0.1:${port}/about`);
         await page.locator(".glohaus-intro").waitFor({ state: "detached" });
+        await page.evaluate(() => {
+          window.__publicHeader = document.querySelector(".glohaus-header");
+        });
         for (let i = 0; i < 5; i++)
           for (const path of ["/privacy", "/terms", "/about"]) {
             const start = performance.now();
@@ -79,6 +84,15 @@ try {
               .locator("[data-glohaus-route-pending]")
               .first()
               .waitFor({ state: "detached" });
+            if (
+              version === "after" &&
+              !(await page.evaluate(
+                () =>
+                  window.__publicHeader ===
+                  document.querySelector(".glohaus-header"),
+              ))
+            )
+              throw Error("Public header remounted during content navigation");
             results.samples.push({
               version,
               device,
@@ -86,7 +100,11 @@ try {
               ms: Math.round((performance.now() - start) * 10) / 10,
             });
           }
-        await page.close();
+        const video = page.video();
+        await context.close();
+        await video.saveAs(
+          `reports/loading/${version}-${device}-navigation.webm`,
+        );
       }
     } finally {
       server.kill("SIGTERM");

@@ -4,6 +4,10 @@ on:
     paths:
       - 'src/**'
       - 'tests/fixtures/loading-experience.tsx'
+      - 'tests/fixtures/loading-transitions.tsx'
+      - 'tests/page-loading.test.ts'
+      - 'tests/communication-shell.test.ts'
+      - 'tests/professional-dispute-link.test.ts'
       - 'scripts/*loading*.mjs'
       - '.github/workflows/loading-experience.yml'
 concurrency:
@@ -27,8 +31,10 @@ jobs:
           node-version-file: '.nvmrc'
       - run: pnpm install --frozen-lockfile
       - uses: ./.github/actions/prepare-test-browsers
+      - run: pnpm exec playwright install ffmpeg
       - run: pnpm exec vitest run tests/dashboard-today-query.test.ts --maxWorkers=1
       - run: node scripts/check-loading-experience.mjs
+      - run: node scripts/check-loading-transitions.mjs
       - name: Build production baseline
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
@@ -45,4 +51,6 @@ jobs:
         if: always()
         with:
           name: unified-loading-evidence
-          path: reports/loading
+          path: |
+            reports/loading
+            reports/loading-transitions

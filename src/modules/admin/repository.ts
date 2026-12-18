@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { readPublicEnvironment } from "@/lib/public-runtime-config";
 import type { FeatureVoteItem } from "@/lib/feature-voting";
 import "server-only";
@@ -207,7 +208,7 @@ export async function withOwner<T>(work: (db: SqlClient) => Promise<T>) {
   });
 }
 
-export async function adminOverview() {
+export const adminOverview = cache(async function adminOverview() {
   const required = await withAdmin(async (db) => {
     const base = (await db.query<{ overview: AdminOverview }>(
       "SELECT beauty.admin_overview() AS overview",
@@ -242,7 +243,7 @@ export async function adminOverview() {
   if (professionalTrust === null) unavailableSections.push("professionalTrust");
   if (bookingDisputes === null) unavailableSections.push("bookingDisputes");
   return { ...required, safety, shopOrders, professionalTrust: professionalTrust ?? [], bookingDisputes: bookingDisputes ?? [], unavailableSections };
-}
+});
 
 export async function ownerControls() {
   return withOwner(async (db) => {

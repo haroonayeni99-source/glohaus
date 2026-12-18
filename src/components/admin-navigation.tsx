@@ -1,4 +1,6 @@
 "use client";
+import { useRouter, usePathname } from "next/navigation";
+import { PageNavigation } from "./persistent-navigation";
 
 import { openAdminSection } from "@/components/admin-workspace-view";
 import Link from "@/components/branded-link";
@@ -91,6 +93,15 @@ const ownerSections = [
 const adminGroups = adminTaskGroups;
 
 export function AdminNavigation({ account }: { account: Account }) {
+  return (
+    <PageNavigation>
+      <AdminNavigationContent account={account} />
+    </PageNavigation>
+  );
+}
+function AdminNavigationContent({ account }: { account: Account }) {
+  const router = useRouter();
+  const pathname = usePathname();
   const owner = account.roles.includes("owner");
   const sections = useMemo(() => {
     const available = owner
@@ -211,7 +222,10 @@ export function AdminNavigation({ account }: { account: Account }) {
   function activate(id: string) {
     openAdminSection(id);
     const target = document.getElementById(id);
-    if (!target) return;
+    if (!target) {
+      router.push(`/admin#${id}`);
+      return;
+    }
 
     setActiveId(id);
     expandGroup(id);
@@ -332,7 +346,7 @@ export function AdminNavigation({ account }: { account: Account }) {
                     key={id}
                     title={`${label}: ${adminToolGuide[id]?.purpose ?? ""}`}
                     aria-label={label}
-                    href={`#${id}`}
+                    href={pathname === "/admin" ? `#${id}` : `/admin#${id}`}
                     className={id === activeId ? "is-active" : undefined}
                     aria-current={id === activeId ? "location" : undefined}
                     onClick={(event) => {

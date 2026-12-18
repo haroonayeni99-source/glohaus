@@ -7,8 +7,8 @@ export function SiteFooter() {
   const pathname = usePathname();
   if (
     pathname.startsWith("/admin") ||
-    pathname === "/professional" ||
-    pathname.startsWith("/professional/") ||
+    (pathname.startsWith("/professional") &&
+      pathname !== "/professional-terms") ||
     pathname === "/messages" ||
     pathname === "/maintenance"
   )

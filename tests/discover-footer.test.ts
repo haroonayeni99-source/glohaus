@@ -17,6 +17,7 @@ it("keeps operational workspaces and messages free of a global footer", () => {
     "/admin",
     "/professional",
     "/professional/tools",
+    "/professional-preview",
     "/messages",
     "/maintenance",
   ]) {

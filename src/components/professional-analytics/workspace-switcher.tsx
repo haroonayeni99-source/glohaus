@@ -7,12 +7,15 @@ import {
   UserRound,
   ChevronDown,
 } from "lucide-react";
+import { LoadingDots } from "@/components/loading-dots";
 import Link from "@/components/branded-link";
 import "./analytics.css";
 export function WorkspaceSwitcher({
   profileHref,
+  profilePending = false,
 }: {
   profileHref?: string | null;
+  profilePending?: boolean;
 }) {
   const ref = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
@@ -63,9 +66,13 @@ export function WorkspaceSwitcher({
           <span>
             Public profile
             <small>
-              {profileHref
-                ? "See your customer-facing profile"
-                : "Manage your public profile"}
+              {profilePending ? (
+                <LoadingDots />
+              ) : profileHref ? (
+                "See your customer-facing profile"
+              ) : (
+                "Manage your public profile"
+              )}
             </small>
           </span>
         </Link>

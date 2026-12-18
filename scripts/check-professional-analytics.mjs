@@ -99,7 +99,11 @@ const server = createServer(async (req, res) => {
   }
   if (path.startsWith("/api/")) {
     res.setHeader("Content-Type", "application/json");
-    res.end('{"notifications":[],"unreadCount":0}');
+    res.end(
+      path === "/api/v1/me"
+        ? '{"account":{"roles":["professional"]}}'
+        : '{"notifications":[],"unreadCount":0}',
+    );
     return;
   }
   if (path === "/legacy") {

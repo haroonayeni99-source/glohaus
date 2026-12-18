@@ -4,14 +4,10 @@ import { businessSuiteReady } from "@/modules/professional-business/domain";
 import { WorkspaceNavigation } from "./professional-business/workspace-navigation";
 import { ProfessionalNotificationBell } from "./professional-notification-bell";
 import Link from "@/components/branded-link";
-import {
-  LayoutDashboard,
-  Plus,
-  ArrowLeftRight,
-  ShoppingBag,
-  MoreHorizontal,
-} from "lucide-react";
+import { LayoutDashboard, Plus, ShoppingBag } from "lucide-react";
 import { Brand } from "./brand";
+import { WorkspaceSwitcher } from "./professional-analytics/workspace-switcher";
+import type { ReactNode } from "react";
 import { AccountControls } from "./account-controls";
 
 export type ProfessionalNavigationItem =
@@ -21,11 +17,13 @@ export function ProfessionalNavigation({
   displayName,
   professionalId,
   businessSuiteEnabled = false,
+  workspaceSwitcher,
 }: {
   active: ProfessionalNavigationItem;
   displayName: string;
   professionalId?: string | null;
   businessSuiteEnabled?: boolean;
+  workspaceSwitcher?: ReactNode;
 }) {
   const unified =
     businessSuiteEnabled || businessSuiteReady(professionalId || undefined);
@@ -50,10 +48,6 @@ export function ProfessionalNavigation({
             </Link>
           </nav>
           <ProfessionalNotificationBell />
-          <Link className="pro-create-post" href="/account">
-            <ArrowLeftRight size={15} aria-hidden />
-            Customer view
-          </Link>
           <Link className="pro-create-post" href="/professional/posts">
             <Plus size={15} aria-hidden />
             Create post
@@ -63,13 +57,7 @@ export function ProfessionalNavigation({
           </span>
           <span className="pro-account-name">{displayName}</span>
           <AccountControls />
-          <Link
-            href="/professional/more"
-            className="pro-header-more"
-            aria-label="More navigation"
-          >
-            <MoreHorizontal size={20} aria-hidden />
-          </Link>
+          {workspaceSwitcher ?? <WorkspaceSwitcher />}
         </div>
       </header>
       <WorkspaceNavigation suiteEnabled={unified} />

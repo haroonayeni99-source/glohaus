@@ -3,8 +3,8 @@ import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { AnalyticsView } from "@/components/professional-analytics/analytics-view";
 import { WorkspaceSwitcher } from "@/components/professional-analytics/workspace-switcher";
-import { WorkspaceNavigation } from "@/components/professional-business/workspace-navigation";
-import { Brand } from "@/components/brand";
+import { ProfessionalNavigation } from "@/components/professional-navigation";
+import { AuthSessionProvider } from "@/components/auth-session";
 import { DesktopCustomerHome } from "@/components/desktop-customer-home";
 import { MobileCustomerHome } from "@/components/mobile-customer-home";
 import { ProfessionalProfile } from "@/components/professional-profile";
@@ -71,14 +71,14 @@ function Demo() {
       </aside>
       {space === "hub" ? (
         <div className="pro-app pro-persistent-workspace">
-          <header className="pro-header pro-workspace-header">
-            <Brand pro inverse />
-            <div className="pro-header-account">
-              <span className="pro-account-name">Synthetic Studio</span>
+          <ProfessionalNavigation
+            active="dashboard"
+            displayName="Synthetic Studio"
+            businessSuiteEnabled
+            workspaceSwitcher={
               <WorkspaceSwitcher profileHref="/p/fixture-studio" />
-            </div>
-          </header>
-          <WorkspaceNavigation suiteEnabled />
+            }
+          />
           <AnalyticsView data={data} />
         </div>
       ) : space === "marketplace" ? (
@@ -119,4 +119,8 @@ function Demo() {
     </div>
   );
 }
-createRoot(document.getElementById("root")!).render(<Demo />);
+createRoot(document.getElementById("root")!).render(
+  <AuthSessionProvider initialSignedIn>
+    <Demo />
+  </AuthSessionProvider>,
+);

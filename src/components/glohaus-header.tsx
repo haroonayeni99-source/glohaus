@@ -1,7 +1,7 @@
 "use client";
 import { useLayoutPublicNavigation } from "./public-navigation-context";
 
-import { useSignedIn } from "./auth-session";
+import { useSignedIn, useProfessionalAccount } from "./auth-session";
 
 import Link from "@/components/branded-link";
 import { usePathname } from "next/navigation";
@@ -20,17 +20,22 @@ export function GlohausHeader({
   signedIn?: boolean;
 }) {
   const signedIn = useSignedIn(initialSignedIn);
+  const professionalAccount = useProfessionalAccount();
   const pathname = usePathname();
   const notificationHref = signedIn
     ? "/notifications"
     : "/sign-in?returnTo=%2Fnotifications";
   const accountHref = signedIn
-    ? "/account"
+    ? professionalAccount
+      ? "/workspace"
+      : "/account"
     : professional
       ? "/sign-in?intent=professional&returnTo=/professional"
       : "/sign-in";
   const accountLabel = signedIn
-    ? "My account"
+    ? professionalAccount
+      ? "Professional Hub"
+      : "My account"
     : professional
       ? "Professional sign in"
       : "Sign in";
@@ -53,10 +58,16 @@ export function GlohausHeader({
           <Link href="/faq">FAQ</Link>
         </nav>
       ) : (
-        <p className="glohaus-header-tagline">Your Talent. Your Business. Your GLOHAUS.</p>
+        <p className="glohaus-header-tagline">
+          Your Talent. Your Business. Your GLOHAUS.
+        </p>
       )}
       <nav className="glohaus-header-actions" aria-label="Account navigation">
-        <Link className="glohaus-search-link" href="/explore" aria-label="Search beauty">
+        <Link
+          className="glohaus-search-link"
+          href="/explore"
+          aria-label="Search beauty"
+        >
           <Search size={17} aria-hidden />
           <span>Search</span>
         </Link>
@@ -75,7 +86,14 @@ export function GlohausHeader({
             Sign up
           </Link>
         )}
-        {pathname === "/shop" && <Link className="header-shop-cart" href={signedIn ? "/cart" : "/sign-in?returnTo=%2Fcart"}><ShoppingBag size={18} aria-hidden /> <span>Cart</span></Link>}
+        {pathname === "/shop" && (
+          <Link
+            className="header-shop-cart"
+            href={signedIn ? "/cart" : "/sign-in?returnTo=%2Fcart"}
+          >
+            <ShoppingBag size={18} aria-hidden /> <span>Cart</span>
+          </Link>
+        )}
         <MobileSiteMenu signedIn={signedIn} />
       </nav>
     </header>

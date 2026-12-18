@@ -198,9 +198,10 @@ try {
         path: `reports/analytics/unchanged-profile-${width}-${theme}.png`,
         fullPage: true,
       });
-      await page
-        .getByRole("button", { name: "Return to Professional Hub" })
-        .click();
+      await page.locator('a[href="/workspace"]:visible').first().click();
+      await expect(
+        page.getByRole("heading", { name: "Analytics", exact: true }),
+      ).toBeVisible();
       await page.getByLabel("Switch workspace: Professional Hub").click();
       await page
         .getByRole("navigation", { name: "Switch GLOHAUS experience" })
@@ -215,14 +216,34 @@ try {
         path: `reports/analytics/unchanged-marketplace-${width}-${theme}.png`,
         fullPage: true,
       });
-      await page
-        .getByRole("button", { name: "Return to Professional Hub" })
-        .click();
+      if (width < 1024) {
+        await page.getByLabel("Website menu", { exact: true }).click();
+        await page
+          .getByRole("navigation", { name: "Mobile account links" })
+          .getByRole("link", { name: "Professional Hub", exact: true })
+          .click();
+      } else await page.locator('a[href="/workspace"]:visible').first().click();
+      await expect(
+        page.getByRole("heading", { name: "Analytics", exact: true }),
+      ).toBeVisible();
       expect(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth + 2,
         ),
       ).toBe(true);
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await expect(page.locator(".gh-chart")).toHaveAttribute("tabindex", "0");
+      expect(await page.locator(".pro-header").count()).toBe(1);
+      const focusSummary = page.getByLabel(
+        "Switch workspace: Professional Hub",
+      );
+      await focusSummary.focus();
+      await page.keyboard.press("Enter");
+      await expect(
+        page.getByRole("navigation", { name: "Switch GLOHAUS experience" }),
+      ).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(focusSummary).toBeFocused();
       expect(errors).toEqual([]);
       const video = page.video();
       await context.close();

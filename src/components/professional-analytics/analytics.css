@@ -23,3 +23,6 @@
 .gh-analytics-summary small {line-height:1.4;}
 .pro-header .gh-workspace-switcher>summary {color:#ffd3e6;}
 @media(max-width:640px){.gh-analytics-summary{margin-block:18px 24px;gap:14px;}.gh-analytics-summary>div{padding-bottom:12px;}.gh-analytics-toolbar label:has(input[type="checkbox"]){flex-basis:100%;}}
+
+/* The existing professional header is dark in both themes. */
+:root[data-theme] .pro-header.pro-workspace-header .pro-header-account > a[href="/notifications?view=professional"] {color:#ffd3e6;min-height:44px;display:flex;align-items:center;gap:4px;}

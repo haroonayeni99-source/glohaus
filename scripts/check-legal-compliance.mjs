@@ -104,10 +104,13 @@ try {
         await page.setViewportSize({ width, height: 1000 });
         await page.goto(`${base}/${route}`);
         await page.evaluate((t) => {
+          localStorage.setItem("glohaus-theme", t);
           document.documentElement.dataset.theme = t;
+          window.dispatchEvent(new Event("glohaus-theme-change"));
         }, theme);
         await page.emulateMedia({ reducedMotion: "reduce" });
         await page.locator(".glohaus-intro").waitFor({ state: "detached" });
+        await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
         expect(
           await page.evaluate(
             () => document.documentElement.scrollWidth <= innerWidth + 2,

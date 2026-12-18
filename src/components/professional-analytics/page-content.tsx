@@ -15,12 +15,8 @@ export async function AnalyticsPage({
   searchParams: Promise<{ from?: string; to?: string }>;
   ownerPreview?: boolean;
 }) {
-  const access = await pageAccount(
-    "professional",
-    ownerPreview
-      ? "/professional/analytics-preview"
-      : "/professional/business/analytics",
-  );
+  // Share the request-scoped identity lookup already used by the persistent layout.
+  const access = await pageAccount("professional");
   if (!access.account) return <AccessMessage code={access.error} />;
   const a = access.account;
   if (ownerPreview && !ownerAnalyticsPreview(a)) notFound();

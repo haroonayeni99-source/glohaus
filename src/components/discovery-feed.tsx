@@ -1,7 +1,8 @@
 "use client";
 import { ActionLoading } from "@/components/loading-system";
 import { DiscoverNavigation } from "./discover-navigation";
-import { SocialPortfolio } from "./social-portfolio";
+import { DiscoverySocialSlides } from "./discovery-social-slides";
+import { discoverySocialPosts } from "@/modules/discovery/social-feed";
 import type { PublicSocialPost } from "@/modules/business-tools/domain";
 import { TaxonomyFilters } from "./taxonomy-filters";
 import type { TaxonomyCatalog } from "@/modules/taxonomy/domain";
@@ -285,9 +286,20 @@ export function DiscoveryFeed({
         ? saved.includes(post.id)
         : post.category === category),
   );
+  const visibleSocialPosts = category === "For you" && !savedView && !followingView
+    ? discoverySocialPosts(socialPosts) : [];
   function move(direction: number) {
-    scroll.current?.scrollBy({
-      top: direction * scroll.current.clientHeight,
+    const feed = scroll.current;
+    if (!feed) return;
+    const top = feed.getBoundingClientRect().top;
+    const positions = Array.from(feed.querySelectorAll<HTMLElement>(".feed-slide"))
+      .map(slide => slide.getBoundingClientRect().top - top + feed.scrollTop);
+    const target = direction > 0
+      ? positions.find(position => position > feed.scrollTop + 8)
+      : positions.findLast(position => position < feed.scrollTop - 8);
+    if (target === undefined) return;
+    feed.scrollTo({
+      top: target,
       behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
         ? "instant"
         : "smooth",
@@ -449,7 +461,7 @@ export function DiscoveryFeed({
             tabIndex={0}
             aria-label="Beauty inspiration feed. Scroll to see the next post."
           >
-            {posts.length === 0 && community.length === 0 ? (
+            {posts.length === 0 && community.length === 0 && visibleSocialPosts.length === 0 ? (
               <div className="feed-empty">
                 <Sparkles size={36} />
                 <h2>
@@ -588,6 +600,7 @@ export function DiscoveryFeed({
                     />
                   </article>
                 ))}
+                <DiscoverySocialSlides posts={visibleSocialPosts} />
                 {posts.map((post, index) => (
                   <article
                     className="feed-slide"
@@ -758,7 +771,6 @@ export function DiscoveryFeed({
             </button>
           </div>
         )}
-        {category === "For you" && !savedView && !followingView && <SocialPortfolio posts={socialPosts} compact/>}
       </main>
       <BottomNavigation active="discover" signedIn={viewerSignedIn} />
     </div>

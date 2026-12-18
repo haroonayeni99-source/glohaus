@@ -5,8 +5,9 @@ import { StoryEditor } from "@/components/story-editor";
 import { DiscoveryFeed } from "@/components/discovery-feed";
 import type { PublicPost } from "@/modules/posts/domain";
 import type { PublicStory } from "@/modules/stories/domain";
-document.documentElement.dataset.theme =
-  new URLSearchParams(location.search).get("theme") || "light";
+const theme = new URLSearchParams(location.search).get("theme") || "light";
+localStorage.setItem("glohaus-theme", theme);
+document.documentElement.dataset.theme = theme;
 const pro = "11111111-1111-4111-8111-111111111111";
 function items(key: string) {
   return JSON.parse(sessionStorage.getItem(key) || "[]");
@@ -103,6 +104,13 @@ createRoot(document.getElementById("root")!).render(
     <DiscoveryFeed
       publishedPosts={items("posts") as PublicPost[]}
       stories={items("stories") as PublicStory[]}
+      socialPosts={["instagram", "tiktok"].map((platform, index) => ({
+        id: `social-${index}`, platform: platform as "instagram" | "tiktok",
+        original_url: platform === "instagram" ? "https://www.instagram.com/reel/EXAMPLE/" : "https://www.tiktok.com/@fixture/video/1234567890123456789",
+        caption: "Authorised synthetic public portfolio example for automated regression only.",
+        source_created_at: null, service_id: null, publication_status: "published", source_available: true,
+        sort_order: index, professional_id: pro, slug: "fixture-studio", business_name: "Fixture Studio", service_name: null, price_pence: null,
+      }))}
       routeBase="/discover"
       hideEditorial
       accountMode

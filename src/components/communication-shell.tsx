@@ -10,15 +10,20 @@ export function CommunicationShell({
   professionalNavigation,
   canUseProfessional,
   messages,
+  professionalMode,
+  customerActive,
 }: {
   children: ReactNode;
   professionalNavigation: ReactNode;
   canUseProfessional: boolean;
   messages: boolean;
+  professionalMode?: boolean;
+  customerActive?: "bookings" | "messages";
 }) {
   const params = useSearchParams();
   const professional =
-    canUseProfessional && params.get("view") === "professional";
+    canUseProfessional &&
+    (professionalMode ?? params.get("view") === "professional");
   return professional ? (
     <div className="pro-app pro-persistent-workspace">
       {professionalNavigation}
@@ -29,7 +34,7 @@ export function CommunicationShell({
       <GlohausHeader layoutOwned />
       <BottomNavigation
         layoutOwned
-        active={messages ? "messages" : undefined}
+        active={customerActive ?? (messages ? "messages" : undefined)}
       />
       <PublicNavigationOwner.Provider value={true}>
         {children}

@@ -33,15 +33,20 @@ it("renders a centred content loader and usable navigation without replaying bra
   }
 });
 it("uses content boundaries while preserving complete screens for distinct marketplace chrome", () => {
-  for (const path of ["p/[slug]", "p/[slug]/services/[id]", "account"])
+  for (const path of ["p/[slug]", "p/[slug]/services/[id]"])
     expect(readFileSync(`src/app/${path}/loading.tsx`, "utf8")).toContain(
       "PageLoading",
     );
+  expect(readFileSync("src/app/account/profile/loading.tsx", "utf8")).toContain(
+    "LoadingSkeleton",
+  );
   // No root fallback may replace a complete Home/Discover/Shop screen on navigation.
   for (const path of [
     "src/app/loading.tsx",
     "src/app/discover/loading.tsx",
     "src/app/shop/loading.tsx",
+    "src/app/account/loading.tsx",
+    "src/app/account/bookings/loading.tsx",
   ])
     expect(existsSync(path)).toBe(false);
   const layout = readFileSync("src/app/professional/layout.tsx", "utf8");

@@ -27,3 +27,5 @@ Recordings, checks and raw timing artifacts are retained by Unified loading expe
 Approved entrance assets, timeline, slogan, wordmarks and reflection are unchanged. No pricing, commissions, deposit rules, integrations, payment credentials or permissions are changed. No schema migration is needed. Manual authenticated acceptance, provider acceptance and Stripe sandbox tests remain paused. Public business-suite rollout and integration gates remain closed.
 
 Rollback: redeploy the prior PR #277 deployment dpl_C8tcTsRga1JW2tWGFbNnoD7HrSjP. No data/schema rollback is needed.
+
+Mixed-role booking-detail and feature-voting routes own their navigation in authenticated leaf layouts. Booking mode uses the exact existing booking ownership predicate, shared within the render request, rather than inferring ownership from a professional role. Customer and professional headers cannot be displayed together. Parent account fallbacks no longer replace the entire interface before the leaf chrome resolves.

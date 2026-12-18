@@ -1,5 +1,7 @@
 # Unified loading coverage and release evidence
 
+Historical PR #277 coverage. The current navigation ownership, removed whole-page fallbacks and mixed-role boundaries are documented in [Loading transition corrections](loading-transition-corrections-20261217.md). The boundary list below records the original release rather than the corrected layout architecture.
+
 Approved artwork, wordmark assets, slogan and initial metallic reflection remain unchanged. No backend payment, policy, identity or provider code is changed. All release gates retain their existing values.
 
 Flow delegates real pending lifetime to Next useLinkStatus; modified/external/download/hash navigation retains Next Link behaviour. It does not invent percentages or wait for a timer. Default Next prefetch remains intact; no aggressive private-route prefetch or cross-account cache is added.

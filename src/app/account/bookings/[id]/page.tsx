@@ -13,7 +13,7 @@ import Link from "@/components/branded-link";
 import { notFound, redirect } from "next/navigation";
 import { isCheckoutReturn } from "@/modules/payments/return-url";
 import { z } from "zod";
-import { pageAccount } from "@/lib/page-access";
+import { bookingPageChrome } from "@/lib/booking-page-chrome";
 import { withIdentity } from "@/lib/db";
 import { PublicHeader } from "@/components/public-header";
 import { AccessMessage } from "@/components/access-message";
@@ -35,7 +35,7 @@ export default async function Booking({
 }) {
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
-  const result = await pageAccount();
+  const {result,professional} = await bookingPageChrome(id);
   if (!result.account)
     return (
       <div className="standalone-message">
@@ -58,13 +58,7 @@ export default async function Booking({
             id,
           ])
         ).rows.length > 0,
-      professional:
-        (
-          await db.query(
-            "SELECT id FROM beauty.bookings WHERE id=$1 AND professional_id=$2",
-            [id, account.professionalId],
-          )
-        ).rows.length > 0,
+      professional,
       appeal:
         (
           await db.query<{ status: string }>(

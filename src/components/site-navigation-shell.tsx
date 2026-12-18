@@ -12,7 +12,6 @@ const sharedRoots = new Set([
   "p",
   "profile-examples",
   "how-it-works",
-  "feature-votes",
   "preferences",
   "professional-preview",
   "shop",
@@ -31,7 +30,8 @@ const sharedRoots = new Set([
 export function SiteNavigationShell({ children }: { children: ReactNode }) {
   const path = usePathname() || "/";
   const root = path.split("/")[1];
-  const owns = sharedRoots.has(root);
+  const owns =
+    sharedRoots.has(root) && !/^\/account\/bookings\/[^/]+/.test(path);
   const active =
     root === "account"
       ? path.includes("/bookings")

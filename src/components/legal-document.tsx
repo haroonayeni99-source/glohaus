@@ -28,7 +28,7 @@ export function LegalDocument({
               href={
                 document === "data-rights"
                   ? "/contact?topic=Privacy%20%26%20data%20request"
-                  : "/contact?topic=Complaint"
+                  : "/contact?topic=Complaint%20%2F%20appeal"
               }
             >
               {document === "data-rights"

@@ -1,3 +1,4 @@
+import { supportTopics } from "@/modules/support/domain";
 // @vitest-environment jsdom
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -49,5 +50,12 @@ it("indexes the consolidated documents and marks contractual updates as drafts w
     expect(html).toContain("On this page");
     expect(html).toContain('href="/legal"');
     if (key === "customer-terms") expect(html).toContain("Draft update");
+    if (key === "complaints") {
+      const href = html.match(/href="([^"]*topic=Complaint[^"]*)"/)?.[1];
+      expect(href).toBeTruthy();
+      expect(supportTopics).toContain(
+        new URL(href!, "https://www.glohaus.shop").searchParams.get("topic"),
+      );
+    }
   }
 });

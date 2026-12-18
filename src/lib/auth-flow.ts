@@ -47,6 +47,16 @@ export function signedInDestination(
     ? roles.filter((role): role is string => typeof role === "string")
     : [];
 
+  // An explicitly requested professional workspace stays in that existing role.
+  // This changes navigation only: each destination still verifies its own access.
+  const professionalTarget = safeReturnTo(requested, "");
+  if (
+    audience === "professional" &&
+    roleList.includes("professional") &&
+    /^\/professional(?:\/|$)/.test(professionalTarget.split(/[?#]/)[0])
+  )
+    return professionalTarget;
+
   if (roleList.includes("owner") || roleList.includes("admin")) return "/admin";
 
   if (audience === "professional") {

@@ -27,7 +27,7 @@ export function GlohausHeader({
     : "/sign-in?returnTo=%2Fnotifications";
   const accountHref = signedIn
     ? professionalAccount
-      ? "/workspace"
+      ? "/professional"
       : "/account"
     : professional
       ? "/sign-in?intent=professional&returnTo=/professional"
@@ -53,7 +53,7 @@ export function GlohausHeader({
           <Link href="/share">Share</Link>
           <Link href="/how-it-works">How It Works</Link>
           <Link href="/professional-preview">For Professionals</Link>
-          <Link href="/shop">Shop</Link>
+          <Link href="/shop">Marketplace</Link>
           <Link href="/about">About</Link>
           <Link href="/faq">FAQ</Link>
         </nav>

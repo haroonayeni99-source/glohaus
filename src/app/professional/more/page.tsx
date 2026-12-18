@@ -4,6 +4,7 @@ import { AccessMessage } from "@/components/access-message";
 import { ProfessionalNavigation } from "@/components/professional-navigation";
 import { AccountControls } from "@/components/account-controls";
 import { professionalSections } from "@/modules/professional-business/navigation";
+import { ownerAnalyticsPreview } from "@/modules/professional-business/owner-preview";
 import { businessSuiteReady } from "@/modules/professional-business/domain";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "More · GLOHAUS PRO" };
@@ -21,28 +22,29 @@ export default async function Page() {
       <main id="main" className="pro-main pro-management-page">
         <h1>More</h1>
         <div className="pro-more-grid">
-          {professionalSections(businessSuiteReady(a.professionalId!)).map(
-            (s) => (
-              <section key={s.label}>
-                <Link className="pro-more-heading" href={s.href}>
-                  <h2>{s.label}</h2>
-                  <span aria-hidden>→</span>
-                </Link>
-                {s.children.length > 0 && (
-                  <details>
-                    <summary>{s.label} tools</summary>
-                    <nav aria-label={`${s.label} options`}>
-                      {s.children.map((c) => (
-                        <Link href={c.href} key={c.href}>
-                          {c.label}
-                        </Link>
-                      ))}
-                    </nav>
-                  </details>
-                )}
-              </section>
-            ),
-          )}
+          {professionalSections(
+            businessSuiteReady(a.professionalId!),
+            ownerAnalyticsPreview(a),
+          ).map((s) => (
+            <section key={s.label}>
+              <Link className="pro-more-heading" href={s.href}>
+                <h2>{s.label}</h2>
+                <span aria-hidden>→</span>
+              </Link>
+              {s.children.length > 0 && (
+                <details>
+                  <summary>{s.label} tools</summary>
+                  <nav aria-label={`${s.label} options`}>
+                    {s.children.map((c) => (
+                      <Link href={c.href} key={c.href}>
+                        {c.label}
+                      </Link>
+                    ))}
+                  </nav>
+                </details>
+              )}
+            </section>
+          ))}
         </div>
         <section className="pro-account-actions" aria-label="Account actions">
           <Link href="/account">Customer view</Link>

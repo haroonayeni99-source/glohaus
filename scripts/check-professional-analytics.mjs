@@ -211,7 +211,7 @@ try {
         path: `reports/analytics/unchanged-profile-${width}-${theme}.png`,
         fullPage: true,
       });
-      await page.locator('a[href="/workspace"]:visible').first().click();
+      await page.locator('a[href="/professional"]:visible').first().click();
       await expect(
         page.getByRole("heading", { name: "Analytics", exact: true }),
       ).toBeVisible();
@@ -235,7 +235,7 @@ try {
           .getByRole("navigation", { name: "Mobile account links" })
           .getByRole("link", { name: "Professional Hub", exact: true })
           .click();
-      } else await page.locator('a[href="/workspace"]:visible').first().click();
+      } else await page.locator('a[href="/professional"]:visible').first().click();
       await expect(
         page.getByRole("heading", { name: "Analytics", exact: true }),
       ).toBeVisible();

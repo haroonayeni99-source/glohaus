@@ -1,0 +1,27 @@
+/* Confined to existing social cards inside Discovery; public portfolios are unchanged. */
+.discover-app .feed-social-slide {
+  height: auto;
+  min-height: 100%;
+  box-sizing: border-box;
+  background: var(--white);
+  color: var(--ink);
+  overflow: visible;
+}
+.discover-app .feed-social-slide .social-portfolio-card {
+  border: 0;
+  border-radius: 0;
+  padding: 24px;
+  color: var(--ink);
+}
+.discover-app .feed-social-slide .social-thumbnail {
+  aspect-ratio: 3 / 4;
+  max-height: 60dvh;
+}
+.discover-app .feed-social-slide iframe {
+  max-height: 75dvh;
+}
+@media (max-width: 760px) {
+  .discover-app .feed-social-slide .social-portfolio-card {
+    padding: 124px 16px 110px;
+  }
+}

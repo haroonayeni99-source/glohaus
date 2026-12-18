@@ -12,6 +12,8 @@ const browser = await chromium.launch({ executablePath: process.env.GLOHAUS_TEST
 try {
   for (const theme of ["light", "night"]) for (const width of [390, 1440]) {
     const page = await browser.newPage({ viewport: { width, height: 1000 } }); const errors = [];
+    const providerRequests = [];
+    page.on("request", request => { if (/^https:\/\/(?:www\.)?(?:instagram\.com|tiktok\.com)/.test(request.url())) providerRequests.push(request.url()); });
     page.on("pageerror", error => errors.push(error.message));
     await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, route => route.abort());
     await page.route("**/api/media/*", async route => {
@@ -67,7 +69,17 @@ try {
     await page.getByRole("button", { name: "Close Story" }).click();
     await page.locator(".story-bubble").first().click(); await expect(page.getByRole("dialog").locator("img")).toBeVisible();
     await page.getByRole("button", { name: "Close Story" }).click();
-    expect(errors).toEqual([]); results.push({ theme, width, directPhotoAndVideoPosts: true, directPhotoAndVideoStories: true, multipart: true, retry: true, discoverStoryPlayback: true });
+    await expect(page.locator(".feed-scroll .feed-social-slide")).toHaveCount(2);
+    await expect(page.locator(".social-portfolio")).toHaveCount(0);
+    await expect(page.locator(".feed-social-slide iframe")).toHaveCount(0);
+    await expect(page.locator(".feed-social-slide").first().getByRole("link", { name: "View original post" })).toHaveAttribute("href", "https://www.instagram.com/reel/EXAMPLE/");
+    await expect(page.locator(".feed-social-slide").last().getByRole("link", { name: "View original post" })).toHaveAttribute("href", "https://www.tiktok.com/@fixture/video/1234567890123456789");
+    await page.locator(".feed-social-slide").first().scrollIntoViewIfNeeded();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    expect(providerRequests).toEqual([]);
+    await page.screenshot({ path: `reports/discovery-existing-social-${theme}-${width}.png`, fullPage: true });
+    expect(errors).toEqual([]); results.push({ theme, width, directPhotoAndVideoPosts: true, directPhotoAndVideoStories: true, multipart: true, retry: true, discoverStoryPlayback: true, existingSocialInVerticalFeed: true, sourceAttribution: true, noProviderRequestsBeforeOptIn: true });
     await page.close();
   }
   await writeFile("reports/discover-story-media-results.json", JSON.stringify(results, null, 2)); console.log(JSON.stringify(results));

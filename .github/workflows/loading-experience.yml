@@ -4,6 +4,10 @@ on:
     paths:
       - 'src/**'
       - 'tests/fixtures/loading-experience.tsx'
+      - 'tests/fixtures/loading-transitions.tsx'
+      - 'tests/page-loading.test.ts'
+      - 'tests/communication-shell.test.ts'
+      - 'tests/professional-dispute-link.test.ts'
       - 'scripts/*loading*.mjs'
       - '.github/workflows/loading-experience.yml'
 concurrency:

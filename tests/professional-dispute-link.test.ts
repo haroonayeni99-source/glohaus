@@ -6,5 +6,10 @@ it("opens disputes in the existing shared protected booking detail route", () =>
   expect(source).not.toContain("/professional/bookings/${dispute.bookingId}");
   const detail = readFileSync("src/app/account/bookings/[id]/page.tsx", "utf8");
   expect(detail).toContain("bookingById");
-  expect(detail).toContain("pageAccount");
+  expect(detail).toContain("bookingPageChrome");
+  const chrome = readFileSync("src/lib/booking-page-chrome.ts", "utf8");
+  expect(chrome).toContain("pageAccount()");
+  expect(chrome).toMatch(/withIdentity\(\s*result\.account\.authId/);
+  expect(chrome).toContain("WHERE id=$1 AND professional_id=$2");
+  expect(detail).toMatch(/withIdentity\(\s*account\.authId/);
 });

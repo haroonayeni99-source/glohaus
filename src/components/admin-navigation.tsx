@@ -93,6 +93,13 @@ const ownerSections = [
 const adminGroups = adminTaskGroups;
 
 export function AdminNavigation({ account }: { account: Account }) {
+  return (
+    <PageNavigation>
+      <AdminNavigationContent account={account} />
+    </PageNavigation>
+  );
+}
+function AdminNavigationContent({ account }: { account: Account }) {
   const router = useRouter();
   const pathname = usePathname();
   const owner = account.roles.includes("owner");
@@ -215,7 +222,10 @@ export function AdminNavigation({ account }: { account: Account }) {
   function activate(id: string) {
     openAdminSection(id);
     const target = document.getElementById(id);
-    if (!target) { router.push(`/admin#${id}`); return; }
+    if (!target) {
+      router.push(`/admin#${id}`);
+      return;
+    }
 
     setActiveId(id);
     expandGroup(id);
@@ -227,7 +237,7 @@ export function AdminNavigation({ account }: { account: Account }) {
   }
 
   return (
-    <PageNavigation><aside
+    <aside
       className={`admin-navigation${compact ? " is-compact" : ""}${menuSearch.trim() ? " has-tool-search" : ""}`}
       aria-label="Administration navigation"
     >
@@ -367,6 +377,6 @@ export function AdminNavigation({ account }: { account: Account }) {
         </Link>
         <AccountControls />
       </div>
-    </aside></PageNavigation>
+    </aside>
   );
 }

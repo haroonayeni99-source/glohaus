@@ -118,8 +118,24 @@ try {
           fullPage: true,
         });
       }
-  const privatePage = await context.request.get(base + "/account/legal");
-  expect(privatePage.status()).toBe(404);
+  // Next may stream the surrounding shell with HTTP 200 before notFound resolves.
+  // Verify the actual access state and the write gate, rather than inferring access from status alone.
+  await page.goto(base + "/account/legal");
+  await expect(
+    page.getByRole("heading", { name: "This page isn’t here.", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Record acceptance", exact: true }),
+  ).toHaveCount(0);
+  const acceptanceWrite = await context.request.post(
+    base + "/api/v1/account/legal-acceptance",
+    {
+      headers: { origin: base },
+      data: { document: "terms", version: "2026-12-18", accepted: true },
+    },
+  );
+  expect(acceptanceWrite.status()).toBe(503);
+  expect((await acceptanceWrite.json()).error.code).toBe("UNAVAILABLE");
   await writeFile(
     "reports/legal/public-url-checks.json",
     JSON.stringify(

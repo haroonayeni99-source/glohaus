@@ -74,6 +74,9 @@ try {
     await expect(page.locator(".feed-social-slide iframe")).toHaveCount(0);
     await expect(page.locator(".feed-social-slide").first().getByRole("link", { name: "View original post" })).toHaveAttribute("href", "https://www.instagram.com/reel/EXAMPLE/");
     await expect(page.locator(".feed-social-slide").last().getByRole("link", { name: "View original post" })).toHaveAttribute("href", "https://www.tiktok.com/@fixture/video/1234567890123456789");
+    for (const slide of await page.locator(".feed-social-slide").all()) {
+      expect(await slide.evaluate(el => el.scrollHeight <= el.clientHeight + 2)).toBe(true);
+    }
     await page.locator(".feed-social-slide").first().scrollIntoViewIfNeeded();
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

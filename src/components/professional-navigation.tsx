@@ -18,12 +18,14 @@ export function ProfessionalNavigation({
   professionalId,
   businessSuiteEnabled = false,
   workspaceSwitcher,
+  ownerAnalyticsPreview = false,
 }: {
   active: ProfessionalNavigationItem;
   displayName: string;
   professionalId?: string | null;
   businessSuiteEnabled?: boolean;
   workspaceSwitcher?: ReactNode;
+  ownerAnalyticsPreview?: boolean;
 }) {
   const unified =
     businessSuiteEnabled || businessSuiteReady(professionalId || undefined);
@@ -60,7 +62,10 @@ export function ProfessionalNavigation({
           {workspaceSwitcher ?? <WorkspaceSwitcher />}
         </div>
       </header>
-      <WorkspaceNavigation suiteEnabled={unified} />
+      <WorkspaceNavigation
+        suiteEnabled={unified}
+        ownerPreview={ownerAnalyticsPreview}
+      />
     </PageNavigation>
   );
 }

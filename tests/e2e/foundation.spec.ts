@@ -108,7 +108,7 @@ test("signed-out desktop navigation exposes public destinations and account entr
     ["Home", "/"],
     ["Find a Professional", "/explore"],
     ["Get inspired", "/discover"],
-    ["Shop", "/shop"],
+    ["Marketplace", "/shop"],
     ["How it works", "/how-it-works"],
     ["For professionals", "/sign-up?intent=professional"],
   ]) {

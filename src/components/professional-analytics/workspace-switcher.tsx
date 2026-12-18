@@ -3,6 +3,8 @@ import { useEffect, useRef } from "react";
 import {
   ArrowLeftRight,
   House,
+  Search,
+  LayoutDashboard,
   Store,
   UserRound,
   ChevronDown,
@@ -50,13 +52,26 @@ export function WorkspaceSwitcher({
         }}
       >
         <Link href="/">
+          <House size={18} />
+          <span>
+            Website Home<small>Main GLOHAUS website</small>
+          </span>
+        </Link>
+        <Link href="/explore">
+          <Search size={18} />
+          <span>
+            Discover Professionals
+            <small>Find treatments and book services</small>
+          </span>
+        </Link>
+        <Link href="/shop">
           <Store size={18} />
           <span>
-            Marketplace<small>Discover and book</small>
+            Marketplace<small>Browse and buy products</small>
           </span>
         </Link>
         <Link href="/professional" aria-current="page">
-          <House size={18} />
+          <LayoutDashboard size={18} />
           <span>
             Professional Hub<small>Manage your business</small>
           </span>
@@ -64,7 +79,7 @@ export function WorkspaceSwitcher({
         <Link href={profileHref || "/professional/profile"}>
           <UserRound size={18} />
           <span>
-            Public profile
+            My Public Profile
             <small>
               {profilePending ? (
                 <LoadingDots />

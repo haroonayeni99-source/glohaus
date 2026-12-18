@@ -28,7 +28,7 @@ export function SiteFooter() {
         <h2>Explore</h2>
         <Link href="/discover">Get inspired</Link>
         <Link href="/explore">Find professionals</Link>
-        <Link href="/shop">Shop beauty</Link>
+        <Link href="/shop">Marketplace</Link>
         <Link href="/about">About GLOHAUS</Link>
       </nav>
       <nav aria-label="Help and professionals">

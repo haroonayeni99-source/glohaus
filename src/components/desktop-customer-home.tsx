@@ -1,6 +1,6 @@
 "use client";
 
-import { useSignedIn } from "./auth-session";
+import { useSignedIn, useProfessionalAccount } from "./auth-session";
 
 import { homepageCategorySlots, homepageCategoryHref, categoryImage, categoryName, type HomepageMedia } from "@/modules/platform/homepage-images";
 import { HomeMarketplaceGuide } from "./home-marketplace-guide";
@@ -85,6 +85,7 @@ export function DesktopCustomerHome({
   homepageMedia?: HomepageMedia;
 }) {
   const signedIn = useSignedIn(initialSignedIn);
+  const professionalAccount = useProfessionalAccount();
   const protectedHref = (path: string) =>
     signedIn ? path : `/sign-in?returnTo=${encodeURIComponent(path)}`;
   const nextBooking = summary?.nextBooking ?? null;
@@ -139,7 +140,7 @@ export function DesktopCustomerHome({
           </Link>
           <Link href="/shop">
             <ShoppingBag size={20} />
-            Shop
+            Marketplace
           </Link>
           {signedIn && (
             <>
@@ -147,9 +148,9 @@ export function DesktopCustomerHome({
                 <WalletCards size={20} />
                 Wallet
               </Link>
-              <Link href={protectedHref("/workspace")}>
+              <Link href={protectedHref(professionalAccount ? "/professional" : "/workspace")}>
                 <UserRound size={20} />
-                Profile
+                {professionalAccount ? "Professional Hub" : "Profile"}
               </Link>
             </>
           )}

@@ -1,3 +1,4 @@
+import { ownerAnalyticsPreview } from "@/modules/professional-business/owner-preview";
 import { Suspense } from "react";
 import { withIdentity } from "@/lib/db";
 import { WorkspaceSwitcher } from "@/components/professional-analytics/workspace-switcher";
@@ -41,6 +42,7 @@ export default async function ProfessionalLayout({
         active="dashboard"
         displayName={result.account.displayName}
         professionalId={result.account.professionalId}
+        ownerAnalyticsPreview={ownerAnalyticsPreview(result.account)}
         workspaceSwitcher={
           <Suspense fallback={<WorkspaceSwitcher profilePending />}>
             <PublishedWorkspaceSwitcher

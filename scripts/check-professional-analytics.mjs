@@ -184,6 +184,19 @@ try {
       await expect(
         page.getByRole("navigation", { name: "Switch GLOHAUS experience" }),
       ).toBeVisible();
+      for (const [name, href] of [
+        ["Website Home", "/"],
+        ["Discover Professionals", "/explore"],
+        ["Marketplace", "/shop"],
+        ["Professional Hub", "/professional"],
+        ["My Public Profile", "/p/fixture-studio"],
+      ]) {
+        await expect(
+          page
+            .getByRole("navigation", { name: "Switch GLOHAUS experience" })
+            .getByRole("link", { name, exact: false }),
+        ).toHaveAttribute("href", href);
+      }
       await page.keyboard.press("Escape");
       await expect(
         page.getByRole("navigation", { name: "Switch GLOHAUS experience" }),
@@ -191,7 +204,7 @@ try {
       await page.getByLabel("Switch workspace: Professional Hub").click();
       await page
         .getByRole("navigation", { name: "Switch GLOHAUS experience" })
-        .getByRole("link", { name: "Public profile", exact: false })
+        .getByRole("link", { name: "My Public Profile", exact: false })
         .click();
       await expect(page.locator(".professional-public")).toBeVisible();
       await page.screenshot({
@@ -205,7 +218,7 @@ try {
       await page.getByLabel("Switch workspace: Professional Hub").click();
       await page
         .getByRole("navigation", { name: "Switch GLOHAUS experience" })
-        .getByRole("link", { name: "Marketplace", exact: false })
+        .getByRole("link", { name: "Website Home", exact: false })
         .click();
       await expect(
         page.locator(

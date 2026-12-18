@@ -6,7 +6,8 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/professional/business/settlements",
   useRouter: () => ({ replace: vi.fn() }),
 }));
-vi.mock("next/link", () => ({ useLinkStatus: () => ({ pending: false }),
+vi.mock("next/link", () => ({
+  useLinkStatus: () => ({ pending: false }),
   default: ({
     children,
     ...props
@@ -140,4 +141,51 @@ it("keeps genuine restrictions and unread-message actions visible", () => {
     root.querySelector('[aria-label="Verification required"]')?.textContent,
   ).toContain("Account action required");
   expect(root.textContent).toContain("3 unread messages");
+});
+
+import { WorkspaceSwitcher } from "@/components/professional-analytics/workspace-switcher";
+import { AnalyticsView } from "@/components/professional-analytics/analytics-view";
+import { analyticsFixture } from "./fixtures/professional-analytics-data";
+it("distinguishes the five experiences without merging service bookings and product purchases", () => {
+  const root = document.createElement("div");
+  root.innerHTML = renderToStaticMarkup(
+    React.createElement(WorkspaceSwitcher, { profileHref: "/p/own-studio" }),
+  );
+  const links = Array.from(
+    root.querySelectorAll('nav[aria-label="Switch GLOHAUS experience"] a'),
+  );
+  expect(
+    links
+      .slice(0, 5)
+      .map((a) => [
+        a.firstElementChild?.nextElementSibling?.firstChild?.textContent?.trim(),
+        a.getAttribute("href"),
+      ]),
+  ).toEqual([
+    ["Website Home", "/"],
+    ["Discover Professionals", "/explore"],
+    ["Marketplace", "/shop"],
+    ["Professional Hub", "/professional"],
+    ["My Public Profile", "/p/own-studio"],
+  ]);
+});
+it("keeps owner preview controls and CSV on restricted preview endpoints, without gated financial actions", () => {
+  const root = document.createElement("div");
+  root.innerHTML = renderToStaticMarkup(
+    React.createElement(AnalyticsView, {
+      data: analyticsFixture(),
+      ownerPreview: true,
+    }),
+  );
+  expect(root.textContent).toContain("Owner preview");
+  expect(
+    root.querySelector('a[href^="/api/v1/professional/analytics-preview?"]'),
+  ).not.toBeNull();
+  expect(root.querySelector('a[href^="/professional/business"]')).toBeNull();
+  expect(
+    root.querySelector('a[href^="/api/v1/professional/business"]'),
+  ).toBeNull();
+  expect(root.querySelector('button[aria-pressed="true"]')?.textContent).toBe(
+    "Graph",
+  );
 });

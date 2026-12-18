@@ -187,7 +187,19 @@ function Chart({
     </div>
   );
 }
-export function AnalyticsView({ data }: { data: AnalyticsData }) {
+export function AnalyticsView({
+  data,
+  ownerPreview = false,
+}: {
+  data: AnalyticsData;
+  ownerPreview?: boolean;
+}) {
+  const basePath = ownerPreview
+    ? "/professional/analytics-preview"
+    : "/professional/business/analytics";
+  const apiPath = ownerPreview
+    ? "/api/v1/professional/analytics-preview"
+    : "/api/v1/professional/business/analytics";
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [metric, setMetric] = useState<Metric>("gross"),
@@ -210,11 +222,17 @@ export function AnalyticsView({ data }: { data: AnalyticsData }) {
     (c) => c.available && (c.bookings || c.channel === "unknown"),
   );
   const maxBookings = Math.max(1, ...observed.map((c) => c.bookings || 0));
-  const download = `/api/v1/professional/business/analytics?from=${data.period.from}&to=${data.period.to}&format=csv&grain=${grain}&metric=${metric}`;
+  const download = `${apiPath}?from=${data.period.from}&to=${data.period.to}&format=csv&grain=${grain}&metric=${metric}`;
   return (
     <main id="main" className="pro-main pro-management-page gh-analytics">
       <h1>Analytics</h1>
       <p className="gh-analytics-caption">Your business, over time.</p>
+      {ownerPreview && (
+        <p role="status" className="gh-analytics-caption">
+          Owner preview · Your own professional records only. Public access
+          remains closed.
+        </p>
+      )}
       <nav
         className="gh-analytics-presets"
         aria-label="Analytics reporting periods"
@@ -237,9 +255,7 @@ export function AnalyticsView({ data }: { data: AnalyticsData }) {
               from: String(f.get("from")),
               to: String(f.get("to")),
             });
-            startTransition(() =>
-              router.push(`/professional/business/analytics?${q}`),
-            );
+            startTransition(() => router.push(`${basePath}?${q}`));
           }}
         >
           <label>
@@ -540,17 +556,21 @@ export function AnalyticsView({ data }: { data: AnalyticsData }) {
       </details>
       <nav className="gh-analytics-downloads" aria-label="Analytics reports">
         <a href={download}>Download analytics CSV</a>
-        <a
-          href={`/api/v1/professional/business/reports?from=${data.period.from}&to=${data.period.to}&format=pdf`}
-        >
-          Financial statement PDF
-        </a>
-        <Link href="/professional/business/finance">Financial records</Link>
-        <Link
-          href={`/professional/business/reports?from=${data.period.from}&to=${data.period.to}`}
-        >
-          Detailed business report
-        </Link>
+        {!ownerPreview && (
+          <>
+            <a
+              href={`/api/v1/professional/business/reports?from=${data.period.from}&to=${data.period.to}&format=pdf`}
+            >
+              Financial statement PDF
+            </a>
+            <Link href="/professional/business/finance">Financial records</Link>
+            <Link
+              href={`/professional/business/reports?from=${data.period.from}&to=${data.period.to}`}
+            >
+              Detailed business report
+            </Link>
+          </>
+        )}
         <Link href="/professional/performance">Business Hub & referrals</Link>
       </nav>
     </main>

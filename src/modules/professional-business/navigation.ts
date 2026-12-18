@@ -1,5 +1,5 @@
 export type WorkspaceLink = { label: string; href: string };
-export function professionalSections(suite: boolean) {
+export function professionalSections(suite: boolean, ownerPreview = false) {
   return [
     { label: "Home", href: "/professional", children: [] },
     {
@@ -83,7 +83,9 @@ export function professionalSections(suite: boolean) {
       label: "Analytics",
       href: suite
         ? "/professional/business/analytics"
-        : "/professional/performance",
+        : ownerPreview
+          ? "/professional/analytics-preview"
+          : "/professional/performance",
       children: [
         { label: "Business performance", href: "/professional/performance" },
         { label: "Referrals", href: "/professional/referrals" },
@@ -112,8 +114,12 @@ export function professionalSections(suite: boolean) {
     },
   ] satisfies { label: string; href: string; children: WorkspaceLink[] }[];
 }
-export function sectionForPath(path: string, suite = true) {
-  const sections = professionalSections(suite);
+export function sectionForPath(
+  path: string,
+  suite = true,
+  ownerPreview = false,
+) {
+  const sections = professionalSections(suite, ownerPreview);
   if (path.startsWith("/account/bookings")) return sections[1];
   if (
     path.startsWith("/professional/business/controls") ||

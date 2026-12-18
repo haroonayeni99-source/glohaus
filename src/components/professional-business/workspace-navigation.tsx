@@ -32,12 +32,14 @@ const icons = [
 ];
 export function WorkspaceNavigation({
   suiteEnabled = true,
+  ownerPreview = false,
 }: {
   suiteEnabled?: boolean;
+  ownerPreview?: boolean;
 }) {
   const path = usePathname() || "/professional",
-    sections = professionalSections(suiteEnabled),
-    current = sectionForPath(path, suiteEnabled);
+    sections = professionalSections(suiteEnabled, ownerPreview),
+    current = sectionForPath(path, suiteEnabled, ownerPreview);
   const mobile = [
     sections[0],
     sections[1],

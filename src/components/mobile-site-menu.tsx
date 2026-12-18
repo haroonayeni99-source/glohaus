@@ -13,7 +13,7 @@ const publicLinks = [
   ["Find a Professional", "/explore"],
   ["Discover", "/discover"],
   ["Share", "/share"],
-  ["Shop", "/shop"],
+  ["Marketplace", "/shop"],
   ["How It Works", "/how-it-works"],
   ["For Professionals", "/professional-preview"],
   ["About", "/about"],

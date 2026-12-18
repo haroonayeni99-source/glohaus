@@ -6,6 +6,7 @@ import { NavigationContent } from "@/components/persistent-navigation";
 import { LoadingSkeleton } from "@/components/loading-system";
 const query = new URLSearchParams(location.search);
 document.documentElement.dataset.theme = query.get("theme") || "light";
+history.replaceState(null, "", `/professional/clients?${query}`);
 function Content({
   area,
   operation,
@@ -40,6 +41,11 @@ function Demo() {
   const [pending, setPending] = useState(false);
   const [operation, setOperation] = useState<Promise<void> | null>(null);
   function navigate(next: string) {
+    history.replaceState(
+      null,
+      "",
+      `/professional/${next.toLowerCase()}?${query}`,
+    );
     setPending(true);
     const request = fetch("/fixture-ready").then(() => {
       setPending(false);
@@ -55,6 +61,9 @@ function Demo() {
       />
       <NavigationContent>
         <nav aria-label="Regression destinations" style={{ padding: 16 }}>
+          <small style={{ display: "block", marginBottom: 8 }}>
+            Automated layout fixture · synthetic data · controlled test delay
+          </small>
           {["Clients", "Services", "Wallet"].map((name) => (
             <button key={name} onClick={() => navigate(name)}>
               {name}

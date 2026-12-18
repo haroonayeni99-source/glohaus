@@ -25,18 +25,40 @@ const css = (
   await Promise.all(
     [
       "src/app/globals.css",
+      "src/app/ui-upgrades.css",
       "src/app/theme-compat.css",
-      "src/app/theme-controls.css",
+      "src/app/customer-polish.css",
+      "src/app/site-improvements.css",
+      "src/app/design-system.css",
+      "src/app/visual-refinement.css",
       "src/components/professional-workspace.css",
+      "src/components/app-icon.css",
+      "src/app/theme-controls.css",
       "src/components/loading-dots.css",
     ].map((p) => readFile(p, "utf8")),
   )
 ).join("\n");
 const server = createServer(async (req, res) => {
   if (req.url === "/fixture-ready") {
-    setTimeout(() => res.end("ready"), 350);
+    setTimeout(() => res.end("ready"), 650);
     return;
   } // Controlled test server only; no production delay.
+  const assetPath = req.url.split("?")[0];
+  if (
+    /^\/(images|icons)\/[a-zA-Z0-9_./-]+\.(png|webp|svg)$/.test(assetPath) &&
+    !assetPath.includes("..")
+  ) {
+    res.setHeader(
+      "Content-Type",
+      assetPath.endsWith(".svg")
+        ? "image/svg+xml"
+        : assetPath.endsWith(".webp")
+          ? "image/webp"
+          : "image/png",
+    );
+    res.end(await readFile("public" + assetPath));
+    return;
+  }
   if (req.url === "/fixture.js") {
     res.setHeader("Content-Type", "text/javascript");
     res.end(await readFile("reports/loading-transitions/fixture.js"));
@@ -110,6 +132,13 @@ try {
           .first()
           .evaluate((x) => getComputedStyle(x).borderTopWidth);
         expect(border).toBe("0px");
+        await expect
+          .poll(() =>
+            page
+              .locator(".gh-skeleton")
+              .evaluate((x) => Number(getComputedStyle(x).opacity)),
+          )
+          .toBeGreaterThan(0.8);
         await page.screenshot({
           path: `reports/loading-transitions/${device}-${theme}-${area.toLowerCase()}-pending.png`,
         });

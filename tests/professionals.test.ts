@@ -1,6 +1,7 @@
 import {
   discoveryOptions,
   discoveryCursor,
+  defaultDiscoveryFilters,
   type DiscoveryCursor,
 } from "@/modules/professionals/discovery";
 import { createTestDatabase, applyTestMigrations } from "./test-database";
@@ -147,7 +148,9 @@ describe.sequential("professional publishing and private ownership", () => {
     serviceId = (
       await asUser("alice", (sql) => saveService(sql, ownerId, service))
     ).id as string;
-    const publicData = await asUser("", (sql) => publicProfile(sql, "alice-studio"));
+    const publicData = await asUser("", (sql) =>
+      publicProfile(sql, "alice-studio"),
+    );
     expect(publicData?.services[0].deposit_pence).toBe(1500);
     expect(publicData?.services[0].category).toBe("Nails");
   });
@@ -166,7 +169,7 @@ describe.sequential("professional publishing and private ownership", () => {
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({
       id: ownerId,
-      from_price_pence: 4500,
+      from_price_pence: 4600,
       rating: null,
       review_count: 0,
       photo_id: null,
@@ -174,6 +177,42 @@ describe.sequential("professional publishing and private ownership", () => {
     expect(await asUser("", (sql) => publicProfessionals(sql, "%"))).toEqual(
       [],
     );
+  });
+  it("includes the configured mandatory fee in discovery totals and budget boundaries without changing service prices", async () => {
+    const fee = Number(
+      (
+        await db.query<{ fee: number }>(
+          "SELECT beauty.public_booking_fee_pence() AS fee",
+        )
+      ).rows[0].fee,
+    );
+    const exact = await asUser("", (sql) =>
+      publicProfessionals(sql, "Gel manicure", undefined, {
+        ...defaultDiscoveryFilters,
+        maxPricePence: 4500 + fee,
+      }),
+    );
+    expect(exact.map((p) => p.id)).toContain(ownerId);
+    const below = await asUser("", (sql) =>
+      publicProfessionals(sql, "Gel manicure", undefined, {
+        ...defaultDiscoveryFilters,
+        maxPricePence: 4500 + fee - 1,
+      }),
+    );
+    expect(below.map((p) => p.id)).not.toContain(ownerId);
+    expect(
+      exact.find((p) => p.id === ownerId)?.matching_services?.[0]?.price_pence,
+    ).toBe(4500 + fee);
+    expect(
+      Number(
+        (
+          await db.query<{ price_pence: number }>(
+            "SELECT price_pence FROM beauty.services WHERE id=$1",
+            [serviceId],
+          )
+        ).rows[0].price_pence,
+      ),
+    ).toBe(4500);
   });
   it("rejects cross-owner service creation and editing", async () => {
     await expect(
@@ -239,8 +278,11 @@ it("validates money in integer pence and sensible duration", () => {
 it("enforces GLOHAUS's 40% deposit maximum in the shared service policy", () => {
   expect(maximumRequiredDepositPence(5000)).toBe(2000);
   expect(
-    serviceSchema.safeParse({ ...service, pricePence: 5000, depositPence: 2000 })
-      .success,
+    serviceSchema.safeParse({
+      ...service,
+      pricePence: 5000,
+      depositPence: 2000,
+    }).success,
   ).toBe(true);
   const invalid = serviceSchema.safeParse({
     ...service,

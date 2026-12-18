@@ -82,7 +82,8 @@ export async function publicProfessionals(
   const escaped = `%${search.replace(/[\\%_]/g, "\\$&")}%`;
   return (
     await db.query<PublicProfessional>(
-      `SELECT
+      `WITH booking_fee AS MATERIALIZED (SELECT beauty.public_booking_fee_pence() AS fee)
+       SELECT
          p.id,p.slug,p.business_name,p.bio,p.city,coalesce((SELECT category_name FROM beauty.public_professional_specialities ps WHERE ps.professional_id=p.id AND ps.is_primary LIMIT 1),p.category) AS category,p.verification_status,
          p.identity_verified,p.business_verified,p.professional_verified,
          d.photo_id,d.photo_alt,d.travels_to_you,
@@ -95,7 +96,7 @@ export async function publicProfessionals(
          loc.latitude AS public_latitude, loc.longitude AS public_longitude,
          loc.confirmed_at AS public_location_confirmed_at,
          geo.distance_miles
-       FROM beauty.public_professionals p
+       FROM beauty.public_professionals p CROSS JOIN booking_fee f
        LEFT JOIN LATERAL beauty.resolve_treatment($18) resolved ON true
        LEFT JOIN beauty.public_professional_exposure exposure ON exposure.professional_id=p.id
        LEFT JOIN beauty.public_profile_details d ON d.id=p.id
@@ -117,20 +118,20 @@ export async function publicProfessionals(
          WHERE professional_id=p.id
        ) r ON true
        LEFT JOIN LATERAL (
-         SELECT min(svc.from_price_pence) AS from_price_pence,
+         SELECT min(svc.from_price_pence + f.fee) AS from_price_pence,
          (array_agg(svc.name ORDER BY svc.from_price_pence,svc.id))[1:2] AS popular_services,
-         jsonb_agg(jsonb_build_object('id',svc.id,'name',svc.name,'speciality_id',svc.speciality_id,'speciality_name',svc.speciality_name,'price_pence',svc.from_price_pence,'duration_minutes',svc.duration_minutes) ORDER BY svc.from_price_pence,svc.id) AS matching_services,
+         jsonb_agg(jsonb_build_object('id',svc.id,'name',svc.name,'speciality_id',svc.speciality_id,'speciality_name',svc.speciality_name,'price_pence',svc.from_price_pence + f.fee,'duration_minutes',svc.duration_minutes) ORDER BY svc.from_price_pence,svc.id) AS matching_services,
          bool_or(CASE WHEN $6::boolean OR $22::date IS NOT NULL THEN beauty.public_service_available_on(svc.id,coalesce($22::date,(now() AT TIME ZONE 'Europe/London')::date)) ELSE false END) AS available
          FROM beauty.public_services svc WHERE svc.professional_id=p.id
          AND beauty.service_matches_treatment(svc.id,CASE WHEN resolved.kind IS NOT NULL THEN $18 ELSE '' END,$19,$20,$21)
          AND (resolved.kind IS NOT NULL OR $18='' OR to_tsvector('simple',concat_ws(' ',svc.name,svc.description,svc.speciality_name,svc.category)) @@ plainto_tsquery('simple',$18)
            OR EXISTS(SELECT 1 FROM beauty.public_service_options opt WHERE opt.service_id=svc.id AND opt.active
-             AND ($11::integer IS NULL OR CASE WHEN opt.kind='variation' THEN opt.price_pence ELSE svc.from_price_pence+opt.price_pence END <= $11)
-             AND (NOT $3::boolean OR CASE WHEN opt.kind='variation' THEN opt.price_pence ELSE svc.from_price_pence+opt.price_pence END <= 5000)
+             AND ($11::integer IS NULL OR (CASE WHEN opt.kind='variation' THEN opt.price_pence ELSE svc.from_price_pence+opt.price_pence END + f.fee) <= $11)
+             AND (NOT $3::boolean OR (CASE WHEN opt.kind='variation' THEN opt.price_pence ELSE svc.from_price_pence+opt.price_pence END + f.fee) <= 5000)
              AND to_tsvector('simple',concat_ws(' ',svc.name,svc.description,svc.speciality_name,svc.category,opt.name,
                (SELECT string_agg(attribute.value,' ') FROM jsonb_each_text(opt.attributes) attribute))) @@ plainto_tsquery('simple',$18)) OR p.business_name ILIKE $1 OR p.city ILIKE $1 OR p.category ILIKE $1 OR d.location_details ILIKE $1)
          AND ($10::text='' OR svc.category ILIKE $10 OR svc.speciality_name ILIKE $10 OR svc.name ILIKE $10)
-         AND ($11::integer IS NULL OR svc.from_price_pence<=$11)
+         AND ($11::integer IS NULL OR svc.from_price_pence + f.fee<=$11)
          AND ((NOT $6::boolean AND $22::date IS NULL) OR beauty.public_service_available_on(svc.id,coalesce($22::date,(now() AT TIME ZONE 'Europe/London')::date)))
        ) s ON true
        WHERE NOT coalesce(exposure.hidden,false)

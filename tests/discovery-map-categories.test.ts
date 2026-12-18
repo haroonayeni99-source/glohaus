@@ -273,6 +273,23 @@ describe.sequential("shared discovery and product catalogue", () => {
     expect(
       preview.services.some((s: { id: string }) => s.id === serviceId),
     ).toBe(true);
+    const publicService = (
+      await db.query<{ from_price_pence: number }>(
+        "SELECT from_price_pence FROM beauty.public_services WHERE id=$1",
+        [serviceId],
+      )
+    ).rows[0];
+    const fee = Number(
+      (
+        await db.query<{ fee: number }>(
+          "SELECT beauty.public_booking_fee_pence() AS fee",
+        )
+      ).rows[0].fee,
+    );
+    expect(
+      preview.services.find((s: { id: string }) => s.id === serviceId)
+        ?.price_pence,
+    ).toBe(Number(publicService.from_price_pence) + fee);
     expect(JSON.stringify(preview)).not.toContain("private-contact");
     expect(JSON.stringify(preview)).not.toContain("07000000000");
     expect(preview).not.toHaveProperty("details");

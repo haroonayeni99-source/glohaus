@@ -18,7 +18,7 @@ const paths = [
   "cookies",
   "integrations-privacy",
 ];
-const base = "http://127.0.0.1:3117";
+const base = "http://localhost:3117";
 await mkdir("reports/legal", { recursive: true });
 const server = spawn(
   process.execPath,

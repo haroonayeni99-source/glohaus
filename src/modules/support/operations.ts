@@ -77,7 +77,7 @@ export const retentionSchedule = [
   ],
   [
     "Booking, payment and tax records",
-    "Keep the minimum accounting and tax records for six years after the relevant financial/tax year ends, or longer where legally required. Review annually with the accountant; no financial records are deleted by this workflow.",
+    "Keep necessary records for the applicable statutory period and documented claims purpose. For a sole trader, HMRC generally requires at least five years after the 31 January submission deadline for the relevant tax year; late returns and other duties can require longer. Review annually with the accountant; no financial records are deleted by this workflow.",
   ],
   [
     "Acquisition and referral evidence",

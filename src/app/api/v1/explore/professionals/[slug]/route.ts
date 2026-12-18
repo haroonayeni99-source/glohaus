@@ -22,6 +22,13 @@ export async function GET(
           [profile.professional.id],
         )
       ).rows;
+      const fee = (
+        await db.query<{ fee: number }>(
+          "SELECT beauty.public_booking_fee_pence() AS fee",
+        )
+      ).rows[0]?.fee;
+      if (!Number.isSafeInteger(fee) || Number(fee) < 0)
+        throw Error("Price unavailable");
       // Only the public presentation and catalogue; never contact preferences,
       // addresses, customer data, private notes or payment/account records.
       return {
@@ -29,7 +36,7 @@ export async function GET(
         services: profile.services.map((s) => ({
           id: s.id,
           name: s.name,
-          price_pence: s.from_price_pence ?? s.price_pence,
+          price_pence: (s.from_price_pence ?? s.price_pence) + Number(fee),
           duration_minutes: s.duration_minutes,
           speciality_id: s.speciality_id,
         })),

@@ -7,7 +7,8 @@ export function SiteFooter() {
   const pathname = usePathname();
   if (
     pathname.startsWith("/admin") ||
-    pathname.startsWith("/professional") ||
+    (pathname.startsWith("/professional") &&
+      pathname !== "/professional-terms") ||
     pathname === "/messages" ||
     pathname === "/maintenance"
   )
@@ -41,9 +42,19 @@ export function SiteFooter() {
       </nav>
       <nav aria-label="Legal policies">
         <h2>The details</h2>
+        <Link href="/legal">Legal &amp; Privacy Centre</Link>
+        <Link href="/cookies">Cookies</Link>
         <Link href="/terms">Terms & conditions</Link>
         <Link href="/privacy">Privacy policy</Link>
-        <button className="footer-analytics-preferences" type="button" onClick={() => window.dispatchEvent(new Event("glohaus:analytics-preferences"))}>Analytics preferences</button>
+        <button
+          className="footer-analytics-preferences"
+          type="button"
+          onClick={() =>
+            window.dispatchEvent(new Event("glohaus:analytics-preferences"))
+          }
+        >
+          Analytics preferences
+        </button>
         <Link href="/refunds">Cancellations & refunds</Link>
         <Link href="/marketplace-terms">Marketplace terms</Link>
       </nav>

@@ -1,0 +1,36 @@
+name: Legal and privacy checks
+on:
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'db/migrations/*legal*'
+      - 'tests/legal*'
+      - 'scripts/check-legal-compliance.mjs'
+      - '.github/workflows/legal-compliance.yml'
+concurrency:
+  group: legal-compliance-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  public-legal-checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/prepare-test-browsers
+      - run: pnpm exec vitest run tests/legal-policies.test.ts tests/legal-acceptance-api.test.ts tests/legal-acceptance-database.test.ts tests/maintenance-indexing.test.ts --maxWorkers=1
+      - run: pnpm build
+      - run: node scripts/check-legal-compliance.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: legal-privacy-evidence
+          path: reports/legal

@@ -46,9 +46,15 @@ afterEach(() => {
 
 describe("Temporary maintenance indexing", () => {
   it("forwards old checkout returns before reading a separate-host session", async () => {
-    const response = await proxy(new NextRequest("https://glohaus1.vercel.app/account/bookings/11111111-1111-4111-8111-111111111111?checkout=cancelled"));
+    const response = await proxy(
+      new NextRequest(
+        "https://glohaus1.vercel.app/account/bookings/11111111-1111-4111-8111-111111111111?checkout=cancelled",
+      ),
+    );
     expect(response.status).toBe(307);
-    expect(response.headers.get("location")).toBe("https://www.glohaus.shop/account/bookings/11111111-1111-4111-8111-111111111111?checkout=cancelled");
+    expect(response.headers.get("location")).toBe(
+      "https://www.glohaus.shop/account/bookings/11111111-1111-4111-8111-111111111111?checkout=cancelled",
+    );
     expect(auth.session).not.toHaveBeenCalled();
     expect(status).not.toHaveBeenCalled();
   });
@@ -72,6 +78,18 @@ describe("Temporary maintenance indexing", () => {
     "/tiktok4kXbYGivtSy0C6XvUarwhG75p1uHwDAm.txt",
     "/robots.txt",
     "/privacy",
+    "/legal",
+    "/cookies",
+    "/data-rights",
+    "/data-processing",
+    "/customer-terms",
+    "/professional-terms",
+    "/marketplace-terms",
+    "/refunds",
+    "/payments-policy",
+    "/community-standards",
+    "/complaints",
+    "/integrations-privacy",
     "/terms",
     "/sitemap.xml",
     "/admin",
@@ -92,8 +110,13 @@ describe("Temporary maintenance indexing", () => {
       expect(status).not.toHaveBeenCalled();
     },
   );
-  it.each(["/tiktok4kXbYGivtSy0C6XvUarwhG75p1uHwDAm.txt/private", "/tiktok-other.txt"])("does not widen the verification exemption: %s", async (path) => {
-    const response = await proxy(new NextRequest(`https://www.glohaus.shop${path}`));
+  it.each([
+    "/tiktok4kXbYGivtSy0C6XvUarwhG75p1uHwDAm.txt/private",
+    "/tiktok-other.txt",
+  ])("does not widen the verification exemption: %s", async (path) => {
+    const response = await proxy(
+      new NextRequest(`https://www.glohaus.shop${path}`),
+    );
     expect(response.status).toBe(503);
   });
   it("does not turn the crawler exemption into a subtree bypass", async () => {
@@ -102,9 +125,21 @@ describe("Temporary maintenance indexing", () => {
     );
     expect(response.status).toBe(503);
   });
-  it.each(["/privacy/private", "/terms/private", "/professional", "/professional/bookings", "/professional/sign-in/private", "/forgot-password/private"])(
-    "does not exempt protected workspace or recovery subtrees: %s", async (path) => {
-      const response = await proxy(new NextRequest(`https://www.glohaus.shop${path}`));
+  it.each([
+    "/legal/private",
+    "/cookies/private",
+    "/privacy/private",
+    "/terms/private",
+    "/professional",
+    "/professional/bookings",
+    "/professional/sign-in/private",
+    "/forgot-password/private",
+  ])(
+    "does not exempt protected workspace or recovery subtrees: %s",
+    async (path) => {
+      const response = await proxy(
+        new NextRequest(`https://www.glohaus.shop${path}`),
+      );
       expect(response.status).toBe(503);
     },
   );
@@ -136,8 +171,14 @@ describe("Temporary maintenance indexing", () => {
     expect(response.headers.get("x-middleware-rewrite")).toBeNull();
   });
   it("allows an active Admin to view the private site", async () => {
-    auth.claims.mockResolvedValue({ data: { claims: { sub: "admin-id" } }, error: null });
-    auth.account.mockResolvedValue({ data: { status: "active", roles: ["admin"] }, error: null });
+    auth.claims.mockResolvedValue({
+      data: { claims: { sub: "admin-id" } },
+      error: null,
+    });
+    auth.account.mockResolvedValue({
+      data: { status: "active", roles: ["admin"] },
+      error: null,
+    });
     const response = await proxy(new NextRequest("https://www.glohaus.shop/"));
     expect(response.status).toBe(200);
     expect(response.headers.get("x-middleware-rewrite")).toBeNull();
@@ -145,18 +186,38 @@ describe("Temporary maintenance indexing", () => {
   it.each([
     { status: "suspended", roles: ["admin"] },
     { status: "active", roles: ["owner"], deletedAt: "2026-01-01" },
-    { status: "active", roles: ["admin"], restrictedUntil: "2999-01-01T00:00:00Z" },
+    {
+      status: "active",
+      roles: ["admin"],
+      restrictedUntil: "2999-01-01T00:00:00Z",
+    },
     { status: "active", roles: ["professional"] },
-  ])("does not grant bypass to a restricted or non-admin account %#", async (account) => {
-    auth.claims.mockResolvedValue({ data: { claims: { sub: "account-id" } }, error: null });
-    auth.account.mockResolvedValue({ data: account, error: null });
-    const response = await proxy(new NextRequest("https://www.glohaus.shop/"));
-    expect(response.status).toBe(503);
-  });
+  ])(
+    "does not grant bypass to a restricted or non-admin account %#",
+    async (account) => {
+      auth.claims.mockResolvedValue({
+        data: { claims: { sub: "account-id" } },
+        error: null,
+      });
+      auth.account.mockResolvedValue({ data: account, error: null });
+      const response = await proxy(
+        new NextRequest("https://www.glohaus.shop/"),
+      );
+      expect(response.status).toBe(503);
+    },
+  );
   it("does not grant bypass when identity or role lookup fails", async () => {
-    auth.claims.mockResolvedValue({ data: { claims: { sub: "account-id" } }, error: null });
-    auth.account.mockResolvedValue({ data: null, error: new Error("unavailable") });
-    expect((await proxy(new NextRequest("https://www.glohaus.shop/"))).status).toBe(503);
+    auth.claims.mockResolvedValue({
+      data: { claims: { sub: "account-id" } },
+      error: null,
+    });
+    auth.account.mockResolvedValue({
+      data: null,
+      error: new Error("unavailable"),
+    });
+    expect(
+      (await proxy(new NextRequest("https://www.glohaus.shop/"))).status,
+    ).toBe(503);
   });
   it("does not grant customer accounts maintenance bypass", async () => {
     auth.claims.mockResolvedValue({

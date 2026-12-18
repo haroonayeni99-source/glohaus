@@ -1,15 +1,19 @@
 // Controlled Suspense regression only: synthetic pages; no live account/provider calls.
-import React, { Suspense, useState } from "react";
+import React, { Suspense, useState, use } from "react";
 import { createRoot } from "react-dom/client";
 import { ProfessionalNavigation } from "@/components/professional-navigation";
 import { NavigationContent } from "@/components/persistent-navigation";
 import { LoadingSkeleton } from "@/components/loading-system";
 const query = new URLSearchParams(location.search);
 document.documentElement.dataset.theme = query.get("theme") || "light";
-let ready = true;
-let completion: Promise<void> = Promise.resolve();
-function Content({ area }: { area: string }) {
-  if (!ready) throw completion;
+function Content({
+  area,
+  operation,
+}: {
+  area: string;
+  operation: Promise<void> | null;
+}) {
+  if (operation) use(operation);
   return (
     <main id="main" className="pro-main pro-list-page" data-completed-content>
       <h1>{area}</h1>
@@ -34,13 +38,13 @@ function Content({ area }: { area: string }) {
 function Demo() {
   const [area, setArea] = useState("Clients");
   const [pending, setPending] = useState(false);
+  const [operation, setOperation] = useState<Promise<void> | null>(null);
   function navigate(next: string) {
-    ready = false;
     setPending(true);
-    completion = fetch("/fixture-ready").then(() => {
-      ready = true;
+    const request = fetch("/fixture-ready").then(() => {
       setPending(false);
     });
+    setOperation(request);
     setArea(next);
   }
   return (
@@ -79,7 +83,7 @@ function Demo() {
             </main>
           }
         >
-          <Content area={area} />
+          <Content area={area} operation={operation} />
         </Suspense>
       </NavigationContent>
     </div>

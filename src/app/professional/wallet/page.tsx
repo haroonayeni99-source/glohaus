@@ -5,10 +5,8 @@ import {
   ShieldCheck,
   WalletCards,
 } from "lucide-react";
-import { pageAccount } from "@/lib/page-access";
-import { withIdentity } from "@/lib/db";
+import { loadWalletPageData } from "@/lib/wallet-page-data";
 import { AccessMessage } from "@/components/access-message";
-import { professionalWalletPage } from "@/modules/finance/wallet-page";
 import { money } from "@/modules/professionals/domain";
 import { ProfessionalNavigation } from "@/components/professional-navigation";
 import { ConnectButton } from "@/components/connect-button";
@@ -21,20 +19,13 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "GLOHAUS Wallet" };
 
 export default async function ProfessionalWalletPage() {
-  const started = performance.now();
-  const result = await pageAccount("professional");
-  const authenticated = performance.now();
-  if (!result.account)
+  const { result, finance } = await loadWalletPageData();
+  if (!result.account || !finance)
     return (
       <div className="standalone-message">
-        <AccessMessage code={result.error} />
+        <AccessMessage code={result.error ?? "UNAVAILABLE"} />
       </div>
     );
-
-  const finance = await withIdentity(result.account.authId, db =>
-    professionalWalletPage(db, result.account!.professionalId!),
-  );
-  console.info("Wallet render timing", { authenticationMs: Math.round(authenticated-started), dataMs: Math.round(performance.now()-authenticated) });
   const { wallet, payouts, disputes, pricing, access, hasStripeAccount } =
     finance;
   const openDisputes = disputes.disputes.filter((dispute) =>
@@ -65,7 +56,6 @@ export default async function ProfessionalWalletPage() {
         professionalId={result.account.professionalId}
       />
       <main id="main" className="pro-main pro-list-page">
-
         <h1>Finances</h1>
         <Link className="button button-light" href="/professional/commission">
           Your commission and founding rewards

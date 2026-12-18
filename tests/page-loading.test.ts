@@ -3,7 +3,7 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
 import { PageLoading } from "@/components/page-loading";
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 vi.mock("next/navigation", () => ({
   usePathname: () => "/shop",
   useRouter: () => ({ refresh: vi.fn() }),
@@ -32,17 +32,22 @@ it("renders a centred content loader and usable navigation without replaying bra
     expect(html).not.toContain("glohaus-intro");
   }
 });
-it("covers each requested dynamic route with its own loading boundary", () => {
-  for (const path of [
-    "discover",
-    "shop",
-    "p/[slug]",
-    "p/[slug]/services/[id]",
-    "account",
-  ])
+it("uses content boundaries while preserving complete screens for distinct marketplace chrome", () => {
+  for (const path of ["p/[slug]", "p/[slug]/services/[id]", "account"])
     expect(readFileSync(`src/app/${path}/loading.tsx`, "utf8")).toContain(
       "PageLoading",
     );
+  // No root fallback may replace a complete Home/Discover/Shop screen on navigation.
+  for (const path of [
+    "src/app/loading.tsx",
+    "src/app/discover/loading.tsx",
+    "src/app/shop/loading.tsx",
+  ])
+    expect(existsSync(path)).toBe(false);
+  const layout = readFileSync("src/app/professional/layout.tsx", "utf8");
+  expect(layout.indexOf("<ProfessionalNavigation")).toBeLessThan(
+    layout.indexOf("<NavigationContent>"),
+  );
 });
 it("streams the document shell outside slow identity and label lookups", () => {
   const source = readFileSync("src/app/layout.tsx", "utf8");

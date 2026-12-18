@@ -27,6 +27,7 @@ jobs:
           node-version-file: '.nvmrc'
       - run: pnpm install --frozen-lockfile
       - uses: ./.github/actions/prepare-test-browsers
+      - run: pnpm exec playwright install ffmpeg
       - run: pnpm exec vitest run tests/dashboard-today-query.test.ts --maxWorkers=1
       - run: node scripts/check-loading-experience.mjs
       - run: node scripts/check-loading-transitions.mjs

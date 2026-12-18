@@ -64,6 +64,9 @@ try {
         const page = await context.newPage();
         await page.goto(`http://127.0.0.1:${port}/about`);
         await page.locator(".glohaus-intro").waitFor({ state: "detached" });
+        await page.evaluate(() => {
+          window.__publicHeader = document.querySelector(".glohaus-header");
+        });
         for (let i = 0; i < 5; i++)
           for (const path of ["/privacy", "/terms", "/about"]) {
             const start = performance.now();
@@ -81,6 +84,15 @@ try {
               .locator("[data-glohaus-route-pending]")
               .first()
               .waitFor({ state: "detached" });
+            if (
+              version === "after" &&
+              !(await page.evaluate(
+                () =>
+                  window.__publicHeader ===
+                  document.querySelector(".glohaus-header"),
+              ))
+            )
+              throw Error("Public header remounted during content navigation");
             results.samples.push({
               version,
               device,

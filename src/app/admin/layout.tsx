@@ -4,26 +4,23 @@ import { OwnerAdminSearch } from "@/components/owner-admin-search";
 import { adminOverview } from "@/modules/admin/repository";
 import { LoadingDots } from "@/components/loading-dots";
 async function Search() {
-  try {
-    const data = await adminOverview();
-    return (
-      <OwnerAdminSearch
-        users={data.users}
-        professionals={(data.professionalTrust ?? []).map((pro) => ({
-          id: pro.id,
-          business_name: pro.business_name,
-        }))}
-        bookings={(data.bookings ?? []).map((booking) => ({
-          id: booking.id,
-          service_name: booking.service_name,
-          professional_name: booking.professional_name,
-          customer_name: booking.customer_name,
-        }))}
-      />
-    );
-  } catch {
-    return <a href="/admin">Reload account search</a>;
-  }
+  const data = await adminOverview().catch(() => null);
+  if (!data) return <a href="/admin">Reload account search</a>;
+  return (
+    <OwnerAdminSearch
+      users={data.users}
+      professionals={(data.professionalTrust ?? []).map((pro) => ({
+        id: pro.id,
+        business_name: pro.business_name,
+      }))}
+      bookings={(data.bookings ?? []).map((booking) => ({
+        id: booking.id,
+        service_name: booking.service_name,
+        professional_name: booking.professional_name,
+        customer_name: booking.customer_name,
+      }))}
+    />
+  );
 }
 import { pageAccount } from "@/lib/page-access";
 import { AdminNavigation } from "@/components/admin-navigation";

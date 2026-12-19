@@ -385,7 +385,7 @@ it.each([['google', 'GOOGLE_CALENDAR'], ['outlook', 'MICROSOFT_CALENDAR']] as co
   expect(providerReady(provider, 'permitted')).toBe(false);
   expect(providerReady(provider, 'permitted-pro')).toBe(true);
   const url = new URL(beginOAuth(provider, 'fixture-owner', 'permitted-pro', true).url);
-  expect(url.searchParams.get('scope')).toBe(provider === 'google' ? 'https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly' : 'offline_access Calendars.ReadWrite');
+  expect(url.searchParams.get('scope')).toBe(provider === 'google' ? 'https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly' : 'offline_access User.Read Calendars.ReadWrite');
   expect(url.searchParams.get('redirect_uri')).toBe(`https://www.glohaus.shop/api/v1/professional/connections/${provider}/callback`);
   vi.stubEnv(`${prefix}_CLIENT_SECRET`, '');
   expect(providerReady(provider, 'permitted-pro')).toBe(false);

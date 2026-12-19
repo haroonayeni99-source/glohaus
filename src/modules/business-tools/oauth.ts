@@ -3,8 +3,25 @@ import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import type { Provider } from "./domain";
 import { encryptionReady, seal, unseal } from "./secrets";
 export type Tokens = {
-  google?: { accountId: string; calendarId?: string; calendarName?: string; timeZone?: string; write: boolean };
-  instagram?: { appId: string; userIds: string[]; authorizationStarted: number };
+  outlook?: {
+    accountId: string;
+    calendarId?: string;
+    calendarName?: string;
+    timeZone?: string;
+    write: boolean;
+  };
+  google?: {
+    accountId: string;
+    calendarId?: string;
+    calendarName?: string;
+    timeZone?: string;
+    write: boolean;
+  };
+  instagram?: {
+    appId: string;
+    userIds: string[];
+    authorizationStarted: number;
+  };
   tiktokApp?: "sandbox" | "production";
   accessToken: string;
   refreshToken?: string;
@@ -61,17 +78,30 @@ export function providerReady(provider: Provider, professionalId?: string) {
   )
     return false;
   const config = configuration(provider, professionalId);
-  const instagramTestAccount = provider === "instagram" && Boolean(professionalId) &&
-    (process.env.INSTAGRAM_TEST_PROFESSIONAL_IDS || "").split(",")
-      .map(id => id.trim()).filter(Boolean).includes(professionalId!);
-  const calendarTestAccount = ["google", "outlook"].includes(provider) && Boolean(professionalId) &&
-    (process.env[`${names[provider]}_TEST_PROFESSIONAL_IDS`] || "").split(",")
-      .map(id => id.trim()).filter(Boolean).includes(professionalId!);
+  const instagramTestAccount =
+    provider === "instagram" &&
+    Boolean(professionalId) &&
+    (process.env.INSTAGRAM_TEST_PROFESSIONAL_IDS || "")
+      .split(",")
+      .map((id) => id.trim())
+      .filter(Boolean)
+      .includes(professionalId!);
+  const calendarTestAccount =
+    ["google", "outlook"].includes(provider) &&
+    Boolean(professionalId) &&
+    (process.env[`${names[provider]}_TEST_PROFESSIONAL_IDS`] || "")
+      .split(",")
+      .map((id) => id.trim())
+      .filter(Boolean)
+      .includes(professionalId!);
   // Credentials alone do not imply approved public access.
   return Boolean(
     config.clientId &&
     config.secret &&
-    (config.sandbox || instagramTestAccount || calendarTestAccount || process.env[`${names[provider]}_ENABLED`] === "true"),
+    (config.sandbox ||
+      instagramTestAccount ||
+      calendarTestAccount ||
+      process.env[`${names[provider]}_ENABLED`] === "true"),
   );
 }
 const authEndpoints = {
@@ -109,7 +139,7 @@ export function beginOAuth(
       provider === "google"
         ? `https://www.googleapis.com/auth/calendar.events${writeCalendar ? "" : ".readonly"} https://www.googleapis.com/auth/calendar.calendarlist.readonly`
         : provider === "outlook"
-          ? `offline_access Calendars.${writeCalendar ? "ReadWrite" : "ReadBasic"}`
+          ? `offline_access User.Read Calendars.${writeCalendar ? "ReadWrite" : "Read"}`
           : provider === "instagram"
             ? "instagram_business_basic"
             : "user.info.basic,video.list",
@@ -146,7 +176,11 @@ export function validateOAuthState(
     throw Error("INVALID_STATE");
   return state;
 }
-export async function providerJson(url: string, init: RequestInit = {}, sandboxOAuthDiagnostic = false) {
+export async function providerJson(
+  url: string,
+  init: RequestInit = {},
+  sandboxOAuthDiagnostic = false,
+) {
   const response = await fetch(url, {
     ...init,
     cache: "no-store",
@@ -155,14 +189,26 @@ export async function providerJson(url: string, init: RequestInit = {}, sandboxO
       ? AbortSignal.any([init.signal, AbortSignal.timeout(8000)])
       : AbortSignal.timeout(8000),
   });
-  if (sandboxOAuthDiagnostic && url === "https://open.tiktokapis.com/v2/oauth/token/") {
-    const payload = await response.clone().json().catch(() => null);
+  if (
+    sandboxOAuthDiagnostic &&
+    url === "https://open.tiktokapis.com/v2/oauth/token/"
+  ) {
+    const payload = await response
+      .clone()
+      .json()
+      .catch(() => null);
     const categories: Record<string, string> = {
-      invalid_client: "TIKTOK_INVALID_CLIENT", invalid_grant: "TIKTOK_INVALID_GRANT",
-      invalid_request: "TIKTOK_INVALID_REQUEST", invalid_scope: "TIKTOK_INVALID_SCOPE",
+      invalid_client: "TIKTOK_INVALID_CLIENT",
+      invalid_grant: "TIKTOK_INVALID_GRANT",
+      invalid_request: "TIKTOK_INVALID_REQUEST",
+      invalid_scope: "TIKTOK_INVALID_SCOPE",
       unauthorized_client: "TIKTOK_UNAUTHORIZED_CLIENT",
     };
-    if (payload && typeof payload.error === "string" && Object.hasOwn(categories, payload.error))
+    if (
+      payload &&
+      typeof payload.error === "string" &&
+      Object.hasOwn(categories, payload.error)
+    )
       throw Error(categories[payload.error]);
   }
   if (!response.ok)
@@ -199,15 +245,68 @@ export async function exchangeCode(
     tiktok: "https://open.tiktokapis.com/v2/oauth/token/",
     ics: "",
   };
-  const response = await providerJson(endpoints[p], { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body }, p === "tiktok" && config.sandbox);
+  const response = await providerJson(
+    endpoints[p],
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body,
+    },
+    p === "tiktok" && config.sandbox,
+  );
   if (!response.access_token) throw Error("RECONNECT_REQUIRED");
   if (p === "google") {
     const scopes = new Set(String(response.scope || "").split(" "));
     const eventScope = `https://www.googleapis.com/auth/calendar.events${state.writeCalendar ? "" : ".readonly"}`;
-    if (!response.refresh_token || !scopes.has(eventScope) || !scopes.has("https://www.googleapis.com/auth/calendar.calendarlist.readonly")) throw Error("RECONNECT_REQUIRED");
-    const primary = await providerJson("https://www.googleapis.com/calendar/v3/users/me/calendarList/primary?fields=id", { headers: { Authorization: `Bearer ${response.access_token}` } });
-    if (typeof primary.id !== "string" || !primary.id) throw Error("RECONNECT_REQUIRED");
-    return { accessToken: response.access_token, refreshToken: response.refresh_token, expiresAt: Date.now() + Number(response.expires_in || 3600) * 1000, google: { accountId: primary.id, write: state.writeCalendar } };
+    if (
+      !response.refresh_token ||
+      !scopes.has(eventScope) ||
+      !scopes.has(
+        "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
+      )
+    )
+      throw Error("RECONNECT_REQUIRED");
+    const primary = await providerJson(
+      "https://www.googleapis.com/calendar/v3/users/me/calendarList/primary?fields=id",
+      { headers: { Authorization: `Bearer ${response.access_token}` } },
+    );
+    if (typeof primary.id !== "string" || !primary.id)
+      throw Error("RECONNECT_REQUIRED");
+    return {
+      accessToken: response.access_token,
+      refreshToken: response.refresh_token,
+      expiresAt: Date.now() + Number(response.expires_in || 3600) * 1000,
+      google: { accountId: primary.id, write: state.writeCalendar },
+    };
+  }
+  if (p === "outlook") {
+    const scopes = new Set(
+      String(response.scope || "")
+        .split(" ")
+        .map((s) =>
+          s.replace("https://graph.microsoft.com/", "").toLowerCase(),
+        ),
+    );
+    if (
+      !response.refresh_token ||
+      !scopes.has(
+        state.writeCalendar ? "calendars.readwrite" : "calendars.read",
+      ) ||
+      !scopes.has("user.read")
+    )
+      throw Error("RECONNECT_REQUIRED");
+    const identity = await providerJson(
+      "https://graph.microsoft.com/v1.0/me?$select=id",
+      { headers: { Authorization: `Bearer ${response.access_token}` } },
+    );
+    if (typeof identity.id !== "string" || !identity.id)
+      throw Error("RECONNECT_REQUIRED");
+    return {
+      accessToken: response.access_token,
+      refreshToken: response.refresh_token,
+      expiresAt: Date.now() + Number(response.expires_in || 3600) * 1000,
+      outlook: { accountId: identity.id, write: state.writeCalendar },
+    };
   }
   if (p === "instagram") {
     const longUrl = new URL("https://graph.instagram.com/access_token");
@@ -220,17 +319,34 @@ export async function exchangeCode(
     if (!long.access_token) throw Error("RECONNECT_REQUIRED");
     const version = process.env.INSTAGRAM_API_VERSION || "";
     if (!/^v\d+\.\d+$/.test(version)) throw Error("NOT_CONFIGURED");
-    const identity = await providerJson(`https://graph.instagram.com/${version}/me?fields=id,user_id`, {
-      headers: { Authorization: `Bearer ${long.access_token}` },
-    });
-    const userIds = [...new Set([identity.id, identity.user_id, response.user_id]
-      .filter((id): id is string => typeof id === "string" && /^\d{1,128}$/.test(id)))];
-    if (!userIds.length || !Number.isFinite(Number(long.expires_in)) || Number(long.expires_in) <= 0)
+    const identity = await providerJson(
+      `https://graph.instagram.com/${version}/me?fields=id,user_id`,
+      {
+        headers: { Authorization: `Bearer ${long.access_token}` },
+      },
+    );
+    const userIds = [
+      ...new Set(
+        [identity.id, identity.user_id, response.user_id].filter(
+          (id): id is string =>
+            typeof id === "string" && /^\d{1,128}$/.test(id),
+        ),
+      ),
+    ];
+    if (
+      !userIds.length ||
+      !Number.isFinite(Number(long.expires_in)) ||
+      Number(long.expires_in) <= 0
+    )
       throw Error("RECONNECT_REQUIRED");
     return {
       accessToken: long.access_token,
       expiresAt: Date.now() + Number(long.expires_in) * 1000,
-      instagram: { appId: config.clientId, userIds, authorizationStarted: state.expiresAt - 600000 },
+      instagram: {
+        appId: config.clientId,
+        userIds,
+        authorizationStarted: state.expiresAt - 600000,
+      },
     };
   }
   return {
@@ -268,7 +384,11 @@ export async function freshTokens(
       access_token: tokens.accessToken,
     }).toString();
     const response = await providerJson(url.toString());
-    if (!response.access_token || !Number.isFinite(Number(response.expires_in)) || Number(response.expires_in) <= 0)
+    if (
+      !response.access_token ||
+      !Number.isFinite(Number(response.expires_in)) ||
+      Number(response.expires_in) <= 0
+    )
       throw Error("RECONNECT_REQUIRED");
     return {
       ...tokens,

@@ -11,6 +11,7 @@ import type {
 } from "@/modules/business-tools/domain";
 import "./business-tools.css";
 import { SocialPostPreview } from "./social-post-preview";
+import { OutlookCalendarSelection } from "./outlook-calendar-selection";
 import { GoogleCalendarSelection } from "./google-calendar-selection";
 import { CalendarSubscription } from "./calendar-subscription";
 import { IntegrationGuide } from "./integration-guide";
@@ -545,7 +546,9 @@ export function BusinessConnections({
             className="business-connection"
           >
             <h3>{c.provider === "google" ? "Google Calendar" : c.label}</h3>
+            {c.provider === "outlook" && c.status !== "disconnected" && ready.outlook && <OutlookCalendarSelection id={c.id} />}
             {c.provider === "google" && c.status === "pending" && <p>Choose or confirm your calendar to begin. New booking slots pause until the first successful sync.</p>}
+            {c.provider === "outlook" && c.status !== "disconnected" && ready.outlook && <OutlookCalendarSelection id={c.id} />}
             {c.provider === "google" && c.status !== "disconnected" && ready.google && <GoogleCalendarSelection id={c.id} />}
             {["google", "outlook", "ics"].includes(c.provider) && (
               <p>{c.provider === "ics" || !c.export_bookings

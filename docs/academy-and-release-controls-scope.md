@@ -1,6 +1,6 @@
 # Academy and owner release controls — staged implementation scope
 
-**Status:** initial policy evaluator and test coverage only; no dashboard, route, data migration, payments, public activation or production deployment in this change. The pure policy does not replace existing authorization or safety gates.
+**Status:** initial policy evaluator, restricted owner-only Academy catalogue route and test coverage; no operational release-control settings dashboard, course submission, persistence, payments, public activation or production deployment in this change. The pure policy does not replace existing authorization or safety gates.
 
 ## Priorities
 
@@ -24,6 +24,8 @@ Persist a closed-by-default state for each explicitly integrated feature, with v
 Apply the policy on the server at discovery/listing, route, API, checkout and worker entry points, not just navigation. The pure evaluator in this PR is a starting layer only. Persist state, audit access, build the dashboard using the existing design, apply cache invalidation after changes, and test missing data, concurrent writes, unauthorized access, direct URLs, paused obligations, and failure modes before activation. Public readiness prerequisites are separate, current and verified. No paid feature-flag service is required.
 
 ## Academy marketplace and partnerships
+
+The initial subject catalogue is at `/admin/academy` (Owner-only with existing MFA and role checks): braiding/protective styling, non-chemical hair and wig styling, mannequin-based barbering foundations, nail art on practice tips, non-invasive makeup, beauty business and content creation. These are 21 eligible draft topics, not real course listings or approval. No practical invasive training, gel/acrylic systems, cuticle/e-file work, glues or chemical treatments in the initial scope. Verify venue-specific licensing and actual course activities before approval, especially London manicure/special-treatment requirements. Category allowlisting does not certify any particular course. The initial catalogue and filters passed 221 native Node policy/filter assertions; Vitest, CI and browser verification remain pending.
 
 - Trainer-owned independent course listings reviewed by GLOHAUS; no representation as an awarding body or trainer.
 - Offer verified labels distinguishing practical experience, attendance certificates, private industry accreditation and regulated qualifications. Formal qualification is not a blanket requirement for low-risk courses; verify claims, relevant competence, insurance, venue, safeguarding, descriptions and procedures.

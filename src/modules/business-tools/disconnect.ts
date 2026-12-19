@@ -29,9 +29,56 @@ export async function disconnectConnection(
   // cannot accidentally apply retained export mappings to another calendar.
   if (row.provider === "google" && row.secret_ciphertext) {
     let previous: Tokens | undefined;
-    try { previous = unseal<Tokens>(row.secret_ciphertext, `${professionalId}:google`); }
-    catch { /* Disconnection must still erase unreadable credentials. */ }
-    if (previous?.google) await db.query("UPDATE beauty.business_connections SET secret_ciphertext=$2 WHERE id=$1", [id, seal({ accessToken: "", expiresAt: 0, google: previous.google } satisfies Tokens, `${professionalId}:google`)]);
+    try {
+      previous = unseal<Tokens>(
+        row.secret_ciphertext,
+        `${professionalId}:google`,
+      );
+    } catch {
+      /* Disconnection must still erase unreadable credentials. */
+    }
+    if (previous?.google)
+      await db.query(
+        "UPDATE beauty.business_connections SET secret_ciphertext=$2 WHERE id=$1",
+        [
+          id,
+          seal(
+            {
+              accessToken: "",
+              expiresAt: 0,
+              google: previous.google,
+            } satisfies Tokens,
+            `${professionalId}:google`,
+          ),
+        ],
+      );
+  }
+
+  if (row.provider === "outlook" && row.secret_ciphertext) {
+    let previous: Tokens | undefined;
+    try {
+      previous = unseal<Tokens>(
+        row.secret_ciphertext,
+        `${professionalId}:outlook`,
+      );
+    } catch {
+      /* Credentials are erased even if their previous value is unreadable. */
+    }
+    if (previous?.outlook)
+      await db.query(
+        "UPDATE beauty.business_connections SET secret_ciphertext=$2 WHERE id=$1",
+        [
+          id,
+          seal(
+            {
+              accessToken: "",
+              expiresAt: 0,
+              outlook: previous.outlook,
+            } satisfies Tokens,
+            `${professionalId}:outlook`,
+          ),
+        ],
+      );
   }
 
   await db.query(

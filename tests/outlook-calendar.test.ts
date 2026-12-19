@@ -123,3 +123,22 @@ it("rejects read-only providers without a Microsoft request", async () => {
   );
   expect(fetcher).not.toHaveBeenCalled();
 });
+
+it("scopes export lookup and insert to the selected calendar", async () => {
+  const fetcher = vi
+    .fn()
+    .mockResolvedValueOnce(Response.json({ value: [] }))
+    .mockResolvedValueOnce(Response.json({ id: "new-event" }));
+  vi.stubGlobal("fetch", fetcher);
+  await exportOutlookBooking(
+    {
+      ...tokens,
+      outlook: { accountId: "owner", calendarId: "work/id", write: true },
+    },
+    booking,
+  );
+  expect(fetcher.mock.calls[0][0]).toContain("/me/calendars/work%2Fid/events?");
+  expect(fetcher.mock.calls[1][0]).toBe(
+    "https://graph.microsoft.com/v1.0/me/calendars/work%2Fid/events",
+  );
+});

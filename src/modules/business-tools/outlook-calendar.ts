@@ -1,11 +1,49 @@
 import "server-only";
-import type { Tokens } from "./oauth";
+import { providerJson, type Tokens } from "./oauth";
+import { createHash } from "node:crypto";
 import type { ExportBooking } from "./calendars";
 
 // A private application property, never a customer name or treatment description.
 export const outlookBookingProperty =
   "String {d5aa6798-20e4-4571-9bdf-c2ecae49189b} Name GlohausBooking";
-const base = "https://graph.microsoft.com/v1.0/me/events";
+export function outlookEventsUrl(tokens: Tokens) {
+  return tokens.outlook?.calendarId
+    ? `https://graph.microsoft.com/v1.0/me/calendars/${encodeURIComponent(tokens.outlook.calendarId)}/events`
+    : "https://graph.microsoft.com/v1.0/me/events";
+}
+export function outlookAccountLabel(id: string) {
+  return `Outlook Calendar · ${createHash("sha256").update(id).digest("hex").slice(0, 24)}`;
+}
+export async function outlookCalendars(tokens: Tokens) {
+  const choices: { id: string; summary: string; timeZone: string }[] = [];
+  let next =
+    "https://graph.microsoft.com/v1.0/me/calendars?$select=id,name,canEdit&$top=100";
+  for (let page = 0; page < 10; page++) {
+    const url = new URL(next);
+    if (
+      url.origin !== "https://graph.microsoft.com" ||
+      url.pathname !== "/v1.0/me/calendars"
+    )
+      throw Error("SYNC_FAILED");
+    const data = await providerJson(url.toString(), {
+      headers: { Authorization: `Bearer ${tokens.accessToken}` },
+    });
+    if (!Array.isArray(data.value)) throw Error("SYNC_FAILED");
+    for (const item of data.value) {
+      if (
+        typeof item.id !== "string" ||
+        !item.id ||
+        typeof item.name !== "string"
+      )
+        throw Error("SYNC_FAILED");
+      if (!tokens.outlook?.write || item.canEdit === true)
+        choices.push({ id: item.id, summary: item.name, timeZone: "UTC" });
+    }
+    next = data["@odata.nextLink"] || "";
+    if (!next) return choices;
+  }
+  throw Error("SYNC_FAILED");
+}
 export async function exportOutlookBooking(
   tokens: Tokens,
   booking: ExportBooking,
@@ -17,6 +55,7 @@ export async function exportOutlookBooking(
     Authorization: `Bearer ${tokens.accessToken}`,
     "Content-Type": "application/json",
   };
+  const base = outlookEventsUrl(tokens);
   const value = `glohaus.shop:${booking.id}`;
   const send = (url: string, init: RequestInit = {}) =>
     fetch(url, {

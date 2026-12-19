@@ -45,7 +45,16 @@ export async function businessTools(db: SqlClient, professionalId: string) {
       [professionalId],
     )
   ).rows[0];
-  return { connections, posts, preferences, portfolio: portfolio && { ...portfolio, automatic_publication_enabled: process.env.SOCIAL_AUTO_PUBLISH_ENABLED === "true" } };
+  return {
+    connections,
+    posts,
+    preferences,
+    portfolio: portfolio && {
+      ...portfolio,
+      automatic_publication_enabled:
+        process.env.SOCIAL_AUTO_PUBLISH_ENABLED === "true",
+    },
+  };
 }
 export async function publicSocialPosts(
   db: SqlClient,
@@ -77,19 +86,56 @@ export async function storeConnection(
   writeCalendar = false,
 ) {
   if (provider === "instagram") {
-    if (!tokens.instagram || tokens.instagram.appId !== process.env.INSTAGRAM_CLIENT_ID)
+    if (
+      !tokens.instagram ||
+      tokens.instagram.appId !== process.env.INSTAGRAM_CLIENT_ID
+    )
       throw Error("RECONNECT_REQUIRED");
-    await db.query("SELECT pg_advisory_xact_lock(hashtextextended('glohaus-social-sync',0))");
+    await db.query(
+      "SELECT pg_advisory_xact_lock(hashtextextended('glohaus-social-sync',0))",
+    );
   }
   await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))", [
     professionalId,
   ]);
   if (provider === "google" && tokens.google) {
-    const old = (await db.query<{ secret_ciphertext: string }>("SELECT secret_ciphertext FROM beauty.business_connections WHERE professional_id=$1 AND provider='google' AND label=$2 FOR UPDATE", [professionalId, label])).rows[0];
+    const old = (
+      await db.query<{ secret_ciphertext: string }>(
+        "SELECT secret_ciphertext FROM beauty.business_connections WHERE professional_id=$1 AND provider='google' AND label=$2 FOR UPDATE",
+        [professionalId, label],
+      )
+    ).rows[0];
     if (old?.secret_ciphertext) {
-      const previous = unseal<Tokens>(old.secret_ciphertext, `${professionalId}:google`);
-      if (previous.google?.accountId !== tokens.google.accountId) throw Error("RECONNECT_REQUIRED");
-      tokens = { ...tokens, google: { ...previous.google, write: tokens.google.write } };
+      const previous = unseal<Tokens>(
+        old.secret_ciphertext,
+        `${professionalId}:google`,
+      );
+      if (previous.google?.accountId !== tokens.google.accountId)
+        throw Error("RECONNECT_REQUIRED");
+      tokens = {
+        ...tokens,
+        google: { ...previous.google, write: tokens.google.write },
+      };
+    }
+  }
+  if (provider === "outlook" && tokens.outlook) {
+    const old = (
+      await db.query<{ secret_ciphertext: string }>(
+        "SELECT secret_ciphertext FROM beauty.business_connections WHERE professional_id=$1 AND provider='outlook' AND label=$2 FOR UPDATE",
+        [professionalId, label],
+      )
+    ).rows[0];
+    if (old?.secret_ciphertext) {
+      const previous = unseal<Tokens>(
+        old.secret_ciphertext,
+        `${professionalId}:outlook`,
+      );
+      if (previous.outlook?.accountId !== tokens.outlook.accountId)
+        throw Error("RECONNECT_REQUIRED");
+      tokens = {
+        ...tokens,
+        outlook: { ...previous.outlook, write: tokens.outlook.write },
+      };
     }
   }
   const ciphertext = seal(tokens, `${professionalId}:${provider}`);
@@ -107,8 +153,11 @@ export async function storeConnection(
   ).rows[0];
   if (provider === "instagram" && tokens.instagram) {
     await db.query("SELECT beauty.bind_instagram_connection($1,$2,$3,$4)", [
-      connection.id, tokens.instagram.appId,
-      tokens.instagram.userIds.map(id => instagramSubject(tokens.instagram!.appId, id)),
+      connection.id,
+      tokens.instagram.appId,
+      tokens.instagram.userIds.map((id) =>
+        instagramSubject(tokens.instagram!.appId, id),
+      ),
       new Date(tokens.instagram.authorizationStarted).toISOString(),
     ]);
   }
@@ -160,12 +209,29 @@ export async function syncProfessional(
         );
         continue;
       }
-      const storedTokens = unseal<Tokens>(lease.secret_ciphertext, `${professionalId}:${lease.provider}`);
-      if (lease.provider === "google" && !storedTokens.google?.calendarId) {
-        await withIdentity(authId, db => db.query("UPDATE beauty.business_connections SET status='pending',last_error=NULL,lease_until=NULL,next_sync_at=now()+interval '1 hour' WHERE id=$1 AND secret_ciphertext=$2 AND status<>'disconnected'", [id, originalCipher]));
+      const storedTokens = unseal<Tokens>(
+        lease.secret_ciphertext,
+        `${professionalId}:${lease.provider}`,
+      );
+      if (
+        (lease.provider === "google" && !storedTokens.google?.calendarId) ||
+        (lease.provider === "outlook" &&
+          Boolean(storedTokens.outlook) &&
+          !storedTokens.outlook?.calendarId)
+      ) {
+        await withIdentity(authId, (db) =>
+          db.query(
+            "UPDATE beauty.business_connections SET status='pending',last_error=NULL,lease_until=NULL,next_sync_at=now()+interval '1 hour' WHERE id=$1 AND secret_ciphertext=$2 AND status<>'disconnected'",
+            [id, originalCipher],
+          ),
+        );
         continue;
       }
-      let tokens = await freshTokens(lease.provider, storedTokens, professionalId);
+      let tokens = await freshTokens(
+        lease.provider,
+        storedTokens,
+        professionalId,
+      );
       tokens = await renewWatch(
         lease.provider,
         tokens,
@@ -227,10 +293,18 @@ export async function syncProfessional(
               if (["google", "outlook"].includes(lease.provider)) {
                 // Serialise each bounded remote write with disconnect/reconnect,
                 // and keep its mapping in the same transaction.
-                const current = await db.query("SELECT id FROM beauty.business_connections WHERE id=$1 AND professional_id=$2 AND secret_ciphertext=$3 AND status<>'disconnected' AND lease_until>now() FOR UPDATE", [id, professionalId, tokenCipher]);
+                const current = await db.query(
+                  "SELECT id FROM beauty.business_connections WHERE id=$1 AND professional_id=$2 AND secret_ciphertext=$3 AND status<>'disconnected' AND lease_until>now() FOR UPDATE",
+                  [id, professionalId, tokenCipher],
+                );
                 if (!current.rows.length) throw Error("SYNC_FAILED");
               }
-              const eventId = await exportBooking(lease.provider, tokens, booking, existing?.event_id);
+              const eventId = await exportBooking(
+                lease.provider,
+                tokens,
+                booking,
+                existing?.event_id,
+              );
               if (eventId)
                 await db.query(
                   "INSERT INTO beauty.calendar_exports(connection_id,booking_id,event_id,fingerprint) VALUES($1,$2,$3,$4) ON CONFLICT(connection_id,booking_id) DO UPDATE SET event_id=EXCLUDED.event_id,fingerprint=EXCLUDED.fingerprint",
@@ -341,7 +415,12 @@ export async function syncProfessional(
                 post.url,
                 post.caption,
                 post.createdAt,
-                process.env.SOCIAL_AUTO_PUBLISH_ENABLED === "true" && current.auto_publish && (lease.provider !== "instagram" || process.env.INSTAGRAM_AUTO_PUBLISH_ENABLED === "true") ? "published" : "draft",
+                process.env.SOCIAL_AUTO_PUBLISH_ENABLED === "true" &&
+                current.auto_publish &&
+                (lease.provider !== "instagram" ||
+                  process.env.INSTAGRAM_AUTO_PUBLISH_ENABLED === "true")
+                  ? "published"
+                  : "draft",
                 post.mediaType,
                 post.thumbnailUrl,
               ],
@@ -381,4 +460,3 @@ export async function syncProfessional(
     failed: outcomes.filter((x) => !x).length,
   };
 }
-

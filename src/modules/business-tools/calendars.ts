@@ -64,8 +64,11 @@ export async function calendarBusy(
       if (!page) return results;
     }
   } else if (provider === "outlook") {
+    const viewPath = tokens.outlook?.calendarId
+      ? `/v1.0/me/calendars/${encodeURIComponent(tokens.outlook.calendarId)}/calendarView`
+      : "/v1.0/me/calendarView";
     let next =
-      "https://graph.microsoft.com/v1.0/me/calendarView?" +
+      `https://graph.microsoft.com${viewPath}?` +
       new URLSearchParams({
         startDateTime: start,
         endDateTime: end,
@@ -76,7 +79,7 @@ export async function calendarBusy(
       const url = new URL(next);
       if (
         url.origin !== "https://graph.microsoft.com" ||
-        !url.pathname.startsWith("/v1.0/me/calendarView")
+        url.pathname !== viewPath
       )
         throw Error("SYNC_FAILED");
       const data = await providerJson(url.toString(), {

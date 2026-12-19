@@ -1,3 +1,4 @@
+import { outlookAccountLabel } from "@/modules/business-tools/outlook-calendar";
 import { googleAccountLabel } from "@/modules/business-tools/google-calendar";
 import { cookies } from "next/headers";
 import { withAccount } from "@/lib/api-account";
@@ -45,7 +46,7 @@ export async function GET(
     const code = query.get("code");
     if (!code || code.length > 4096) throw Error("INVALID_CODE");
     phase = "exchange";
-    if ((provider === "instagram" || provider === "google") && !providerReady(provider, account.professionalId!))
+    if ((provider === "instagram" || provider === "google" || provider === "outlook") && !providerReady(provider, account.professionalId!))
       throw Error("NOT_CONFIGURED");
     const tokens = await exchangeCode(state, code);
     phase = "store";
@@ -57,7 +58,7 @@ export async function GET(
         provider === "google"
           ? googleAccountLabel(tokens.google!.accountId)
           : provider === "outlook"
-            ? "Outlook Calendar (default)"
+            ? outlookAccountLabel(tokens.outlook!.accountId)
             : provider === "instagram"
               ? "Instagram"
               : "TikTok",

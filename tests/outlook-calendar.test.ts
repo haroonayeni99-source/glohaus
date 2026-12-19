@@ -142,3 +142,17 @@ it("scopes export lookup and insert to the selected calendar", async () => {
     "https://graph.microsoft.com/v1.0/me/calendars/work%2Fid/events",
   );
 });
+
+it("rejects calendar pagination outside the Graph calendar collection", async () => {
+  const { outlookCalendars } = await import("@/modules/business-tools/outlook-calendar");
+  const fetcher = vi.fn().mockResolvedValueOnce(Response.json({ value: [], "@odata.nextLink": "https://outside.example.test/calendars" }));
+  vi.stubGlobal("fetch", fetcher);
+  await expect(outlookCalendars(tokens)).rejects.toThrow("SYNC_FAILED");
+  expect(fetcher).toHaveBeenCalledTimes(1);
+});
+it("offers only writable targets when booking export is enabled", async () => {
+  const { outlookCalendars } = await import("@/modules/business-tools/outlook-calendar");
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(Response.json({ value: [{id: "read", name: "Read only", canEdit: false}, {id: "write", name: "Work", canEdit: true}] })));
+  const choices = await outlookCalendars({...tokens, outlook: {accountId: "owner", write: true}});
+  expect(choices.map(c => c.id)).toEqual(["write"]);
+});

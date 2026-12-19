@@ -168,6 +168,13 @@ export default async function Page() {
     <main id="main" className="admin-workspace">
       <AdminNavigation account={result.account} />
       <AdminWorkspaceView>
+      {isOwner && (
+        <section className="pro-panel" aria-label="Academy development">
+          <h2>GLOHAUS Academy</h2>
+          <p>Review the initial training catalogue privately. Bookings and trainer submissions are not open.</p>
+          <Link href="/admin/academy" className="button small">Open Academy</Link>
+        </section>
+      )}
       {isOwner && <div style={{padding:"12px 18px",background:"#fce8f1",color:"#572643",borderRadius:14,marginBottom:16}}><strong>Quality Control</strong> · Review every feature, log bugs and prepare safe releases. <Link href="/admin/quality-control" style={{fontWeight:700,textDecoration:"underline"}}>Open Quality Control →</Link></div>}
         <OwnerDashboardOverview
           account={result.account}

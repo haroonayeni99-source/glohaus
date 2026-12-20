@@ -13,6 +13,7 @@ import { createClient } from "@/lib/supabase/client";
 
 const SessionContext = createContext<boolean | undefined>(undefined);
 const ProfessionalContext = createContext(false);
+const OwnerContext = createContext(false);
 
 // Presentation only. Protected pages and APIs still verify identity and roles
 // on the server; a browser session never grants application permissions.
@@ -25,6 +26,7 @@ export function AuthSessionProvider({
 }) {
   const [signedIn, setSignedIn] = useState(initialSignedIn);
   const [professional, setProfessional] = useState(false);
+  const [owner, setOwner] = useState(false);
   const [identityVersion, setIdentityVersion] = useState(0);
   const current = useRef<{ signedIn: boolean; userId?: string | null }>({
     signedIn: initialSignedIn,
@@ -48,6 +50,7 @@ export function AuthSessionProvider({
           // SIGNED_IN events fired when a tab gains focus.
           if (changed) {
             setProfessional(false);
+            setOwner(false);
             setIdentityVersion((version) => version + 1);
           }
           if (changed) window.dispatchEvent(new CustomEvent("glohaus:identity-change", {detail:{signedIn:next,userId}}));
@@ -78,8 +81,10 @@ export function AuthSessionProvider({
     fetch("/api/v1/me", { cache: "no-store", signal: controller.signal })
       .then((response) => response.ok ? response.json() : null)
       .then((data) => {
-        if (!controller.signal.aborted)
-          setProfessional(Array.isArray(data?.account?.roles) && data.account.roles.includes("professional"));
+        if (controller.signal.aborted) return;
+        const roles = Array.isArray(data?.account?.roles) ? data.account.roles : [];
+        setProfessional(roles.includes("professional"));
+        setOwner(roles.includes("owner"));
       })
       .catch(() => { /* Branding must never interrupt the rest of the site. */ });
     return () => controller.abort();
@@ -87,7 +92,7 @@ export function AuthSessionProvider({
   return (
     <SessionContext.Provider value={signedIn}>
       <ProfessionalContext.Provider value={signedIn && professional}>
-        {children}
+        <OwnerContext.Provider value={signedIn && owner}>{children}</OwnerContext.Provider>
       </ProfessionalContext.Provider>
     </SessionContext.Provider>
   );
@@ -99,4 +104,8 @@ export function useSignedIn(fallback = false) {
 
 export function useProfessionalAccount() {
   return useContext(ProfessionalContext);
+}
+
+export function useOwnerAccount() {
+  return useContext(OwnerContext);
 }

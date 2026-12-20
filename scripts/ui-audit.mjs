@@ -70,6 +70,7 @@ const css = (await readFile("node_modules/maplibre-gl/dist/maplibre-gl.css", "ut
       "../components/professional-notifications",
       "../components/professional-workspace",
       "../components/appointment-arrival",
+      "visual-refinement",
       "theme-controls",
     ].map((name) => readFile(`src/app/${name}.css`, "utf8")),
   )

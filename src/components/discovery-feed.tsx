@@ -185,8 +185,15 @@ export function DiscoveryFeed({
   const saved = Object.keys(engagement).filter((id) => engagement[id].saved);
   useEffect(() => {
     const hash = window.location.hash.slice(1);
-    if (hash.startsWith("post-") || hash.startsWith("social-post-"))
-      document.getElementById(hash)?.scrollIntoView();
+    const feed = scroll.current;
+    const target = document.getElementById(hash);
+    if (feed && target && feed.contains(target) &&
+        (hash.startsWith("post-") || hash.startsWith("social-post-"))) {
+      feed.scrollTo({
+        top: target.getBoundingClientRect().top - feed.getBoundingClientRect().top + feed.scrollTop,
+      });
+      window.scrollTo({ top: 0 });
+    }
   }, []);
   async function changeSocialEngagement(id: string, value: Engagement) {
     const response = await fetch(`/api/v1/social-posts/${id}/engagement`, {

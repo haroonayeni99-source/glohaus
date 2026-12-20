@@ -94,3 +94,48 @@
     display: none;
   }
 }
+@media (max-width: 600px) {
+  .discover-app .discovery-main {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    height: 100dvh;
+    padding: 172px 0 calc(68px + env(safe-area-inset-bottom));
+  }
+  .discover-app .discovery-main:has(.taxonomy-discover-controls) {
+    padding-top: 218px;
+  }
+  .discover-app .feed-layout {
+    flex: 1 1 0;
+    min-height: 0;
+    height: auto;
+  }
+  .discover-app .feed-scroll,
+  .discover-app .feed-slide {
+    height: 100%;
+  }
+  .discover-app .feed-slide .feed-caption,
+  .discover-app .feed-slide .post-actions {
+    bottom: 15px;
+  }
+  .discover-app .feed-slide .feed-overline {
+    position: static;
+    padding: 12px 16px;
+  }
+}
+.discover-social-media .social-thumbnail-placeholder {
+  inset: 10% 12% auto;
+  height: 40%;
+  color: #fff4f7;
+}
+@media (max-width: 600px) {
+  :root[data-theme="light"] .discover-app .glohaus-bottom-nav a {
+    color: var(--gh-text, var(--ink));
+  }
+  :root[data-theme="light"] .discover-app .glohaus-bottom-nav a[aria-current="page"] {
+    color: var(--ui-accent, var(--plum));
+  }
+  .discover-app .discovery-create-mobile {
+    color: white;
+  }
+}

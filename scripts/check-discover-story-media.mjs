@@ -99,12 +99,17 @@ try {
     await firstSocial.getByRole("button", { name: "Share Instagram work by Fixture Studio" }).click();
     await expect(firstSocial.getByRole("textbox", { name: "Post link" })).toHaveValue(/social=social-0/);
     await firstSocial.getByRole("button", { name: "Close", exact: true }).click();
-    await page.locator(".feed-social-slide").first().scrollIntoViewIfNeeded();
+    await firstSocial.evaluate(el => {
+      const feed = el.parentElement;
+      feed.scrollTop += el.getBoundingClientRect().top - feed.getBoundingClientRect().top;
+      window.scrollTo({ top: 0 });
+    });
+    await expect(page.locator(".discovery-top")).toBeInViewport();
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     expect(providerRequests).toEqual([]);
     await page.screenshot({ path: `reports/discovery-existing-social-${theme}-${width}.png`, fullPage: true });
-    expect(errors).toEqual([]); results.push({ theme, width, directPhotoAndVideoPosts: true, directPhotoAndVideoStories: true, multipart: true, retry: true, discoverStoryPlayback: true, existingSocialInVerticalFeed: true, sourceAttribution: true, noProviderRequestsBeforeOptIn: true });
+    expect(errors).toEqual([]); results.push({ theme, width, directPhotoAndVideoPosts: true, directPhotoAndVideoStories: true, multipart: true, retry: true, discoverStoryPlayback: true, existingSocialInVerticalFeed: true, sourceAttribution: true, noProviderRequestsBeforeOptIn: true, fullHeightAndNoOverlap: true, importedReactionControls: true, headerInViewport: true });
     await page.close();
   }
   await writeFile("reports/discover-story-media-results.json", JSON.stringify(results, null, 2)); console.log(JSON.stringify(results));

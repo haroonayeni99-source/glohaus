@@ -1,4 +1,6 @@
 "use client";
+import { AcademyOwnerLink } from "@/components/academy-owner-link";
+
 
 import { useSignedIn, useProfessionalAccount } from "./auth-session";
 
@@ -120,6 +122,7 @@ export function MobileSiteMenu({
               </Link>
             ),
           )}
+          <AcademyOwnerLink />
         </nav>
         {!professionalWorkspace && (
           <nav

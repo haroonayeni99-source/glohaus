@@ -1,3 +1,6 @@
+import { authorize } from "@/modules/accounts/domain";
+import { findAccount } from "@/modules/accounts/repository";
+import { withIdentity } from "@/lib/db";
 import { acquisitionFeatures } from "@/modules/release-control/routes";
 import {
   controlsEnabled,
@@ -199,7 +202,16 @@ async function routeProxy(request: NextRequest) {
       const checks = features.map((id) => access[id]);
       const denied =
         checks.find((d) => !d.visible) ?? checks.find((d) => !d.available);
-      if (denied) {
+      // The same page still checks its release rule and independently verifies
+      // the Owner before rendering the read-only preview. No API uses this path.
+      const academyPreview =
+        denied && identity &&
+        ["GET", "HEAD"].includes(request.method) &&
+        ["/academy", "/academies"].includes(request.nextUrl.pathname) &&
+        await withIdentity(identity.authId, async db =>
+          authorize(await findAccount(db, identity.authId), identity, "admin").roles.includes("owner"),
+        ).catch(() => false);
+      if (denied && !academyPreview) {
         const message = !denied.visible
           ? "Not found"
           : denied.reason === "coming_soon"

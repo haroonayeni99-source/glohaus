@@ -1,4 +1,6 @@
 "use client";
+import { AcademyOwnerLink } from "@/components/academy-owner-link";
+
 import { useLayoutPublicNavigation } from "./public-navigation-context";
 
 import { useSignedIn, useProfessionalAccount } from "./auth-session";
@@ -54,6 +56,7 @@ export function GlohausHeader({
           <Link href="/how-it-works">How It Works</Link>
           <Link href="/professional-preview">For Professionals</Link>
           <Link href="/shop">Marketplace</Link>
+          <AcademyOwnerLink />
           <Link href="/about">About</Link>
           <Link href="/faq">FAQ</Link>
         </nav>

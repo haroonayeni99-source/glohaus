@@ -2,6 +2,12 @@
 
 ## Current acceptance record • 20 December 2026
 
+## Integrated private website experience • 20 December 2026
+
+- VIS-002 deployed to the production domain in [PR #289](https://github.com/haroonayeni99-source/glohaus/pull/289), commit c81282c4f9d79656c6b7bf6b6acc9fa0d6e278fe, Vercel dpl_7sn15cyAQMBdeQisGjs9XXs2tfPj. The live [Academy marketplace](https://www.glohaus.shop/academy), example course and trainer pages, bookings, trainer application, partnerships, management and release controls use the intended URLs. Owner navigation ties them to the existing marketplace, Discover, public profiles and Professional Hub.
+- Active Owner and admin MFA checks remain server-side. Signed-out live requests streamed a not-found shell with private no-store caching and no sample payload. Seven focused access checks and three responsive browser fixtures passed, including course filtering, course and trainer links and disabled booking. Thirty-one focused tests passed on the combined development branch. Authenticated acceptance using the actual Owner account remains pending.
+- Operational writes on these interfaces remain disabled. Sample records are fictional and do not represent real trainers, bookings or eligibility. Production schema, release settings, providers and live payments were untouched. Discover Option A remains on its protected preview pending the production data and release work. Existing acceptance deferrals remain in effect.
+
 ## Owner visual access priority • 20 December 2026
 
 - VIS-001 is the migration-independent Owner preview in [PR #288](https://github.com/haroonayeni99-source/glohaus/pull/288). Existing production Owner authentication and MFA gate the page. Academy course search, illustrative course details, learner bookings, trainer forms, course catalogue, management screens, partnership information and release recommendations use fictional records. Submissions, verification decisions, release edits and payments are disabled. Typecheck and focused lint passed. A local Chromium fixture exercised navigation, filtering and disabled submissions at 390, 768 and 1440 pixels with no API calls. Production registration, payment and release writes remain separate requirements.

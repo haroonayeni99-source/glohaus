@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { AcademyOwnerPage } from "@/components/academy/owner-page";
 import { pageAccount } from "@/lib/page-access";
 import { AccessMessage } from "@/components/access-message";
 import { AcademyWorkspace } from "@/components/academy/workspace";
@@ -20,7 +20,7 @@ export default async function AcademyPage({
     process.env.ACADEMY_APPROVED !== "true" ||
     !(await releaseAvailable("academy"))
   )
-    notFound();
+    return <AcademyOwnerPage section="Courses" />;
   const { course, ref, checkout } = await searchParams;
   const query = new URLSearchParams();
   if (typeof course === "string" && course.length <= 64)

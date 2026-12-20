@@ -1,3 +1,4 @@
+import { AcademyOwnerPage } from "@/components/academy/owner-page";
 import { providerReady } from "@/modules/business-tools/oauth";
 import { subscriptionReady } from "@/modules/business-tools/subscription";
 import { businessSuiteReady } from "@/modules/professional-business/domain";
@@ -51,6 +52,7 @@ export default async function ReleasesPage() {
         <h1>Owner access required</h1>
       </main>
     );
+  if (!controlsEnabled()) return <AcademyOwnerPage section="Release controls" />;
   return (
     <main id="main" style={{ maxWidth: 1100, margin: "0 auto", padding: 24 }}>
       <Link href="/admin">← Owner Control Centre</Link> ·{" "}

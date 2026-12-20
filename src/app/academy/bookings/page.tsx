@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { AcademyOwnerPage } from "@/components/academy/owner-page";
 import { pageAccount } from "@/lib/page-access";
 import { AccessMessage } from "@/components/access-message";
 import { AcademyWorkspace } from "@/components/academy/workspace";
@@ -18,7 +18,7 @@ export default async function AcademyBookingsPage({
     process.env.ACADEMY_ENABLED !== "true" ||
     process.env.ACADEMY_APPROVED !== "true"
   )
-    notFound();
+    return <AcademyOwnerPage section="Learner dashboard" />;
   const access = await pageAccount(undefined, "/academy/bookings");
   if (!access.account) return <AccessMessage code={access.error} />;
   const { checkout } = await searchParams;

@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import Link from "@/components/branded-link";
+import OwnerRouteLink from "next/link";
 import { releaseCatalogue } from "@/modules/release-control/catalogue";
 import { Discovery, Teaching } from "./courses";
 import { Bookings, Catalogue, Moderation } from "./management";
-import { Workspace, type Overview } from "./shared";
+import { CourseFacts, Workspace, type Overview } from "./shared";
 import styles from "./academy.module.css";
 
 const sections = ["Courses", "Learner dashboard", "Trainer registration", "Academy management", "Partnerships", "Release controls"] as const;
@@ -77,34 +78,74 @@ const example: Overview = {
 
 const ignoreWrite = async () => false;
 
-export function OwnerVisualPreview() {
-  const [section, setSection] = useState<(typeof sections)[number]>("Courses");
+export type AcademyPreviewSection = (typeof sections)[number] | "Course" | "Trainer";
+
+const destinations: Record<(typeof sections)[number], string> = {
+  "Courses": "/academy",
+  "Learner dashboard": "/academy/bookings",
+  "Trainer registration": "/academy/train",
+  "Academy management": "/admin/academy",
+  "Partnerships": "/academies",
+  "Release controls": "/admin/releases",
+};
+
+export function OwnerVisualPreview({ integrated = false, section: initialSection = "Courses", item, query }: {
+  integrated?: boolean;
+  section?: AcademyPreviewSection;
+  item?: string;
+  query?: string;
+}) {
+  const [tab, setTab] = useState<AcademyPreviewSection>(initialSection);
+  const section = integrated ? initialSection : tab;
+  const course = example.courses.find(value => value.id === item);
+  const trainer = example.trainers.find(value => value.user_id === item);
   const [managementView, setManagementView] = useState<"applications" | "catalogue">("applications");
 
   return (
     <main id="main" className={styles.shell}>
       <header>
         <nav className={styles.row} aria-label="Owner destinations">
+          <Link href="/explore">Beauty services</Link>
+          <Link href="/shop">Marketplace</Link>
+          <Link href="/discover">Discover</Link>
+          <Link href="/professional">Professional Hub</Link>
           <Link href="/admin">Owner Control Centre</Link>
           <Link href="/professional/analytics-preview">Professional analytics</Link>
         </nav>
         <div>
           <p className={styles.badge}>GLOHAUS · Owner only</p>
-          <h1>Preview Academy and release controls</h1>
+          <h1>{section === "Course" ? course?.title : section === "Trainer" ? trainer?.name : !integrated ? "Preview Academy and release controls" : section === "Courses" ? "GLOHAUS Academy" : section}</h1>
           <p>Explore the interfaces using fictional records. Bookings, applications, payments and release changes are disabled here.</p>
         </div>
       </header>
 
       <nav className={styles.row} aria-label="Feature preview sections">
-        {sections.map((label) => (
-          <button type="button" aria-pressed={section === label} key={label} onClick={() => setSection(label)}>
-            {label}
-          </button>
+        {sections.map((label) => integrated ? (
+          <OwnerRouteLink key={label} className={styles.destination} href={destinations[label]} aria-current={section === label ? "page" : undefined} prefetch={false}>{label}</OwnerRouteLink>
+        ) : (
+          <button type="button" aria-pressed={section === label} key={label} onClick={() => setTab(label)}>{label}</button>
         ))}
       </nav>
 
       <Workspace.Provider value={{ data: example, owner: section === "Academy management", busy: false, preview: true, save: ignoreWrite }}>
-        {section === "Courses" && <Discovery />}
+        {section === "Courses" && <Discovery initialQuery={query} courseLinks={integrated} />}
+        {section === "Course" && course && (
+          <section>
+            <p><Link href={`/academy/trainers/${course.trainer_id}`}>View trainer profile</Link></p>
+            <Discovery courseId={course.id} courseLinks />
+          </section>
+        )}
+        {section === "Trainer" && trainer && (
+          <section>
+            <h2>About this example trainer</h2>
+            <p>{trainer.evidence}</p>
+            <div className={styles.grid}>
+              {example.courses.filter(record => record.trainer_id === trainer.user_id).map(record => (
+                <article key={record.id}><CourseFacts course={record} /><Link href={`/academy/courses/${record.id}`}>View course</Link></article>
+              ))}
+            </div>
+          </section>
+        )}
         {section === "Learner dashboard" && <Bookings />}
         {section === "Trainer registration" && <Teaching />}
         {section === "Academy management" && (

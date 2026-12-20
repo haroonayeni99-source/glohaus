@@ -1,3 +1,4 @@
+import { AcademyOwnerPage } from "@/components/academy/owner-page";
 import { notFound } from "next/navigation";
 import { pageAccount } from "@/lib/page-access";
 import { AccessMessage } from "@/components/access-message";
@@ -13,6 +14,7 @@ export default async function AcademyManagementPage() {
   const access = await pageAccount("admin", "/admin/academy");
   if (!access.account) return <AccessMessage code={access.error} />;
   if (!access.account.roles.includes("owner")) notFound();
+  if (!(process.env.ACADEMY_ENABLED === "true" && process.env.ACADEMY_APPROVED === "true")) return <AcademyOwnerPage section="Academy management" />;
   return (
     <AcademyWorkspace
       mode="owner"

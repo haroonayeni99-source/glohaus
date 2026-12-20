@@ -187,7 +187,7 @@ function LearnerActions({
   booking: Booking;
   before: boolean;
 }) {
-  const { data } = useAcademy();
+  const { data, preview } = useAcademy();
   const cases = data.cases.filter((item) => item.booking_id === b.id);
   const kinds = ["refund", "dispute"].filter(
     (kind) => !cases.some((item) => item.kind === kind),
@@ -197,12 +197,12 @@ function LearnerActions({
       {((b.status === "pending" && before) ||
         (b.status === "confirmed" &&
           b.payment_option === "deposit" &&
-          Number(b.payment?.balancePence) > 0)) && (
+          Number(b.payment?.balancePence) > 0)) && (preview || data.paymentsEnabled === true ? (
         <Submit
           label={b.status === "pending" ? "Continue to payment" : "Pay balance"}
           build={() => ({ action: "checkout", bookingId: b.id })}
         />
-      )}
+      ) : <p>Online payment is currently unavailable.</p>)}
       {before && ["pending", "confirmed"].includes(b.status) && (
         <details>
           <summary>Cancel booking</summary>

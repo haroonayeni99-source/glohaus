@@ -40,7 +40,7 @@ export function Discovery({
   initialQuery?: string;
   courseLinks?: boolean;
 }) {
-  const { data } = useAcademy();
+  const { data, preview } = useAcademy();
   const [query, setQuery] = useState(initialQuery ?? ""),
     [category, setCategory] = useState("");
   const matches = data.courses
@@ -113,6 +113,8 @@ export function Discovery({
                 <p>You teach this course.</p>
               ) : reserved ? (
                 <p>See your booking under Bookings.</p>
+              ) : c.available > 0 && !preview && data.paymentsEnabled !== true ? (
+                <p>Paid reservations are currently unavailable.</p>
               ) : c.available > 0 ? (
                 <details>
                   <summary>Reserve a place</summary>

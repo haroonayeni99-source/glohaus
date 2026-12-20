@@ -51,6 +51,7 @@ export type Overview = {
   userId: string;
   partnersEnabled: boolean;
   klarnaEnabled: boolean;
+  paymentsEnabled?: boolean;
   trainers: {
     user_id: string;
     kind: string;

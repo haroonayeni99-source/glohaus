@@ -16,16 +16,23 @@ export type Settlement = {
   receipts: { intent: string; amount: number }[];
 };
 
-// No fallback to the site's live processor, even if a flag is accidentally switched on.
-export function academyProcessor() {
+// Test credentials cannot enable Academy payments on the production target.
+function configuredTestKey() {
   const key = process.env.ACADEMY_STRIPE_TEST_SECRET;
-  if (
-    process.env.VERCEL_ENV === "production" ||
-    process.env.ACADEMY_TEST_PAYMENTS !== "true" ||
-    !key?.startsWith("sk_test_") ||
-    !process.env.ACADEMY_STRIPE_TEST_WEBHOOK_SECRET
-  )
-    throw new AccessError("UNAVAILABLE", 503);
+  if (process.env.VERCEL_ENV === "production" ||
+      process.env.ACADEMY_TEST_PAYMENTS !== "true" ||
+      !key?.startsWith("sk_test_") ||
+      !process.env.ACADEMY_STRIPE_TEST_WEBHOOK_SECRET) return null;
+  return key;
+}
+
+export function academyPaymentsReady() {
+  return configuredTestKey() !== null;
+}
+
+export function academyProcessor() {
+  const key = configuredTestKey();
+  if (!key) throw new AccessError("UNAVAILABLE", 503);
   return new Stripe(key, { maxNetworkRetries: 2, timeout: 10000 });
 }
 

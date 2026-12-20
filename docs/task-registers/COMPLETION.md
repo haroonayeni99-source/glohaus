@@ -2,6 +2,12 @@
 
 ## Current acceptance record • 20 December 2026
 
+## Operational unblock checkpoint · 20 December 2026
+
+- REC-001 remains blocked. Production read-only inspection confirmed PostgreSQL 17.6, 166 application tables, seven Auth users, zero Supabase Storage objects and the Owner release migration absent. Vercel secret metadata and the Supabase SQL connector do not supply an authorised end-to-end encrypted backup path. The executor could not resolve the direct PostgreSQL host or London pooler. Owner-assisted capture and a fresh isolated restore remain required. See [Production recovery](PRODUCTION-RECOVERY.md) and the consolidated [Owner action register](OWNER-ACTION-REQUIRED.md).
+- Payments are now specifically gated in the operational Academy draft. Course browsing and non-financial operations remain independent of Stripe. Reservation requests fail before any database write when no isolated test processor is available, and production continues to reject Academy payments. Existing booking records and cancellation remain available under their own authorisation. Typecheck and 19 targeted tests passed.
+- The operational rollout remains held pending recovery and genuine Owner MFA acceptance. No migration, payment, approval, production configuration or public activation was changed during this checkpoint.
+
 ## Integrated private website experience • 20 December 2026
 
 - VIS-002 deployed to the production domain in [PR #289](https://github.com/haroonayeni99-source/glohaus/pull/289), commit c81282c4f9d79656c6b7bf6b6acc9fa0d6e278fe, Vercel dpl_7sn15cyAQMBdeQisGjs9XXs2tfPj. The live [Academy marketplace](https://www.glohaus.shop/academy), example course and trainer pages, bookings, trainer application, partnerships, management and release controls use the intended URLs. Owner navigation ties them to the existing marketplace, Discover, public profiles and Professional Hub.

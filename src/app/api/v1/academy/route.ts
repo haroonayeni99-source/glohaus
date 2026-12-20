@@ -3,6 +3,7 @@ import { apiError, assertSameOrigin, json, smallJson } from "@/lib/http";
 import { withOwner } from "@/modules/admin/repository";
 import { AccessError } from "@/modules/accounts/domain";
 import type { SqlClient } from "@/modules/accounts/repository";
+import { academyPaymentsReady } from "@/modules/academy/payments";
 import { academyAction } from "@/modules/academy/contract";
 import { releaseAvailable } from "@/modules/release-control/server";
 
@@ -12,7 +13,8 @@ async function gates(existing: boolean) {
   return {
     partnersEnabled:
       !existing && (await releaseAvailable("academy-partnerships")),
-    klarnaEnabled: !existing && process.env.ACADEMY_KLARNA_APPROVED === "true",
+    paymentsEnabled: academyPaymentsReady(),
+    klarnaEnabled: !existing && academyPaymentsReady() && process.env.ACADEMY_KLARNA_APPROVED === "true",
   };
 }
 export async function GET(request: Request) {
@@ -46,6 +48,8 @@ export async function POST(request: Request) {
     const input = academyAction.safeParse(await smallJson(request, 16384));
     if (!input.success) throw new AccessError("INVALID_REQUEST", 400);
     const { action } = input.data;
+    if (action === "book" && !academyPaymentsReady())
+      throw new AccessError("UNAVAILABLE", 503);
     const flags = await gates(
       [
         "cancel",

@@ -7,6 +7,7 @@ export type Tokens = {
     accountId: string;
     calendarId?: string;
     calendarName?: string;
+    availabilityIds?: string[];
     timeZone?: string;
     write: boolean;
   };
@@ -14,6 +15,7 @@ export type Tokens = {
     accountId: string;
     calendarId?: string;
     calendarName?: string;
+    availabilityIds?: string[];
     timeZone?: string;
     write: boolean;
   };

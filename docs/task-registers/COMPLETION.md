@@ -2,6 +2,13 @@
 
 ## Current acceptance record • 20 December 2026
 
+## Hosted recovery and release checks
+
+- Authenticated production dashboard inspection on 20 December confirmed the Free plan includes no scheduled project backups. Point-in-time recovery is an unpaid-for add-on and was left disabled. No verified external production backup or isolated restoration was found. The O-002 release dependency is open. No production migrations were applied.
+- Revision a7a257d8 passed all nine workflows and its protected preview. Extended isolated testing verified trust settings, manual waiting-list settings, expense creation, fictional contact import and CSV export, report and analytics CSVs and a PNG booking QR. Production service billing and external processors were untouched.
+- Reused preview authentication work from 9471391a, preserving current Hub navigation. Only a Preview deployment bound to the isolated Supabase URL, matching database and explicit flag may retain local sign-in and email callbacks. The verified transaction pooler is aws-0-eu-west-2.pooler.supabase.com port 6543. The PR branch now has preview-only bindings including a temporary non-inheriting database login valid until 21 December 2026 16:12 UTC. No production credentials were copied. Confirm hosted responses and authenticated Owner acceptance separately. The isolated project had no Owner account at preflight. Do not grant access to an arbitrary account. Academy approval and payment switches stay closed.
+- The previous notes about missing Preview bindings describe preflight, before this configuration. Confirm the latest CI, genuine provider acceptance, approved legal identity details and verified recovery before release.
+
 PR #286 follows d5475969. Local build and typechecking passed. The full suite passed 2,127 tests with four skipped. Production remains 0092567b until release dependencies are resolved. No production schema, provider, authentication or payment settings changed during this validation.
 
 - All five migrations are present on the isolated Supabase project. The 20261030152209 cohort pilot already existed there with exactly the same SHA-256 as the renamed December copy. Restored the original filename to avoid replay. Applied 20261219233000, 20261219233500, 20261220000100 and 20261220000200 together with checksums and privilege assertions. Production still needs all five. Do not replay the cohort migration on isolated validation.

@@ -39,6 +39,7 @@ export function prerequisites(feature: string) {
 export async function releaseSnapshot(
   features: string[],
   verified?: Identity | null,
+  externalAction = false,
 ): Promise<Record<string, ReleaseDecision>> {
   const unique = [...new Set(features)];
   const result: Record<string, ReleaseDecision> = {};
@@ -90,7 +91,13 @@ export async function releaseSnapshot(
           authorised: true,
           owner,
           invited: access.invited === true,
-          prerequisitesSatisfied: prerequisites(feature),
+          prerequisitesSatisfied:
+            prerequisites(feature) &&
+            !(
+              externalAction &&
+              access.mode === "owner_only" &&
+              process.env.VERCEL_ENV === "production"
+            ),
           operation: "new_activity",
         });
       }
@@ -100,8 +107,11 @@ export async function releaseSnapshot(
     return result;
   }
 }
-export async function releaseAvailable(feature: string) {
+export async function releaseAvailable(
+  feature: string,
+  externalAction = false,
+) {
   const ids = featureChain(feature);
-  const snapshot = await releaseSnapshot(ids);
+  const snapshot = await releaseSnapshot(ids, undefined, externalAction);
   return ids.every((id) => snapshot[id]?.available);
 }

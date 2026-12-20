@@ -4,7 +4,7 @@ import { withAccount } from "@/lib/api-account";
 import { apiError } from "@/lib/http";
 import { AccessError } from "@/modules/accounts/domain";
 import { requireBusinessSuite } from "@/modules/professional-business/repository";
-export async function GET(request?: Request) {
+export async function GET(request: Request) {
   try {
     const serviceId = request
       ? new URL(request.url).searchParams.get("serviceId")

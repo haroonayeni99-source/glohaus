@@ -114,7 +114,7 @@ export const releaseCatalogue: ReleaseFeature[] = [
     name: "Outlook, Hotmail and Microsoft 365",
     recommended: "hidden",
     readiness:
-      "Existing app configured; release CI, OAuth consent, provider requirements and live sync acceptance outstanding.",
+      "Gated calendar selection deployed. OAuth consent, publisher requirements and live sync acceptance remain outstanding.",
     boundaries: ["OAuth", "calendar selection", "availability", "sync worker"],
   },
   {

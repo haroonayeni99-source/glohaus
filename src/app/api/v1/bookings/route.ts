@@ -1,3 +1,4 @@
+import { releaseAvailable } from "@/modules/release-control/server";
 import { bookingOptionsSchema } from "@/modules/taxonomy/domain";
 import { channelSchema } from "@/modules/professional-business/operations-domain";
 import { businessSuiteReady } from "@/modules/professional-business/domain";
@@ -47,6 +48,7 @@ export async function POST(request: Request) {
   let stage = "validate";
   try {
     assertSameOrigin(request);
+    if (!(await releaseAvailable("marketplace-services", true))) throw new AccessError("UNAVAILABLE", 409);
     const parsed = schema.safeParse(await smallJson(request));
     if (!parsed.success) throw new AccessError("INVALID_REQUEST", 400);
     stage = "reserve";

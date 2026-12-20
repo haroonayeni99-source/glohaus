@@ -1,3 +1,4 @@
+import { releaseAvailable } from "@/modules/release-control/server";
 import { withAccount } from "@/lib/api-account";
 import { apiError, assertSameOrigin, json } from "@/lib/http";
 import { AccessError } from "@/modules/accounts/domain";
@@ -16,6 +17,7 @@ export async function POST(request: Request) {
 
   try {
     assertSameOrigin(request);
+    if (!(await releaseAvailable("marketplace-products", true))) throw new AccessError("UNAVAILABLE", 409);
     if (!paymentReady()) throw new AccessError("UNAVAILABLE", 503);
 
     const prepared = await withAccount("customer", async (db, account) => {

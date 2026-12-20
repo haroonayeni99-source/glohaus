@@ -1,4 +1,10 @@
-import { controlsEnabled } from "@/modules/release-control/server";
+import { providerReady } from "@/modules/business-tools/oauth";
+import { subscriptionReady } from "@/modules/business-tools/subscription";
+import { businessSuiteReady } from "@/modules/professional-business/domain";
+import {
+  controlsEnabled,
+  prerequisites,
+} from "@/modules/release-control/server";
 import { OwnerReleaseControls } from "@/components/owner-release-controls";
 import Link from "@/components/branded-link";
 import { pageAccount } from "@/lib/page-access";
@@ -10,6 +16,27 @@ export const metadata = {
   title: "Feature & Release Control | GLOHAUS",
   robots: { index: false, follow: false },
 };
+function gateLabel(id: string) {
+  if (id === "account-obligations")
+    return "Always protected by the existing account rules";
+  if (id === "academy" || id === "academy-partnerships")
+    return "Restricted to validation. Live payment processing is disabled";
+  const gates: Record<string, () => boolean> = {
+    "google-calendar": () => providerReady("google"),
+    "microsoft-calendar": () => providerReady("outlook"),
+    "apple-calendar": () => subscriptionReady(),
+    "universal-calendar": () => providerReady("ics") && subscriptionReady(),
+    instagram: () => providerReady("instagram"),
+    tiktok: () => providerReady("tiktok"),
+  };
+  const configured = id.startsWith("business-")
+    ? businessSuiteReady()
+    : gates[id]
+      ? gates[id]()
+      : prerequisites(id);
+  if (!configured) return "Public configuration gate closed";
+  return "Configuration check passed. Verify approval and acceptance separately";
+}
 export default async function ReleasesPage() {
   const access = await pageAccount("admin", "/admin/releases");
   if (!access.account)
@@ -45,6 +72,7 @@ export default async function ReleasesPage() {
           <p>
             <strong>Recommended: {f.recommended.replaceAll("_", " ")}</strong>
           </p>
+          <p>{gateLabel(f.id)}</p>
           <p>{f.readiness}</p>
           <details>
             <summary>Enforcement checklist</summary>

@@ -30,6 +30,7 @@ export function acquisitionFeatures(
     "",
   );
   const p = path.replace(/^\/api\/v1\//, "/");
+  if (p === "/cart" && method === "DELETE") return [];
   if (/^\/(shop|cart)(\/|$)/.test(p)) return ["marketplace-products"];
   if (
     /^\/(explore|p|availability)(\/|$)/.test(p) ||

@@ -30,6 +30,7 @@ export function BusinessConnections({
   services,
   callback,
   subscriptionEnabled = false,
+  canIssueSubscription = true,
   portfolio = {
     max_visible_posts: 12,
     instagram_url: "",
@@ -44,6 +45,7 @@ export function BusinessConnections({
   services: { id: string; name: string }[];
   callback?: string;
   subscriptionEnabled?: boolean;
+  canIssueSubscription?: boolean;
   portfolio?: {
     max_visible_posts: number;
     instagram_url: string;
@@ -184,7 +186,7 @@ export function BusinessConnections({
         <div className="business-connection">
           <h3>Apple Calendar</h3>
           <IntegrationGuide provider="apple" available={subscriptionEnabled} />
-          {subscriptionEnabled ? <CalendarSubscription /> : <p>Private booking subscriptions are not available for this profile yet.</p>}
+          {subscriptionEnabled ? <CalendarSubscription canIssue={canIssueSubscription} /> : <p>Private booking subscriptions are not available for this profile yet.</p>}
         </div>
         <p>
           Connect your calendar to share busy times while keeping your existing booking tools.

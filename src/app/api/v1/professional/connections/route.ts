@@ -1,4 +1,7 @@
-import { releaseAvailable } from "@/modules/release-control/server";
+import {
+  controlsEnabled,
+  releaseAvailable,
+} from "@/modules/release-control/server";
 import { providerFeature } from "@/modules/release-control/routes";
 import { cookies } from "next/headers";
 import { z } from "zod";
@@ -58,14 +61,19 @@ export async function POST(request: Request) {
     const parsed = schema.safeParse(await smallJson(request, 6000));
     if (!parsed.success) throw new AccessError("INVALID_REQUEST", 400);
     const input = parsed.data;
-    if (process.env.SOCIAL_AUTO_PUBLISH_ENABLED !== "true" &&
+    if (
+      process.env.SOCIAL_AUTO_PUBLISH_ENABLED !== "true" &&
       ((input.action === "socialSettings" && input.mode === "automatic") ||
-       (input.action === "displayMode" && input.automatic)))
+        (input.action === "displayMode" && input.automatic))
+    )
       throw new AccessError("INVALID_REQUEST", 400);
     const account = await withAccount("professional", async (_db, a) => a);
     const professionalId = account.professionalId!;
     if (input.action === "connect") {
-      if (!await releaseAvailable(providerFeature(input.provider)) || !providerReady(input.provider, professionalId))
+      if (
+        !(await releaseAvailable(providerFeature(input.provider), true)) ||
+        !providerReady(input.provider, professionalId)
+      )
         return json({ error: { code: "NOT_CONFIGURED" } }, 409);
       if (input.provider === "ics") {
         let url: string;
@@ -133,7 +141,10 @@ export async function POST(request: Request) {
           ).rows[0],
       );
       if (!owned) throw new AccessError("FORBIDDEN", 403);
-      if (!await releaseAvailable(providerFeature(owned.provider)) || !providerReady(owned.provider, professionalId))
+      if (
+        !(await releaseAvailable(providerFeature(owned.provider), true)) ||
+        !providerReady(owned.provider, professionalId)
+      )
         return json({ error: { code: "NOT_CONFIGURED" } }, 409);
       const paused = await withAccount(
         "professional",
@@ -149,6 +160,24 @@ export async function POST(request: Request) {
       return json(
         await syncProfessional(account.authId, professionalId, input.id),
       );
+    }
+    if (
+      controlsEnabled() &&
+      ((input.action === "socialSettings" && input.syncEnabled) ||
+        (input.action === "displayMode" && input.automatic))
+    ) {
+      const provider = await withAccount(
+        "professional",
+        async (db) =>
+          (
+            await db.query<{ provider: string }>(
+              "SELECT provider FROM beauty.business_connections WHERE id=$1 AND professional_id=$2",
+              [input.id, professionalId],
+            )
+          ).rows[0]?.provider,
+      );
+      if (!provider || !(await releaseAvailable(providerFeature(provider))))
+        throw new AccessError("UNAVAILABLE", 409);
     }
     const disconnected = await withAccount("professional", async (db) => {
       await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))", [

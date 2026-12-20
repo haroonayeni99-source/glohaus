@@ -3,6 +3,7 @@ import sharp from "sharp";
 import { readFile, writeFile } from "node:fs/promises";
 process.env.GLOHAUS_UI_AUDIT_ENTRY = "tests/fixtures/discover-story-media-entry.tsx";
 process.env.GLOHAUS_UI_AUDIT_MOCK_BLOB = "1";
+process.env.GLOHAUS_UI_AUDIT_DISCOVER = "1";
 const { server } = await import("./ui-audit.mjs");
 // Small playable local clip; the upload's size is simulated for the multipart check.
 const video = await readFile(new URL("../tests/fixtures/media/portfolio.mp4", import.meta.url));

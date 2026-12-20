@@ -2,6 +2,12 @@
 
 ## Current acceptance record • 20 December 2026
 
+## Owner visual access priority • 20 December 2026
+
+- VIS-001 is the migration-independent Owner preview in [PR #288](https://github.com/haroonayeni99-source/glohaus/pull/288). Existing production Owner authentication and MFA gate the page. Academy course search, illustrative course details, learner bookings, trainer forms, course catalogue, management screens, partnership information and release recommendations use fictional records. Submissions, verification decisions, release edits and payments are disabled. Typecheck and focused lint passed. A local Chromium fixture exercised navigation, filtering and disabled submissions at 390, 768 and 1440 pixels with no API calls. Production registration, payment and release writes remain separate requirements.
+- Temporarily deferred at the Owner's direction: extensive manual acceptance and repeat regression of unchanged features, consolidated Stripe sandbox acceptance, real calendar sync and other provider acceptance, extended performance benchmarking and final baseline certification. Keep existing automated checks and recorded results. Pending checks remain pending.
+- PR #286 at c0332e85 completed all nine GitHub workflows and protected preview smoke checks. [Discover Option A](https://glohaus1-9auf7i7uj-haroon-glohaus.vercel.app/discover) may be inspected in the Vercel-protected preview. Operational Academy endpoints and imported reactions depend on the reviewed database migrations. Recovery and the operational rollout remain open.
+
 ## Priority release evidence • 20 December 2026
 
 Use the requirement IDs below alongside the existing register. Evidence applies to the named test environment and scope. Evidence accepted at a prior revision remains valid for unchanged behaviour. Reopen the affected requirement for a material change, identified regression, changed provider requirement or insufficient evidence.

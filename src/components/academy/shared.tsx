@@ -82,6 +82,7 @@ type State = {
   data: Overview;
   owner: boolean;
   busy: boolean;
+  preview?: boolean;
   save: (action: Action) => Promise<boolean>;
 };
 export const Workspace = createContext<State | null>(null);
@@ -118,9 +119,10 @@ export function Submit({
   build: (values: Record<string, string>) => Action;
   children?: ReactNode;
 }) {
-  const { busy, save } = useAcademy();
+  const { busy, preview, save } = useAcademy();
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (preview) return;
     const form = event.currentTarget;
     const fields = Object.fromEntries(new FormData(form)) as Record<
       string,
@@ -132,7 +134,7 @@ export function Submit({
     <form onSubmit={submit}>
       <fieldset disabled={busy}>
         {children}
-        <button type="submit">
+        <button type="submit" disabled={preview}>
           <ActionLoading busy={busy}>{label}</ActionLoading>
         </button>
       </fieldset>

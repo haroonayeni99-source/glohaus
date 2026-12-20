@@ -138,3 +138,8 @@
   font-weight: 700;
   color: var(--ui-muted);
 }
+
+.shell button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

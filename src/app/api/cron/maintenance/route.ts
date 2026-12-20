@@ -30,6 +30,9 @@ export async function GET(request: Request) {
     const activity = await withPaymentWorker(async (db) => (await db.query<{ data: { alerts: number } }>("SELECT beauty.run_professional_activity_monitor() AS data")).rows[0].data);
 
     const providerCosts = await retryBookingProviderCosts();
+    if(process.env.ACADEMY_TEST_PAYMENTS==="true" && process.env.VERCEL_ENV!=="production") {
+      await withPaymentWorker(db=>db.query("SELECT beauty.academy_reminders()")).catch(()=>console.error("Academy reminder delivery pending"));
+    }
     const preparation = await withPaymentWorker(async (db) => (await db.query<{ data: Record<string,number> }>("SELECT beauty.purge_booking_preparation() AS data")).rows[0].data);
 
     await withPaymentWorker((db) =>

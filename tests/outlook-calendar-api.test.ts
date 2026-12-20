@@ -159,3 +159,64 @@ it("cannot rotate or save credentials while a connection lease is active", async
   expect((await POST(request({ id, calendarId: target.id }))).status).toBe(404);
   expect(m.fresh).not.toHaveBeenCalled();
 });
+
+it("validates every availability source and seals the extra choices separately from the export target", async () => {
+  const extra = { ...target, id: "personal", availabilityOnly: true };
+  m.calendars.mockResolvedValue([target, extra]);
+  for (const availabilityIds of [
+    [target.id],
+    ["unlisted"],
+    ["personal", "personal"],
+    ["1", "2", "3", "4", "5"],
+  ]) {
+    expect(
+      (await POST(request({ id, calendarId: target.id, availabilityIds })))
+        .status,
+    ).toBe(400);
+  }
+  expect((await POST(request({ id, calendarId: extra.id }))).status).toBe(400);
+  expect(m.sync).not.toHaveBeenCalled();
+  expect(
+    (
+      await POST(
+        request({ id, calendarId: target.id, availabilityIds: [extra.id] }),
+      )
+    ).status,
+  ).toBe(200);
+  expect(m.seal).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      outlook: expect.objectContaining({
+        calendarId: target.id,
+        availabilityIds: [extra.id],
+      }),
+    }),
+    "professional:outlook",
+  );
+});
+it("preserves saved extras on older clients and allows explicit removal only", async () => {
+  const existing = {
+    ...token,
+    outlook: {
+      ...token.outlook,
+      calendarId: target.id,
+      availabilityIds: ["personal"],
+    },
+  };
+  m.unseal.mockReturnValue(existing);
+  m.fresh.mockResolvedValue(existing);
+  m.calendars.mockResolvedValue([target, { ...target, id: "personal" }]);
+  for (const availabilityIds of [undefined, []]) {
+    expect(
+      (await POST(request({ id, calendarId: target.id, availabilityIds })))
+        .status,
+    ).toBe(200);
+    expect(m.seal).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        outlook: expect.objectContaining({
+          availabilityIds: availabilityIds ?? ["personal"],
+        }),
+      }),
+      "professional:outlook",
+    );
+  }
+});

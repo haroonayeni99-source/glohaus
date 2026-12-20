@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { exportOutlookBooking } from "./outlook-calendar";
 import {
   googleEventsUrl,
@@ -28,6 +29,55 @@ export async function calendarBusy(
       Date.parse(start),
       Date.parse(end),
     );
+  if (provider !== "google" && provider !== "outlook")
+    throw Error("SYNC_FAILED");
+  const config = tokens[provider];
+  const extras = config?.availabilityIds ?? [];
+  if (!extras.length)
+    return readCalendar(provider, tokens, start, end, exportedIds);
+  if (
+    !config?.calendarId ||
+    extras.length > 4 ||
+    new Set([config.calendarId, ...extras]).size !== extras.length + 1
+  )
+    throw Error("SYNC_FAILED");
+
+  // Only the fixed calendar contains our exports. The same event ID on a
+  // second calendar must still block time. Never publish a partial snapshot.
+  const ids = [config.calendarId, ...extras];
+  const snapshot: ExternalBusy[] = [];
+  for (let i = 0; i < ids.length; i += 2) {
+    const batch = await Promise.all(
+      ids.slice(i, i + 2).map(async (calendarId) => {
+        const source = { ...tokens, [provider]: { ...config, calendarId } };
+        const events = await readCalendar(
+          provider,
+          source,
+          start,
+          end,
+          calendarId === config.calendarId ? exportedIds : new Set(),
+        );
+        return events.map((event) => ({
+          ...event,
+          key: createHash("sha256")
+            .update(JSON.stringify([calendarId, event.key]))
+            .digest("hex"),
+        }));
+      }),
+    );
+    for (const rows of batch) snapshot.push(...rows);
+    if (snapshot.length > 10000) throw Error("SYNC_FAILED");
+  }
+  return snapshot;
+}
+
+async function readCalendar(
+  provider: "google" | "outlook",
+  tokens: Tokens,
+  start: string,
+  end: string,
+  exportedIds: Set<string>,
+): Promise<ExternalBusy[]> {
   const results: ExternalBusy[] = [];
   if (provider === "google") {
     const base = new URL(googleEventsUrl(tokens));
@@ -46,6 +96,7 @@ export async function calendarBusy(
       });
       if (!Array.isArray(data.items)) throw Error("SYNC_FAILED");
       for (const item of data.items) {
+        if (typeof item.id !== "string" || !item.id) throw Error("SYNC_FAILED");
         if (
           item.status === "cancelled" ||
           item.transparency === "transparent" ||
@@ -55,7 +106,10 @@ export async function calendarBusy(
         const from = googleTime(item.start, data.timeZone),
           to = googleTime(item.end, data.timeZone);
         results.push({
-          key: String(item.id).slice(0, 256),
+          key:
+            item.id.length > 256
+              ? createHash("sha256").update(item.id).digest("hex")
+              : item.id,
           start: from,
           end: to,
         });
@@ -90,6 +144,7 @@ export async function calendarBusy(
       });
       if (!Array.isArray(data.value)) throw Error("SYNC_FAILED");
       for (const item of data.value) {
+        if (typeof item.id !== "string" || !item.id) throw Error("SYNC_FAILED");
         if (
           item.isCancelled ||
           item.showAs === "free" ||

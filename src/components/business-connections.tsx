@@ -190,7 +190,7 @@ export function BusinessConnections({
           Connect your calendar to share busy times while keeping your existing booking tools.
         </p>
         <p>
-          We read your primary Google or default Outlook calendar. Customers cannot see private titles or client details; make sure your other bookings appear on that calendar.
+          Choose which Google or Outlook calendars to check for busy times. Customers cannot see private event names or client details.
         </p>
         {(["google", "outlook"] as const).map((provider) => (
           <form
@@ -546,8 +546,7 @@ export function BusinessConnections({
             className="business-connection"
           >
             <h3>{c.provider === "google" ? "Google Calendar" : c.label}</h3>
-            {c.provider === "outlook" && c.status !== "disconnected" && ready.outlook && <OutlookCalendarSelection id={c.id} />}
-            {c.provider === "google" && c.status === "pending" && <p>Choose or confirm your calendar to begin. New booking slots pause until the first successful sync.</p>}
+            {["google","outlook"].includes(c.provider) && c.status === "pending" && <p>Choose or confirm your calendar to begin. New booking slots pause until the first successful sync.</p>}
             {c.provider === "outlook" && c.status !== "disconnected" && ready.outlook && <OutlookCalendarSelection id={c.id} />}
             {c.provider === "google" && c.status !== "disconnected" && ready.google && <GoogleCalendarSelection id={c.id} />}
             {["google", "outlook", "ics"].includes(c.provider) && (

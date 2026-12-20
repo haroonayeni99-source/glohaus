@@ -1,0 +1,25 @@
+import { notFound } from "next/navigation";
+import { pageAccount } from "@/lib/page-access";
+import { AccessMessage } from "@/components/access-message";
+import { AcademyWorkspace } from "@/components/academy/workspace";
+
+export const dynamic = "force-dynamic";
+export const metadata = {
+  title: "Academy management",
+  robots: { index: false, follow: false },
+};
+
+export default async function AcademyManagementPage() {
+  const access = await pageAccount("admin", "/admin/academy");
+  if (!access.account) return <AccessMessage code={access.error} />;
+  if (!access.account.roles.includes("owner")) notFound();
+  return (
+    <AcademyWorkspace
+      mode="owner"
+      enabled={
+        process.env.ACADEMY_ENABLED === "true" &&
+        process.env.ACADEMY_APPROVED === "true"
+      }
+    />
+  );
+}

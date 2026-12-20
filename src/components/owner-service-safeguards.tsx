@@ -95,9 +95,9 @@ export function OwnerServiceSafeguards({
     >
       <h3>Future services: provider checks</h3>
       <p>
-        Teeth Whitening and Tattoos start hidden. Open or hide them using the
-        category controls above. Opening a category does not approve its
-        professionals.
+        Teeth Whitening, Tattoo Artistry and Body Piercing start hidden. Tattoo
+        and piercing services require platform clearance and a public release
+        setting before the Owner can open each category.
       </p>
       <p>
         Only the Owner can open these categories or record approvals. New
@@ -109,9 +109,11 @@ export function OwnerServiceSafeguards({
         className="button secondary"
         disabled={busy}
         onClick={() => void load()}
-      ><ActionLoading busy={Boolean(busy)}>
-        {data ? "Refresh provider checks" : "Open provider checks"}
-      </ActionLoading></button>
+      >
+        <ActionLoading busy={Boolean(busy)}>
+          {data ? "Refresh provider checks" : "Open provider checks"}
+        </ActionLoading>
+      </button>
       {notice && <p role="status">{notice}</p>}
       {refreshNeeded && (
         <p>
@@ -185,7 +187,10 @@ export function OwnerServiceSafeguards({
                 relevant local authority
               </a>
               , current insurance, infection-control/hygiene procedures and age
-              checks. Requirements vary by location.
+              checks. Requirements vary by location. GLOHAUS requires a fixed
+              studio with location details, sterile equipment, safe sharps
+              disposal, consent and aftercare procedures. Check photo ID again
+              at the appointment. Only adults aged 18 or over are eligible.
             </p>
           )}
           {approval && (
@@ -310,8 +315,94 @@ export function OwnerServiceSafeguards({
               )}
             </fieldset>
           </form>
+          {(category?.kind === "tattoo" || category?.kind === "piercing") && (
+            <AdultReview />
+          )}
         </>
       )}
     </section>
+  );
+}
+
+function AdultReview() {
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
+  return (
+    <form
+      className="editor-form"
+      onSubmit={async (event) => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const data = new FormData(form);
+        const customerId = String(data.get("customerId")).trim();
+        const decision = data.get("decision");
+        const revoke = decision === "revoke";
+        if (
+          !window.confirm(
+            revoke
+              ? `Revoke adult eligibility for account ${customerId}?`
+              : `Have you matched current photo ID to account ${customerId} and confirmed the customer is at least 18?`,
+          )
+        )
+          return;
+        setBusy(true);
+        setNotice("");
+        try {
+          const result = await fetch("/api/v1/admin/service-safeguards", {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ customerId, decision }),
+          });
+          if (!result.ok) throw Error();
+          form.reset();
+          setNotice(
+            revoke
+              ? "Adult eligibility revoked for new bookings."
+              : "Adult eligibility recorded for one year.",
+          );
+        } catch {
+          setNotice(
+            "Could not confirm the decision. Check the customer account ID and your Owner verification.",
+          );
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      <h4>Customer age checks for tattoos and piercing</h4>
+      <p>
+        This check covers both specialities. Only enter the customer’s GLOHAUS
+        account ID. Never upload identity documents or record dates of birth
+        here.
+      </p>
+      <fieldset disabled={busy}>
+        <label>
+          Customer account ID
+          <input
+            required
+            name="customerId"
+            minLength={36}
+            maxLength={36}
+            autoComplete="off"
+          />
+        </label>
+        <label>
+          Decision
+          <select required name="decision" defaultValue="">
+            <option value="" disabled>
+              Choose a decision
+            </option>
+            <option value="photo_id_checked_18_plus">
+              Photo ID checked and customer confirmed 18+
+            </option>
+            <option value="revoke">Revoke eligibility</option>
+          </select>
+        </label>
+        <button type="submit" className="button secondary">
+          <ActionLoading busy={busy}>Record age decision</ActionLoading>
+        </button>
+      </fieldset>
+      <p role="status">{notice}</p>
+    </form>
   );
 }

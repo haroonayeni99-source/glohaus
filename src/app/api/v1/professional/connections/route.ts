@@ -1,3 +1,5 @@
+import { releaseAvailable } from "@/modules/release-control/server";
+import { providerFeature } from "@/modules/release-control/routes";
 import { cookies } from "next/headers";
 import { z } from "zod";
 import { withAccount } from "@/lib/api-account";
@@ -63,7 +65,7 @@ export async function POST(request: Request) {
     const account = await withAccount("professional", async (_db, a) => a);
     const professionalId = account.professionalId!;
     if (input.action === "connect") {
-      if (!providerReady(input.provider, professionalId))
+      if (!await releaseAvailable(providerFeature(input.provider)) || !providerReady(input.provider, professionalId))
         return json({ error: { code: "NOT_CONFIGURED" } }, 409);
       if (input.provider === "ics") {
         let url: string;
@@ -131,7 +133,7 @@ export async function POST(request: Request) {
           ).rows[0],
       );
       if (!owned) throw new AccessError("FORBIDDEN", 403);
-      if (!providerReady(owned.provider, professionalId))
+      if (!await releaseAvailable(providerFeature(owned.provider)) || !providerReady(owned.provider, professionalId))
         return json({ error: { code: "NOT_CONFIGURED" } }, 409);
       const paused = await withAccount(
         "professional",

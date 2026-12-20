@@ -14,8 +14,16 @@ export function outlookEventsUrl(tokens: Tokens) {
 export function outlookAccountLabel(id: string) {
   return `Outlook Calendar · ${createHash("sha256").update(id).digest("hex").slice(0, 24)}`;
 }
-export async function outlookCalendars(tokens: Tokens) {
-  const choices: { id: string; summary: string; timeZone: string }[] = [];
+export async function outlookCalendars(
+  tokens: Tokens,
+  includeAvailability = false,
+) {
+  const choices: {
+    id: string;
+    summary: string;
+    timeZone: string;
+    availabilityOnly?: boolean;
+  }[] = [];
   let next =
     "https://graph.microsoft.com/v1.0/me/calendars?$select=id,name,canEdit&$top=100";
   for (let page = 0; page < 10; page++) {
@@ -36,8 +44,14 @@ export async function outlookCalendars(tokens: Tokens) {
         typeof item.name !== "string"
       )
         throw Error("SYNC_FAILED");
-      if (!tokens.outlook?.write || item.canEdit === true)
-        choices.push({ id: item.id, summary: item.name, timeZone: "UTC" });
+      const availabilityOnly = tokens.outlook?.write && item.canEdit !== true;
+      if (!availabilityOnly || includeAvailability)
+        choices.push({
+          id: item.id,
+          summary: item.name,
+          timeZone: "UTC",
+          ...(availabilityOnly ? { availabilityOnly: true } : {}),
+        });
     }
     next = data["@odata.nextLink"] || "";
     if (!next) return choices;

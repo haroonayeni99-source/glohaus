@@ -1,3 +1,6 @@
+import { ReleaseNavigation } from "@/components/release-navigation";
+import { controlsEnabled,releaseSnapshot } from "@/modules/release-control/server";
+import { releaseCatalogue } from "@/modules/release-control/catalogue";
 import { SiteNavigationShell } from "@/components/site-navigation-shell";
 import { Suspense } from "react";
 import { PageLoading } from "@/components/page-loading";
@@ -62,13 +65,14 @@ export const viewport: Viewport = {
   ],
 };
 async function PlatformContent({ children }: { children: React.ReactNode }) {
-  const [labels, signedIn] = await Promise.all([
+  const [labels, signedIn, releaseAccess] = await Promise.all([
     publicLabels(),
     publicViewerSignedIn(),
+    controlsEnabled()?releaseSnapshot(releaseCatalogue.map(f=>f.id)):Promise.resolve({}),
   ]);
   return (
     <AuthSessionProvider initialSignedIn={signedIn}>
-      <PlatformLabelsProvider labels={labels}><SiteNavigationShell>{children}</SiteNavigationShell></PlatformLabelsProvider>
+      <PlatformLabelsProvider labels={labels}><ReleaseNavigation value={releaseAccess}><SiteNavigationShell>{children}</SiteNavigationShell></ReleaseNavigation></PlatformLabelsProvider>
     </AuthSessionProvider>
   );
 }

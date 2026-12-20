@@ -1,3 +1,5 @@
+import { controlsEnabled,releaseSnapshot } from "@/modules/release-control/server";
+import { providerFeature } from "@/modules/release-control/routes";
 import "server-only";
 import { createHash } from "node:crypto";
 import type { SqlClient } from "@/modules/accounts/repository";
@@ -175,14 +177,19 @@ export async function syncProfessional(
     authId,
     async (db) =>
       (
-        await db.query<{ id: string }>(
-          `SELECT id FROM beauty.business_connections WHERE professional_id=$1 AND status<>'disconnected' AND ($2::uuid IS NULL OR id=$2) AND (lease_until IS NULL OR lease_until<now()) AND (NOT ($3::boolean OR $5::boolean) OR provider IN('google','outlook','ics')) AND ($3::boolean OR $2::uuid IS NOT NULL OR next_sync_at<=now()) AND (provider IN('google','outlook','ics') OR (beauty.social_sync_allowed(professional_id) AND ($2::uuid IS NOT NULL OR (sync_enabled AND social_mode<>'manual' AND coalesce(last_error,'')<>'RECONNECT_REQUIRED')))) ORDER BY CASE WHEN provider IN('google','outlook','ics') THEN 0 ELSE 1 END,next_sync_at LIMIT $4`,
+        await db.query<{ id: string; provider:string }>(
+          `SELECT id,provider FROM beauty.business_connections WHERE professional_id=$1 AND status<>'disconnected' AND ($2::uuid IS NULL OR id=$2) AND (lease_until IS NULL OR lease_until<now()) AND (NOT ($3::boolean OR $5::boolean) OR provider IN('google','outlook','ics')) AND ($3::boolean OR $2::uuid IS NOT NULL OR next_sync_at<=now()) AND (provider IN('google','outlook','ics') OR (beauty.social_sync_allowed(professional_id) AND ($2::uuid IS NOT NULL OR (sync_enabled AND social_mode<>'manual' AND coalesce(last_error,'')<>'RECONNECT_REQUIRED')))) ORDER BY CASE WHEN provider IN('google','outlook','ics') THEN 0 ELSE 1 END,next_sync_at LIMIT $4`,
           [professionalId, connectionId || null, force, limit, calendarOnly],
         )
       ).rows,
   );
   const outcomes: boolean[] = [];
-  for (const { id } of candidates) {
+  for (const { id,provider } of candidates) {
+    if(controlsEnabled()){
+      const key=providerFeature(provider);
+      const decisions=await releaseSnapshot([key],{authId,displayName:"",email:"",secondFactorAge:null});
+      if(!decisions[key]?.available)continue;
+    }
     const lease = await withIdentity(
       authId,
       async (db) =>

@@ -1,0 +1,109 @@
+import { z } from "zod";
+
+export const academyCategories = [
+  "Braiding",
+  "Hairstyling",
+  "Barbering foundations",
+  "Nail artistry",
+  "Makeup artistry",
+  "Beauty business",
+  "Content creation",
+] as const;
+export const trainerTerms =
+  "I am 18 or older. I will provide accurate credentials and insurance, maintain a safe venue, teach only the approved syllabus, record attendance honestly and report changes immediately. I will use GLOHAUS for payments, support legitimate refund requests and accept a 25% commission for platform bookings or 15% for verified trainer referrals. Payouts are subject to payment reconciliation and dispute review.";
+export const learnerTerms =
+  "I am 18 or older. I have checked the course, qualification, venue and dates. I will follow safety instructions and pay through GLOHAUS. If I choose a deposit, the balance is due 24 hours before the course starts. I can request cancellation, a refund or a dispute review. Deposit retention is subject to review and my statutory rights are unaffected.";
+export const agreementVersion = "academy-draft-1";
+const id = z.string().uuid();
+const reason = z.string().trim().min(5).max(500);
+const date = z.string().datetime({ offset: true });
+const amount = z.number().int().min(1).max(99999999);
+export const academyAction = z.discriminatedUnion("action", [
+  z
+    .object({
+      action: z.literal("apply"),
+      kind: z.enum(["trainer", "partner"]),
+      name: z.string().trim().min(2).max(120),
+      evidence: reason,
+      agreement: z.literal(agreementVersion),
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal("verify"),
+      id,
+      status: z.enum(["verified", "rejected", "suspended"]),
+      verified_until: date.nullable(),
+      reason,
+      checks: z.boolean(),
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal("save"),
+      id: id.optional(),
+      title: z.string().trim().min(3).max(120),
+      description: z.string().trim().min(10).max(2000),
+      category: z.enum(academyCategories),
+      qualification: z.enum(["attendance", "accredited"]),
+      accreditation: z.string().trim().max(300).nullable(),
+      starts_at: date,
+      ends_at: date,
+      venue: z.string().trim().min(3).max(250),
+      capacity: z.number().int().min(1).max(500),
+      price_pence: amount,
+      deposit_pence: amount.nullable(),
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal("publish"),
+      id,
+      reason,
+      checks: z.literal(true),
+      revision: z.number().int().positive(),
+    })
+    .strict(),
+  z.object({ action: z.literal("cancelCourse"), id, reason }).strict(),
+  z
+    .object({
+      action: z.literal("book"),
+      id,
+      payment_option: z.enum(["full", "klarna", "deposit"]),
+      share_code: id.optional(),
+      agreement: z.literal(agreementVersion),
+    })
+    .strict(),
+  z.object({ action: z.literal("cancel"), id, reason }).strict(),
+  z
+    .object({
+      action: z.literal("attendance"),
+      id,
+      attendance: z.enum(["attended", "absent"]),
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal("review"),
+      id,
+      rating: z.number().int().min(1).max(5),
+      body: z.string().trim().min(3).max(500),
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal("case"),
+      id,
+      kind: z.enum(["refund", "dispute"]),
+      reason,
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal("resolve"),
+      id,
+      status: z.enum(["approved", "rejected", "resolved"]),
+      reason,
+    })
+    .strict(),
+]);

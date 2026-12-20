@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Link from "@/components/branded-link";
 import {
   academyCategories,
   agreementVersion,
@@ -31,17 +32,22 @@ function Terms({ text }: { text: string }) {
 export function Discovery({
   courseId,
   referral,
+  initialQuery,
+  courseLinks,
 }: {
   courseId?: string | null;
   referral?: string | null;
+  initialQuery?: string;
+  courseLinks?: boolean;
 }) {
   const { data } = useAcademy();
-  const [query, setQuery] = useState(""),
+  const [query, setQuery] = useState(initialQuery ?? ""),
     [category, setCategory] = useState("");
   const matches = data.courses
     .filter(
       (c) =>
         c.status === "published" &&
+        (!courseLinks || !courseId || c.id === courseId) &&
         (!category || c.category === category) &&
         [c.title, c.description, c.venue, c.trainer_name]
           .join(" ")
@@ -92,6 +98,7 @@ export function Discovery({
           return (
             <article key={c.id}>
               <CourseFacts course={c} />
+              {courseLinks && !courseId && <Link href={`/academy/courses/${c.id}`}>View course details</Link>}
               {!!reviews.length && (
                 <details>
                   <summary>Learner reviews ({reviews.length})</summary>

@@ -143,3 +143,19 @@
   opacity: 0.55;
   cursor: not-allowed;
 }
+
+.destination {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--ui-border);
+  border-radius: 999px;
+}
+.destination[aria-current="page"] {
+  background: var(--ui-accent);
+  color: var(--ui-on-accent);
+}
+.shell:has(.destination) {
+  padding-bottom: max(5rem, env(safe-area-inset-bottom));
+}

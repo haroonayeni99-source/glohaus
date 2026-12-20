@@ -1,0 +1,35 @@
+import "server-only";
+import { notFound } from "next/navigation";
+import { AccessMessage } from "@/components/access-message";
+import { AuthFrame } from "@/components/auth-frame";
+import { PublicHeader } from "@/components/public-header";
+import { BottomNavigation } from "@/components/bottom-navigation";
+import { withIdentity } from "@/lib/db";
+import { getIdentity } from "@/lib/identity";
+import { AccessError, authorize } from "@/modules/accounts/domain";
+import { findAccount } from "@/modules/accounts/repository";
+import { OwnerVisualPreview, type AcademyPreviewSection } from "./owner-visual-preview";
+
+export async function AcademyOwnerPage({ section, item, query }: {
+  section: AcademyPreviewSection;
+  item?: string;
+  query?: string;
+}) {
+  const access = await getIdentity().then(identity => withIdentity(identity.authId, async db => {
+    const account = authorize(await findAccount(db, identity.authId), identity);
+    if (!account.roles.includes("owner")) return "hidden";
+    authorize(account, identity, "admin");
+    return "owner";
+  })).catch(error =>
+    error instanceof AccessError && error.code === "MFA_REQUIRED" ? "mfa" : "hidden",
+  );
+  if (access === "mfa") return <AuthFrame><AccessMessage code="MFA_REQUIRED" /></AuthFrame>;
+  if (access !== "owner") notFound();
+  return (
+    <>
+      <PublicHeader signedIn />
+      <OwnerVisualPreview integrated section={section} item={item} query={query} />
+      <BottomNavigation signedIn />
+    </>
+  );
+}

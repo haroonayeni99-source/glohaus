@@ -1,0 +1,423 @@
+"use client";
+import { useState } from "react";
+import {
+  academyCategories,
+  agreementVersion,
+  learnerTerms,
+  trainerTerms,
+} from "@/modules/academy/contract";
+import {
+  CourseFacts,
+  Reason,
+  Submit,
+  cash,
+  dateLabel,
+  useAcademy,
+  type Course,
+} from "./shared";
+import styles from "./academy.module.css";
+
+function Terms({ text }: { text: string }) {
+  return (
+    <>
+      <p>{text}</p>
+      <label>
+        <input type="checkbox" required />I agree to these terms (
+        {agreementVersion}).
+      </label>
+    </>
+  );
+}
+export function Discovery({
+  courseId,
+  referral,
+}: {
+  courseId?: string | null;
+  referral?: string | null;
+}) {
+  const { data } = useAcademy();
+  const [query, setQuery] = useState(""),
+    [category, setCategory] = useState("");
+  const matches = data.courses
+    .filter(
+      (c) =>
+        c.status === "published" &&
+        (!category || c.category === category) &&
+        [c.title, c.description, c.venue, c.trainer_name]
+          .join(" ")
+          .toLowerCase()
+          .includes(query.trim().toLowerCase()),
+    )
+    .sort(
+      (a, b) =>
+        Number(b.id === courseId) - Number(a.id === courseId) ||
+        Date.parse(a.starts_at) - Date.parse(b.starts_at),
+    );
+  return (
+    <section>
+      <h2>Find a course</h2>
+      <div className={styles.filters}>
+        <label>
+          Search courses, venues or trainers
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </label>
+        <label>
+          Category
+          <select
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+          >
+            <option value="">All categories</option>
+            {academyCategories.map((c) => (
+              <option key={c}>{c}</option>
+            ))}
+          </select>
+        </label>
+      </div>
+      {!matches.length && <p>No courses match your search.</p>}
+      <div className={styles.grid}>
+        {matches.map((c) => {
+          const reviews = data.reviews.filter((r) => r.course_id === c.id);
+          const reserved = data.bookings.some(
+            (b) =>
+              b.course_id === c.id &&
+              b.learner_id === data.userId &&
+              b.status !== "cancelled",
+          );
+          const due = new Date(Date.parse(c.starts_at) - 86400000);
+          return (
+            <article key={c.id}>
+              <CourseFacts course={c} />
+              {!!reviews.length && (
+                <details>
+                  <summary>Learner reviews ({reviews.length})</summary>
+                  {reviews.map((r, i) => (
+                    <p key={i}>
+                      {r.rating}/5 · {r.body}
+                    </p>
+                  ))}
+                </details>
+              )}
+              {c.trainer_id === data.userId ? (
+                <p>You teach this course.</p>
+              ) : reserved ? (
+                <p>See your booking under Bookings.</p>
+              ) : c.available > 0 ? (
+                <details>
+                  <summary>Reserve a place</summary>
+                  <Submit
+                    label="Reserve and view booking"
+                    build={(v) => ({
+                      action: "book",
+                      id: c.id,
+                      payment_option: v.option as "full" | "deposit" | "klarna",
+                      agreement: agreementVersion,
+                      ...(courseId === c.id && referral
+                        ? { share_code: referral }
+                        : {}),
+                    })}
+                  >
+                    <label>
+                      Payment option
+                      <select name="option" required>
+                        <option value="full">
+                          Pay in full · {cash(c.price_pence)}
+                        </option>
+                        {data.klarnaEnabled && (
+                          <option value="klarna">
+                            Klarna · Subject to eligibility
+                          </option>
+                        )}
+                        {!!c.deposit_pence && due > new Date() && (
+                          <option value="deposit">
+                            Deposit · {cash(c.deposit_pence)}
+                          </option>
+                        )}
+                      </select>
+                    </label>
+                    {!!c.deposit_pence && due > new Date() && (
+                      <p>
+                        If paying a deposit, the remaining{" "}
+                        {cash(c.price_pence - c.deposit_pence)} is due by{" "}
+                        {dateLabel(due.toISOString())} (UK).
+                      </p>
+                    )}
+                    <Terms text={learnerTerms} />
+                    <small>
+                      Complete payment through GLOHAUS after reserving to
+                      confirm your place.
+                    </small>
+                  </Submit>
+                </details>
+              ) : (
+                <p>Fully booked</p>
+              )}
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function localDate(iso?: string) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000)
+    .toISOString()
+    .slice(0, 16);
+}
+function Editor({ course: c }: { course?: Course }) {
+  const [accredited, setAccredited] = useState(
+    c?.qualification === "accredited",
+  );
+  return (
+    <details>
+      <summary>{c ? "Edit draft" : "Create a course"}</summary>
+      <Submit
+        label="Save for review"
+        build={(v) => ({
+          action: "save",
+          ...(c ? { id: c.id } : {}),
+          title: v.title,
+          description: v.description,
+          category: v.category as (typeof academyCategories)[number],
+          qualification: accredited ? "accredited" : "attendance",
+          accreditation: v.accreditation || null,
+          starts_at: new Date(v.start).toISOString(),
+          ends_at: new Date(v.end).toISOString(),
+          venue: v.venue,
+          capacity: Number(v.capacity),
+          price_pence: Math.round(Number(v.price) * 100),
+          deposit_pence: v.deposit ? Math.round(Number(v.deposit) * 100) : null,
+        })}
+      >
+        <label>
+          Title
+          <input
+            required
+            name="title"
+            minLength={3}
+            maxLength={120}
+            defaultValue={c?.title}
+          />
+        </label>
+        <label>
+          Category
+          <select required name="category" defaultValue={c?.category}>
+            {academyCategories.map((cat) => (
+              <option key={cat}>{cat}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          What learners will cover
+          <textarea
+            required
+            name="description"
+            minLength={10}
+            maxLength={2000}
+            defaultValue={c?.description}
+          />
+        </label>
+        <label>
+          Qualification
+          <select
+            value={accredited ? "accredited" : "attendance"}
+            onChange={(e) => setAccredited(e.target.value === "accredited")}
+          >
+            <option value="attendance">Attendance only</option>
+            <option value="accredited">Accredited qualification</option>
+          </select>
+        </label>
+        {accredited && (
+          <label>
+            Awarding body and accreditation reference
+            <input
+              required
+              name="accreditation"
+              maxLength={300}
+              defaultValue={c?.accreditation ?? ""}
+            />
+          </label>
+        )}
+        <label>
+          Venue
+          <input
+            name="venue"
+            required
+            minLength={3}
+            maxLength={250}
+            defaultValue={c?.venue}
+          />
+        </label>
+        <small>
+          Enter dates in your device’s local time. Course listings use UK time.
+        </small>
+        <div className={styles.filters}>
+          <label>
+            Starts
+            <input
+              name="start"
+              type="datetime-local"
+              required
+              defaultValue={localDate(c?.starts_at)}
+            />
+          </label>
+          <label>
+            Ends
+            <input
+              name="end"
+              type="datetime-local"
+              required
+              defaultValue={localDate(c?.ends_at)}
+            />
+          </label>
+        </div>
+        <label>
+          Places
+          <input
+            name="capacity"
+            type="number"
+            min={1}
+            max={500}
+            required
+            defaultValue={c?.capacity}
+          />
+        </label>
+        <label>
+          Full price (£)
+          <input
+            name="price"
+            type="number"
+            min="0.01"
+            step="0.01"
+            required
+            defaultValue={c && c.price_pence / 100}
+          />
+        </label>
+        <label>
+          Optional deposit (£)
+          <input
+            name="deposit"
+            type="number"
+            min="0.01"
+            step="0.01"
+            defaultValue={c?.deposit_pence ? c.deposit_pence / 100 : ""}
+          />
+        </label>
+      </Submit>
+    </details>
+  );
+}
+
+export function Teaching() {
+  const { data } = useAcademy();
+  const trainer = data.trainers.find((t) => t.user_id === data.userId);
+  return (
+    <section>
+      <h2>Teach with GLOHAUS</h2>
+      {trainer && (
+        <p>
+          {trainer.name} · {trainer.status}
+          {trainer.verified_until &&
+            " · Verification expiry " +
+              dateLabel(trainer.verified_until) +
+              " (UK)"}
+        </p>
+      )}
+      {(!trainer || trainer.status === "rejected") && (
+        <article>
+          <h3>Apply to teach</h3>
+          <Submit
+            label="Submit application"
+            build={(v) => ({
+              action: "apply",
+              kind: v.kind as "trainer" | "partner",
+              name: v.name,
+              evidence: v.evidence,
+              agreement: agreementVersion,
+            })}
+          >
+            <label>
+              Application type
+              <select name="kind">
+                <option value="trainer">Independent trainer</option>
+                {data.partnersEnabled && (
+                  <option value="partner">Academy partner</option>
+                )}
+              </select>
+            </label>
+            <label>
+              Trainer or academy name
+              <input required name="name" minLength={2} maxLength={120} />
+            </label>
+            <label>
+              Qualification and insurance references
+              <textarea
+                name="evidence"
+                required
+                minLength={5}
+                maxLength={500}
+              />
+            </label>
+            <small>
+              Use references only. Keep identity documents and student details
+              private. Every application requires review.
+            </small>
+            <Terms text={trainerTerms} />
+          </Submit>
+        </article>
+      )}
+      {trainer?.status === "verified" && (
+        <article>
+          <Editor />
+        </article>
+      )}
+      <div className={styles.grid}>
+        {data.courses
+          .filter((c) => c.trainer_id === data.userId)
+          .map((c) => (
+            <article key={c.id + "-" + c.revision}>
+              <strong>{c.status}</strong>
+              <CourseFacts course={c} />
+              {c.status === "draft" && <Editor course={c} />}
+              {c.status === "published" && c.share_code && (
+                <label>
+                  Trainer booking link
+                  <input
+                    readOnly
+                    onFocus={(e) => e.currentTarget.select()}
+                    value={
+                      window.location.origin +
+                      "/academy?" +
+                      new URLSearchParams({ course: c.id, ref: c.share_code })
+                    }
+                  />
+                </label>
+              )}
+              {c.status !== "cancelled" && (
+                <details>
+                  <summary>Cancel course</summary>
+                  <Submit
+                    label="Confirm course cancellation"
+                    build={(v) => ({
+                      action: "cancelCourse",
+                      id: c.id,
+                      reason: v.reason,
+                    })}
+                  >
+                    <Reason />
+                  </Submit>
+                </details>
+              )}
+            </article>
+          ))}
+      </div>
+    </section>
+  );
+}

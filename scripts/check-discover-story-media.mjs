@@ -64,6 +64,13 @@ try {
     await expect(page.locator(".community-slide video")).toHaveCount(1);
     await expect(page.locator(".community-slide img")).toHaveCount(1);
     await expect(page.locator(".story-bubble")).toHaveCount(2);
+    if (width <= 600) {
+      const height = await page.locator(".feed-scroll").evaluate(el => ({
+        feed: el.getBoundingClientRect().height,
+        viewport: innerHeight,
+      }));
+      expect(Math.abs(height.feed - height.viewport)).toBeLessThanOrEqual(4);
+    }
     await page.locator(".story-bubble").last().click();
     const player = page.getByRole("dialog").locator("video");
     await expect(player).toBeVisible(); await expect.poll(() => player.evaluate(el => el.readyState)).toBeGreaterThanOrEqual(1);

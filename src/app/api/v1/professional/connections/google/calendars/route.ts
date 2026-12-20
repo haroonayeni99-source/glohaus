@@ -11,9 +11,10 @@ import { seal, unseal } from "@/modules/business-tools/secrets";
 import { googleCalendars } from "@/modules/business-tools/google-calendar";
 import { syncProfessional } from "@/modules/business-tools/repository";
 
-const input = z
-  .object({ id: z.uuid(), calendarId: z.string().min(1).max(1024) })
-  .strict();
+import {
+  selectionInput,
+  validateSelection,
+} from "@/modules/business-tools/calendar-selection";
 export const maxDuration = 60;
 async function load(id: string) {
   return withAccount("professional", async (db, account) => {
@@ -55,7 +56,8 @@ export async function GET(request: Request) {
     const id = parsed.data;
     const { tokens } = await load(id);
     return json({
-      calendars: await googleCalendars(tokens),
+      calendars: await googleCalendars(tokens, true),
+      availabilityIds: tokens.google?.availabilityIds,
       selected: tokens.google?.calendarId || null,
     });
   } catch (error) {
@@ -65,13 +67,14 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     assertSameOrigin(request);
-    const parsed = input.safeParse(await smallJson(request, 4000));
+    const parsed = selectionInput.safeParse(await smallJson(request, 8192));
     if (!parsed.success) throw new AccessError("INVALID_REQUEST", 400);
     const { id, calendarId } = parsed.data;
     const { tokens, cipher, account } = await load(id);
-    const choices = await googleCalendars(tokens);
-    const selected = choices.find((c) => c.id === calendarId);
-    if (!selected) throw new AccessError("INVALID_REQUEST", 400);
+    const choices = await googleCalendars(tokens, true);
+    const availabilityIds =
+      parsed.data.availabilityIds ?? tokens.google?.availabilityIds ?? [];
+    const selected = validateSelection(choices, calendarId, availabilityIds);
     // Once chosen, a target is immutable: existing export IDs must never be applied to another calendar.
     if (tokens.google?.calendarId && tokens.google.calendarId !== calendarId)
       throw new AccessError("INVALID_REQUEST", 409);
@@ -92,10 +95,11 @@ export async function POST(request: Request) {
         google: {
           ...tokens.google!,
           calendarId,
+          availabilityIds,
           calendarName: selected.summary,
           timeZone: selected.timeZone,
         },
-        watch: undefined,
+        watch: tokens.google?.calendarId ? tokens.watch : undefined,
       };
       const updated = await db.query(
         "UPDATE beauty.business_connections SET secret_ciphertext=$2,status='pending',last_error=NULL,next_sync_at=now(),last_success_at=NULL WHERE id=$1 AND professional_id=$3 AND secret_ciphertext=$4 AND status<>'disconnected' AND (lease_until IS NULL OR lease_until<now()) RETURNING id",

@@ -15,9 +15,11 @@ export type GoogleCalendarChoice = {
   timeZone: string;
   accessRole: string;
   primary?: boolean;
+  availabilityOnly?: boolean;
 };
 export async function googleCalendars(
   tokens: Tokens,
+  includeAvailability = false,
 ): Promise<GoogleCalendarChoice[]> {
   const calendars: GoogleCalendarChoice[] = [];
   let page = "";
@@ -25,7 +27,8 @@ export async function googleCalendars(
     const query = new URLSearchParams({
       maxResults: "250",
       fields: "items(id,summary,timeZone,accessRole,primary),nextPageToken",
-      minAccessRole: tokens.google?.write ? "writer" : "reader",
+      minAccessRole:
+        tokens.google?.write && !includeAvailability ? "writer" : "reader",
     });
     if (page) query.set("pageToken", page);
     const data = await providerJson(
@@ -40,7 +43,12 @@ export async function googleCalendars(
         typeof item.timeZone !== "string"
       )
         throw Error("SYNC_FAILED");
+      if (!["reader", "writer", "owner"].includes(item.accessRole)) continue;
+      const availabilityOnly =
+        tokens.google?.write && item.accessRole === "reader";
+      if (availabilityOnly && !includeAvailability) continue;
       calendars.push({
+        ...(availabilityOnly ? { availabilityOnly: true } : {}),
         id: item.id,
         summary: item.summary,
         timeZone: item.timeZone,

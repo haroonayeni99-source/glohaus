@@ -435,6 +435,20 @@ describe("Google selection and reconnect isolation with the real database", () =
     expect(await syncProfessional("calendar-sync-customer", pro, c.id)).toEqual({ synced: 0, failed: 0 });
     expect(vi.mocked(fetch).mock.calls.every(c => String((c as unknown as [string])[0]).includes("chosen%40example.test"))).toBe(true);
   });
+  it("retains the complete stored snapshot if a second Google calendar becomes unavailable", async () => {
+    const c = await as(authId, sql => storeConnection(sql, pro, "google", "Google work", {
+      accessToken: "fixture", expiresAt: Date.now()+3600000, google: { ...google, availabilityIds: ["second"] }
+    }));
+    expect(await syncProfessional(authId, pro, c.id)).toEqual({ synced: 1, failed: 0 });
+    const snapshot = async () => (await db.query("SELECT event_key,starts_at,ends_at FROM beauty.external_calendar_busy WHERE connection_id=$1 ORDER BY event_key", [c.id])).rows;
+    const initial = await snapshot();
+    expect(initial).toHaveLength(2);
+    await expect(reserve()).rejects.toThrow("SLOT_TAKEN");
+    vi.stubGlobal("fetch", vi.fn(async (url:string) => url.includes("/second/") ? new Response(null, {status:403}) : Response.json({items:[]})));
+    expect(await syncProfessional(authId, pro, c.id)).toEqual({ synced: 0, failed: 1 });
+    expect(await snapshot()).toEqual(initial);
+    await expect(reserve()).rejects.toThrow("CALENDAR_UNAVAILABLE");
+  });
   it("erases credentials on disconnect and restores the same selected target on reconnect", async () => {
     const { disconnectConnection } = await import("@/modules/business-tools/disconnect");
     const c = await as(authId, sql => storeConnection(sql, pro, "google", "Google work", { accessToken: "fixture-secret-access", refreshToken: "fixture-secret-refresh", expiresAt: Date.now()+3600000, google }));

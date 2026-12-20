@@ -1,13 +1,14 @@
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { createTestDatabase, applyTestMigrations } from "./test-database";
-const db = await createTestDatabase();
+const database = await createTestDatabase();
+let db: Pick<typeof database, "exec" | "query"> = database;
 let professional: string;
 let teeth: string;
 let tattoos: string;
 let piercing: string;
 let normalService: string;
 beforeAll(async () => {
-  await applyTestMigrations(db);
+  await applyTestMigrations(database);
   for (const [auth, role] of [
     ["regulated-owner", "owner"],
     ["regulated-admin", "admin"],
@@ -62,13 +63,21 @@ beforeAll(async () => {
     )
   ).rows[0].id;
 });
-afterAll(() => db.close());
+afterAll(() => database.close());
 async function isolated(work: () => Promise<void>) {
-  await db.exec("BEGIN");
+  // Pool queries may use different backends. Pin all actor savepoints
+  // to one transaction and discard even a successful fixture.
+  const rollback = new Error("rollback fixture");
   try {
-    await work();
+    await database.transaction(async (tx) => {
+      db = tx;
+      await work();
+      throw rollback;
+    });
+  } catch (error) {
+    if (error !== rollback) throw error;
   } finally {
-    await db.exec("ROLLBACK");
+    db = database;
   }
 }
 async function as<T>(auth: string, work: () => Promise<T>, verified = true) {

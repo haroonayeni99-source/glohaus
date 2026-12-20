@@ -19,7 +19,11 @@ export async function GET(request: Request) {
   try {
     const query = new URL(request.url).searchParams;
     const owner = query.get("owner") === "1";
-    const existing = query.get("existing") === "1";
+    // An acquisition pause must not lock the verified Owner out of
+    // disputes, cancellations and records. withOwner still checks MFA.
+    const existing =
+      query.get("existing") === "1" ||
+      (owner && !(await releaseAvailable("academy")));
     const flags = await gates(existing);
     const load = async (db: SqlClient) =>
       (
@@ -50,7 +54,8 @@ export async function POST(request: Request) {
         "review",
         "case",
         "resolve",
-      ].includes(action),
+      ].includes(action) ||
+        (input.data.action === "verify" && input.data.status === "suspended"),
     );
     const save = async (db: SqlClient) =>
       (

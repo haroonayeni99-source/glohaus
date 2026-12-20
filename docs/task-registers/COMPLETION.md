@@ -1,6 +1,18 @@
 # GLOHAUS completion register
 
-## Active release record • 20 December 2026
+## Current acceptance record • 20 December 2026
+
+PR #286 follows d5475969. Local build and typechecking passed. The full suite passed 2,127 tests with four skipped. Production remains 0092567b until release dependencies are resolved. No production schema, provider, authentication or payment settings changed during this validation.
+
+- All five migrations are present on the isolated Supabase project. The 20261030152209 cohort pilot already existed there with exactly the same SHA-256 as the renamed December copy. Restored the original filename to avoid replay. Applied 20261219233000, 20261219233500, 20261220000100 and 20261220000200 together with checksums and privilege assertions. Production still needs all five. Do not replay the cohort migration on isolated validation.
+- All 14 related tables have forced RLS in isolated Supabase. No anonymous or authenticated execution on 25 reviewed routines. Nine Owner Only, ten Hidden and three Public defaults. Local native PostgreSQL 16.16 passed 7 release, 2 lifecycle, 4 cohort, 5 finance, 9 regulated-service and 37 professional business database tests. Regulated-service rollback fixtures now stay on one connection.
+- Reproduce via bash scripts/acceptance/run.sh after a standalone Next build, with PostgreSQL 16, OpenSSL and Playwright Chromium. This disposable TLS database uses separate restricted logins and local signed identity fixtures. This tests the built server, browser, API and database together. It does not perform real Supabase login or real MFA enrolment.
+- Passed all six modes, role and MFA denial, invitation grant, account isolation, revocation, stale revision and audit. Passed trainer review, approval, lower-risk course enrolment, capacity, commission, cohort admission and withdrawal, signed simulated deposit and balance notifications, invalid signature and replay, cancellation and Owner record access while paused. Corrected the Owner pause path so disputes and suspensions remain manageable.
+- Issued, parsed, rotated and revoked a private iCalendar feed, including revocation during pause. All six professional sections rendered and denied hidden URLs. These checks supplement the native database tests. Real Apple device refresh, external calendar sync, production account acceptance, provider decisions and actual sandbox processing remain unverified.
+- Only the live Stripe account was available. Do not use it for acceptance. Google Cloud access, TikTok permission renewal, Meta approval evidence and public legal details remain unresolved. No matching review decision was found in the connected inbox.
+- Release blockers include verified production backup and recovery (O-002) and a configured isolated branch Preview (O-001). Vercel metadata showed no isolated database or Supabase binding on the current branch. Confirm the deployment target and test hosted sign-in without copying any live secrets. Keep controls disabled pending website-wide coverage and hosted acceptance. Check the latest CI before merge. The separate legal acceptance table is also absent from production and remains subject to legal approval.
+
+## Earlier release record • 20 December 2026
 
 This section supersedes the 19 December inventory retained below. The work is incomplete. Do not enable public access or live payments based on a passing build.
 

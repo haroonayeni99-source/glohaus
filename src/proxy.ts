@@ -183,7 +183,10 @@ async function routeProxy(request: NextRequest) {
     ? await updateSession(request)
     : NextResponse.next({ request });
 
-  if (controlsEnabled() || request.nextUrl.pathname === "/academy") {
+  if (
+    controlsEnabled() ||
+    ["/academy", "/academies"].includes(request.nextUrl.pathname)
+  ) {
     let features: string[];
     try {
       features = acquisitionFeatures(request.nextUrl.pathname, request.method);

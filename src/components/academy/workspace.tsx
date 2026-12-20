@@ -153,6 +153,10 @@ export function AcademyWorkspace({
           <Link href={owner ? "/admin/releases" : "/"}>
             {owner ? "Owner release controls" : "GLOHAUS"}
           </Link>
+          {owner && <Link href="/admin/academies">Graduate cohorts</Link>}
+          {mode === "market" && data?.partnersEnabled && (
+            <Link href="/academies">Academy partnerships</Link>
+          )}
           {mode === "market" && (
             <Link href="/academy/bookings">My Academy bookings</Link>
           )}

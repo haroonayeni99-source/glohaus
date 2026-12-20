@@ -47,6 +47,7 @@ export function acquisitionFeatures(
     return ["marketplace-services", ...featureChain("business-waiting")];
   if (p === "/professional/referrals" || p === "/account/invite")
     return ["rewards"];
+  if (path === "/academies") return featureChain("academy-partnerships");
   if (path === "/academy") return ["academy"];
   const provider = p.match(
     /^\/professional\/connections\/([^/]+)\/(callback|calendars)$/,

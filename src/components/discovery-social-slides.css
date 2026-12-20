@@ -1,27 +1,96 @@
-/* Confined to existing social cards inside Discovery; public portfolios are unchanged. */
-.discover-app .feed-scroll .feed-social-slide {
-  height: auto;
-  min-height: 100%;
-  box-sizing: border-box;
-  background: var(--white);
-  color: var(--ink);
-  overflow: visible;
+/* Use the same slide height, media plane and caption anchors as native posts. */
+.discover-app .feed-scroll {
+  scroll-snap-type: y mandatory;
 }
-.discover-app .feed-scroll .feed-social-slide .social-portfolio-card {
+.discover-app .feed-scroll .feed-slide {
+  scroll-snap-stop: always;
+}
+.feed-social-slide {
+  background: #191316;
+}
+.discover-social-media {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+}
+.discover-social-media .social-thumbnail {
+  height: 100%;
+  width: 100%;
   border: 0;
   border-radius: 0;
-  padding: 24px;
-  color: var(--ink);
+  background: #191316;
+  color: white;
 }
-.discover-app .feed-scroll .feed-social-slide .social-thumbnail {
-  aspect-ratio: 3 / 4;
+.discover-social-media .social-thumbnail img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+.discover-social-media .social-thumbnail-placeholder {
+  position: absolute;
+  inset: 24% 12% auto;
+  display: grid;
+  text-align: center;
+}
+.discover-social-caption .discover-social-description {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-block: 8px;
+}
+.discover-social-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-block-start: 8px;
+  font-size: .75rem;
+}
+.discover-social-links button,
+.discover-social-links a {
+  color: inherit;
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+}
+.discover-social-links button {
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  background: #191316;
+  padding-inline: 10px;
+}
+.feed-social-slide dialog {
+  width: min(32rem, calc(100vw - 24px));
+  max-height: 85dvh;
+  padding: 16px;
+  background: var(--white);
+  color: var(--ink);
+  overflow: auto;
+}
+.feed-social-slide dialog::backdrop {
+  background: rgb(0 0 0 / 75%);
+}
+.feed-social-slide dialog iframe {
   max-height: 60dvh;
 }
-.discover-app .feed-scroll .feed-social-slide iframe {
-  max-height: 75dvh;
+.discover-app .feed-social-slide .post-actions {
+  width: 48px;
+  right: 12px;
 }
-@media (max-width: 760px) {
-  .discover-app .feed-scroll .feed-social-slide .social-portfolio-card {
-    padding: 124px 16px 110px;
+.discover-app .feed-social-slide .discover-social-caption {
+  right: 72px;
+  padding-right: 0;
+}
+@media (min-width: 601px) and (max-width: 1050px) {
+  .discover-app .feed-rail {
+    display: none;
+  }
+  .discover-app .feed-scroll {
+    margin-inline: auto;
+    min-width: 0;
+  }
+  .discover-app > .glohaus-bottom-nav {
+    display: none;
   }
 }

@@ -62,11 +62,30 @@ export async function publicSocialPosts(
   db: SqlClient,
   professionalId?: string,
   categoryId?: string,
+  selection?: { postId?: string; saved?: boolean; liked?: boolean; followedBy?: string | null; page?: number },
 ) {
+  const conditions = ["($1::uuid IS NULL OR s.professional_id=$1)",
+    "($2::uuid IS NULL OR EXISTS(SELECT 1 FROM beauty.public_professional_specialities p WHERE p.professional_id=s.professional_id AND p.category_id=$2))"];
+  const params: (string | number | null)[] = [professionalId || null, categoryId || null];
+  if (selection?.postId) {
+    conditions.push(`s.id=$${params.push(selection.postId)}`);
+  } else if (!professionalId && !selection?.saved && !selection?.liked) {
+    conditions.push("s.preview_position<=3");
+  }
+  if (selection?.saved || selection?.liked) conditions.push(`EXISTS(SELECT 1 FROM beauty.social_post_engagement e WHERE e.post_id=s.id AND e.${selection.liked ? "liked" : "saved"})`);
+  if (selection?.followedBy) conditions.push(`EXISTS(SELECT 1 FROM beauty.professional_follows f WHERE f.professional_id=s.professional_id AND f.customer_id=$${params.push(selection.followedBy)})`);
+  const personalCollection = selection?.saved || selection?.liked;
+  const limit = params.push(personalCollection ? 41 : 80);
+  const offset = params.push(personalCollection ? ((selection.page ?? 1) - 1) * 40 : 0);
   const posts = (
     await db.query<PublicSocialPost>(
-      `SELECT s.* FROM (SELECT p.*,row_number() OVER(PARTITION BY p.professional_id ORDER BY p.featured DESC,p.sort_order,p.source_created_at DESC NULLS LAST,p.id) AS preview_position FROM beauty.public_social_portfolio p) s WHERE ($1::uuid IS NULL OR s.professional_id=$1) AND ($1::uuid IS NOT NULL OR s.preview_position<=3) AND ($2::uuid IS NULL OR EXISTS(SELECT 1 FROM beauty.public_professional_specialities p WHERE p.professional_id=s.professional_id AND p.category_id=$2)) ORDER BY s.featured DESC,s.sort_order,s.source_created_at DESC NULLS LAST,s.id LIMIT 80`,
-      [professionalId || null, categoryId || null],
+      `SELECT s.* FROM (
+         SELECT p.*,row_number() OVER(PARTITION BY p.professional_id ORDER BY p.featured DESC,p.sort_order,p.source_created_at DESC NULLS LAST,p.id) AS preview_position
+         FROM beauty.public_social_portfolio p
+       ) s WHERE ${conditions.join(" AND ")}
+       ORDER BY s.featured DESC,s.sort_order,s.source_created_at DESC NULLS LAST,s.id
+       LIMIT $${limit} OFFSET $${offset}`,
+      params,
     )
   ).rows;
   return posts.map((post) => ({

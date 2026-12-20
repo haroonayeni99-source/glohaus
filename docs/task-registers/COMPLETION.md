@@ -2,6 +2,37 @@
 
 ## Current acceptance record • 20 December 2026
 
+## Priority release evidence • 20 December 2026
+
+Use the requirement IDs below alongside the existing register. Evidence applies to the named test environment and scope. Evidence accepted at a prior revision remains valid for unchanged behaviour. Reopen the affected requirement for a material change, identified regression, changed provider requirement or insufficient evidence.
+
+| Requirement | Status | Acceptance criteria and evidence | Environment and revision | Production and activation |
+|---|---|---|---|---|
+| REC-001 Production recoverability | Blocked — External Dependency | Secure manual PostgreSQL archive with Auth, grants and configuration, private media copies, and isolated restore. The read-only inventory found 166 application tables, seven Auth users, zero Supabase Storage objects and seven app Blob references. See [Production recovery](PRODUCTION-RECOVERY.md). A privileged backup connection and durable encrypted destination are still required. | Production inventory, 20 Dec 2026 | Required before the restricted release migrations |
+| REL-001 Existing restricted schema | Verified and Accepted | Five scoped migrations present in isolated Supabase, recorded checksums, forced RLS and negative client grants. Prior disposable PostgreSQL tests recorded below. Acceptance applies to migration execution and the recorded security checks. | Isolated Supabase and local PostgreSQL 16, PR #286 at 46b4970c, 20 Dec 2026 | Production pending REC-001 |
+| REL-002 Owner Control Centre | Implemented — Awaiting Verification | Six modes, MFA check, navigation and API restrictions, revision and invitation controls, audit and pause obligations. Local application checks passed. Authenticated hosted Owner MFA and supported background paths still need verification. | Isolated local signed fixtures, 46b4970c, 20 Dec 2026 | Private production rollout pending |
+| ACA-001 Academy and partnerships | Implemented — Awaiting Verification | Lower-risk discovery, trainer review and courses, learner enrolment, capacity, partner cohort admission and withdrawal, attendance, disputes and accurate qualification labels. Local signed journeys are retained. Hosted acceptance across real isolated roles remains pending. | Isolated local signed fixtures, 46b4970c, 20 Dec 2026 | Restricted production rollout pending |
+| PAY-001 Historical service capture | Verified and Accepted | Stripe confirmed a succeeded live GBP intent with £2 received on 9 October 2026. The exact PaymentIntent matched the app payment row, which records £2 captured and £2 refunded. Scope is historical standard service capture and evidence of ledger recording. Stripe refund processing was not independently verified in this check. | Live Stripe read-only and production booking ledger, checked 20 Dec 2026. Historical app release SHA unavailable. | Historical production capture, no activation change |
+| PAY-002 Consolidated provider acceptance | Blocked — External Dependency | The test-mode Stripe account must be available to the connector and securely configured in isolated QA for one coordinated acceptance cycle. See individual scenarios below. | Live-only connector inventory, 20 Dec 2026 | Academy live checkout restricted |
+| DISC-001 Discover Option A | Implemented — Awaiting Verification | Reuse approved thumbnails and opt-in provider previews inside viewport-height slides. Verify snap, control spacing, category filtering, direct sharing and real service price. Existing public eligibility view remains authoritative. Imported reactions use private GLOHAUS records. | PR #286, this revision. Browser evidence recorded separately. | Preview branch. Production deployment and final baseline pending |
+| DISC-002 Imported content reactions | Verified and Accepted | Scoped to schema and role validation. Migration 20261220210500 passed a rolled-back hosted rehearsal with forced RLS and grants checked, and native PostgreSQL 17 synthetic tests for own read/update, another viewer's isolation and unavailable-content denial. Applied to isolated QA only with a recorded checksum. | Isolated Supabase and local PostgreSQL 17, this revision, 20 Dec 2026 | Production pending REC-001 |
+| EXT-001 Calendars and provider review | Blocked — External Dependency | Hosted provider consent, availability and write acceptance, Apple read-only refresh and universal ICS device tests. Preserve proven local subscription and OAuth coverage below. Meta and TikTok approval evidence and Google Cloud permissions remain open. | Prior production and isolated evidence below | No new public provider activation |
+| LEG-001 Contract and operator information | Blocked — External Dependency | Owner-confirmed publishable address, applicable ICO details and contract approval before enabling affected flows. | Existing legal notices and task register | Current notices live. New contractual rollout pending |
+| DEP-001 Approved baseline | Implemented — Awaiting Verification | Record eligible restricted deployment, verify live Owner access, record migration evidence, complete Discover browser acceptance and create approved production tag. | Existing production at 0092567b. PR #286 under validation. | Final baseline pending |
+
+### Consolidated payment acceptance
+
+| Requirement | Scenario | Status | Evidence or missing check |
+|---|---|---|---|
+| PAY-002a | Standard service full capture | Verified and Accepted | Historical capture only. See PAY-001. Include the current checkout regression in the sandbox run. |
+| PAY-002b | Service deposits and outstanding balances | Blocked — External Dependency | Genuine sandbox charges and balance reconciliation. |
+| PAY-002c | Cancellation, refunds and no-shows | Blocked — External Dependency | Capture and refund ledger history retained. Verify current cancellation rules, payment outcomes and no-show evidence in the sandbox. |
+| PAY-002d | Platform fees and professional payouts | Blocked — External Dependency | Sandbox Connect and real provider events for fee calculation, payout accounting and failure. |
+| PAY-002e | Academy full and deposit bookings, remaining balance and reminders | Blocked — External Dependency | Local signed webhook simulation covers deposits/balances and deadline behaviour. Verify exact processor amounts and reminder scheduling against genuine sandbox events. |
+| PAY-002f | Academy trainer settlements and commission | Blocked — External Dependency | Local 25% marketplace and 15% trainer-attributed tests retained. Verify staged earnings, settlement and reconciliation in approved sandbox accounts. |
+| PAY-002g | Klarna | Blocked — External Dependency | Sandbox eligibility and provider approval evidence required. |
+| PAY-002h | Webhooks, duplicate, delayed and failed payments, financial reconciliation | Blocked — External Dependency | Local signature and duplicate tests retained. Verify genuine test events, safe failure, retry and matched balances. |
+
 ## Hosted recovery and release checks
 
 - Authenticated production dashboard inspection on 20 December confirmed the Free plan includes no scheduled project backups. Point-in-time recovery is an unpaid-for add-on and was left disabled. No verified external production backup or isolated restoration was found. The O-002 release dependency is open. No production migrations were applied.

@@ -58,6 +58,8 @@ const css = (await readFile("node_modules/maplibre-gl/dist/maplibre-gl.css", "ut
       "explore/discovery-map",
       "../components/professional-profile",
       "../components/viewport-video",
+      "../components/business-tools",
+      "../components/discovery-social-slides",
       "../components/our-work",
       "../components/loading-dots",
       "../components/commission-control-centre",

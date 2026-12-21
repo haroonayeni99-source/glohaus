@@ -261,8 +261,9 @@ function AdminNavigationContent({ account }: { account: Account }) {
       </button>
       <Link
         className="admin-navigation-brand"
-        href="#overview"
+        href={pathname === "/admin" ? "#overview" : "/admin#overview"}
         onClick={(event) => {
+          if (pathname !== "/admin") return;
           event.preventDefault();
           activate("overview");
         }}

@@ -1,3 +1,4 @@
+import { safeReturnTo } from "@/lib/return-to";
 import Link from "@/components/branded-link";
 import { redirect } from "next/navigation";
 import { getIdentity } from "@/lib/identity";
@@ -9,12 +10,16 @@ import { MfaManager } from "@/components/mfa-manager";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Account security" };
 
-export default async function Page() {
+export default async function Page({ searchParams }: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  const returnTo = safeReturnTo(typeof params.returnTo === "string" ? params.returnTo : undefined, "/admin");
   try {
     await getIdentity();
   } catch (error) {
     if (error instanceof AccessError && error.code === "UNAUTHENTICATED")
-      redirect("/sign-in");
+      redirect("/sign-in?" + new URLSearchParams({ returnTo: "/security?" + new URLSearchParams({ returnTo }) }));
     return (
       <AuthFrame>
         <AccessMessage
@@ -34,7 +39,7 @@ export default async function Page() {
         Manage the second factor required for sensitive GLOHAUS owner and admin access.
         Password changes are handled from the sign-in screen.
       </p>
-      <MfaManager />
+      <MfaManager returnTo={returnTo} />
       <Link className="text-link" href="/onboarding">
         Add another workspace →
       </Link>

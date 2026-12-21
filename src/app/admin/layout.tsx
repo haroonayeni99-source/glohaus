@@ -1,3 +1,5 @@
+import { headers } from "next/headers";
+import { safeReturnTo } from "@/lib/return-to";
 import { Suspense } from "react";
 import { OwnerWorkspaceHeader } from "@/components/owner-workspace-header";
 import { OwnerAdminSearch } from "@/components/owner-admin-search";
@@ -31,8 +33,10 @@ export default async function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const access = await pageAccount("admin", "/admin");
-  if (!access.account) return <AccessMessage code={access.error} />;
+  const requested = safeReturnTo((await headers()).get("x-glohaus-pathname"), "/admin");
+  const returnTo = /^\/admin(?:[/?#]|$)/.test(requested) ? requested : "/admin";
+  const access = await pageAccount("admin", returnTo);
+  if (!access.account) return <AccessMessage code={access.error} returnTo={returnTo} />;
   return (
     <div className="admin-workspace admin-persistent-workspace">
       <AdminNavigation account={access.account} />

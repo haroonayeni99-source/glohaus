@@ -23,13 +23,15 @@ export async function AcademyOwnerPage({ section, item, query }: {
   })).catch(error =>
     error instanceof AccessError && error.code === "MFA_REQUIRED" ? "mfa" : "hidden",
   );
-  if (access === "mfa") return <AuthFrame><AccessMessage code="MFA_REQUIRED" /></AuthFrame>;
+  const returnTo = section === "Release controls" ? "/admin/releases" : section === "Academy management" ? "/admin/academy" : section === "Learner dashboard" ? "/academy/bookings" : section === "Trainer registration" ? "/academy/train" : section === "Partnerships" ? "/academies" : section === "Course" ? `/academy/courses/${item}` : section === "Trainer" ? `/academy/trainers/${item}` : "/academy";
+  if (access === "mfa") return <AuthFrame><AccessMessage code="MFA_REQUIRED" returnTo={returnTo} /></AuthFrame>;
   if (access !== "owner") notFound();
+  const administrative = section === "Release controls" || section === "Academy management";
   return (
     <>
-      <PublicHeader signedIn />
+      {!administrative && <PublicHeader signedIn />}
       <OwnerVisualPreview integrated section={section} item={item} query={query} />
-      <BottomNavigation signedIn />
+      {!administrative && <BottomNavigation signedIn />}
     </>
   );
 }

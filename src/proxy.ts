@@ -174,6 +174,9 @@ async function routeProxy(request: NextRequest) {
 
 export default async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
+  // Overwrite client input. Protected layouts use this internal path only to
+  // preserve the destination through sign-in and MFA.
+  request.headers.set("x-glohaus-pathname", path + request.nextUrl.search);
   // Webhooks and API bodies retain their existing processing and signatures.
   if (
     path === "/api" ||

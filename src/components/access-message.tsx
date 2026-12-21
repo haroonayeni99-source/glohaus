@@ -1,3 +1,4 @@
+import { safeReturnTo } from "@/lib/return-to";
 import Link from "@/components/branded-link";
 import { LockKeyhole, ArrowUpRight } from "lucide-react";
 import type { AccessError } from "@/modules/accounts/domain";
@@ -70,10 +71,16 @@ const messages: Record<
 
 export function AccessMessage({
   code = "UNAVAILABLE",
+  returnTo,
 }: {
   code?: AccessError["code"];
+  returnTo?: string;
 }) {
   const message = messages[code];
+  const target = safeReturnTo(returnTo, "");
+  const href = code === "MFA_REQUIRED" && target
+    ? "/security?" + new URLSearchParams({ returnTo: target })
+    : message.href;
   return (
     <section className="access-card" aria-labelledby="access-title">
       <span className="icon-tile">
@@ -82,7 +89,7 @@ export function AccessMessage({
       <p className="eyebrow">ACCOUNT ACCESS</p>
       <h1 id="access-title">{message.title}</h1>
       <p>{message.text}</p>
-      <Link className="button" href={message.href}>
+      <Link className="button" href={href}>
         {message.label}
         <ArrowUpRight size={18} aria-hidden />
       </Link>

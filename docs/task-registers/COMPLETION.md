@@ -14,6 +14,13 @@
 - Read-only Stripe inspection found only a live account in the session, one transfer-capable and one inactive UK recipient, and platform bank payouts scheduled weekly on Monday. No live financial setting was changed. Sandbox proof, the platform-liquidity arrangement and UK contractual/perimeter assessment remain mandatory before activation. [Marketplace payment readiness](MARKETPLACE-PAYMENT-READINESS.md) records the findings and exact action links.
 - Hosted role journeys remain pending: the isolated project has six Auth users and no Owner role. Do not assign Owner to an arbitrary account. Prior isolated runtime bindings were temporary; verify/renew the existing approved binding without copying production secrets. No new account access was granted.
 
+### Verification and wallet correction · 21 December 2026
+
+- Exact development head c5d7a692b55a072ab410d28d7e0ba9e2e931f7eb passed all five jobs in [Academy payment and release safety](https://github.com/haroonayeni99-source/glohaus/actions/runs/50897932141): PostgreSQL 17 attendance/instructors, payment ledger, partial/late refunds, concurrent complaint/release ordering, and the synthetic browser fixture at 390/768/1440 pixels with zero API calls. These results do not prove actual Stripe processing or genuine hosted role journeys.
+- Protected Vercel dpl_H4w1VZTHkLYtdSy4Q1ZEwFUVe7P6 is READY for that head. The operational draft remains unmerged. Existing production is PR #290 at a402ffef with authenticated live navigation verification.
+- A later isolated-only wallet display correction reports net provider earnings from captured money rather than the unpaid full course price. A £20 deposit at the existing 15% snapshot now reports £17 captured provider earnings. Seven targeted payment/refund tests and typecheck passed after the correction. It also adds indexes for the new case/instructor/refund lookups; no live financial rule changed.
+- Reopened the actual production Supabase dashboard through its existing authenticated session. It confirms Free includes no project backups. Connect confirms the production Session pooler on aws-0-eu-west-2.pooler.supabase.com:5432, username postgres.tyycrmmczsgnowditnii, with a database-password placeholder. The privileged credential and secure capture/restore execution route are still missing from this executor. No reset, purchase, data export or production migration was performed.
+
 ### Isolated migration receipts · 21 December 2026
 
 | File | SHA-256 | Scope |
@@ -22,6 +29,9 @@
 | 20261221202200_academy_attendance_and_instructors.sql | 28d73a253f0e35dcddf9ac29d3453c8c45e14b3aaa1b60afa65d046ffad7ba0f | Isolated only |
 | 20261221202750_preserve_live_release_visibility.sql | d2e04d9ae6f4e4f488decb90736a8a71a1ed9282560df6e6220f4077c4321a09 | Isolated only |
 | 20261221203159_academy_refund_operations.sql | 34e714b39cf83cb797147b532773cf6bd227c8be47b2c6b029dfeaacbe184fd2 | Isolated only |
+| 20261221210232_academy_captured_wallet_amount.sql | e317c5661a3a3cfc75fb2c1d560888731205bc481db6b1daaeef80d0538f3cef | Isolated only |
+
+The wallet correction is recorded as Supabase migration academy_captured_wallet_amount_20261221.
 
 The Supabase migration is named academy_marketplace_safety_20261221. Each source file is also recorded in public.beauty_schema_migrations so the repository runner will not replay it. Preserve these applied checksums; further corrections require a new migration.
 

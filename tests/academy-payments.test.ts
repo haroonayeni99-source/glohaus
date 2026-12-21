@@ -110,6 +110,9 @@ describe.sequential("Academy payment isolation and reconciliation", () => {
       amount: 2000,
     });
     expect(await capture(id, "pi_first", 2000)).toBe("accepted");
+    await db.query("SELECT set_config('app.auth_id','trainer',false)");
+    expect((await db.query<{ summary: { providerPence: number } }>("SELECT beauty.academy_payment_summary($1) AS summary", [id])).rows[0].summary.providerPence).toBe(1700);
+    await db.query("SELECT set_config('app.auth_id','',false)");
     expect(await capture(id, "pi_first", 2000)).toBe("seen");
     expect(await capture(id, "pi_duplicate", 2000)).toBe("refund");
     expect(

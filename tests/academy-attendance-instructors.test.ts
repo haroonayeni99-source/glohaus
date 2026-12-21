@@ -5,11 +5,11 @@ import { academyAction } from "@/modules/academy/contract";
 const db = await createTestDatabase();
 const ids = Object.fromEntries(["owner", "learner", "organisation", "stranger"].map((name, i) => [name, `00000000-0000-4000-8000-${String(i + 11).padStart(12, "0")}`]));
 let course: string, booking: string;
-async function call(who: string, payload?: unknown, overview = false) {
+async function call(who: string, payload?: unknown, overview = false, existing = true) {
   return db.transaction(async tx => {
     await tx.exec("SET LOCAL ROLE beauty_app");
     await tx.query("SELECT set_config('app.auth_id',$1,true),set_config('app.admin_verified',$2,true)", [who, String(who === "owner")]);
-    if (overview) return (await tx.query<{ data: Record<string, unknown> }>("SELECT beauty.academy_overview($1,true,true) AS data", [who === "owner"])).rows[0].data;
+    if (overview) return (await tx.query<{ data: Record<string, unknown> }>("SELECT beauty.academy_overview($1,$2,true) AS data", [who === "owner", existing])).rows[0].data;
     return (await tx.query<{ id: string }>("SELECT beauty.academy_manage($1,true,false) AS id", [JSON.stringify(academyAction.parse(payload))])).rows[0].id;
   });
 }
@@ -33,6 +33,11 @@ it("lets a verified organisation manage instructors, requires independent Owner 
   await call("owner", { action: "publish", id: course, revision: 1, checks: true, reason: "Trainer venue and course checked" });
   booking = await call("learner", { action: "book", id: course, payment_option: "full", agreement: "academy-draft-1" }) as string;
   await worker("SELECT beauty.academy_record_payment($1,'initial',10000,'cs_checkin','pi_checkin')", [booking]);
+  expect((await call("stranger", undefined, true, false) as {courses:unknown[]}).courses).toHaveLength(1);
+  await call("owner", { ...verification, status: "suspended", verified_until: null });
+  expect((await call("stranger", undefined, true, false) as {courses:unknown[]}).courses).toHaveLength(0);
+  expect((await call("learner", undefined, true) as {courses:unknown[]}).courses).toHaveLength(1);
+  await call("owner", verification);
   const secret = (await db.query<{ check_in_code: string }>("SELECT check_in_code FROM beauty.academy_bookings WHERE id=$1", [booking])).rows[0].check_in_code;
   for (const who of ["owner", "organisation"]) {
     const data = await call(who, undefined, true) as { bookings: { check_in_code: string | null }[] };

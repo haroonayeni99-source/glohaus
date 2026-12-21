@@ -60,6 +60,7 @@ export async function POST(request: Request) {
         "confirmAttendance",
         "caseEvidence",
         "requestEvidence",
+        "reopenRefund",
         "review",
         "case",
         "resolve",
@@ -77,7 +78,7 @@ export async function POST(request: Request) {
             : [JSON.stringify(input.data), flags.partnersEnabled, flags.klarnaEnabled],
         )
       ).rows[0];
-    const saved = ["verify", "verifyInstructor", "publish", "resolve", "requestEvidence"].includes(action)
+    const saved = ["verify", "verifyInstructor", "publish", "resolve", "requestEvidence", "reopenRefund"].includes(action)
       ? await withOwner(save) : await withAccount(undefined, save);
     scheduleNotificationDelivery();
     return json(saved);

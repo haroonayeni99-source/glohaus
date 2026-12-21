@@ -368,6 +368,7 @@ export function Bookings() {
                   {x.review_due_at && <p>Initial review target: {dateLabel(x.review_due_at)} · Straightforward decision target: {x.decision_due_at && dateLabel(x.decision_due_at)}</p>}
                   {x.messages?.map(m => <p key={m.id}><strong>{m.kind === "request" ? "Evidence requested" : "Evidence submitted"}</strong> · {dateLabel(m.created_at)}<br />{m.body}</p>)}
                   {["open", "approved"].includes(x.status) && <Submit label={independent ? "Request evidence" : "Submit evidence"} build={v => ({ action: independent ? "requestEvidence" : "caseEvidence", id: x.id, body: v.body })}><label>{independent ? "Evidence needed" : "Evidence and private references"}<textarea required name="body" minLength={5} maxLength={2000} /></label></Submit>}
+                  {independent && x.kind === "refund" && x.status === "approved" && payment?.refunds?.some(r => ["failed", "canceled"].includes(r.status)) && <Submit label="Reopen failed refund for review" build={v => ({ action: "reopenRefund", id: x.id, reason: v.reason })}><p>Only definitively failed operations may be reviewed again. Pending or unknown outcomes must be reconciled first.</p><Reason /></Submit>}
                   {independent && x.status === "open" && (
                     <Submit
                       label="Record resolution"

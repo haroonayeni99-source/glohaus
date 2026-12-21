@@ -9,10 +9,15 @@
 - Shared checkout construction is used by Services, Products and Academy. Prospective shared eligibility and refund-allocation utilities are tested. This does NOT complete the unified Resolution Centre, all settlement adapters or bank-payout reconciliation; see the explicit remaining implementation in [Marketplace payment readiness](MARKETPLACE-PAYMENT-READINESS.md).
 - New payments require both the test processor configuration and verified isolated application/payment database targets. Production always rejects them. A separate ACADEMY_PUBLIC_ACTIVATION_APPROVED gate prevents a Public database setting from activating Academy. Existing LIVE visibility is preserved on initial control adoption, while ordinary room configuration and eligibility remain enforced.
 - Full local validation: lint passed with four existing image warnings; typecheck, 2,182 tests and the production build passed. Six tests skipped: four existing skips plus two native-only race tests. A separate PostgreSQL 17 CI matrix covers attendance/instructors, refunds, payments and actual concurrent row-lock ordering; its exact-head result is recorded after CI. Processor simulations are not genuine Stripe acceptance.
-- Applied four additive files to GLOHAUS isolated validation only. The four prior Academy/release foundation checksums matched the repository. All three new private tables have forced RLS; zero Academy functions are callable by anon/authenticated and the app cannot execute internal base functions. The security advisor's no-policy INFO findings are expected for private function-only tables. No permissive policy was added to silence them. Existing public-site-status and leaked-password findings remain unchanged.
+- Applied the four main additive files and two later safety/display corrections to GLOHAUS isolated validation only. The four prior Academy/release foundation checksums matched the repository. All three new private tables have forced RLS; zero Academy functions are callable by anon/authenticated and the app cannot execute internal base functions. The security advisor's no-policy INFO findings are expected for private function-only tables. No permissive policy was added to silence them. Existing public-site-status and leaked-password findings remain unchanged.
 - Production recheck: 166 application tables, seven Auth users, zero Supabase Storage objects, release schema absent. No production migration or recovery claim. REC-001 still needs a complete encrypted capture including Auth/configuration/media and a successful fresh isolated restore. No paid upgrade was requested.
 - Read-only Stripe inspection found only a live account in the session, one transfer-capable and one inactive UK recipient, and platform bank payouts scheduled weekly on Monday. No live financial setting was changed. Sandbox proof, the platform-liquidity arrangement and UK contractual/perimeter assessment remain mandatory before activation. [Marketplace payment readiness](MARKETPLACE-PAYMENT-READINESS.md) records the findings and exact action links.
 - Hosted role journeys remain pending: the isolated project has six Auth users and no Owner role. Do not assign Owner to an arbitrary account. Prior isolated runtime bindings were temporary; verify/renew the existing approved binding without copying production secrets. No new account access was granted.
+
+### Final defensive corrections · 21 December 2026
+
+- The wallet correction head 1bfba80a5fe34a618ac9b31822a821482b60c47c also passed all five Academy safety jobs, including native PostgreSQL 17 races and the three responsive fixture sizes. Earlier acceptance remains valid for unchanged behaviour.
+- Confirmed failed/cancelled refunds cannot regress to pending on delayed events. A new audited Owner review can reopen a definitively failed refund, while queued, pending or unknown outcomes cannot be given a fresh operation/key. Instructor suspension now hides organisation courses from new discovery while preserving booked learners' records. Eleven targeted payment/refund/instructor tests and typecheck passed after these guards. The latest exact-head hosted check is recorded when available; this is not Stripe acceptance.
 
 ### Verification and wallet correction · 21 December 2026
 
@@ -30,6 +35,9 @@
 | 20261221202750_preserve_live_release_visibility.sql | d2e04d9ae6f4e4f488decb90736a8a71a1ed9282560df6e6220f4077c4321a09 | Isolated only |
 | 20261221203159_academy_refund_operations.sql | 34e714b39cf83cb797147b532773cf6bd227c8be47b2c6b029dfeaacbe184fd2 | Isolated only |
 | 20261221210232_academy_captured_wallet_amount.sql | e317c5661a3a3cfc75fb2c1d560888731205bc481db6b1daaeef80d0538f3cef | Isolated only |
+| 20261221210807_academy_failed_refund_review.sql | 1b7563790777bae8ed1d96486c4bb93ee203676769b7402500a43baab29aa71a | Isolated only |
+
+The failed-refund/verification correction is recorded as Supabase migration academy_failed_refund_review_20261221.
 
 The wallet correction is recorded as Supabase migration academy_captured_wallet_amount_20261221.
 

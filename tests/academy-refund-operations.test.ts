@@ -47,3 +47,20 @@ it("accepts a later complaint after transfer and finishes a refund even when pro
  expect((await db.query("SELECT refunded_pence,provider_refunded_pence,settlement FROM beauty.academy_finance WHERE booking_id=$1",[booking])).rows[0]).toEqual({refunded_pence:10000,provider_refunded_pence:7500,settlement:"refunded"});
  await expect(run("owner","academy_settlement($1,'payout')",[booking])).rejects.toThrow("INVALID_TRANSITION");
 });
+
+it("requires a new Owner review after confirmed failure and rejects delayed pending regressions",async()=>{
+ const newBooking=(await db.query<{id:string}>("INSERT INTO beauty.academy_bookings(course_id,trainer_id,learner_id,payment_option,source,agreement) VALUES($1,$2,$3,'full','platform','academy-draft-1') RETURNING id",[course,trainer,learner])).rows[0].id;
+ await run("worker","academy_record_payment($1,'initial',10000,'cs_failed','pi_failed')",[newBooking]);
+ const caseId=await manage("learner",{action:"case",id:newBooking,kind:"refund",reason:"Review refundable training payment"});
+ await manage("owner",{action:"resolve",id:caseId,status:"approved",reason:"Refund approved after review"});
+ const plan=await run("owner","academy_prepare_refunds($1)",[newBooking]) as {operations:{id:string}[]};
+ await expect(manage("owner",{action:"reopenRefund",id:caseId,reason:"Outcome is not yet confirmed"})).rejects.toThrow("INVALID_TRANSITION");
+ await run("worker","academy_refund_operation_result($1,'pi_failed','re_failed',10000,'failed')",[plan.operations[0].id]);
+ await run("worker","academy_refund_operation_result($1,'pi_failed','re_failed',10000,'pending')",[plan.operations[0].id]);
+ expect((await db.query("SELECT status FROM beauty.academy_refund_operations WHERE id=$1",[plan.operations[0].id])).rows[0]).toEqual({status:"failed"});
+ await expect(manage("learner",{action:"reopenRefund",id:caseId,reason:"Customer cannot authorise a new refund"})).rejects.toThrow("FORBIDDEN");
+ await manage("owner",{action:"reopenRefund",id:caseId,reason:"Processor definitively failed; review complete"});
+ await manage("owner",{action:"resolve",id:caseId,status:"approved",reason:"Reapproved after failure review"});
+ const retry=await run("owner","academy_prepare_refunds($1)",[newBooking]) as {operations:{id:string}[]};
+ expect(retry.operations[0].id).not.toBe(plan.operations[0].id);
+});

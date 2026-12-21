@@ -19,6 +19,7 @@ const reason = z.string().trim().min(5).max(500);
 const date = z.string().datetime({ offset: true });
 const amount = z.number().int().min(1).max(99999999);
 export const academyAction = z.discriminatedUnion("action", [
+  z.object({ action: z.literal("reopenRefund"), id, reason }).strict(),
   z.object({ action: z.literal("caseEvidence"), id, body: z.string().trim().min(5).max(2000) }).strict(),
   z.object({ action: z.literal("requestEvidence"), id, body: z.string().trim().min(5).max(2000) }).strict(),
   z.object({ action: z.literal("checkIn"), id, code: id }).strict(),

@@ -78,8 +78,10 @@ describe.sequential("Academy payment isolation and reconciliation", () => {
         academyCheckout(course, quote, "https://example.test", 1),
       ).toThrow();
       vi.stubEnv("ACADEMY_KLARNA_APPROVED", "true");
+      vi.stubEnv("ACADEMY_KLARNA_TEST_CONFIGURATION", "pmc_isolated_fixture");
       const first = academyCheckout(course, quote, "https://example.test", 1);
-      expect(first.params.payment_method_types).toEqual(["klarna"]);
+      expect(first.params.payment_method_types).toBeUndefined();
+      expect(first.params.payment_method_configuration).toBe("pmc_isolated_fixture");
       expect(first.params.line_items?.[0].price_data?.unit_amount).toBe(10010);
       expect(first.params.expires_at).toBe(2101);
       expect(() =>
@@ -131,7 +133,7 @@ describe.sequential("Academy payment isolation and reconciliation", () => {
     });
     await expect(
       db.query(
-        "UPDATE beauty.academy_bookings SET status='completed',attendance='attended' WHERE id=$1",
+        "UPDATE beauty.academy_bookings SET status='completed',attendance='attended',completion_evidence='Verified training completion' WHERE id=$1",
         [id],
       ),
     ).rejects.toThrow("PAYMENT_REQUIRED");
@@ -198,7 +200,7 @@ describe.sequential("Academy payment isolation and reconciliation", () => {
           [id],
         )
       ).rows,
-    ).toEqual([{ status: "cancelled", review: "open", settlement: "held" }]);
+    ).toEqual([{ status: "cancelled", review: "open", settlement: "review" }]);
     expect(await capture(id, "pi_after_deadline", 8010, "balance")).toBe(
       "refund",
     );
@@ -211,7 +213,7 @@ describe.sequential("Academy payment isolation and reconciliation", () => {
       [course],
     );
     await db.query(
-      "UPDATE beauty.academy_bookings SET status='completed',attendance='attended' WHERE id=$1",
+      "UPDATE beauty.academy_bookings SET status='completed',attendance='attended',completion_evidence='Verified training completion' WHERE id=$1",
       [id],
     );
     await db.query(
@@ -225,9 +227,13 @@ describe.sequential("Academy payment isolation and reconciliation", () => {
       "UPDATE beauty.academy_cases SET status='rejected' WHERE booking_id=$1",
       [id],
     );
+    // A completed course is still pending during its 24-hour eligibility window.
+    await expect(run("owner", "academy_settlement($1,'payout')", [id])).rejects.toThrow("INVALID_TRANSITION");
+    await db.query("UPDATE beauty.academy_courses SET starts_at=now()-interval '27 hours',ends_at=now()-interval '25 hours' WHERE id=$1", [course]);
     expect(
       await run("owner", "academy_settlement($1,'payout')", [id]),
     ).toMatchObject({ amount: 7507, destination: "acct_testacademy" });
+    expect(await run("worker", "academy_release_plan($1)", [id])).toMatchObject({ amount: 7507 });
     await run(
       "worker",
       "academy_transfer_result($1,'tr_sample','acct_testacademy',7507)",

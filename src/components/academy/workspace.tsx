@@ -1,4 +1,5 @@
 "use client";
+import { TrainingAcademyWallet } from "./wallet";
 import { useEffect, useState, type ContextType } from "react";
 import Link from "@/components/branded-link";
 import { LoadingDots } from "@/components/loading-dots";
@@ -9,9 +10,11 @@ import { Bookings, Catalogue, Moderation } from "./management";
 import styles from "./academy.module.css";
 
 type Props = {
-  mode: "owner" | "existing" | "market";
+  mode: "owner" | "existing" | "market" | "wallet";
+  initialTab?: "Courses" | "Teach";
   enabled?: boolean;
   courseId?: string | null;
+  trainerId?: string | null;
   referral?: string | null;
   checkout?: "cancelled" | "returned";
 };
@@ -26,16 +29,18 @@ async function read(url: string, signal?: AbortSignal): Promise<Overview> {
 }
 export function AcademyWorkspace({
   mode,
+  initialTab,
   enabled = true,
   courseId,
+  trainerId,
   referral,
   checkout,
 }: Props) {
   const owner = mode === "owner",
-    existing = mode === "existing";
+    existing = mode === "existing" || mode === "wallet";
   const endpoint = api + (owner ? "?owner=1" : existing ? "?existing=1" : "");
   const [tab, setTab] = useState(
-    owner ? "Applications" : existing || checkout ? "Bookings" : "Courses",
+    owner ? "Applications" : mode === "wallet" ? "Wallet" : existing || checkout ? "Bookings" : initialTab ?? "Courses",
   );
   const [data, setData] = useState<Overview | null>(null);
   const [busy, setBusy] = useState(false);
@@ -155,17 +160,19 @@ export function AcademyWorkspace({
           </Link>
           {owner && <Link href="/admin/academies">Graduate cohorts</Link>}
           {mode === "market" && data?.partnersEnabled && (
-            <Link href="/academies">Academy partnerships</Link>
+            <Link href="/academies">Academy Partnerships</Link>
           )}
           {mode === "market" && (
-            <Link href="/academy/bookings">My Academy bookings</Link>
+            <Link href="/academy/bookings">My Learning</Link>
           )}
         </div>
         <h1>
           {owner
-            ? "Academy management"
-            : existing
-              ? "My Academy bookings"
+            ? "Academy Management"
+            : mode === "wallet"
+              ? "Training Academy Wallet"
+              : existing
+              ? "My Learning"
               : "GLOHAUS Academy"}
         </h1>
       </header>
@@ -183,7 +190,7 @@ export function AcademyWorkspace({
             <nav className={styles.row} aria-label="Academy sections">
               {tabs.map((t) => (
                 <button
-                  key={t}
+                  key={t === "Courses" ? "Find Courses" : t === "Bookings" ? "My Learning" : t === "Teach" ? "Become a Trainer" : t}
                   aria-pressed={t === tab}
                   disabled={busy}
                   onClick={() => {
@@ -191,7 +198,7 @@ export function AcademyWorkspace({
                     setMessage("");
                   }}
                 >
-                  {t}
+                  {t === "Courses" ? "Find Courses" : t === "Bookings" ? "My Learning" : t === "Teach" ? "Become a Trainer" : t}
                 </button>
               ))}
             </nav>
@@ -208,7 +215,7 @@ export function AcademyWorkspace({
           {!data && !failed && <LoadingDots />}
           {data && !failed && (
             <Workspace.Provider value={{ data, owner, busy, save }}>
-              {tab === "Bookings" ? (
+              {tab === "Wallet" ? <TrainingAcademyWallet /> : tab === "Bookings" ? (
                 <Bookings />
               ) : owner ? (
                 tab === "Catalogue" ? (
@@ -219,7 +226,7 @@ export function AcademyWorkspace({
               ) : tab === "Teach" ? (
                 <Teaching />
               ) : (
-                <Discovery courseId={courseId} referral={referral} />
+                <Discovery courseId={courseId} trainerId={trainerId} referral={referral} courseLinks />
               )}
             </Workspace.Provider>
           )}

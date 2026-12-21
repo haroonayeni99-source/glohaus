@@ -1,3 +1,4 @@
+import { marketplacePaymentIntent } from "@/modules/marketplace-payments/checkout";
 import { releaseAvailable } from "@/modules/release-control/server";
 import { bookingOptionsSchema } from "@/modules/taxonomy/domain";
 import { channelSchema } from "@/modules/professional-business/operations-domain";
@@ -241,10 +242,7 @@ export async function POST(request: Request) {
               quantity: 1,
             },
           ],
-          payment_intent_data: {
-            transfer_group: `booking_${booking.id}`,
-            metadata: { booking_id: booking.id },
-          },
+          payment_intent_data: marketplacePaymentIntent("booking", booking.id, { booking_id: booking.id }),
           metadata: { booking_id: booking.id },
           integration_identifier: `glohaus_booking_${booking.id
             .replace(/-/g, "")

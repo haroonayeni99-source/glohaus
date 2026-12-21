@@ -43,7 +43,7 @@ export default async function ReleasesPage() {
   if (!access.account)
     return (
       <AuthFrame>
-        <AccessMessage code={access.error ?? undefined} />
+        <AccessMessage code={access.error ?? undefined} returnTo="/admin/releases" />
       </AuthFrame>
     );
   if (!access.account.roles.includes("owner"))

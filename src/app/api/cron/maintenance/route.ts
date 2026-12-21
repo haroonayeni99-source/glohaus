@@ -1,3 +1,5 @@
+import { reconcileAcademy } from "@/modules/academy/reconciliation";
+import { academyProcessor, academyPaymentsReady } from "@/modules/academy/payments";
 import { retryBookingProviderCosts } from "@/modules/commission/provider-cost";
 import { timingSafeEqual } from "node:crypto";
 import { withPaymentWorker } from "@/modules/payments/worker";
@@ -30,8 +32,10 @@ export async function GET(request: Request) {
     const activity = await withPaymentWorker(async (db) => (await db.query<{ data: { alerts: number } }>("SELECT beauty.run_professional_activity_monitor() AS data")).rows[0].data);
 
     const providerCosts = await retryBookingProviderCosts();
-    if(process.env.ACADEMY_TEST_PAYMENTS==="true" && process.env.VERCEL_ENV!=="production") {
-      await withPaymentWorker(db=>db.query("SELECT beauty.academy_reminders()")).catch(()=>console.error("Academy reminder delivery pending"));
+    if(academyPaymentsReady()) {
+      await withPaymentWorker(db=>db.query("SELECT beauty.academy_reminders(), beauty.academy_completion_review()")).catch(()=>console.error("Academy reminder delivery pending"));
+      const targets=await withPaymentWorker(async db=>(await db.query<{id:string}>("SELECT beauty.academy_reconciliation_targets() AS id")).rows);
+      if(targets[0])await reconcileAcademy(academyProcessor(),targets[0].id).catch(()=>console.error("Academy reconciliation requires review"));
     }
     const preparation = await withPaymentWorker(async (db) => (await db.query<{ data: Record<string,number> }>("SELECT beauty.purge_booking_preparation() AS data")).rows[0].data);
 

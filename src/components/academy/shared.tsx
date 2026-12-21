@@ -29,6 +29,12 @@ export type Course = {
   status: string;
   revision: number;
   share_code?: string;
+  level?: string;
+  format?: string;
+  learning_outcomes?: string;
+  requirements?: string;
+  cancellation_terms?: string;
+  instructor_id?: string | null;
 };
 export type Booking = {
   id: string;
@@ -38,6 +44,11 @@ export type Booking = {
   status: string;
   payment_option: string;
   attendance: string | null;
+  check_in_code?: string | null;
+  checked_in_at?: string | null;
+  learner_confirmed_at?: string | null;
+  completion_evidence?: string | null;
+  completion_recorded_at?: string | null;
   payment?: {
     pricePence: number;
     paidPence: number;
@@ -45,9 +56,18 @@ export type Booking = {
     balanceDueAt: string | null;
     settlement: string;
     feePence: number;
+    refundedPence?: number;
+    providerPence?: number | null;
+    expectedReleaseAt?: string;
+    stripeTransferStatus?: string;
+    stripeSettlementStatus?: string;
+    processingFeePence?: number | null;
+    bankPayoutStatus?: string;
+    refunds?: { amountPence: number; status: string; initiatedAt: string | null; recoveryStatus?: string | null }[];
   } | null;
 };
 export type Overview = {
+  instructors?: { id: string; organisation_id: string; name: string; evidence: string; status: string; verified_until: string | null }[];
   userId: string;
   partnersEnabled: boolean;
   klarnaEnabled: boolean;
@@ -74,6 +94,9 @@ export type Overview = {
     kind: string;
     reason: string;
     status: string;
+    review_due_at?: string;
+    decision_due_at?: string;
+    messages?: { id: string; body: string; kind: string; created_at: string }[];
   }[];
 };
 type Action =
@@ -150,6 +173,10 @@ export function CourseFacts({ course: c }: { course: Course }) {
       </div>
       <h3>{c.title}</h3>
       <p>{c.description}</p>
+      <p>{c.format === "online" ? "Online" : "In person"} · {c.level ?? "Beginner"} · {Math.round((Date.parse(c.ends_at) - Date.parse(c.starts_at)) / 36000) / 100} hours</p>
+      {c.learning_outcomes && <details><summary>What you will learn</summary><p>{c.learning_outcomes}</p></details>}
+      {c.requirements && <details><summary>Essential requirements</summary><p>{c.requirements}</p></details>}
+      {c.cancellation_terms && <details><summary>Cancellation terms</summary><p>{c.cancellation_terms}</p><p>Your statutory rights are unaffected.</p></details>}
       <p>
         {c.venue}
         <br />

@@ -1,3 +1,4 @@
+import { scheduleNotificationDelivery } from "@/modules/notifications/schedule";
 import { withAccount } from "@/lib/api-account";
 import { apiError, assertSameOrigin, json, smallJson } from "@/lib/http";
 import { withOwner } from "@/modules/admin/repository";
@@ -55,6 +56,10 @@ export async function POST(request: Request) {
         "cancel",
         "cancelCourse",
         "attendance",
+        "checkIn",
+        "confirmAttendance",
+        "caseEvidence",
+        "requestEvidence",
         "review",
         "case",
         "resolve",
@@ -64,19 +69,18 @@ export async function POST(request: Request) {
     const save = async (db: SqlClient) =>
       (
         await db.query<{ id: string }>(
-          "SELECT beauty.academy_manage($1::jsonb,$2,$3) AS id",
-          [
-            JSON.stringify(input.data),
-            flags.partnersEnabled,
-            flags.klarnaEnabled,
-          ],
+          ["caseEvidence", "requestEvidence"].includes(action)
+            ? "SELECT beauty.academy_case_message($1::jsonb) AS id"
+            : "SELECT beauty.academy_manage($1::jsonb,$2,$3) AS id",
+          ["caseEvidence", "requestEvidence"].includes(action)
+            ? [JSON.stringify(input.data)]
+            : [JSON.stringify(input.data), flags.partnersEnabled, flags.klarnaEnabled],
         )
       ).rows[0];
-    return json(
-      ["verify", "publish", "resolve"].includes(action)
-        ? await withOwner(save)
-        : await withAccount(undefined, save),
-    );
+    const saved = ["verify", "verifyInstructor", "publish", "resolve", "requestEvidence"].includes(action)
+      ? await withOwner(save) : await withAccount(undefined, save);
+    scheduleNotificationDelivery();
+    return json(saved);
   } catch (e) {
     if (
       e instanceof Error &&

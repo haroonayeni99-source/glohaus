@@ -26,3 +26,7 @@ it.each([
   ["/api/v1/waiting-list", "business-waiting"],
   ["/p/studio/services/1", "marketplace-services"],
 ])("restricts %s", (path, key) => expect(route(path, "POST")).toContain(key));
+
+it.each(["/academy/courses/course-id", "/academy/train", "/academy/trainers/trainer-id", "/api/v1/professional/live/start", "/api/v1/live/session/token"])("guards nested acquisition path %s", path => {
+  expect(route(path, "GET")).toEqual([path.includes("live") ? "live" : "academy"]);
+});

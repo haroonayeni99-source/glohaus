@@ -31,24 +31,31 @@ function Terms({ text }: { text: string }) {
 }
 export function Discovery({
   courseId,
+  trainerId,
   referral,
   initialQuery,
   courseLinks,
 }: {
   courseId?: string | null;
+  trainerId?: string | null;
   referral?: string | null;
   initialQuery?: string;
   courseLinks?: boolean;
 }) {
   const { data, preview } = useAcademy();
+  const [format, setFormat] = useState("");
+  const [level, setLevel] = useState("");
   const [query, setQuery] = useState(initialQuery ?? ""),
     [category, setCategory] = useState("");
   const matches = data.courses
     .filter(
       (c) =>
         c.status === "published" &&
+        (!trainerId || c.trainer_id === trainerId) &&
         (!courseLinks || !courseId || c.id === courseId) &&
         (!category || c.category === category) &&
+        (!format || (c.format ?? "in_person") === format) &&
+        (!level || (c.level ?? "Beginner") === level) &&
         [c.title, c.description, c.venue, c.trainer_name]
           .join(" ")
           .toLowerCase()
@@ -61,7 +68,7 @@ export function Discovery({
     );
   return (
     <section>
-      <h2>Find a course</h2>
+      <h2>Find Courses</h2>
       <div className={styles.filters}>
         <label>
           Search courses, venues or trainers
@@ -83,6 +90,8 @@ export function Discovery({
             ))}
           </select>
         </label>
+        <label>Format<select value={format} onChange={e => setFormat(e.target.value)}><option value="">Any format</option><option value="in_person">In person</option><option value="online">Online</option></select></label>
+        <label>Level<select value={level} onChange={e => setLevel(e.target.value)}><option value="">Any level</option>{["Beginner", "Intermediate", "Advanced", "All levels"].map(value => <option key={value}>{value}</option>)}</select></label>
       </div>
       {!matches.length && <p>No courses match your search.</p>}
       <div className={styles.grid}>
@@ -98,6 +107,7 @@ export function Discovery({
           return (
             <article key={c.id}>
               <CourseFacts course={c} />
+              {courseLinks && <Link href={`/academy/trainers/${c.trainer_id}`}>View trainer</Link>}
               {courseLinks && !courseId && <Link href={`/academy/courses/${c.id}`}>View course details</Link>}
               {!!reviews.length && (
                 <details>
@@ -200,11 +210,23 @@ function Editor({ course: c }: { course?: Course }) {
           starts_at: new Date(v.start).toISOString(),
           ends_at: new Date(v.end).toISOString(),
           venue: v.venue,
+          level: v.level as "Beginner" | "Intermediate" | "Advanced" | "All levels",
+          format: v.format as "in_person" | "online",
+          learning_outcomes: v.learning_outcomes,
+          requirements: v.requirements,
+          cancellation_terms: v.cancellation_terms,
+          instructor_id: v.instructor_id || null,
           capacity: Number(v.capacity),
           price_pence: Math.round(Number(v.price) * 100),
           deposit_pence: v.deposit ? Math.round(Number(v.deposit) * 100) : null,
         })}
       >
+        <label>Level<select required name="level" defaultValue={c?.level ?? "Beginner"}>{["Beginner", "Intermediate", "Advanced", "All levels"].map(value => <option key={value}>{value}</option>)}</select></label>
+        <label>Format<select required name="format" defaultValue={c?.format ?? "in_person"}><option value="in_person">In person</option><option value="online">Online</option></select></label>
+        <label>What learners will learn<textarea required name="learning_outcomes" minLength={10} maxLength={2000} defaultValue={c?.learning_outcomes} /></label>
+        <label>Essential requirements<textarea required name="requirements" minLength={5} maxLength={1000} defaultValue={c?.requirements} /></label>
+        <label>Cancellation terms<textarea required name="cancellation_terms" minLength={10} maxLength={1500} defaultValue={c?.cancellation_terms} /></label>
+        <InstructorSelect current={c?.instructor_id} />
         <label>
           Title
           <input
@@ -324,6 +346,12 @@ function Editor({ course: c }: { course?: Course }) {
   );
 }
 
+function InstructorSelect({ current }: { current?: string | null }) {
+  const { data } = useAcademy();
+  const partner = data.trainers.find(t => t.user_id === data.userId)?.kind === "partner";
+  if (!partner) return null;
+  return <label>Instructor<select name="instructor_id" required defaultValue={current ?? ""}><option value="" disabled>Choose a verified instructor</option>{data.instructors?.filter(i => i.status === "verified").map(i => <option key={i.id} value={i.id}>{i.name}</option>)}</select></label>;
+}
 export function Teaching() {
   const { data } = useAcademy();
   const trainer = data.trainers.find((t) => t.user_id === data.userId);
@@ -382,6 +410,7 @@ export function Teaching() {
           </Submit>
         </article>
       )}
+      {trainer?.status === "verified" && trainer.kind === "partner" && <section><h3>Your instructors</h3>{data.instructors?.map(i => <p key={i.id}>{i.name} · {i.status}</p>)}<Submit label="Submit instructor for verification" build={v => ({ action: "saveInstructor", name: v.name, evidence: v.evidence })}><label>Instructor name<input required name="name" minLength={2} maxLength={120} /></label><label>Verification references<textarea required name="evidence" minLength={5} maxLength={500} /></label></Submit></section>}
       {trainer?.status === "verified" && (
         <article>
           <Editor />

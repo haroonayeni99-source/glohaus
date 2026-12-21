@@ -1,3 +1,6 @@
+import { academyTestEnvironment } from "./test-environment";
+import { executeApprovedRefund, type ApprovedRefund } from "@/modules/marketplace-payments/refunds";
+import { marketplacePaymentIntent } from "@/modules/marketplace-payments/checkout";
 import "server-only";
 import Stripe from "stripe";
 import { z } from "zod";
@@ -11,17 +14,18 @@ export type Quote = {
   deadline: number;
 };
 export type Settlement = {
+  operations?: (ApprovedRefund & { status: string })[];
   amount: number;
   destination: string | null;
-  receipts: { intent: string; amount: number }[];
+  receipts: { intent: string; amount: number; refundedPence?: number }[];
 };
 
 // Test credentials cannot enable Academy payments on the production target.
 function configuredTestKey() {
   const key = process.env.ACADEMY_STRIPE_TEST_SECRET;
-  if (process.env.VERCEL_ENV === "production" ||
+  if (!academyTestEnvironment() ||
       process.env.ACADEMY_TEST_PAYMENTS !== "true" ||
-      !key?.startsWith("sk_test_") ||
+      !(key?.startsWith("sk_test_") || key?.startsWith("rk_test_")) ||
       !process.env.ACADEMY_STRIPE_TEST_WEBHOOK_SECRET) return null;
   return key;
 }
@@ -46,7 +50,7 @@ export function academyCheckout(
     q.deadline <= now ||
     !Number.isSafeInteger(q.amount) ||
     q.amount < 1 ||
-    (q.method === "klarna" && process.env.ACADEMY_KLARNA_APPROVED !== "true")
+    (q.method === "klarna" && (process.env.ACADEMY_KLARNA_APPROVED !== "true" || !process.env.ACADEMY_KLARNA_TEST_CONFIGURATION?.startsWith("pmc_")))
   )
     throw new AccessError("UNAVAILABLE", 409);
   const metadata = { academy_booking: bookingId, academy_stage: q.stage };
@@ -59,7 +63,10 @@ export function academyCheckout(
       : undefined;
   const params: Stripe.Checkout.SessionCreateParams = {
     mode: "payment",
-    payment_method_types: q.method === "klarna" ? ["klarna"] : ["card"],
+    ...(q.method === "klarna"
+      ? { payment_method_configuration: process.env.ACADEMY_KLARNA_TEST_CONFIGURATION }
+      : { excluded_payment_method_types: ["klarna"] as Stripe.Checkout.SessionCreateParams.ExcludedPaymentMethodType[] }),
+    integration_identifier: "glohaus_academy_" + bookingId.replace(/-/g, "").slice(0, 8).replace(/[0-9]/g, digit => String.fromCharCode(97 + Number(digit))),
     line_items: [
       {
         quantity: 1,
@@ -82,7 +89,7 @@ export function academyCheckout(
     cancel_url: redirect + "cancelled",
     expires_at: expires,
     metadata,
-    payment_intent_data: { metadata, transfer_group: "academy_" + bookingId },
+    payment_intent_data: marketplacePaymentIntent("academy", bookingId, metadata),
   };
   return {
     params,
@@ -107,6 +114,13 @@ async function review(intent: string) {
   await worker("SELECT beauty.academy_review_payment($1) AS result", [intent]);
 }
 async function recordRefund(r: Stripe.Refund) {
+  if (r.metadata?.glohaus_refund_operation) {
+    const operation = z.string().uuid().parse(r.metadata.glohaus_refund_operation);
+    const intent = reference(r.payment_intent);
+    if (!intent || r.currency !== "gbp") throw new Error("REFUND_MISMATCH");
+    await worker("SELECT beauty.academy_refund_operation_result($1,$2,$3,$4,$5) AS result", [operation, intent, r.id, r.amount, r.status ?? "unknown"]);
+    return;
+  }
   const intent = reference(r.payment_intent);
   if (!intent || r.currency !== "gbp") return;
   await worker("SELECT beauty.academy_refund_result($1,$2,$3,$4) AS result", [
@@ -137,52 +151,59 @@ export async function settleAcademy(
   action: "payout" | "refund",
   plan: Settlement,
 ) {
+  if (action === "refund" && plan.operations?.length) {
+    for (const operation of plan.operations) {
+      if (operation.status === "succeeded") continue;
+      await executeApprovedRefund(client, operation, {
+        refund: recordRefund,
+        recovery: async outcome => {
+          await worker("SELECT beauty.academy_refund_recovery($1,$2,$3,$4) AS result", [operation.id, outcome.status, outcome.amount, outcome.reversalId]);
+        },
+      });
+    }
+    return;
+  }
   if (!plan.receipts?.length) throw new AccessError("UNAVAILABLE", 409);
   if (action === "refund") {
     for (const r of plan.receipts) await refund(client, r.intent, r.amount);
     return;
   }
-  if (!plan.destination || plan.amount <= 0)
-    throw new AccessError("UNAVAILABLE", 409);
-  // Recheck captured charges in case an external refund or dispute event is delayed.
-  for (const receipt of plan.receipts) {
-    const intent = await client.paymentIntents.retrieve(receipt.intent, {
-      expand: ["latest_charge"],
-    });
-    const charge = intent.latest_charge;
-    if (
-      !charge ||
-      typeof charge === "string" ||
-      charge.disputed ||
-      charge.amount_refunded ||
-      !charge.paid ||
-      !charge.captured ||
-      charge.currency !== "gbp" ||
-      charge.amount !== receipt.amount ||
-      charge.livemode
-    ) {
-      await review(receipt.intent);
+  // Approval is durable. Recheck under the locks used by complaints and
+  // retain those locks through Stripe and the recorded transfer result.
+  const released = await withPaymentWorker(async (db) => {
+    plan = (await db.query<{ plan: Settlement }>(
+      "SELECT beauty.academy_release_plan($1) AS plan", [id],
+    )).rows[0].plan;
+    if (!plan.destination || plan.amount <= 0 || !plan.receipts?.length)
       throw new AccessError("UNAVAILABLE", 409);
+    const recipient = await client.accounts.retrieve(plan.destination);
+    if (recipient.capabilities?.transfers !== "active" || recipient.country !== "GB")
+      return false;
+    for (const receipt of plan.receipts) {
+      const intent = await client.paymentIntents.retrieve(receipt.intent, {
+        expand: ["latest_charge"],
+      });
+      const charge = intent.latest_charge;
+      if (!charge || typeof charge === "string" || charge.disputed ||
+          charge.amount_refunded !== (receipt.refundedPence ?? 0) || !charge.paid || !charge.captured ||
+          charge.currency !== "gbp" || charge.amount !== receipt.amount || charge.livemode) {
+        await db.query("SELECT beauty.academy_review_payment($1)", [receipt.intent]);
+        return false;
+      }
     }
-  }
-  const transfer = await client.transfers.create(
-    {
-      amount: plan.amount,
-      currency: "gbp",
-      destination: plan.destination,
-      transfer_group: "academy_" + id,
-      metadata: { academy_booking: id },
-    },
-    { idempotencyKey: "academy-transfer-" + id },
-  );
-  if (transfer.livemode || transfer.currency !== "gbp" || transfer.reversed)
-    throw new Error("TRANSFER_MISMATCH");
-  await worker("SELECT beauty.academy_transfer_result($1,$2,$3,$4) AS result", [
-    id,
-    transfer.id,
-    reference(transfer.destination),
-    transfer.amount,
-  ]);
+    const transfer = await client.transfers.create({
+      amount: plan.amount, currency: "gbp", destination: plan.destination,
+      transfer_group: "academy_" + id, metadata: { academy_booking: id },
+    }, { idempotencyKey: "academy-transfer-" + id });
+    if (transfer.livemode || transfer.currency !== "gbp" || transfer.reversed ||
+        transfer.amount !== plan.amount || reference(transfer.destination) !== plan.destination)
+      throw new Error("TRANSFER_MISMATCH");
+    await db.query("SELECT beauty.academy_transfer_result($1,$2,$3,$4)", [
+      id, transfer.id, reference(transfer.destination), transfer.amount,
+    ]);
+    return true;
+  });
+  if (!released) throw new AccessError("UNAVAILABLE", 409);
 }
 
 export async function academyEvent(client: Stripe, event: Stripe.Event) {

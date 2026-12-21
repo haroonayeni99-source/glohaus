@@ -7,6 +7,7 @@ import {
   type Settlement,
 } from "@/modules/academy/payments";
 import { AccessError } from "@/modules/accounts/domain";
+export const maxDuration = 60;
 export async function POST(request: Request) {
   try {
     assertSameOrigin(request);
@@ -24,8 +25,8 @@ export async function POST(request: Request) {
       async (db) =>
         (
           await db.query<{ plan: Settlement }>(
-            "SELECT beauty.academy_settlement($1,$2) AS plan",
-            [bookingId, action],
+            action === "refund" ? "SELECT beauty.academy_prepare_refunds($1) AS plan" : "SELECT beauty.academy_settlement($1,$2) AS plan",
+            action === "refund" ? [bookingId] : [bookingId, action],
           )
         ).rows[0].plan,
     );

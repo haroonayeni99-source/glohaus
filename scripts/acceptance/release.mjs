@@ -149,6 +149,7 @@ const app = spawn(process.execPath, [".next/standalone/server.js"], {
       "",
     ),
     CALENDAR_SUBSCRIPTION_ENABLED: "true",
+    ACADEMY_LOCAL_VALIDATION: "true",
     ACADEMY_TEST_PAYMENTS: "true",
     ACADEMY_STRIPE_TEST_SECRET: "sk_test_" + randomUUID(),
     ACADEMY_STRIPE_TEST_WEBHOOK_SECRET: hook,

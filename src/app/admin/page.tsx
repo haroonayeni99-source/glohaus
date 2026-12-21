@@ -75,7 +75,7 @@ export default async function Page() {
   if (!result.account)
     return (
       <AuthFrame>
-        <AccessMessage code={result.error ?? undefined} />
+        <AccessMessage code={result.error ?? undefined} returnTo="/admin" />
       </AuthFrame>
     );
   const isOwner = result.account.roles.includes("owner");
@@ -168,7 +168,7 @@ export default async function Page() {
     <main id="main" className="admin-workspace">
       <AdminNavigation account={result.account} />
       <AdminWorkspaceView>
-      {isOwner && <div style={{padding:"12px 18px",background:"#fce8f1",color:"#572643",borderRadius:14,marginBottom:16}}><strong>Quality Control</strong> · Review every feature, log bugs and prepare safe releases. <Link href="/admin/quality-control" style={{fontWeight:700,textDecoration:"underline"}}>Open Quality Control →</Link> · <Link href="/admin/releases">Feature &amp; Release Control</Link> · <Link href="/admin/academy">Academy</Link> · <Link href="/admin/feature-preview">Preview Academy &amp; Release Control</Link></div>}
+      {isOwner && <div style={{padding:"12px 18px",background:"#fce8f1",color:"#572643",borderRadius:14,marginBottom:16}}><strong>Quality Control</strong> · Review every feature, log bugs and prepare safe releases. <Link href="/admin/quality-control" style={{fontWeight:700,textDecoration:"underline"}}>Open Quality Control →</Link> · <Link href="/academy">Academy</Link> · <Link href="/admin/academy">Academy management</Link> · <Link href="/admin/releases">Feature &amp; Release Control</Link></div>}
         <OwnerDashboardOverview
           account={result.account}
           data={data}

@@ -86,3 +86,19 @@ it("preserves existing acquisition and denies new features until enforcement is 
   expect(await releaseAvailable("academy")).toBe(false);
   expect(query).not.toHaveBeenCalled();
 });
+
+it("requires separate public Academy activation even after technical approval", async () => {
+  vi.stubEnv("ACADEMY_ENABLED", "true");
+  vi.stubEnv("ACADEMY_APPROVED", "true");
+  vi.stubEnv("ACADEMY_PUBLIC_ACTIVATION_APPROVED", "false");
+  query.mockResolvedValue({ rows: [{ feature: "academy", access: { mode: "public" } }] });
+  expect(await releaseAvailable("academy")).toBe(false);
+  query.mockResolvedValue({ rows: [{ feature: "academy", access: { mode: "owner_only" } }] });
+  expect(await releaseAvailable("academy")).toBe(true);
+});
+it("keeps existing LIVE eligibility independent of release approval variables", async () => {
+  query.mockResolvedValue({ rows: [{ feature: "live", access: { mode: "public" } }] });
+  expect(await releaseAvailable("live")).toBe(true);
+  query.mockResolvedValue({ rows: [{ feature: "live", access: { mode: "hidden" } }] });
+  expect(await releaseAvailable("live")).toBe(false);
+});

@@ -19,6 +19,12 @@ const reason = z.string().trim().min(5).max(500);
 const date = z.string().datetime({ offset: true });
 const amount = z.number().int().min(1).max(99999999);
 export const academyAction = z.discriminatedUnion("action", [
+  z.object({ action: z.literal("caseEvidence"), id, body: z.string().trim().min(5).max(2000) }).strict(),
+  z.object({ action: z.literal("requestEvidence"), id, body: z.string().trim().min(5).max(2000) }).strict(),
+  z.object({ action: z.literal("checkIn"), id, code: id }).strict(),
+  z.object({ action: z.literal("confirmAttendance"), id }).strict(),
+  z.object({ action: z.literal("saveInstructor"), id: id.optional(), name: z.string().trim().min(2).max(120), evidence: reason }).strict(),
+  z.object({ action: z.literal("verifyInstructor"), id, status: z.enum(["verified", "rejected", "suspended"]), verified_until: date.nullable(), reason, checks: z.boolean() }).strict(),
   z
     .object({
       action: z.literal("apply"),
@@ -50,6 +56,12 @@ export const academyAction = z.discriminatedUnion("action", [
       starts_at: date,
       ends_at: date,
       venue: z.string().trim().min(3).max(250),
+      level: z.enum(["Beginner", "Intermediate", "Advanced", "All levels"]).optional(),
+      format: z.enum(["in_person", "online"]).optional(),
+      learning_outcomes: z.string().trim().max(2000).optional(),
+      requirements: z.string().trim().max(1000).optional(),
+      cancellation_terms: z.string().trim().max(1500).optional(),
+      instructor_id: id.nullable().optional(),
       capacity: z.number().int().min(1).max(500),
       price_pence: amount,
       deposit_pence: amount.nullable(),
@@ -80,6 +92,7 @@ export const academyAction = z.discriminatedUnion("action", [
       action: z.literal("attendance"),
       id,
       attendance: z.enum(["attended", "absent"]),
+      evidence: reason.optional(),
     })
     .strict(),
   z
@@ -103,6 +116,7 @@ export const academyAction = z.discriminatedUnion("action", [
       action: z.literal("resolve"),
       id,
       status: z.enum(["approved", "rejected", "resolved"]),
+      refund_pence: amount.optional(),
       reason,
     })
     .strict(),

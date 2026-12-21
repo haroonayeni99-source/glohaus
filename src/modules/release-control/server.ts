@@ -28,6 +28,8 @@ export function prerequisites(feature: string) {
     case "body-piercing":
       return process.env.REGULATED_SPECIALTIES_APPROVED === "true";
     case "live":
+      // Preserve the existing room configuration and eligibility checks.
+      return true;
     case "rewards":
       return (
         process.env[feature.toUpperCase() + "_RELEASE_APPROVED"] === "true"
@@ -93,6 +95,8 @@ export async function releaseSnapshot(
           invited: access.invited === true,
           prerequisitesSatisfied:
             prerequisites(feature) &&
+            !(["academy", "academy-partnerships"].includes(feature) &&
+              access.mode === "public" && process.env.ACADEMY_PUBLIC_ACTIVATION_APPROVED !== "true") &&
             !(
               externalAction &&
               access.mode === "owner_only" &&

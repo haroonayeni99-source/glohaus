@@ -1,11 +1,18 @@
 import { AcademyOwnerPage } from "@/components/academy/owner-page";
+import { AcademyWorkspace } from "@/components/academy/workspace";
+import { AccessMessage } from "@/components/access-message";
+import { pageAccount } from "@/lib/page-access";
+import { releaseAvailable } from "@/modules/release-control/server";
 import { notFound } from "next/navigation";
-
+import { z } from "zod";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Academy trainer", robots: { index: false, follow: false } };
-
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  if (id !== "preview-trainer") notFound();
-  return <AcademyOwnerPage section="Trainer" item={id} />;
+  if (id === "preview-trainer") return <AcademyOwnerPage section="Trainer" item={id} />;
+  if (!z.string().uuid().safeParse(id).success || !(await releaseAvailable("academy"))) notFound();
+  const path = "/academy/trainers/" + id;
+  const access = await pageAccount(undefined, path);
+  if (!access.account) return <AccessMessage code={access.error} returnTo={path} />;
+  return <AcademyWorkspace mode="market" trainerId={id} />;
 }

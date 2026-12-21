@@ -1,0 +1,59 @@
+name: Academy payment and release safety
+on:
+  pull_request:
+    paths:
+      - 'src/modules/academy/**'
+      - 'src/modules/marketplace-payments/**'
+      - 'db/migrations/**'
+      - 'tests/academy-*.test.ts'
+      - '.github/workflows/academy-safety.yml'
+permissions:
+  contents: read
+jobs:
+  academy-postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [academy-attendance-instructors, academy-refund-operations, academy-payments, academy-settlement-concurrency]
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: local-ci-fixture
+          POSTGRES_DB: glohaus_seller_validation
+        ports: ['5433:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec vitest run tests/${{ matrix.suite }}.test.ts --maxWorkers=1
+        env:
+          GLOHAUS_NATIVE_DATABASE: '1'
+  academy-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/prepare-test-browsers
+      - run: node scripts/check-academy-owner-navigation.mjs

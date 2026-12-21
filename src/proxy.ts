@@ -188,7 +188,7 @@ async function routeProxy(request: NextRequest) {
 
   if (
     controlsEnabled() ||
-    ["/academy", "/academies"].includes(request.nextUrl.pathname)
+    (/^\/academy(?:\/|$)/.test(request.nextUrl.pathname) || request.nextUrl.pathname === "/academies")
   ) {
     let features: string[];
     try {
@@ -207,7 +207,7 @@ async function routeProxy(request: NextRequest) {
       const academyPreview =
         denied && identity &&
         ["GET", "HEAD"].includes(request.method) &&
-        ["/academy", "/academies"].includes(request.nextUrl.pathname) &&
+        (/^\/academy(?:\/(?:courses|trainers|train)(?:\/|$)|$)/.test(request.nextUrl.pathname) || request.nextUrl.pathname === "/academies") &&
         await withIdentity(identity.authId, async db =>
           authorize(await findAccount(db, identity.authId), identity, "admin").roles.includes("owner"),
         ).catch(() => false);
@@ -254,6 +254,9 @@ async function routeProxy(request: NextRequest) {
 
 export default async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
+  // Overwrite client input. Protected layouts use this internal path only to
+  // preserve the destination through sign-in and MFA.
+  request.headers.set("x-glohaus-pathname", path + request.nextUrl.search);
   // Webhooks and API bodies retain their existing processing and signatures.
   if (
     path === "/api" ||

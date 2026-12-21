@@ -24,6 +24,10 @@ function request(body: object) {
 
 beforeEach(() => {
   query.mockReset().mockResolvedValue({ rows: [{ id: booking.id }] });
+  vi.stubEnv("GLOHAUS_ISOLATED_PREVIEW_AUTH", "true");
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://rqsyakggwmpkqzzogvll.supabase.co");
+  vi.stubEnv("DATABASE_URL", "postgres://fixture.rqsyakggwmpkqzzogvll:fixture@aws-0-eu-west-2.pooler.supabase.com:6543/postgres");
+  vi.stubEnv("PAYMENT_DATABASE_URL", "postgres://fixture.rqsyakggwmpkqzzogvll:fixture@aws-0-eu-west-2.pooler.supabase.com:6543/postgres");
   vi.stubEnv("ACADEMY_TEST_PAYMENTS", "true");
   vi.stubEnv("ACADEMY_STRIPE_TEST_SECRET", "sk_test_fixture");
   vi.stubEnv("ACADEMY_STRIPE_TEST_WEBHOOK_SECRET", "whsec_fixture");
@@ -55,4 +59,11 @@ it("allows isolated test reservations only with the complete test processor conf
   vi.stubEnv("ACADEMY_STRIPE_TEST_WEBHOOK_SECRET", "whsec_fixture");
   expect((await POST(request(booking))).status).toBe(200);
   expect(query).toHaveBeenCalledOnce();
+});
+
+it("refuses a production payment database inherited by an otherwise isolated preview", async () => {
+  vi.stubEnv("VERCEL_ENV", "preview");
+  vi.stubEnv("PAYMENT_DATABASE_URL", "postgres://fixture.tyycrmmczsgnowditnii:fixture@aws-0-eu-west-2.pooler.supabase.com:6543/postgres");
+  expect((await POST(request(booking))).status).toBe(503);
+  expect(query).not.toHaveBeenCalled();
 });

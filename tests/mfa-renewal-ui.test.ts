@@ -101,3 +101,16 @@ it("lets an already verified session continue to the server-protected Admin page
   expect(mocks.challenge).not.toHaveBeenCalled();
   expect(mocks.verify).not.toHaveBeenCalled();
 });
+
+it("returns a verified Owner to the requested tool", async () => {
+  await act(async () => root.render(React.createElement(MfaManager, { returnTo: "/admin/releases" })));
+  await act(async () => vi.runAllTimersAsync());
+  await act(async () => Array.from(container.querySelectorAll("button")).find(b => b.textContent === "Continue to Owner/Admin")!.click());
+  expect(mocks.replace).toHaveBeenCalledWith("/admin/releases");
+});
+it.each(["//evil.example", "/\\evil.example", "https://evil.example"])("rejects an external MFA return target %s", async returnTo => {
+  await act(async () => root.render(React.createElement(MfaManager, { returnTo })));
+  await act(async () => vi.runAllTimersAsync());
+  await act(async () => Array.from(container.querySelectorAll("button")).find(b => b.textContent === "Continue to Owner/Admin")!.click());
+  expect(mocks.replace).toHaveBeenCalledWith("/admin");
+});

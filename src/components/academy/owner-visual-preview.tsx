@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "@/components/branded-link";
+import OwnerRouteLink from "next/link";
 import { releaseCatalogue } from "@/modules/release-control/catalogue";
 import { Discovery, Teaching } from "./courses";
 import { Bookings, Catalogue, Moderation } from "./management";
@@ -79,6 +80,12 @@ const ignoreWrite = async () => false;
 
 export type AcademyPreviewSection = (typeof sections)[number] | "Course" | "Trainer";
 
+const sectionLabel = (label: string) => ({
+  "Courses": "Find Courses", "Learner dashboard": "My Learning",
+  "Trainer registration": "Become a Trainer", "Academy management": "Academy Management",
+  "Partnerships": "Academy Partnerships", "Release controls": "Feature & Release Control",
+} as Record<string, string>)[label] ?? label;
+
 const destinations: Record<(typeof sections)[number], string> = {
   "Courses": "/academy",
   "Learner dashboard": "/academy/bookings",
@@ -113,16 +120,16 @@ export function OwnerVisualPreview({ integrated = false, section: initialSection
         </nav>
         <div>
           <p className={styles.badge}>GLOHAUS · Owner only</p>
-          <h1>{section === "Course" ? course?.title : section === "Trainer" ? trainer?.name : !integrated ? "Preview Academy and release controls" : section === "Courses" ? "GLOHAUS Academy" : section}</h1>
+          <h1>{section === "Course" ? course?.title : section === "Trainer" ? trainer?.name : !integrated ? "Preview Academy and release controls" : section === "Courses" ? "GLOHAUS Academy" : sectionLabel(section)}</h1>
           <p>Explore the interfaces using fictional records. Bookings, applications, payments and release changes are disabled here.</p>
         </div>
       </header>
 
       <nav className={styles.row} aria-label="Feature preview sections">
         {sections.map((label) => integrated ? (
-          <Link key={label} className={styles.destination} href={destinations[label]} aria-current={section === label ? "page" : undefined}>{label}</Link>
+          <OwnerRouteLink key={label} className={styles.destination} href={destinations[label]} aria-current={section === label ? "page" : undefined} prefetch={false}>{sectionLabel(label)}</OwnerRouteLink>
         ) : (
-          <button type="button" aria-pressed={section === label} key={label} onClick={() => setTab(label)}>{label}</button>
+          <button type="button" aria-pressed={section === label} key={label} onClick={() => setTab(label)}>{sectionLabel(label)}</button>
         ))}
       </nav>
 

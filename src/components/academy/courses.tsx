@@ -61,7 +61,7 @@ export function Discovery({
     );
   return (
     <section>
-      <h2>Find a course</h2>
+      <h2>Find Courses</h2>
       <div className={styles.filters}>
         <label>
           Search courses, venues or trainers

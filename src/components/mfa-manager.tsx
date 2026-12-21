@@ -3,6 +3,7 @@ import { ActionLoading } from "@/components/loading-system";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { safeReturnTo } from "@/lib/return-to";
 import { createClient } from "@/lib/supabase/client";
 
 type Factor = {
@@ -11,7 +12,8 @@ type Factor = {
   status?: string | null;
 };
 
-export function MfaManager() {
+export function MfaManager({ returnTo }: { returnTo?: string }) {
+  const destination = safeReturnTo(returnTo, "/admin");
   const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
   const [factors, setFactors] = useState<Factor[]>([]);
@@ -102,7 +104,7 @@ export function MfaManager() {
 
       await load();
       setMessage("Two-step verification complete.");
-      router.replace("/admin");
+      router.replace(destination);
       router.refresh();
     } catch (error) {
       setMessage(
@@ -138,7 +140,7 @@ export function MfaManager() {
             type="button"
             disabled={busy}
             onClick={() => {
-              router.replace("/admin");
+              router.replace(destination);
               router.refresh();
             }}
           ><ActionLoading busy={Boolean(busy)}>

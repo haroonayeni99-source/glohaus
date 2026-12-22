@@ -2,6 +2,15 @@
 
 
 
+## Publication authorised and payment adapters continued · 22 December 2026
+
+- Owner explicitly approved publication of 4b5c1af1 and associated source/migrations, protected Preview deployment, and subsequent routine development/pushes. The earlier publication-approval dependency is resolved.
+- Command-line Git lacked login credentials. Used the existing authorised GitHub app to publish commit f8e656c63f80819968d01666d6d37620d424bc94 on the existing PR #286 branch. Its complete tree fa0fbd741fcae54b82d7b6530087cbf4a5fc0d92 exactly matches approved local 4b5c1af1. No source was lost or substituted; only publication commit metadata differs.
+- Vercel automatically began the protected non-production Preview dpl_GXmpLosmmY1BYuiLbt6NfkMPGkDi. Readiness and exact-head CI must be collected separately; a build in progress is not acceptance.
+- Continued service/product integration: professional service refunds, Owner appeal refunds and product refunds now share one decision-to-processor adapter. It preserves the existing decision authorisation, amounts, metadata and durable idempotency keys, and validates returned intent, amount, GBP currency and decision metadata before any ledger callback. No new checkout or financial release is enabled. Eleven targeted adapter/refund checks passed; route contracts, typecheck and lint are recorded when collected. Broader shared complaint holds and settlement/partial-refund lifecycle remain unfinished coding work.
+- Stripe primitive-proof evidence is preserved. No production migration, public Academy activation, new live financial flow or payment test was performed.
+
+
 ## Final local verification and publication dependency · 22 December 2026
 
 - Added shared, append-only evidence submission and independent Owner evidence requests across service refunds/appeals/payment disputes, product refunds and Academy cases. The Academy adapter uses its existing authoritative case-message function; other adapters use a private function-only table. Participant isolation, current Owner MFA, self-review denial, terminal-result denial and privacy of author identifiers passed. Messages do not approve refunds or release money. Applied 20261222063613_marketplace_resolution_evidence.sql to isolated validation only; SHA-256 f0f80459039758c649450830ec8655f10661b0cb4fa300ffaa6540a87e172dde was recorded and read back.

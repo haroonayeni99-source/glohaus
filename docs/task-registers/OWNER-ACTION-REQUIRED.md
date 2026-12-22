@@ -1,5 +1,10 @@
 # GLOHAUS Owner action register
 
+## 22 December — publication approval resolved
+
+Owner explicitly authorised the current source/migration publication to PR #286, protected Preview deployments and subsequent routine development/pushes. Do not ask for that approval again. The source was published through the existing connected GitHub app after command-line Git reported missing credentials. Stripe Sandbox and verified production recovery dependencies remain; existing production/public/live-payment restrictions remain in force.
+
+
 ## Current consolidated session · 22 December 2026
 
 The current production Owner MFA/navigation acceptance succeeded on 21 December; historical requests to repeat general sign-in are superseded. The existing PR #286 isolated application login has been renewed to 29 December 23:59:59 UTC without changing its password or sole beauty_app membership.

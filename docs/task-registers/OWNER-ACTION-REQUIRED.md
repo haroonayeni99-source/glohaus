@@ -1,5 +1,14 @@
 # GLOHAUS Owner action register
 
+## Current consolidated session · 22 December 2026
+
+The current production Owner MFA/navigation acceptance succeeded on 21 December; historical requests to repeat general sign-in are superseded. The existing PR #286 isolated application login has been renewed to 29 December 23:59:59 UTC without changing its password or sole beauty_app membership.
+
+Current unavoidable actions are: (1) explicit permission to publish the new local source/migration commits to the existing **public** haroonayeni99-source/glohaus repository and protected PR #286 Preview, required by automatic approval review after two rejected pushes; (2) add the existing GLOHAUS **Sandbox** to the Stripe connection, keeping the live connection unchanged; (3) supply a backup-capable production database credential through an approved private route and a trusted encrypted capture/fresh-restore destination, or execute the documented workstation procedure in PRODUCTION-RECOVERY.md. Reconnecting general GitHub/Supabase access does not replace these missing items. No paid upgrade, live charge, schedule change or public activation is requested.
+
+Further shared service/product financial adapters remain coding work. They are not Owner-only dependencies. The latest local completion register records all source changes, isolated migration checksums, 2,207 passing tests, native PostgreSQL proofs and the publication rejection. No new code was pushed or deployed during this session.
+
+
 ## Current actions · 20 December 2026
 
 Use this section for the current release. The November notes below are retained as historical evidence. Enable each provider separately after its own consent and acceptance checks.

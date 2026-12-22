@@ -1,5 +1,51 @@
 # GLOHAUS completion register
 
+
+
+## Final local verification and publication dependency · 22 December 2026
+
+- Added shared, append-only evidence submission and independent Owner evidence requests across service refunds/appeals/payment disputes, product refunds and Academy cases. The Academy adapter uses its existing authoritative case-message function; other adapters use a private function-only table. Participant isolation, current Owner MFA, self-review denial, terminal-result denial and privacy of author identifiers passed. Messages do not approve refunds or release money. Applied 20261222063613_marketplace_resolution_evidence.sql to isolated validation only; SHA-256 f0f80459039758c649450830ec8655f10661b0cb4fa300ffaa6540a87e172dde was recorded and read back.
+- Installed a disposable PostgreSQL 17.12 test server locally, bound to loopback with fixture credentials only, and executed all seven database suites without skips: attendance/instructors, refund operations, payments, real complaint/release races, real reservation/rescheduling races, independent Connect bindings and the unified Resolution Centre. The updated Resolution Centre evidence suite also passed natively (four checks). Across the final relevant suite versions, 26 native checks passed. The fixture server was stopped. This contains no production data and is not a production restore.
+- Synthetic DOM interaction checks passed for Resolution Centre pagination and retry after an initial load failure. Chromium browser acceptance remains unverified locally: the system launcher has no underlying binary, and the browser CDN download is unavailable. Earlier verified responsive checks remain preserved for unchanged behaviour.
+- Final local full check passed: 283 test files passed, one skipped; 2,207 tests passed and seven skipped. Lint passed with four existing image warnings; typecheck and the production build passed. Clean non-incremental typecheck and the scoped evidence/API/DOM checks also passed. Native PostgreSQL evidence above separately covers the locally skipped concurrency tests. No new hosted CI/deployment claim.
+- Local commit e39440bb304dd8fc5b82fce292b3f8c179282db0 contains the first implementation batch. Automatic approval review rejected its push twice. The second rejection followed verification of connected repository 1378925522, the matching remote URL, push/admin permission, public visibility and the existing non-default PR #286 branch. Review still requires explicit post-notice authorisation to publish these new source/migration changes to the public repository. No connector or indirect publication workaround was used. Remote PR #286 remains at 9d217bdf; no new CI or Vercel release can be claimed.
+- User then requested finishing what is possible within five minutes. Complete checks, preserve local commits and consolidate actions. Production migrations, public activation, live financial settings and payment restrictions remain unchanged. New isolated-only schema and the renewed validation login remain as recorded above.
+
+| Requirement | Current status | Remaining work |
+|---|---|---|
+| Multi-session management | Implemented — Awaiting Verification | Genuine hosted trainer/partner/learner journeys |
+| Independent trainer Connect onboarding | Implemented — Awaiting Verification | Authorised UK Sandbox acceptance and uncertain-creation reconciliation |
+| Academy bank-payout attribution | Implemented — Awaiting Verification | Actual connected-account payout acceptance; untagged manual payouts remain unconfirmed |
+| Unified case index and evidence | Implemented — Awaiting Verification | Hosted account acceptance and end-to-end workflows |
+| Shared case creation/complaint holds and service/product partial-refund/settlement adapters | In Development | Further coding and accounting/concurrency proof; not an external-only blocker |
+| Production recovery | Blocked — External Dependency | Backup-capable credential/secure execution route; complete encrypted capture and fresh restore |
+| Publishing current implementation | Blocked — External Dependency | Explicit approval required by automatic review for public-repository publication |
+| Stripe Connect acceptance | Blocked — External Dependency | Add the GLOHAUS Sandbox to the existing connection; securely bind test-only runtime credentials |
+
+
+## Continued implementation · 22 December 2026
+
+- Resumed the exact remote PR #286 head 9d217bdf (its tree matches the local b09764d8 checkpoint); preserved every Stripe primitive-proof record and script. No repeat primitive test or live money movement.
+- Implemented dedicated, account-bound independent-trainer Connect onboarding without requiring a service-professional profile. Canonical account ownership/controller checks, stable creation keys, a 23-hour uncertain-result stop, separate verification and payout capability states, and private function-only database bindings. All processor access continues through the isolated test-environment guard. Actual UK Connect onboarding remains unverified pending authorised Sandbox access; expired/uncertain account creation requires reconciliation before another attempt.
+- Implemented ordered programmes of up to 30 course sessions with duration totals, learner/trainer session displays, first-session balance deadlines, final-session earnings timing, revised publication/booking/rescheduling overlap checks and full programme audit. Intermediate-session changes retain all existing published-date, financial, complaint, verification, stale-revision and notice safeguards. Old clients cannot collapse a multi-session programme. Tests allow a booking between teaching sessions and reject actual overlap.
+- Implemented read-only bank-payout attribution from canonical connected-account payout/transfer records. Automatic payouts require exact destination-payment membership; manual payouts require explicit matching booking/transfer metadata and amount. Unattributed/manual/instant payouts stay unconfirmed. Delayed events read current canonical status, including bank failures after an earlier paid event. No payout or schedule is created/changed by this code; actual processor acceptance remains outstanding.
+- Added the gated Resolution Centre case index and navigation for learners, providers and Owner, combining existing service refunds/appeals/payment disputes, product refund records and Academy cases. Stable cursor pagination, participant isolation and independent Owner MFA checks are tested. It opens existing authoritative workflows. This is not completion of shared case creation, evidence, complaint holds or partial-refund/settlement adapters for services/products; those remain coding work.
+- Applied rescheduling and the four new additive migrations to GLOHAUS isolated validation only as academy_connect_sessions_bank_resolution_20261222. Repository checksums were recorded and read back from public.beauty_schema_migrations. The two new private tables have forced RLS and no direct app/worker table grants. Expected function-only no-policy INFO findings were retained; no permissive policies were added. Renewed the existing gh_pr286_validation login to 29 December 2026 23:59:59 UTC without changing its password, non-superuser/non-bypass status or sole beauty_app membership. Production was untouched.
+- Enabled only the read-only Resolution Centre flag on the existing PR #286 Preview branch; public production remains off. Payment/public activation flags remain unchanged. Hosted real-role journeys still need correctly authorised isolated accounts; no arbitrary Owner grant was made.
+- Local checkpoint: lint/typecheck and a build passed; full suite passed 2,197 tests with seven skips before the final Resolution Centre additions. Latest eight targeted suites passed 28 tests with one native-only concurrency skip. Final current build, exact-head native CI and deployment are recorded below when collected. Tests use isolated fixtures/processor doubles and do not establish Stripe or hosted account acceptance.
+- Current investigation: Stripe connector still exposes only live GLOHAUS. The temporary Sandbox's denied Connect capability remains a real restriction. Production direct/pooler DNS still fails here, privileged production database credentials are absent from the executor, and stored Vercel credentials are Sensitive. Manual encrypted production capture, configuration/media capture and fresh isolated restoration remain unverified. No upgrade or financial commitment was made.
+
+### Isolated migration receipts · 22 December 2026
+
+| File | SHA-256 | Scope |
+|---|---|---|
+| 20261221211722_academy_published_rescheduling.sql | a2276c5f556ca5052332b17d6400df20998bdb1b152cab9baf152cef6841a9fb | Isolated only |
+| 20261222061628_academy_independent_connect.sql | 0768bfc9fcec267b8283434702cf60794b8a8f31f8c45ed28258c8edf554446c | Isolated only |
+| 20261222061826_academy_course_sessions.sql | 2759e6590e1a5dd954a0104ed6b2c42f485a123a09e11511399a73ccb1afac61 | Isolated only |
+| 20261222062051_academy_bank_attribution.sql | ae8ade1fdabd04f003a7abb8b30b6737830dcec521def53e14eb1f70fc5f8c47 | Isolated only |
+| 20261222062406_marketplace_resolution_centre.sql | c0361965a177a7f6827ccdebbb5c09ee2907bee240032e5bfa8e2431516b83b7 | Isolated only |
+
+
 ## Autonomous continuation · 22 December 2026
 
 - Collected the previously interrupted full-suite result: 277 test files passed, one skipped; 2,186 tests passed and seven skipped. Preserve this acceptance for unchanged code. The new processor-proof script also passed scoped lint.

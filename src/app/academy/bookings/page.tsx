@@ -24,6 +24,7 @@ export default async function AcademyBookingsPage({
   const { checkout } = await searchParams;
   return (
     <AcademyWorkspace
+      resolutionEnabled={process.env.RESOLUTION_CENTRE_ENABLED === "true"}
       mode="existing"
       checkout={
         checkout === "returned" || checkout === "cancelled"

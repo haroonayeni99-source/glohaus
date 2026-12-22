@@ -1,0 +1,23 @@
+import { notFound } from "next/navigation";
+import { pageAccount } from "@/lib/page-access";
+import { AccessMessage } from "@/components/access-message";
+import { ResolutionCentre } from "@/components/resolution-centre";
+export const dynamic = "force-dynamic";
+export const metadata = {
+  title: "Resolution Centre",
+  robots: { index: false, follow: false },
+};
+export default async function Page() {
+  if (process.env.RESOLUTION_CENTRE_ENABLED !== "true") notFound();
+  const access = await pageAccount("admin", "/admin/resolution-centre");
+  if (!access.account)
+    return (
+      <AccessMessage code={access.error} returnTo="/admin/resolution-centre" />
+    );
+  if (!access.account.roles.includes("owner")) notFound();
+  return (
+    <main id="main" style={{ maxWidth: 1100, margin: "0 auto", padding: 24 }}>
+      <ResolutionCentre owner />
+    </main>
+  );
+}

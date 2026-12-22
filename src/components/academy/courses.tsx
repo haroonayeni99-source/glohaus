@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { TrainerPayments } from "./connect";
 import Link from "@/components/branded-link";
 import {
   academyCategories,
@@ -190,6 +191,26 @@ function localDate(iso?: string) {
     .toISOString()
     .slice(0, 16);
 }
+function sessionValues(values: Record<string, string>) {
+  const count = Number(values.sessionCount);
+  const sessions = Array.from({ length: count }, (_, i) => ({
+    starts_at: new Date(values[`sessionStart${i}`]).toISOString(),
+    ends_at: new Date(values[`sessionEnd${i}`]).toISOString(),
+  }));
+  return { sessions, starts_at: sessions[0].starts_at, ends_at: sessions[count - 1].ends_at };
+}
+function SessionFields({ course }: { course?: Course }) {
+  const initial = course?.sessions ?? [{ starts_at: course?.starts_at ?? "", ends_at: course?.ends_at ?? "" }];
+  const [count, setCount] = useState(initial.length);
+  return <section><h4>Course sessions</h4><p>Enter each session in date order. One booking covers the whole programme.</p>
+    <input type="hidden" name="sessionCount" value={count} />
+    {Array.from({ length: count }, (_, i) => <div className={styles.filters} key={i}>
+      <label>Session {i + 1} start (device time)<input required type="datetime-local" name={`sessionStart${i}`} defaultValue={localDate(initial[i]?.starts_at)} /></label>
+      <label>Session {i + 1} end (device time)<input required type="datetime-local" name={`sessionEnd${i}`} defaultValue={localDate(initial[i]?.ends_at)} /></label>
+    </div>)}
+    <button type="button" disabled={count >= 30} onClick={() => setCount(count + 1)}>Add session</button>{count > 1 && <button type="button" onClick={() => setCount(count - 1)}>Remove last session</button>}
+  </section>;
+}
 function Editor({ course: c }: { course?: Course }) {
   const [accredited, setAccredited] = useState(
     c?.qualification === "accredited",
@@ -207,8 +228,7 @@ function Editor({ course: c }: { course?: Course }) {
           category: v.category as (typeof academyCategories)[number],
           qualification: accredited ? "accredited" : "attendance",
           accreditation: v.accreditation || null,
-          starts_at: new Date(v.start).toISOString(),
-          ends_at: new Date(v.end).toISOString(),
+          ...sessionValues(v),
           venue: v.venue,
           level: v.level as "Beginner" | "Intermediate" | "Advanced" | "All levels",
           format: v.format as "in_person" | "online",
@@ -289,26 +309,7 @@ function Editor({ course: c }: { course?: Course }) {
         <small>
           Enter dates in your device’s local time. Course listings use UK time.
         </small>
-        <div className={styles.filters}>
-          <label>
-            Starts
-            <input
-              name="start"
-              type="datetime-local"
-              required
-              defaultValue={localDate(c?.starts_at)}
-            />
-          </label>
-          <label>
-            Ends
-            <input
-              name="end"
-              type="datetime-local"
-              required
-              defaultValue={localDate(c?.ends_at)}
-            />
-          </label>
-        </div>
+        <SessionFields course={c} />
         <label>
           Places
           <input
@@ -353,10 +354,9 @@ function InstructorSelect({ current }: { current?: string | null }) {
   return <label>Instructor<select name="instructor_id" required defaultValue={current ?? ""}><option value="" disabled>Choose a verified instructor</option>{data.instructors?.filter(i => i.status === "verified").map(i => <option key={i.id} value={i.id}>{i.name}</option>)}</select></label>;
 }
 function Reschedule({ course: c }: { course: Course }) {
-  return <details><summary>Change course dates</summary><Submit label="Save new dates and notify learners" build={v => ({ action: "reschedule", id: c.id, revision: c.revision, starts_at: new Date(v.start).toISOString(), ends_at: new Date(v.end).toISOString(), reason: v.reason })}>
+  return <details><summary>Change course dates</summary><Submit label="Save new dates and notify learners" build={v => ({ action: "reschedule", id: c.id, revision: c.revision, ...sessionValues(v), reason: v.reason })}>
     <p>Check the new dates with your learners. Existing paid bookings stay pending for earnings release, unpaid reservations are cancelled, and learners keep their cancellation and refund rights.</p>
-    <label>New start (device time)<input required type="datetime-local" name="start" defaultValue={localDate(c.starts_at)} /></label>
-    <label>New end (device time)<input required type="datetime-local" name="end" defaultValue={localDate(c.ends_at)} /></label>
+    <SessionFields course={c} />
     <Reason />
   </Submit></details>;
 }
@@ -419,6 +419,7 @@ export function Teaching() {
         </article>
       )}
       {trainer?.status === "verified" && trainer.kind === "partner" && <section><h3>Your instructors</h3>{data.instructors?.map(i => <p key={i.id}>{i.name} · {i.status}</p>)}<Submit label="Submit instructor for verification" build={v => ({ action: "saveInstructor", name: v.name, evidence: v.evidence })}><label>Instructor name<input required name="name" minLength={2} maxLength={120} /></label><label>Verification references<textarea required name="evidence" minLength={5} maxLength={500} /></label></Submit></section>}
+      {trainer?.status === "verified" && <TrainerPayments />}
       {trainer?.status === "verified" && (
         <article>
           <Editor />

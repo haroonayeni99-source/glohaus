@@ -17,6 +17,7 @@ export default async function AcademyManagementPage() {
   if (!(process.env.ACADEMY_ENABLED === "true" && process.env.ACADEMY_APPROVED === "true")) return <AcademyOwnerPage section="Academy management" />;
   return (
     <AcademyWorkspace
+      resolutionEnabled={process.env.RESOLUTION_CENTRE_ENABLED === "true"}
       mode="owner"
       enabled={
         process.env.ACADEMY_ENABLED === "true" &&

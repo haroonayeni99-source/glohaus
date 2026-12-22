@@ -303,6 +303,7 @@ export function Bookings() {
                   {c.venue} · {dateLabel(c.starts_at)} (UK)
                 </p>
               )}
+              {c?.sessions && c.sessions.length > 1 && <details><summary>All course sessions (UK time)</summary><ol>{c.sessions.map((session, i) => <li key={i}>{dateLabel(session.starts_at)} – {dateLabel(session.ends_at)}</li>)}</ol></details>}
               {payment && (
                 <>
                   <p>

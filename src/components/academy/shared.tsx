@@ -19,6 +19,7 @@ export type Course = {
   category: string;
   qualification: "attendance" | "accredited";
   accreditation: string | null;
+  sessions?: { starts_at: string; ends_at: string }[] | null;
   starts_at: string;
   ends_at: string;
   venue: string;
@@ -177,7 +178,7 @@ export function CourseFacts({ course: c }: { course: Course }) {
       <h3>{c.title}</h3>
       {c.rescheduled_at && <p role="status">Dates changed{c.previous_starts_at ? ` from ${dateLabel(c.previous_starts_at)} (UK)` : ""}. {c.schedule_change_reason} Existing learners can request cancellation or a refund in My Learning.</p>}
       <p>{c.description}</p>
-      <p>{c.format === "online" ? "Online" : "In person"} · {c.level ?? "Beginner"} · {Math.round((Date.parse(c.ends_at) - Date.parse(c.starts_at)) / 36000) / 100} hours</p>
+      <p>{c.format === "online" ? "Online" : "In person"} · {c.level ?? "Beginner"} · {Math.round((c.sessions ?? [{ starts_at: c.starts_at, ends_at: c.ends_at }]).reduce((sum, session) => sum + Date.parse(session.ends_at) - Date.parse(session.starts_at), 0) / 36000) / 100} teaching hours</p>
       {c.learning_outcomes && <details><summary>What you will learn</summary><p>{c.learning_outcomes}</p></details>}
       {c.requirements && <details><summary>Essential requirements</summary><p>{c.requirements}</p></details>}
       {c.cancellation_terms && <details><summary>Cancellation terms</summary><p>{c.cancellation_terms}</p><p>Your statutory rights are unaffected.</p></details>}
@@ -187,6 +188,7 @@ export function CourseFacts({ course: c }: { course: Course }) {
         <time dateTime={c.starts_at}>{dateLabel(c.starts_at)}</time> –{" "}
         <time dateTime={c.ends_at}>{dateLabel(c.ends_at)}</time> (UK)
       </p>
+      {c.sessions && c.sessions.length > 1 && <details><summary>All {c.sessions.length} sessions (UK time)</summary><ol>{c.sessions.map((session, i) => <li key={i}>{dateLabel(session.starts_at)} – {dateLabel(session.ends_at)}</li>)}</ol></details>}
       <p>
         {c.qualification === "accredited"
           ? "Accredited · " + c.accreditation

@@ -6,6 +6,7 @@ on:
       - 'src/modules/marketplace-payments/**'
       - 'db/migrations/**'
       - 'tests/academy-*.test.ts'
+      - 'tests/marketplace-resolution*.test.ts'
       - '.github/workflows/academy-safety.yml'
 permissions:
   contents: read
@@ -16,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [academy-attendance-instructors, academy-refund-operations, academy-payments, academy-settlement-concurrency, academy-rescheduling]
+        suite: [academy-attendance-instructors, academy-refund-operations, academy-payments, academy-settlement-concurrency, academy-rescheduling, academy-connect, marketplace-resolution]
     services:
       postgres:
         image: postgres:17

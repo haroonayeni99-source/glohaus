@@ -17,6 +17,7 @@ type Props = {
   trainerId?: string | null;
   referral?: string | null;
   checkout?: "cancelled" | "returned";
+  resolutionEnabled?: boolean;
 };
 const api = "/api/v1/academy";
 async function read(url: string, signal?: AbortSignal): Promise<Overview> {
@@ -35,6 +36,7 @@ export function AcademyWorkspace({
   trainerId,
   referral,
   checkout,
+  resolutionEnabled = false,
 }: Props) {
   const owner = mode === "owner",
     existing = mode === "existing" || mode === "wallet";
@@ -158,6 +160,7 @@ export function AcademyWorkspace({
           <Link href={owner ? "/admin/releases" : "/"}>
             {owner ? "Owner release controls" : "GLOHAUS"}
           </Link>
+          {resolutionEnabled && <Link href={owner ? "/admin/resolution-centre" : "/resolution-centre"}>Resolution Centre</Link>}
           {owner && <Link href="/admin/academies">Graduate cohorts</Link>}
           {mode === "market" && data?.partnersEnabled && (
             <Link href="/academies">Academy Partnerships</Link>

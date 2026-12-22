@@ -90,3 +90,42 @@ it.skipIf(process.env.GLOHAUS_NATIVE_DATABASE !== "1")("serialises a concurrent 
     schedule.release(); reservation.release(); await pool.end();
   }
 });
+
+it("stores ordered sessions, audits intermediate changes and preserves first-session balance deadlines", async () => {
+  const f = await fixture();
+  const sessions = [
+    { starts_at: f.payload.starts_at, ends_at: days(4.02) },
+    { starts_at: days(4.04), ends_at: f.payload.ends_at },
+  ];
+  await call(f.trainer, { ...f.payload, sessions });
+  const current = (await db.query<{sessions: {starts_at:string;ends_at:string}[];revision:number}>("SELECT sessions,revision FROM beauty.academy_courses WHERE id=$1", [f.course])).rows[0];
+  expect(current.sessions).toEqual(sessions);
+  const changed = [{ ...sessions[0], ends_at: days(4.03) }, sessions[1]];
+  await call(f.trainer, { ...f.payload, revision: current.revision, sessions: changed });
+  expect((await db.query<{sessions:{starts_at:string;ends_at:string}[]}>("SELECT sessions FROM beauty.academy_courses WHERE id=$1", [f.course])).rows[0].sessions).toEqual(changed);
+  expect((await db.query<{n:number}>("SELECT count(*)::int AS n FROM beauty.academy_audit WHERE target=$1 AND action='courseSessions'", [f.course])).rows[0].n).toBe(2);
+  const finance = (await db.query<{due_at:string}>("SELECT due_at FROM beauty.academy_finance WHERE booking_id=$1", [f.booking])).rows[0];
+  expect(new Date(finance.due_at).getTime()).toBe(Date.parse(f.payload.starts_at)-86400000);
+  await expect(call(f.trainer, { ...f.payload, revision: 3, starts_at: days(6), ends_at: days(6.1) })).rejects.toThrow('SESSION_DATES_REQUIRED');
+});
+
+it("rejects overlapping, unordered or mismatched programme dates atomically", async () => {
+  const f = await fixture();
+  for (const sessions of [
+    [{ starts_at: f.payload.starts_at, ends_at: days(4.05) }, { starts_at: days(4.04), ends_at: f.payload.ends_at }],
+    [{ starts_at: days(4.04), ends_at: f.payload.ends_at }, { starts_at: f.payload.starts_at, ends_at: days(4.02) }],
+    [{ starts_at: days(5), ends_at: days(5.1) }],
+  ]) await expect(call(f.trainer, { ...f.payload, sessions })).rejects.toThrow(/INVALID_SESSIONS|SESSION_BOUNDS_MISMATCH/);
+  expect((await db.query('SELECT revision,sessions FROM beauty.academy_courses WHERE id=$1',[f.course])).rows[0]).toEqual({revision:1,sessions:null});
+});
+
+it('permits another course between sessions while rejecting a real teaching conflict',async()=>{
+ const f=await fixture(),second=await fixture();
+ const sessions=[{starts_at:f.payload.starts_at,ends_at:days(4.02)},{starts_at:days(4.04),ends_at:f.payload.ends_at}];
+ await call(f.trainer,{...f.payload,sessions});
+ await db.query('UPDATE beauty.academy_courses SET starts_at=$2,ends_at=$3 WHERE id=$1',[second.course,days(4.025),days(4.035)]);
+ await expect(call(f.learner,{action:'book',id:second.course,payment_option:'full',agreement:'academy-draft-1'})).resolves.toBeTypeOf('string');
+ const overlapping=await fixture();
+ await db.query('UPDATE beauty.academy_courses SET starts_at=$2,ends_at=$3 WHERE id=$1',[overlapping.course,days(4.045),days(4.05)]);
+ await expect(call(f.learner,{action:'book',id:overlapping.course,payment_option:'full',agreement:'academy-draft-1'})).rejects.toThrow('INVALID_TRANSITION');
+});

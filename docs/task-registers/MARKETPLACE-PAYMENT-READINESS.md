@@ -22,14 +22,14 @@ Update 22 December: an anonymous claimable Sandbox provided a partial alternativ
 
 Only the live account is connected to this session. No real-money test is authorised. Add the existing GLOHAUS Sandbox through the Stripe connection manager, securely configure test keys and webhook signing in isolated QA, and verify a transfer hold in Stripe. Repeat-event, partial/full refund, near-release complaint, timeout and failed-recovery tests currently include database tests and processor simulations; these are not Stripe acceptance.
 
-The isolated project currently has no Owner account. Do not grant Owner to an arbitrary QA account. The branch runtime connection was documented as expiring on 21 December at 16:12 UTC. Genuine hosted Owner, learner, trainer and organisation acceptance must use correctly scoped, current isolated bindings and authorised accounts.
+The isolated project currently has no Owner account. Do not grant Owner to an arbitrary QA account. The existing branch runtime login was renewed without a password change to 29 December 2026 23:59:59 UTC; its sole beauty_app membership and non-superuser/non-bypass status are preserved. Genuine hosted Owner, learner, trainer and organisation acceptance must use correctly scoped, current isolated bindings and authorised accounts.
 
 ## Remaining implementation
 
-- A single Resolution Centre across service bookings, product orders and Academy. The new case evidence, acknowledgements and partial-refund adapters are currently Academy-specific.
+- A gated, paginated Resolution Centre now indexes existing service/product/Academy cases with participant and Owner checks. Shared evidence and independent Owner evidence requests now work across the existing cases. Shared case creation, complaint holds and partial-refund/settlement adapters still need integration for services/products.
 - Integrate the new physical-delivery and digital-access release rules into all settlement workers and wallets. Existing product migration 0116 releases after shipping confirmation; this has not been silently changed or applied to historical transactions.
-- Complete provider bank-payout webhook attribution for Academy, dedicated independent-trainer Connect onboarding, and common source allocation/reconciliation across all marketplaces. The Academy wallet accurately shows bank status as unconfirmed.
-- Published-course rescheduling is implemented in the restricted draft with isolated local tests and native CI pending. Complete multi-session management, then verify all four journeys on a real isolated deployment.
+- Academy bank-payout attribution and dedicated independent-trainer Connect onboarding are implemented in the isolated draft. Genuine Connect/payout acceptance and common source allocation/reconciliation across all marketplaces remain outstanding. Untagged manual payouts retain unconfirmed status; no amount-only attribution.
+- Published-course rescheduling and multi-session management are implemented and applied to the isolated database. Verify all four journeys on a real isolated deployment, including new exact-head native concurrency checks.
 - Complete actual Stripe Sandbox acceptance, qualified UK payments-perimeter/consumer-terms assessment, publishable operator details and required agreements before live activation.
 
 ## Primary references

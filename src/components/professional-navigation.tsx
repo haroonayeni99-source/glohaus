@@ -41,6 +41,7 @@ export function ProfessionalNavigation({
             className="pro-header-shortcuts"
             aria-label="Professional shortcuts"
           >
+            {process.env.RESOLUTION_CENTRE_ENABLED === "true" && <Link href="/resolution-centre">Resolution Centre</Link>}
             <AcademyOwnerLink href="/academy/train">Academy training</AcademyOwnerLink>
             <Link href="/professional/performance">
               <LayoutDashboard size={14} aria-hidden />

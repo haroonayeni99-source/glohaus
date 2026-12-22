@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [academy-attendance-instructors, academy-refund-operations, academy-payments, academy-settlement-concurrency]
+        suite: [academy-attendance-instructors, academy-refund-operations, academy-payments, academy-settlement-concurrency, academy-rescheduling]
     services:
       postgres:
         image: postgres:17

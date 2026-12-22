@@ -352,6 +352,14 @@ function InstructorSelect({ current }: { current?: string | null }) {
   if (!partner) return null;
   return <label>Instructor<select name="instructor_id" required defaultValue={current ?? ""}><option value="" disabled>Choose a verified instructor</option>{data.instructors?.filter(i => i.status === "verified").map(i => <option key={i.id} value={i.id}>{i.name}</option>)}</select></label>;
 }
+function Reschedule({ course: c }: { course: Course }) {
+  return <details><summary>Change course dates</summary><Submit label="Save new dates and notify learners" build={v => ({ action: "reschedule", id: c.id, revision: c.revision, starts_at: new Date(v.start).toISOString(), ends_at: new Date(v.end).toISOString(), reason: v.reason })}>
+    <p>Check the new dates with your learners. Existing paid bookings stay pending for earnings release, unpaid reservations are cancelled, and learners keep their cancellation and refund rights.</p>
+    <label>New start (device time)<input required type="datetime-local" name="start" defaultValue={localDate(c.starts_at)} /></label>
+    <label>New end (device time)<input required type="datetime-local" name="end" defaultValue={localDate(c.ends_at)} /></label>
+    <Reason />
+  </Submit></details>;
+}
 export function Teaching() {
   const { data } = useAcademy();
   const trainer = data.trainers.find((t) => t.user_id === data.userId);
@@ -424,6 +432,7 @@ export function Teaching() {
               <strong>{c.status}</strong>
               <CourseFacts course={c} />
               {c.status === "draft" && <Editor course={c} />}
+              {c.status === "published" && <Reschedule course={c} />}
               {c.status === "published" && c.share_code && (
                 <label>
                   Trainer booking link

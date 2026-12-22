@@ -35,6 +35,9 @@ export type Course = {
   requirements?: string;
   cancellation_terms?: string;
   instructor_id?: string | null;
+  rescheduled_at?: string | null;
+  previous_starts_at?: string | null;
+  schedule_change_reason?: string | null;
 };
 export type Booking = {
   id: string;
@@ -172,6 +175,7 @@ export function CourseFacts({ course: c }: { course: Course }) {
         {c.category} · {c.trainer_name}
       </div>
       <h3>{c.title}</h3>
+      {c.rescheduled_at && <p role="status">Dates changed{c.previous_starts_at ? ` from ${dateLabel(c.previous_starts_at)} (UK)` : ""}. {c.schedule_change_reason} Existing learners can request cancellation or a refund in My Learning.</p>}
       <p>{c.description}</p>
       <p>{c.format === "online" ? "Online" : "In person"} · {c.level ?? "Beginner"} · {Math.round((Date.parse(c.ends_at) - Date.parse(c.starts_at)) / 36000) / 100} hours</p>
       {c.learning_outcomes && <details><summary>What you will learn</summary><p>{c.learning_outcomes}</p></details>}

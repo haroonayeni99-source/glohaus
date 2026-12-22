@@ -27,7 +27,7 @@ The isolated project currently has no Owner account. Do not grant Owner to an ar
 - A single Resolution Centre across service bookings, product orders and Academy. The new case evidence, acknowledgements and partial-refund adapters are currently Academy-specific.
 - Integrate the new physical-delivery and digital-access release rules into all settlement workers and wallets. Existing product migration 0116 releases after shipping confirmation; this has not been silently changed or applied to historical transactions.
 - Complete provider bank-payout webhook attribution for Academy, dedicated independent-trainer Connect onboarding, and common source allocation/reconciliation across all marketplaces. The Academy wallet accurately shows bank status as unconfirmed.
-- Complete published-course rescheduling and multi-session management, then verify all four journeys on a real isolated deployment.
+- Published-course rescheduling is implemented in the restricted draft with isolated local tests and native CI pending. Complete multi-session management, then verify all four journeys on a real isolated deployment.
 - Complete actual Stripe Sandbox acceptance, qualified UK payments-perimeter/consumer-terms assessment, publishable operator details and required agreements before live activation.
 
 ## Primary references

@@ -55,6 +55,7 @@ export async function POST(request: Request) {
       [
         "cancel",
         "cancelCourse",
+        "reschedule",
         "attendance",
         "checkIn",
         "confirmAttendance",

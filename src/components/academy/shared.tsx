@@ -8,9 +8,18 @@ import {
 import type { z } from "zod";
 import type { academyAction } from "@/modules/academy/contract";
 import { ActionLoading } from "@/components/action-loading";
+import Image from "next/image";
+import { trainingFormats } from "@/modules/academy/marketplace";
 import styles from "./academy.module.css";
 
 export type Course = {
+  instructor?: {
+    name: string;
+    biography: string;
+    verified_qualifications: string;
+  } | null;
+  image_url?: string | null;
+  demonstration_url?: string | null;
   id: string;
   trainer_id: string;
   trainer_name: string;
@@ -67,16 +76,35 @@ export type Booking = {
     stripeSettlementStatus?: string;
     processingFeePence?: number | null;
     bankPayoutStatus?: string;
-    refunds?: { amountPence: number; status: string; initiatedAt: string | null; recoveryStatus?: string | null }[];
+    refunds?: {
+      amountPence: number;
+      status: string;
+      initiatedAt: string | null;
+      recoveryStatus?: string | null;
+    }[];
   } | null;
 };
 export type Overview = {
-  instructors?: { id: string; organisation_id: string; name: string; evidence: string; status: string; verified_until: string | null }[];
+  publicCourseIds?: string[];
+  instructors?: {
+    id: string;
+    organisation_id: string;
+    name: string;
+    evidence: string;
+    status: string;
+    verified_until: string | null;
+  }[];
   userId: string;
   partnersEnabled: boolean;
   klarnaEnabled: boolean;
   paymentsEnabled?: boolean;
   trainers: {
+    verified_qualifications?: string;
+    profile_image_url?: string | null;
+    cover_image_url?: string | null;
+    description?: string;
+    biography?: string;
+    portfolio?: { type: "image" | "video"; url: string; caption: string }[];
     user_id: string;
     kind: string;
     name: string;
@@ -176,19 +204,99 @@ export function CourseFacts({ course: c }: { course: Course }) {
         {c.category} · {c.trainer_name}
       </div>
       <h3>{c.title}</h3>
-      {c.rescheduled_at && <p role="status">Dates changed{c.previous_starts_at ? ` from ${dateLabel(c.previous_starts_at)} (UK)` : ""}. {c.schedule_change_reason} Existing learners can request cancellation or a refund in My Learning.</p>}
+      {c.image_url && (
+        <Image
+          src={c.image_url}
+          alt={c.title}
+          width={1000}
+          height={600}
+          style={{ width: "100%", height: "auto", borderRadius: 8 }}
+          unoptimized
+        />
+      )}
+      {c.demonstration_url && (
+        <video
+          src={c.demonstration_url}
+          controls
+          preload="none"
+          aria-label="Course demonstration"
+          style={{ width: "100%" }}
+        />
+      )}
+      {c.rescheduled_at && (
+        <p role="status">
+          Dates changed
+          {c.previous_starts_at
+            ? ` from ${dateLabel(c.previous_starts_at)} (UK)`
+            : ""}
+          . {c.schedule_change_reason} Existing learners can request
+          cancellation or a refund in My Learning.
+        </p>
+      )}
       <p>{c.description}</p>
-      <p>{c.format === "online" ? "Online" : "In person"} · {c.level ?? "Beginner"} · {Math.round((c.sessions ?? [{ starts_at: c.starts_at, ends_at: c.ends_at }]).reduce((sum, session) => sum + Date.parse(session.ends_at) - Date.parse(session.starts_at), 0) / 36000) / 100} teaching hours</p>
-      {c.learning_outcomes && <details><summary>What you will learn</summary><p>{c.learning_outcomes}</p></details>}
-      {c.requirements && <details><summary>Essential requirements</summary><p>{c.requirements}</p></details>}
-      {c.cancellation_terms && <details><summary>Cancellation terms</summary><p>{c.cancellation_terms}</p><p>Your statutory rights are unaffected.</p></details>}
+      {c.instructor && (
+        <section>
+          <h4>Your instructor · {c.instructor.name}</h4>
+          <p>{c.instructor.biography}</p>
+          {c.instructor.verified_qualifications && (
+            <p>
+              Verified qualifications · {c.instructor.verified_qualifications}
+            </p>
+          )}
+        </section>
+      )}
+      <p>
+        {trainingFormats[c.format as keyof typeof trainingFormats] ??
+          "In person"}{" "}
+        · {c.level ?? "Beginner"} ·{" "}
+        {Math.round(
+          (
+            c.sessions ?? [{ starts_at: c.starts_at, ends_at: c.ends_at }]
+          ).reduce(
+            (sum, session) =>
+              sum + Date.parse(session.ends_at) - Date.parse(session.starts_at),
+            0,
+          ) / 36000,
+        ) / 100}{" "}
+        teaching hours
+      </p>
+      {c.learning_outcomes && (
+        <details>
+          <summary>What you will learn</summary>
+          <p>{c.learning_outcomes}</p>
+        </details>
+      )}
+      {c.requirements && (
+        <details>
+          <summary>Essential requirements</summary>
+          <p>{c.requirements}</p>
+        </details>
+      )}
+      {c.cancellation_terms && (
+        <details>
+          <summary>Cancellation terms</summary>
+          <p>{c.cancellation_terms}</p>
+          <p>Your statutory rights are unaffected.</p>
+        </details>
+      )}
       <p>
         {c.venue}
         <br />
         <time dateTime={c.starts_at}>{dateLabel(c.starts_at)}</time> –{" "}
         <time dateTime={c.ends_at}>{dateLabel(c.ends_at)}</time> (UK)
       </p>
-      {c.sessions && c.sessions.length > 1 && <details><summary>All {c.sessions.length} sessions (UK time)</summary><ol>{c.sessions.map((session, i) => <li key={i}>{dateLabel(session.starts_at)} – {dateLabel(session.ends_at)}</li>)}</ol></details>}
+      {c.sessions && c.sessions.length > 1 && (
+        <details>
+          <summary>All {c.sessions.length} sessions (UK time)</summary>
+          <ol>
+            {c.sessions.map((session, i) => (
+              <li key={i}>
+                {dateLabel(session.starts_at)} – {dateLabel(session.ends_at)}
+              </li>
+            ))}
+          </ol>
+        </details>
+      )}
       <p>
         {c.qualification === "accredited"
           ? "Accredited · " + c.accreditation

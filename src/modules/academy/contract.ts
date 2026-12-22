@@ -21,8 +21,38 @@ const sessions = z
   .array(z.object({ starts_at: date, ends_at: date }).strict())
   .min(1)
   .max(30);
+const mediaUrl = z
+  .string()
+  .trim()
+  .url()
+  .max(1000)
+  .refine((value) => {
+    const url = new URL(value);
+    return url.protocol === "https:" && !url.username && !url.password;
+  }, "Use an HTTPS media URL");
 const amount = z.number().int().min(1).max(99999999);
 export const academyAction = z.discriminatedUnion("action", [
+  z
+    .object({
+      action: z.literal("customise"),
+      name: z.string().trim().min(2).max(120),
+      description: z.string().trim().max(2000),
+      biography: z.string().trim().max(2000),
+      profile_image_url: mediaUrl.nullable(),
+      cover_image_url: mediaUrl.nullable(),
+      portfolio: z
+        .array(
+          z
+            .object({
+              type: z.enum(["image", "video"]),
+              url: mediaUrl,
+              caption: z.string().trim().max(300),
+            })
+            .strict(),
+        )
+        .max(20),
+    })
+    .strict(),
   z
     .object({
       action: z.literal("reschedule"),
@@ -54,6 +84,7 @@ export const academyAction = z.discriminatedUnion("action", [
   z
     .object({
       action: z.literal("saveInstructor"),
+      biography: z.string().trim().max(2000).optional(),
       id: id.optional(),
       name: z.string().trim().min(2).max(120),
       evidence: reason,
@@ -62,6 +93,7 @@ export const academyAction = z.discriminatedUnion("action", [
   z
     .object({
       action: z.literal("verifyInstructor"),
+      verified_qualifications: z.string().trim().max(1000).optional(),
       id,
       status: z.enum(["verified", "rejected", "suspended"]),
       verified_until: date.nullable(),
@@ -81,6 +113,7 @@ export const academyAction = z.discriminatedUnion("action", [
   z
     .object({
       action: z.literal("verify"),
+      verified_qualifications: z.string().trim().max(1000).optional(),
       id,
       status: z.enum(["verified", "rejected", "suspended"]),
       verified_until: date.nullable(),
@@ -104,11 +137,13 @@ export const academyAction = z.discriminatedUnion("action", [
       level: z
         .enum(["Beginner", "Intermediate", "Advanced", "All levels"])
         .optional(),
-      format: z.enum(["in_person", "online"]).optional(),
+      format: z.enum(["in_person", "online", "blended"]).optional(),
       learning_outcomes: z.string().trim().max(2000).optional(),
       requirements: z.string().trim().max(1000).optional(),
       cancellation_terms: z.string().trim().max(1500).optional(),
       instructor_id: id.nullable().optional(),
+      image_url: mediaUrl.nullable().optional(),
+      demonstration_url: mediaUrl.nullable().optional(),
       capacity: z.number().int().min(1).max(500),
       price_pence: amount,
       deposit_pence: amount.nullable(),

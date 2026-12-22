@@ -1,6 +1,9 @@
+import { getIdentity } from "@/lib/identity";
+import { PublicAcademyMarketplace } from "@/components/academy/public-marketplace";
+import { PublicHeader } from "@/components/public-header";
+import { BottomNavigation } from "@/components/bottom-navigation";
 import { AcademyOwnerPage } from "@/components/academy/owner-page";
 import { pageAccount } from "@/lib/page-access";
-import { AccessMessage } from "@/components/access-message";
 import { AcademyWorkspace } from "@/components/academy/workspace";
 import { releaseAvailable } from "@/modules/release-control/server";
 
@@ -26,11 +29,26 @@ export default async function AcademyPage({
   if (typeof course === "string" && course.length <= 64)
     query.set("course", course);
   if (typeof ref === "string" && ref.length <= 128) query.set("ref", ref);
+  if (!(await getIdentity().catch(() => null)))
+    return (
+      <>
+        <PublicHeader />
+        <PublicAcademyMarketplace courseId={query.get("course") ?? undefined} />
+        <BottomNavigation />
+      </>
+    );
   const access = await pageAccount(
     undefined,
     query.size ? "/academy?" + query : "/academy",
   );
-  if (!access.account) return <AccessMessage code={access.error} />;
+  if (!access.account)
+    return (
+      <>
+        <PublicHeader />
+        <PublicAcademyMarketplace courseId={query.get("course") ?? undefined} />
+        <BottomNavigation />
+      </>
+    );
   return (
     <AcademyWorkspace
       mode="market"

@@ -50,12 +50,12 @@ export function GlohausHeader({
       {!professional ? (
         <nav className="glohaus-main-links" aria-label="Main navigation">
           <Link href="/">Home</Link>
-          <Link href="/explore">Find a Professional</Link>
+          <Link href="/explore">Services</Link>
           <Link href="/discover">Discover</Link>
           <Link href="/share">Share</Link>
           <Link href="/how-it-works">How It Works</Link>
           <Link href="/professional-preview">For Professionals</Link>
-          <Link href="/shop">Marketplace</Link>
+          <Link href="/shop">Products</Link>
           <AcademyOwnerLink />
           <Link href="/about">About</Link>
           <Link href="/faq">FAQ</Link>

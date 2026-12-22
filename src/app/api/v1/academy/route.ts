@@ -1,3 +1,4 @@
+import { withIdentity } from "@/lib/db";
 import { scheduleNotificationDelivery } from "@/modules/notifications/schedule";
 import { withAccount } from "@/lib/api-account";
 import { apiError, assertSameOrigin, json, smallJson } from "@/lib/http";
@@ -15,12 +16,38 @@ async function gates(existing: boolean) {
     partnersEnabled:
       !existing && (await releaseAvailable("academy-partnerships")),
     paymentsEnabled: academyPaymentsReady(),
-    klarnaEnabled: !existing && academyPaymentsReady() && process.env.ACADEMY_KLARNA_APPROVED === "true",
+    klarnaEnabled:
+      !existing &&
+      academyPaymentsReady() &&
+      process.env.ACADEMY_KLARNA_APPROVED === "true",
   };
 }
 export async function GET(request: Request) {
   try {
     const query = new URL(request.url).searchParams;
+    if (query.get("public") === "1") {
+      const flags = await gates(false);
+      const data = await withIdentity(
+        "",
+        async (db) =>
+          (
+            await db.query<{ data: Record<string, unknown> }>(
+              "SELECT beauty.academy_public_catalogue($1) AS data",
+              [flags.partnersEnabled],
+            )
+          ).rows[0].data,
+      );
+      return json({
+        ...data,
+        userId: "",
+        bookings: [],
+        cases: [],
+        reviews: [],
+        partnersEnabled: flags.partnersEnabled,
+        klarnaEnabled: false,
+        paymentsEnabled: false,
+      });
+    }
     const owner = query.get("owner") === "1";
     // An acquisition pause must not lock the verified Owner out of
     // disputes, cancellations and records. withOwner still checks MFA.
@@ -28,13 +55,41 @@ export async function GET(request: Request) {
       query.get("existing") === "1" ||
       (owner && !(await releaseAvailable("academy")));
     const flags = await gates(existing);
-    const load = async (db: SqlClient) =>
-      (
+    const load = async (db: SqlClient) => {
+      const data = (
         await db.query<{ data: Record<string, unknown> }>(
           "SELECT beauty.academy_overview($1,$2,$3) AS data",
           [owner, existing, flags.partnersEnabled],
         )
       ).rows[0].data;
+      if (owner || existing) return data;
+      const catalogue = (
+        await db.query<{
+          data: {
+            trainers: { user_id: string }[];
+            courses: { id: string; instructor?: unknown }[];
+          };
+        }>("SELECT beauty.academy_public_catalogue($1) AS data", [
+          flags.partnersEnabled,
+        ])
+      ).rows[0].data;
+      const own = data.trainers as { user_id: string }[];
+      return {
+        ...data,
+        publicCourseIds: catalogue.courses.map((course) => course.id),
+        courses: (data.courses as { id: string }[]).map((course) => ({
+          ...course,
+          instructor: catalogue.courses.find((c) => c.id === course.id)
+            ?.instructor,
+        })),
+        trainers: [
+          ...own,
+          ...catalogue.trainers.filter(
+            (trainer) => !own.some((t) => t.user_id === trainer.user_id),
+          ),
+        ],
+      };
+    };
     const data = owner
       ? await withOwner(load)
       : await withAccount(undefined, load);
@@ -76,11 +131,23 @@ export async function POST(request: Request) {
             : "SELECT beauty.academy_manage($1::jsonb,$2,$3) AS id",
           ["caseEvidence", "requestEvidence"].includes(action)
             ? [JSON.stringify(input.data)]
-            : [JSON.stringify(input.data), flags.partnersEnabled, flags.klarnaEnabled],
+            : [
+                JSON.stringify(input.data),
+                flags.partnersEnabled,
+                flags.klarnaEnabled,
+              ],
         )
       ).rows[0];
-    const saved = ["verify", "verifyInstructor", "publish", "resolve", "requestEvidence", "reopenRefund"].includes(action)
-      ? await withOwner(save) : await withAccount(undefined, save);
+    const saved = [
+      "verify",
+      "verifyInstructor",
+      "publish",
+      "resolve",
+      "requestEvidence",
+      "reopenRefund",
+    ].includes(action)
+      ? await withOwner(save)
+      : await withAccount(undefined, save);
     scheduleNotificationDelivery();
     return json(saved);
   } catch (e) {

@@ -1,5 +1,7 @@
 "use client";
 import { useState } from "react";
+import { AcademyMarketplace } from "./marketplace";
+import { AcademyCustomisation } from "./customisation";
 import { TrainerPayments } from "./connect";
 import Link from "@/components/branded-link";
 import {
@@ -43,57 +45,42 @@ export function Discovery({
   initialQuery?: string;
   courseLinks?: boolean;
 }) {
-  const { data, preview } = useAcademy();
-  const [format, setFormat] = useState("");
-  const [level, setLevel] = useState("");
-  const [query, setQuery] = useState(initialQuery ?? ""),
-    [category, setCategory] = useState("");
-  const matches = data.courses
-    .filter(
-      (c) =>
-        c.status === "published" &&
-        (!trainerId || c.trainer_id === trainerId) &&
-        (!courseLinks || !courseId || c.id === courseId) &&
-        (!category || c.category === category) &&
-        (!format || (c.format ?? "in_person") === format) &&
-        (!level || (c.level ?? "Beginner") === level) &&
-        [c.title, c.description, c.venue, c.trainer_name]
-          .join(" ")
-          .toLowerCase()
-          .includes(query.trim().toLowerCase()),
-    )
-    .sort(
-      (a, b) =>
-        Number(b.id === courseId) - Number(a.id === courseId) ||
-        Date.parse(a.starts_at) - Date.parse(b.starts_at),
+  if (!courseId)
+    return (
+      <AcademyMarketplace initialQuery={initialQuery} trainerId={trainerId} />
     );
   return (
-    <section>
-      <h2>Find Courses</h2>
-      <div className={styles.filters}>
-        <label>
-          Search courses, venues or trainers
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </label>
-        <label>
-          Category
-          <select
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-          >
-            <option value="">All categories</option>
-            {academyCategories.map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
-        </label>
-        <label>Format<select value={format} onChange={e => setFormat(e.target.value)}><option value="">Any format</option><option value="in_person">In person</option><option value="online">Online</option></select></label>
-        <label>Level<select value={level} onChange={e => setLevel(e.target.value)}><option value="">Any level</option>{["Beginner", "Intermediate", "Advanced", "All levels"].map(value => <option key={value}>{value}</option>)}</select></label>
-      </div>
+    <CourseDiscovery
+      courseId={courseId}
+      trainerId={trainerId}
+      referral={referral}
+      initialQuery={initialQuery}
+      courseLinks={courseLinks}
+    />
+  );
+}
+function CourseDiscovery({
+  courseId,
+  trainerId,
+  referral,
+  courseLinks,
+}: {
+  courseId?: string | null;
+  trainerId?: string | null;
+  referral?: string | null;
+  initialQuery?: string;
+  courseLinks?: boolean;
+}) {
+  const { data, preview } = useAcademy();
+  const matches = data.courses.filter(
+    (c) =>
+      c.status === "published" &&
+      (!trainerId || c.trainer_id === trainerId) &&
+      c.id === courseId,
+  );
+  return (
+    <section className={styles.courseDetail}>
+      <Link href="/academy">Back to courses</Link>
       {!matches.length && <p>No courses match your search.</p>}
       <div className={styles.grid}>
         {matches.map((c) => {
@@ -108,8 +95,16 @@ export function Discovery({
           return (
             <article key={c.id}>
               <CourseFacts course={c} />
-              {courseLinks && <Link href={`/academy/trainers/${c.trainer_id}`}>View trainer</Link>}
-              {courseLinks && !courseId && <Link href={`/academy/courses/${c.id}`}>View course details</Link>}
+              {courseLinks && (
+                <Link href={`/academy/trainers/${c.trainer_id}`}>
+                  View trainer
+                </Link>
+              )}
+              {courseLinks && !courseId && (
+                <Link href={`/academy/courses/${c.id}`}>
+                  View course details
+                </Link>
+              )}
               {!!reviews.length && (
                 <details>
                   <summary>Learner reviews ({reviews.length})</summary>
@@ -124,7 +119,9 @@ export function Discovery({
                 <p>You teach this course.</p>
               ) : reserved ? (
                 <p>See your booking under Bookings.</p>
-              ) : c.available > 0 && !preview && data.paymentsEnabled !== true ? (
+              ) : c.available > 0 &&
+                !preview &&
+                data.paymentsEnabled !== true ? (
                 <p>Paid reservations are currently unavailable.</p>
               ) : c.available > 0 ? (
                 <details>
@@ -197,19 +194,61 @@ function sessionValues(values: Record<string, string>) {
     starts_at: new Date(values[`sessionStart${i}`]).toISOString(),
     ends_at: new Date(values[`sessionEnd${i}`]).toISOString(),
   }));
-  return { sessions, starts_at: sessions[0].starts_at, ends_at: sessions[count - 1].ends_at };
+  return {
+    sessions,
+    starts_at: sessions[0].starts_at,
+    ends_at: sessions[count - 1].ends_at,
+  };
 }
 function SessionFields({ course }: { course?: Course }) {
-  const initial = course?.sessions ?? [{ starts_at: course?.starts_at ?? "", ends_at: course?.ends_at ?? "" }];
+  const initial = course?.sessions ?? [
+    { starts_at: course?.starts_at ?? "", ends_at: course?.ends_at ?? "" },
+  ];
   const [count, setCount] = useState(initial.length);
-  return <section><h4>Course sessions</h4><p>Enter each session in date order. One booking covers the whole programme.</p>
-    <input type="hidden" name="sessionCount" value={count} />
-    {Array.from({ length: count }, (_, i) => <div className={styles.filters} key={i}>
-      <label>Session {i + 1} start (device time)<input required type="datetime-local" name={`sessionStart${i}`} defaultValue={localDate(initial[i]?.starts_at)} /></label>
-      <label>Session {i + 1} end (device time)<input required type="datetime-local" name={`sessionEnd${i}`} defaultValue={localDate(initial[i]?.ends_at)} /></label>
-    </div>)}
-    <button type="button" disabled={count >= 30} onClick={() => setCount(count + 1)}>Add session</button>{count > 1 && <button type="button" onClick={() => setCount(count - 1)}>Remove last session</button>}
-  </section>;
+  return (
+    <section>
+      <h4>Course sessions</h4>
+      <p>
+        Enter each session in date order. One booking covers the whole
+        programme.
+      </p>
+      <input type="hidden" name="sessionCount" value={count} />
+      {Array.from({ length: count }, (_, i) => (
+        <div className={styles.filters} key={i}>
+          <label>
+            Session {i + 1} start (device time)
+            <input
+              required
+              type="datetime-local"
+              name={`sessionStart${i}`}
+              defaultValue={localDate(initial[i]?.starts_at)}
+            />
+          </label>
+          <label>
+            Session {i + 1} end (device time)
+            <input
+              required
+              type="datetime-local"
+              name={`sessionEnd${i}`}
+              defaultValue={localDate(initial[i]?.ends_at)}
+            />
+          </label>
+        </div>
+      ))}
+      <button
+        type="button"
+        disabled={count >= 30}
+        onClick={() => setCount(count + 1)}
+      >
+        Add session
+      </button>
+      {count > 1 && (
+        <button type="button" onClick={() => setCount(count - 1)}>
+          Remove last session
+        </button>
+      )}
+    </section>
+  );
 }
 function Editor({ course: c }: { course?: Course }) {
   const [accredited, setAccredited] = useState(
@@ -230,23 +269,93 @@ function Editor({ course: c }: { course?: Course }) {
           accreditation: v.accreditation || null,
           ...sessionValues(v),
           venue: v.venue,
-          level: v.level as "Beginner" | "Intermediate" | "Advanced" | "All levels",
-          format: v.format as "in_person" | "online",
+          level: v.level as
+            "Beginner" | "Intermediate" | "Advanced" | "All levels",
+          format: v.format as "in_person" | "online" | "blended",
           learning_outcomes: v.learning_outcomes,
           requirements: v.requirements,
           cancellation_terms: v.cancellation_terms,
+          image_url: v.image_url || null,
+          demonstration_url: v.demonstration_url || null,
           instructor_id: v.instructor_id || null,
           capacity: Number(v.capacity),
           price_pence: Math.round(Number(v.price) * 100),
           deposit_pence: v.deposit ? Math.round(Number(v.deposit) * 100) : null,
         })}
       >
-        <label>Level<select required name="level" defaultValue={c?.level ?? "Beginner"}>{["Beginner", "Intermediate", "Advanced", "All levels"].map(value => <option key={value}>{value}</option>)}</select></label>
-        <label>Format<select required name="format" defaultValue={c?.format ?? "in_person"}><option value="in_person">In person</option><option value="online">Online</option></select></label>
-        <label>What learners will learn<textarea required name="learning_outcomes" minLength={10} maxLength={2000} defaultValue={c?.learning_outcomes} /></label>
-        <label>Essential requirements<textarea required name="requirements" minLength={5} maxLength={1000} defaultValue={c?.requirements} /></label>
-        <label>Cancellation terms<textarea required name="cancellation_terms" minLength={10} maxLength={1500} defaultValue={c?.cancellation_terms} /></label>
+        <label>
+          Level
+          <select required name="level" defaultValue={c?.level ?? "Beginner"}>
+            {["Beginner", "Intermediate", "Advanced", "All levels"].map(
+              (value) => (
+                <option key={value}>{value}</option>
+              ),
+            )}
+          </select>
+        </label>
+        <label>
+          Format
+          <select
+            required
+            name="format"
+            defaultValue={c?.format ?? "in_person"}
+          >
+            <option value="in_person">In person</option>
+            <option value="online">Online</option>
+            <option value="blended">Blended</option>
+          </select>
+        </label>
+        <label>
+          What learners will learn
+          <textarea
+            required
+            name="learning_outcomes"
+            minLength={10}
+            maxLength={2000}
+            defaultValue={c?.learning_outcomes}
+          />
+        </label>
+        <label>
+          Essential requirements
+          <textarea
+            required
+            name="requirements"
+            minLength={5}
+            maxLength={1000}
+            defaultValue={c?.requirements}
+          />
+        </label>
+        <label>
+          Cancellation terms
+          <textarea
+            required
+            name="cancellation_terms"
+            minLength={10}
+            maxLength={1500}
+            defaultValue={c?.cancellation_terms}
+          />
+        </label>
         <InstructorSelect current={c?.instructor_id} />
+        <label>
+          Course image URL
+          <input
+            name="image_url"
+            type="url"
+            maxLength={1000}
+            defaultValue={c?.image_url ?? ""}
+            placeholder="https://"
+          />
+        </label>
+        <label>
+          Course demonstration video URL
+          <input
+            name="demonstration_url"
+            type="url"
+            maxLength={1000}
+            defaultValue={c?.demonstration_url ?? ""}
+            placeholder="https://"
+          />
+        </label>
         <label>
           Title
           <input
@@ -349,16 +458,51 @@ function Editor({ course: c }: { course?: Course }) {
 
 function InstructorSelect({ current }: { current?: string | null }) {
   const { data } = useAcademy();
-  const partner = data.trainers.find(t => t.user_id === data.userId)?.kind === "partner";
+  const partner =
+    data.trainers.find((t) => t.user_id === data.userId)?.kind === "partner";
   if (!partner) return null;
-  return <label>Instructor<select name="instructor_id" required defaultValue={current ?? ""}><option value="" disabled>Choose a verified instructor</option>{data.instructors?.filter(i => i.status === "verified").map(i => <option key={i.id} value={i.id}>{i.name}</option>)}</select></label>;
+  return (
+    <label>
+      Instructor
+      <select name="instructor_id" required defaultValue={current ?? ""}>
+        <option value="" disabled>
+          Choose a verified instructor
+        </option>
+        {data.instructors
+          ?.filter((i) => i.status === "verified")
+          .map((i) => (
+            <option key={i.id} value={i.id}>
+              {i.name}
+            </option>
+          ))}
+      </select>
+    </label>
+  );
 }
 function Reschedule({ course: c }: { course: Course }) {
-  return <details><summary>Change course dates</summary><Submit label="Save new dates and notify learners" build={v => ({ action: "reschedule", id: c.id, revision: c.revision, ...sessionValues(v), reason: v.reason })}>
-    <p>Check the new dates with your learners. Existing paid bookings stay pending for earnings release, unpaid reservations are cancelled, and learners keep their cancellation and refund rights.</p>
-    <SessionFields course={c} />
-    <Reason />
-  </Submit></details>;
+  return (
+    <details>
+      <summary>Change course dates</summary>
+      <Submit
+        label="Save new dates and notify learners"
+        build={(v) => ({
+          action: "reschedule",
+          id: c.id,
+          revision: c.revision,
+          ...sessionValues(v),
+          reason: v.reason,
+        })}
+      >
+        <p>
+          Check the new dates with your learners. Existing paid bookings stay
+          pending for earnings release, unpaid reservations are cancelled, and
+          learners keep their cancellation and refund rights.
+        </p>
+        <SessionFields course={c} />
+        <Reason />
+      </Submit>
+    </details>
+  );
 }
 export function Teaching() {
   const { data } = useAcademy();
@@ -418,7 +562,46 @@ export function Teaching() {
           </Submit>
         </article>
       )}
-      {trainer?.status === "verified" && trainer.kind === "partner" && <section><h3>Your instructors</h3>{data.instructors?.map(i => <p key={i.id}>{i.name} · {i.status}</p>)}<Submit label="Submit instructor for verification" build={v => ({ action: "saveInstructor", name: v.name, evidence: v.evidence })}><label>Instructor name<input required name="name" minLength={2} maxLength={120} /></label><label>Verification references<textarea required name="evidence" minLength={5} maxLength={500} /></label></Submit></section>}
+      {trainer?.status === "verified" && trainer.kind === "partner" && (
+        <section>
+          <h3>Your instructors</h3>
+          {data.instructors?.map((i) => (
+            <p key={i.id}>
+              {i.name} · {i.status}
+            </p>
+          ))}
+          <Submit
+            label="Submit instructor for verification"
+            build={(v) => ({
+              action: "saveInstructor",
+              biography: v.biography,
+              name: v.name,
+              evidence: v.evidence,
+            })}
+          >
+            <label>
+              Instructor name
+              <input required name="name" minLength={2} maxLength={120} />
+            </label>
+            <label>
+              Instructor biography
+              <textarea name="biography" maxLength={2000} />
+            </label>
+            <label>
+              Verification references
+              <textarea
+                required
+                name="evidence"
+                minLength={5}
+                maxLength={500}
+              />
+            </label>
+          </Submit>
+        </section>
+      )}
+      {trainer?.status === "verified" && (
+        <AcademyCustomisation trainer={trainer} />
+      )}
       {trainer?.status === "verified" && <TrainerPayments />}
       {trainer?.status === "verified" && (
         <article>

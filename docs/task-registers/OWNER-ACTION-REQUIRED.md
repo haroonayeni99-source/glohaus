@@ -1,5 +1,9 @@
 # GLOHAUS Owner action register
 
+## 22 December — public Academy permission resolved
+
+The Owner authorises the approved image-led Academy redesign and public non-payment activation for eligible approved profiles, subject to technical readiness and existing safeguards. Do not ask again for public/source/Preview permission. Production recovery, genuine operational acceptance and applicable legal/provider readiness remain separate; new live payments are still restricted.
+
 ## 22 December — publication approval resolved
 
 Owner explicitly authorised the current source/migration publication to PR #286, protected Preview deployments and subsequent routine development/pushes. Do not ask for that approval again. The source was published through the existing connected GitHub app after command-line Git reported missing credentials. Stripe Sandbox and verified production recovery dependencies remain; existing production/public/live-payment restrictions remain in force.

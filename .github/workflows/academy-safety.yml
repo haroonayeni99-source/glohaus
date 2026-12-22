@@ -3,6 +3,9 @@ on:
   pull_request:
     paths:
       - 'src/modules/academy/**'
+      - 'src/components/academy/**'
+      - 'src/app/academy/**'
+      - 'scripts/check-academy-owner-navigation.mjs'
       - 'src/modules/marketplace-payments/**'
       - 'db/migrations/**'
       - 'tests/academy-*.test.ts'
@@ -17,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [academy-attendance-instructors, academy-refund-operations, academy-payments, academy-settlement-concurrency, academy-rescheduling, academy-connect, marketplace-resolution]
+        suite: [academy-public-marketplace, academy-attendance-instructors, academy-refund-operations, academy-payments, academy-settlement-concurrency, academy-rescheduling, academy-connect, marketplace-resolution]
     services:
       postgres:
         image: postgres:17

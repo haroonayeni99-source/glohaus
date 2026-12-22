@@ -1,5 +1,26 @@
 # GLOHAUS completion register
 
+## Approved Academy marketplace redesign · 22 December 2026
+
+- The Owner now explicitly authorises public Academy activation for eligible approved profiles, subject to readiness and existing recovery/legal/provider safeguards. Earlier entries listing public-activation permission as missing are superseded. No new live payment permission was granted. Public activation must not depend solely on Stripe acceptance; schema/recovery, access enforcement and genuine role acceptance remain independent requirements.
+- Implemented the approved Library image (GLOHAUS Academy masterclass marketplace.png, libfile_6fa2f32e48c481919fc39af75a2f2047): split editorial masterclass hero using its supplied photograph, existing brand/theme tokens and typography, course/location/UK session-date search, horizontal category navigation, three-column course cards, featured eligible educators/providers and in-person/online/blended filters. Responsive one/two/three-column layouts retain the visual direction. No alternative design was introduced. Real public records only; fictional Owner samples remain isolated to the existing Owner review component.
+- Added signed-out discovery and real-course/trainer pages through an explicit public database projection. It excludes verification references, private online venue links, share codes, bookings, messages and finance. All catalogue requests retain the release gate. Suspended/expired trainers, inactive users, drafts and unverified/expired organisation instructors cannot appear. Public responses always disable paid reservations. Existing authenticated booking/payment gates remain unchanged.
+- Academy navigation now follows the verified release snapshot for customers/professionals, retaining Owner sample access during restrictions. Services, Products and Academy remain connected; professional public profiles render a course section only where that exact published profile has eligible approved courses. Non-participants get no Academy section. Existing applications, partner instructors, multiple sessions, wallet, refunds and Resolution Centre remain connected.
+- Filled missing customisation: approved trainer/organisation business name, description, profile/cover image links, biography and up to 20 portfolio images/videos; course image/demo links; instructor biographies; Owner-verified public qualification labels; blended format. HTTPS validation, actor ownership, partner eligibility and expiry checks apply server-side. Existing course pricing/session/capacity/review business rules remain unchanged. Qualification labels require independent Owner MFA review, rather than self-declared verification.
+- Additive migration 20261222213500_academy_public_marketplace.sql applied to **GLOHAUS isolated validation only**. SHA-256 ebf90d5e4e6d810bbab6732ee0638260c249e2f9e68a97481334aebc5bde51a4 recorded and read back. Hosted checks: app can execute only the public projection; anon cannot execute it directly; app cannot execute the internal base or read private trainer tables. Zero eligible isolated catalogue courses; no demonstration data inserted there.
+- Local checkpoint: full suite 2,219 passed / seven skipped; 17 focused public API/database/navigation checks passed after the final integration changes. Full lint passed with four pre-existing image warnings; typecheck and production build passed. Final current-suite result, exact-head CI and protected Preview status are recorded below when collected. Previous Stripe and 26 native PostgreSQL checks are preserved and not presented as new acceptance.
+- Extended the browser fixture to the approved layout at 390/768/1440 pixels in light/night themes; it checks search, location, categories, format, links and overflow without API/payment calls. Added native PostgreSQL coverage for public projection/customisation to the existing CI matrix. Local browser executable is absent and its official download returned HTTP 403. The separate cloud browser could not access the local fixture. Browser acceptance must come from CI/hosted checks, not be inferred from a build.
+
+| Requirement | Current status | Remaining release evidence |
+|---|---|---|
+| Approved design and discovery integration | Implemented — Awaiting Verification | Exact-head browser/hosted acceptance |
+| Public discovery and eligible profile links | Implemented — Awaiting Verification | Hosted signed-out and role journeys; recovery-safe production schema release |
+| Trainer/provider customisation and blended format | Implemented — Awaiting Verification | Genuine hosted trainer/organisation/Owner acceptance |
+| Six Owner modes and live payment restrictions | Preserved | Genuine hosted control transitions and existing independent safeguards |
+| Production public activation | Authorised; Blocked — External Dependency | Complete encrypted production recovery/restore and required operational/legal readiness |
+| Cross-marketplace complaint holds/settlement work | In Development | Remains coding work; not relabelled an external-only blocker |
+
+
 
 
 ## Publication authorised and payment adapters continued · 22 December 2026

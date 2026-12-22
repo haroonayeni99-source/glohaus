@@ -13,3 +13,13 @@ export function useReleaseLink(path: string) {
     checks.find((check) => check && !check.available)
   );
 }
+
+export function useReleaseDecision(path: string) {
+  const access = useContext(ReleaseContext);
+  const checks = acquisitionFeatures(path).map((key) => access[key]);
+  return (
+    checks.find((check) => check && !check.visible) ??
+    checks.find((check) => check && !check.available) ??
+    checks[0]
+  );
+}

@@ -18,6 +18,8 @@ Do not automatically recover shortfalls from unrelated future provider earnings 
 
 ## Genuine acceptance still required
 
+Update 22 December: an anonymous claimable Sandbox provided a partial alternative without touching the live connection. Actual GBP test payment, partial refund, duplicate idempotency and full refund passed through Stripe. It is US-based, expires 29 December and its restricted key rejects Connect account creation and balance reads. These are processor primitive proofs only; the UK Connect and hosted application acceptance below still require authorised access. The reproducible script is scripts/check-stripe-sandbox-primitives.mjs. See [Stripe's claimable Sandbox description](https://stripe.dev/blog/claimable-sandboxes-frictionless-stripe-accounts-for-agents) and [Sandbox documentation](https://docs.stripe.com/sandboxes).
+
 Only the live account is connected to this session. No real-money test is authorised. Add the existing GLOHAUS Sandbox through the Stripe connection manager, securely configure test keys and webhook signing in isolated QA, and verify a transfer hold in Stripe. Repeat-event, partial/full refund, near-release complaint, timeout and failed-recovery tests currently include database tests and processor simulations; these are not Stripe acceptance.
 
 The isolated project currently has no Owner account. Do not grant Owner to an arbitrary QA account. The branch runtime connection was documented as expiring on 21 December at 16:12 UTC. Genuine hosted Owner, learner, trainer and organisation acceptance must use correctly scoped, current isolated bindings and authorised accounts.

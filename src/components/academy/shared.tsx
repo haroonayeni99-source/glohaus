@@ -11,6 +11,10 @@ import { ActionLoading } from "@/components/action-loading";
 import styles from "./academy.module.css";
 
 export type Course = {
+  image_url?: string | null;
+  format?: string;
+  level?: string;
+  sessions?: { starts_at: string; ends_at: string }[] | null;
   id: string;
   trainer_id: string;
   trainer_name: string;
@@ -48,10 +52,17 @@ export type Booking = {
   } | null;
 };
 export type Overview = {
+  publicCourseIds?: string[];
   userId: string;
   partnersEnabled: boolean;
   klarnaEnabled: boolean;
   trainers: {
+    profile_image_url?: string | null;
+    cover_image_url?: string | null;
+    description?: string;
+    biography?: string;
+    verified_qualifications?: string;
+    portfolio?: { type: "image" | "video"; url: string; caption: string }[];
     user_id: string;
     kind: string;
     name: string;

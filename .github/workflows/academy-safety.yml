@@ -61,3 +61,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - uses: ./.github/actions/prepare-test-browsers
       - run: node scripts/check-academy-owner-navigation.mjs
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: academy-marketplace-checks
+          path: reports/academy-marketplace-*.png

@@ -78,9 +78,11 @@ function CourseDiscovery({
       (!trainerId || c.trainer_id === trainerId) &&
       c.id === courseId,
   );
+  const Heading = preview ? "h2" : "h1";
   return (
     <section className={styles.courseDetail}>
       <Link href="/academy">Back to courses</Link>
+      <Heading>{matches[0]?.title ?? "Course unavailable"}</Heading>
       {!matches.length && <p>No courses match your search.</p>}
       <div className={styles.grid}>
         {matches.map((c) => {
@@ -94,7 +96,7 @@ function CourseDiscovery({
           const due = new Date(Date.parse(c.starts_at) - 86400000);
           return (
             <article key={c.id}>
-              <CourseFacts course={c} />
+              <CourseFacts course={c} hideTitle />
               {courseLinks && (
                 <Link href={`/academy/trainers/${c.trainer_id}`}>
                   View trainer

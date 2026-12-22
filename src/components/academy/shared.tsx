@@ -197,13 +197,19 @@ export function Submit({
     </form>
   );
 }
-export function CourseFacts({ course: c }: { course: Course }) {
+export function CourseFacts({
+  course: c,
+  hideTitle = false,
+}: {
+  course: Course;
+  hideTitle?: boolean;
+}) {
   return (
     <>
       <div className={styles.badge}>
         {c.category} · {c.trainer_name}
       </div>
-      <h3>{c.title}</h3>
+      {!hideTitle && <h3>{c.title}</h3>}
       {c.image_url && (
         <Image
           src={c.image_url}

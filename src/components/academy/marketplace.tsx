@@ -243,6 +243,7 @@ export function AcademyMarketplace({
                 <label>
                   Format
                   <select
+                    aria-label="Training format"
                     value={format}
                     onChange={(e) => setFormat(e.target.value)}
                   >
@@ -257,6 +258,7 @@ export function AcademyMarketplace({
                 <label>
                   Level
                   <select
+                    aria-label="Training level"
                     value={level}
                     onChange={(e) => setLevel(e.target.value)}
                   >

@@ -1,5 +1,12 @@
 # GLOHAUS completion register
 
+## Approved marketplace verification follow-up · 22 December 2026
+
+- Published source as f6d2d24217964d96f0cc1dace3a1001ed91e37b6 on existing PR #286. Its complete tree 97df9db1a9eb164847534e0bf4abae667dd81100 matches local 8821e32b exactly. Protected Preview dpl_2JPda5x5LU2PUUZUUCfXYdbs9VN9 is READY: https://glohaus1-t7mpzdhvr-haroon-glohaus.vercel.app. Signed-out public-catalogue request correctly returned 404 with private/no-store while its release remains restricted. No production flag or migration changed.
+- Current full local suite passed **2,224 tests**, seven skipped, with 286 test files passed / one skipped. Lint, typecheck and production build passed; final course-heading/public-page regression checks passed separately (14 targeted checks). The genuine signed-out page tests verify that discovery and UUID detail pages render before the redirecting account helper is called.
+- All eight native PostgreSQL 17 jobs in Academy run 51174327521 passed, including public projection/customisation/qualification isolation, profile participation, attendance, Connect binding, payments, refunds, concurrent complaint/release, session rescheduling and Resolution Centre. This is not Stripe acceptance or genuine hosted role acceptance.
+- The same run's browser job exposed ambiguous native-select labelling. Corrected with explicit Training format/Training level accessible names and matching role-based selectors. Expanded date checks and retained six light/night viewport captures as CI-only artifacts. Browser recheck is pending on the follow-up head. The first failed browser result is not counted as design acceptance.
+
 ## Approved Academy marketplace redesign · 22 December 2026
 
 - The Owner now explicitly authorises public Academy activation for eligible approved profiles, subject to readiness and existing recovery/legal/provider safeguards. Earlier entries listing public-activation permission as missing are superseded. No new live payment permission was granted. Public activation must not depend solely on Stripe acceptance; schema/recovery, access enforcement and genuine role acceptance remain independent requirements.

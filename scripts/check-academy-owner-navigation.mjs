@@ -1,6 +1,6 @@
 // Synthetic browser fixture. Does not authenticate or contact application APIs.
 import { build } from "esbuild";
-import { mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createServer } from "node:http";
@@ -55,7 +55,7 @@ try {
       } else {
         res.setHeader("Content-Type", "text/html");
         res.end(
-          '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/app.css"><style>:root{--ui-text:#151515;--ui-muted:#444;--ui-surface:white;--ui-border:#ddd;--ui-accent:#d82472;--ui-on-accent:white;--ui-radius:16px;--ui-surface-muted:#f5eeee;--font-serif:Georgia}*{box-sizing:border-box}:root[data-theme=night]{--ui-text:#f7efeb;--ui-muted:#c7b9c0;--ui-surface:#231d1f;--ui-border:#a08895;--ui-surface-muted:#30272c;--ui-accent:#f19cbd;--ui-on-accent:#30121f}body{margin:0;font-family:Arial}</style></head><body><div id="root"></div><script type="module" src="/app.js"></script></body></html>',
+          '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/app.css"><style>:root{--ui-text:#151515;--ui-muted:#444;--ui-surface:white;--ui-border:#ddd;--ui-accent:#d82472;--ui-on-accent:white;--ui-radius:16px;--ui-surface-muted:#f5eeee;--font-serif:Georgia}*{box-sizing:border-box}:root[data-theme=night]{--ui-text:#f7efeb;--ui-muted:#c7b9c0;--ui-surface:#231d1f;--ui-border:#a08895;--ui-surface-muted:#30272c;--ui-accent:#f19cbd;--ui-on-accent:#30121f}body{margin:0;font-family:Arial;background:var(--ui-surface)}</style></head><body><div id="root"></div><script type="module" src="/app.js"></script></body></html>',
         );
       }
     } catch {
@@ -73,6 +73,7 @@ try {
     args: ["--no-sandbox"],
   });
   const results = [];
+  await mkdir("reports", { recursive: true });
   for (const width of [390, 768, 1440]) {
     for (const theme of ["light", "night"]) {
       const page = await browser.newPage({ viewport: { width, height: 900 } });
@@ -138,17 +139,41 @@ try {
         .getByRole("button", { name: "All courses", exact: true })
         .click();
       await page.getByText("Training options", { exact: true }).click();
-      await page.getByLabel("Format", { exact: true }).selectOption("online");
+      await page
+        .getByRole("combobox", { name: "Training format", exact: true })
+        .selectOption("online");
       await page
         .getByRole("heading", { name: "No masterclasses found" })
         .waitFor();
       await page.getByRole("button", { name: "Clear filters" }).click();
+      await page.getByText("Training options", { exact: true }).click();
+      await page
+        .getByLabel("Course date (UK time)", { exact: true })
+        .fill("2027-02-20");
+      await page
+        .getByRole("link", { name: "View Braiding foundations", exact: true })
+        .waitFor();
+      if (
+        await page
+          .getByRole("link", {
+            name: "View Create short-form beauty content",
+            exact: true,
+          })
+          .count()
+      )
+        throw new Error("Date did not filter");
+      await page.getByLabel("Course date (UK time)", { exact: true }).fill("");
+      await page.screenshot({
+        path: `reports/academy-marketplace-${width}-${theme}.png`,
+        fullPage: true,
+      });
       results.push({
         width,
         theme,
         search: true,
         category: true,
         location: true,
+        date: true,
         format: true,
         learningLink: true,
         overflow: false,

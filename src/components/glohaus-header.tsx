@@ -1,4 +1,5 @@
 "use client";
+import styles from "./glohaus-header.module.css";
 import { AcademyOwnerLink } from "@/components/academy-owner-link";
 
 import { useLayoutPublicNavigation } from "./public-navigation-context";
@@ -24,6 +25,7 @@ export function GlohausHeader({
   const signedIn = useSignedIn(initialSignedIn);
   const professionalAccount = useProfessionalAccount();
   const pathname = usePathname();
+  const academy = pathname === "/academy" || pathname.startsWith("/academy/");
   const notificationHref = signedIn
     ? "/notifications"
     : "/sign-in?returnTo=%2Fnotifications";
@@ -48,17 +50,31 @@ export function GlohausHeader({
     <header className="glohaus-header">
       <Brand pro={professional} inverse showIcon />
       {!professional ? (
-        <nav className="glohaus-main-links" aria-label="Main navigation">
-          <Link href="/">Home</Link>
-          <Link href="/explore">Services</Link>
-          <Link href="/discover">Discover</Link>
-          <Link href="/share">Share</Link>
-          <Link href="/how-it-works">How It Works</Link>
-          <Link href="/professional-preview">For Professionals</Link>
-          <Link href="/shop">Products</Link>
-          <AcademyOwnerLink />
-          <Link href="/about">About</Link>
-          <Link href="/faq">FAQ</Link>
+        <nav
+          className={`glohaus-main-links ${academy ? styles.academyNavigation : ""}`}
+          aria-label="Main navigation"
+        >
+          {academy ? (
+            <>
+              <Link href="/discover">Discover</Link>
+              <Link href="/explore">Services</Link>
+              <Link href="/shop">Products</Link>
+              <AcademyOwnerLink current />
+            </>
+          ) : (
+            <>
+              <Link href="/">Home</Link>
+              <Link href="/explore">Services</Link>
+              <Link href="/discover">Discover</Link>
+              <Link href="/share">Share</Link>
+              <Link href="/how-it-works">How It Works</Link>
+              <Link href="/professional-preview">For Professionals</Link>
+              <Link href="/shop">Products</Link>
+              <AcademyOwnerLink />
+              <Link href="/about">About</Link>
+              <Link href="/faq">FAQ</Link>
+            </>
+          )}
         </nav>
       ) : (
         <p className="glohaus-header-tagline">

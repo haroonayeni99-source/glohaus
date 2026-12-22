@@ -1,5 +1,12 @@
 # GLOHAUS completion register
 
+## Approved design verification · 22 December 2026
+
+- Corrected layout head 958945be557fdcf728f38d5bdd7759c79714a4ea passed all nine Academy jobs in run 51175761734: eight native PostgreSQL suites and the six light/night browser viewport cases, now including actual hero geometry and responsive search-column checks. Inspected the corrected desktop, tablet/night and mobile/light screenshots in artifact 17594329873 (SHA-256 5152ee30b4230871d7aaf9da21d39accbd873735e3cd9c0784085d20afd01a4c). Approved split layout is retained, and course cards use truthful image placeholders where the Owner fixtures contain no photos.
+- Protected Preview dpl_Acjz3xGC66LhfzEyivFAeD78aCKy is READY at https://glohaus1-rl872oy7b-haroon-glohaus.vercel.app. Its tree matches local 3011ae73. Local corrected build/typecheck/lint and 17 focused public/instructor checks passed. These are synthetic/interface and database checks; genuine hosted role acceptance and production recovery remain outstanding.
+- Scoped the Academy header to the approved Discover / Services / Products / Academy navigation, with its active Academy indicator. Other routes retain their existing navigation. Existing learner/trainer/Owner destinations remain connected. Eleven targeted page/navigation checks and typecheck passed before this final navigation polish; the follow-up Preview/CI is recorded separately.
+- Production schema and release flags remain unchanged. No new live payments, production backup claim or full-platform completion claim. Broader service/product complaint/hold/settlement coding remains unfinished and is tracked above.
+
 ## Visual inspection corrections · 22 December 2026
 
 - At 8948fbb8, all six responsive light/night fixture interaction checks passed, with the screenshots retained in Academy run 51175025347, artifact 17596022517. Inspected the actual desktop/mobile screenshots rather than treating interaction success as layout approval. Found that the shared shell selector's specificity still forced the desktop hero/search into a single column. Corrected the scoped section/form selectors and added geometric assertions for the approved split hero and four-column search (stacked/two-column controls on mobile). Visual acceptance remains pending on this correction; earlier images are not accepted layout evidence.

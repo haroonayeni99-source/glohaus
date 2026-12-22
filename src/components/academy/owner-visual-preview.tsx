@@ -108,7 +108,7 @@ export function OwnerVisualPreview({ integrated = false, section: initialSection
   const [managementView, setManagementView] = useState<"applications" | "catalogue">("applications");
 
   return (
-    <main id="main" className={styles.shell}>
+    <main id="main" className={`${styles.shell} ${section === "Courses" ? styles.marketShell : ""}`}>
       <header>
         <nav className={styles.row} aria-label="Owner destinations">
           <Link href="/explore">Beauty services</Link>

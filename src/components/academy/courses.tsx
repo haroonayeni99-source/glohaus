@@ -18,6 +18,7 @@ import {
   dateLabel,
   useAcademy,
   type Course,
+  type Overview,
 } from "./shared";
 import styles from "./academy.module.css";
 
@@ -506,6 +507,64 @@ function Reschedule({ course: c }: { course: Course }) {
     </details>
   );
 }
+function InstructorEditor({
+  instructor,
+}: {
+  instructor?: NonNullable<Overview["instructors"]>[number];
+}) {
+  return (
+    <details>
+      <summary>
+        {instructor ? `Edit ${instructor.name}` : "Add an instructor"}
+      </summary>
+      {instructor && (
+        <p>
+          Changes require verification before linked courses appear in discovery
+          again.
+        </p>
+      )}
+      <Submit
+        label="Submit instructor for verification"
+        build={(v) => ({
+          action: "saveInstructor",
+          ...(instructor ? { id: instructor.id } : {}),
+          name: v.name,
+          biography: v.biography,
+          evidence: v.evidence,
+        })}
+      >
+        <label>
+          Instructor name
+          <input
+            required
+            name="name"
+            minLength={2}
+            maxLength={120}
+            defaultValue={instructor?.name}
+          />
+        </label>
+        <label>
+          Instructor biography
+          <textarea
+            name="biography"
+            maxLength={2000}
+            defaultValue={instructor?.biography}
+          />
+        </label>
+        <label>
+          Verification references
+          <textarea
+            required
+            name="evidence"
+            minLength={5}
+            maxLength={500}
+            defaultValue={instructor?.evidence}
+          />
+        </label>
+      </Submit>
+    </details>
+  );
+}
 export function Teaching() {
   const { data } = useAcademy();
   const trainer = data.trainers.find((t) => t.user_id === data.userId);
@@ -567,38 +626,17 @@ export function Teaching() {
       {trainer?.status === "verified" && trainer.kind === "partner" && (
         <section>
           <h3>Your instructors</h3>
-          {data.instructors?.map((i) => (
-            <p key={i.id}>
-              {i.name} · {i.status}
-            </p>
-          ))}
-          <Submit
-            label="Submit instructor for verification"
-            build={(v) => ({
-              action: "saveInstructor",
-              biography: v.biography,
-              name: v.name,
-              evidence: v.evidence,
-            })}
-          >
-            <label>
-              Instructor name
-              <input required name="name" minLength={2} maxLength={120} />
-            </label>
-            <label>
-              Instructor biography
-              <textarea name="biography" maxLength={2000} />
-            </label>
-            <label>
-              Verification references
-              <textarea
-                required
-                name="evidence"
-                minLength={5}
-                maxLength={500}
-              />
-            </label>
-          </Submit>
+          {data.instructors
+            ?.filter((i) => i.organisation_id === data.userId)
+            .map((i) => (
+              <article key={i.id}>
+                <p>
+                  {i.name} · {i.status}
+                </p>
+                <InstructorEditor instructor={i} />
+              </article>
+            ))}
+          <InstructorEditor />
         </section>
       )}
       {trainer?.status === "verified" && (

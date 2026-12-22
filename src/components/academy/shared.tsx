@@ -89,6 +89,8 @@ export type Overview = {
   instructors?: {
     id: string;
     organisation_id: string;
+    biography?: string;
+    verified_qualifications?: string;
     name: string;
     evidence: string;
     status: string;

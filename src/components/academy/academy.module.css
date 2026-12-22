@@ -199,7 +199,7 @@
 .shell .marketplace {
   display: block;
 }
-.shell .masterclassHero {
+.shell section.masterclassHero {
   display: grid;
   grid-template-columns: 37% 63%;
   gap: 0;
@@ -215,9 +215,9 @@
 }
 .shell .heroCopy h1 {
   margin: 0 0 1rem;
-  font-size: clamp(2.3rem, 4.5vw, 4.6rem);
+  font-size: clamp(2.3rem, 4.1vw, 4.6rem);
   line-height: 1.06;
-  text-wrap: nowrap;
+  text-wrap: balance;
   position: relative;
   z-index: 1;
 }
@@ -250,7 +250,7 @@
 .marketContent {
   padding: 1.25rem 3% 3rem;
 }
-.shell .marketSearch {
+.shell form.marketSearch {
   display: grid;
   grid-template-columns: 1.4fr 1fr 1fr auto;
   gap: 0;
@@ -433,7 +433,7 @@
   border-radius: 50%;
   flex: none;
 }
-.shell .trainingChoices {
+.shell section.trainingChoices {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1rem;
@@ -496,7 +496,7 @@
   }
 }
 @media (max-width: 600px) {
-  .shell .masterclassHero {
+  .shell section.masterclassHero {
     grid-template-columns: minmax(0, 1fr);
   }
   .heroCopy {
@@ -512,7 +512,7 @@
   .heroImage {
     min-height: 13rem;
   }
-  .shell .marketSearch {
+  .shell form.marketSearch {
     grid-template-columns: minmax(0, 1fr) auto;
   }
   .shell .marketSearch label:first-child {
@@ -528,7 +528,7 @@
   }
   .courseGrid,
   .educatorGrid,
-  .shell .trainingChoices {
+  .shell section.trainingChoices {
     grid-template-columns: minmax(0, 1fr);
   }
   .shell .marketTabs {
@@ -569,4 +569,8 @@
 }
 .shell .courseDetail > .grid {
   grid-template-columns: minmax(0, 1fr);
+}
+
+.marketplace a {
+  color: inherit;
 }

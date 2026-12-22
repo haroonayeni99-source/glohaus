@@ -112,6 +112,27 @@ try {
       await page
         .getByRole("searchbox", { name: "What do you want to learn?" })
         .fill("");
+      const hero = await page
+        .getByRole("region", { name: "Master your craft.", exact: true })
+        .evaluate((element) => {
+          const copy = element.children[0].getBoundingClientRect(),
+            image = element.children[1].getBoundingClientRect();
+          return {
+            sideBySide:
+              image.left > copy.left && Math.abs(image.top - copy.top) < 2,
+            stacked: image.top >= copy.bottom - 1,
+          };
+        });
+      if (width > 600 ? !hero.sideBySide : !hero.stacked)
+        throw new Error("Approved hero layout was not preserved");
+      const searchColumns = await page
+        .getByRole("search")
+        .evaluate(
+          (element) =>
+            getComputedStyle(element).gridTemplateColumns.split(" ").length,
+        );
+      if (searchColumns !== (width > 600 ? 4 : 2))
+        throw new Error("Responsive search layout mismatch");
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth > window.innerWidth + 1,
       );

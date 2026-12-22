@@ -1,5 +1,10 @@
 # GLOHAUS completion register
 
+## Visual inspection corrections · 22 December 2026
+
+- At 8948fbb8, all six responsive light/night fixture interaction checks passed, with the screenshots retained in Academy run 51175025347, artifact 17596022517. Inspected the actual desktop/mobile screenshots rather than treating interaction success as layout approval. Found that the shared shell selector's specificity still forced the desktop hero/search into a single column. Corrected the scoped section/form selectors and added geometric assertions for the approved split hero and four-column search (stacked/two-column controls on mobile). Visual acceptance remains pending on this correction; earlier images are not accepted layout evidence.
+- Added editing of existing organisation instructor names/biographies through the existing permission-checked resubmission procedure. The interface explains that edits require review before linked courses return to discovery. No approval or payment rule changed. Public page/API/database/instructor regression checks passed (17); lint/typecheck passed for the changes. No schema change beyond the recorded isolated migration.
+
 ## Approved marketplace verification follow-up · 22 December 2026
 
 - Published source as f6d2d24217964d96f0cc1dace3a1001ed91e37b6 on existing PR #286. Its complete tree 97df9db1a9eb164847534e0bf4abae667dd81100 matches local 8821e32b exactly. Protected Preview dpl_2JPda5x5LU2PUUZUUCfXYdbs9VN9 is READY: https://glohaus1-t7mpzdhvr-haroon-glohaus.vercel.app. Signed-out public-catalogue request correctly returned 404 with private/no-store while its release remains restricted. No production flag or migration changed.

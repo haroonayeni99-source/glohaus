@@ -6,6 +6,7 @@ import { BottomNavigation } from "./bottom-navigation";
 import { PublicNavigationOwner } from "./public-navigation-context";
 const sharedRoots = new Set([
   "cart",
+  "academy",
   "install",
   "explore",
   "about",

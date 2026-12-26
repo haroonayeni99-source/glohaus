@@ -1,11 +1,32 @@
-import { AcademyOwnerPage } from "@/components/academy/owner-page";
 import { notFound } from "next/navigation";
-
+import { z } from "zod";
+import { PublicHeader } from "@/components/public-header";
+import { BottomNavigation } from "@/components/bottom-navigation";
+import { PublicAcademyBrowse } from "@/components/academy/public-browse";
+import {
+  academyBrowsingAccess,
+  publicAcademyCatalogue,
+} from "@/modules/academy/public-catalogue";
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Academy course", robots: { index: false, follow: false } };
-
-export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+export const metadata = { title: "Academy course" };
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
   const { id } = await params;
-  if (!["preview-braids", "preview-content"].includes(id)) notFound();
-  return <AcademyOwnerPage section="Course" item={id} />;
+  if (
+    !z.uuid().safeParse(id).success ||
+    !(await academyBrowsingAccess()).available
+  )
+    notFound();
+  const data = await publicAcademyCatalogue();
+  if (!data.courses.some((c) => c.id === id)) notFound();
+  return (
+    <>
+      <PublicHeader />
+      <PublicAcademyBrowse data={data} courseId={id} />
+      <BottomNavigation />
+    </>
+  );
 }

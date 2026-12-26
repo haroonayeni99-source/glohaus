@@ -15,11 +15,15 @@ import { useAcademy, cash, dateLabel, type Course } from "./shared";
 import styles from "./academy.module.css";
 
 export function CourseCard({ course }: { course: Course }) {
+  const { preview } = useAcademy();
+  const href = preview
+    ? `/admin/academy/preview?course=${course.id}`
+    : `/academy/courses/${course.id}`;
   return (
     <article className={styles.courseCard}>
       <Link
         className={styles.courseImage}
-        href={`/academy/courses/${course.id}`}
+        href={href}
         aria-label={`View ${course.title}`}
       >
         {course.image_url ? (
@@ -39,7 +43,7 @@ export function CourseCard({ course }: { course: Course }) {
       </Link>
       <div className={styles.courseBody}>
         <h3>
-          <Link href={`/academy/courses/${course.id}`}>{course.title}</Link>
+          <Link href={href}>{course.title}</Link>
         </h3>
         <div className={styles.courseLine}>
           <p>
@@ -52,10 +56,7 @@ export function CourseCard({ course }: { course: Course }) {
         <p>
           <time dateTime={course.starts_at}>{dateLabel(course.starts_at)}</time>
         </p>
-        <Link
-          className={styles.viewCourse}
-          href={`/academy/courses/${course.id}`}
-        >
+        <Link className={styles.viewCourse} href={href}>
           View course <ArrowRight size={17} aria-hidden />
         </Link>
       </div>
@@ -284,10 +285,15 @@ export function AcademyMarketplace({
             </div>
           ) : (
             <div className={styles.emptyState}>
-              <h3>No masterclasses found</h3>
+              <h3>
+                {data.catalogueUnavailable
+                  ? "Courses are temporarily unavailable"
+                  : "No masterclasses found"}
+              </h3>
               <p>
-                Try another category, location or date. New courses appear here
-                once approved.
+                {data.catalogueUnavailable
+                  ? "Please try again shortly."
+                  : "Try another category, location or date. New courses appear here once approved."}
               </p>
               <button
                 onClick={() => {

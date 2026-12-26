@@ -1,5 +1,8 @@
 "use client";
-import { AcademyOwnerLink } from "@/components/academy-owner-link";
+import { AcademyBrowseLink } from "@/components/academy/browse-navigation";
+import styles from "./glohaus-header.module.css";
+import { ThemeToggle } from "./theme-toggle";
+import { useRef, useEffect } from "react";
 
 import { useLayoutPublicNavigation } from "./public-navigation-context";
 
@@ -42,23 +45,80 @@ export function GlohausHeader({
       ? "Professional sign in"
       : "Sign in";
 
+  const more = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const close = (event: PointerEvent) => {
+      if (more.current?.open && !more.current.contains(event.target as Node))
+        more.current.open = false;
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && more.current?.open) {
+        more.current.open = false;
+        more.current.querySelector("summary")?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", escape);
+    };
+  }, []);
   const owned = useLayoutPublicNavigation();
   if (owned && !layoutOwned) return null;
   return (
-    <header className="glohaus-header">
+    <header
+      className={`glohaus-header ${!professional ? styles.publicHeader : ""}`}
+    >
       <Brand pro={professional} inverse showIcon />
       {!professional ? (
-        <nav className="glohaus-main-links" aria-label="Main navigation">
-          <Link href="/">Home</Link>
-          <Link href="/explore">Find a Professional</Link>
-          <Link href="/discover">Discover</Link>
-          <Link href="/share">Share</Link>
-          <Link href="/how-it-works">How It Works</Link>
-          <Link href="/professional-preview">For Professionals</Link>
-          <Link href="/shop">Marketplace</Link>
-          <AcademyOwnerLink />
-          <Link href="/about">About</Link>
-          <Link href="/faq">FAQ</Link>
+        <nav
+          className={`glohaus-main-links ${styles.primaryNavigation}`}
+          aria-label="Main navigation"
+        >
+          <Link
+            href="/discover"
+            aria-current={pathname === "/discover" ? "page" : undefined}
+          >
+            Discover
+          </Link>
+          <Link
+            href="/explore"
+            aria-current={pathname === "/explore" ? "page" : undefined}
+          >
+            Services
+          </Link>
+          <Link
+            href="/shop"
+            aria-current={pathname === "/shop" ? "page" : undefined}
+          >
+            Products
+          </Link>
+          <AcademyBrowseLink
+            current={
+              pathname === "/academy" || pathname.startsWith("/academy/")
+            }
+          />
+          <details ref={more} className={styles.more}>
+            <summary>More</summary>
+            <div
+              className={styles.morePanel}
+              onClick={(event) => {
+                if ((event.target as HTMLElement).closest("a") && more.current)
+                  more.current.open = false;
+              }}
+            >
+              <nav aria-label="More links">
+                <Link href="/share">Share</Link>
+                <Link href="/how-it-works">How It Works</Link>
+                <Link href="/professional-preview">For Professionals</Link>
+                <Link href="/about">About</Link>
+                <Link href="/faq">FAQ</Link>
+                <Link href="/contact">Contact support</Link>
+              </nav>
+              <ThemeToggle inline />
+            </div>
+          </details>
         </nav>
       ) : (
         <p className="glohaus-header-tagline">
@@ -97,7 +157,7 @@ export function GlohausHeader({
             <ShoppingBag size={18} aria-hidden /> <span>Cart</span>
           </Link>
         )}
-        <MobileSiteMenu signedIn={signedIn} />
+        {professional && <MobileSiteMenu signedIn={signedIn} />}
       </nav>
     </header>
   );

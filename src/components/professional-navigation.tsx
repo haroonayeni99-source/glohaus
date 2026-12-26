@@ -40,7 +40,7 @@ export function ProfessionalNavigation({
             className="pro-header-shortcuts"
             aria-label="Professional shortcuts"
           >
-            <Link href="/professional/academy">Become a Trainer</Link>
+            <Link href="/professional/academy">Academy training</Link>
             <Link href="/professional/performance">
               <LayoutDashboard size={14} aria-hidden />
               Business Hub

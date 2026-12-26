@@ -21,6 +21,14 @@ export default async function Page() {
       />
       <main id="main" className="pro-main pro-management-page">
         <h1>More</h1>
+        <section
+          className="pro-account-actions"
+          aria-label="Navigation shortcuts"
+        >
+          <Link href="/">Home</Link>
+          <Link href="/professional/academy">Academy training</Link>
+          <Link href="/academy">Find Courses</Link>
+        </section>
         <div className="pro-more-grid">
           {professionalSections(
             businessSuiteReady(a.professionalId!),

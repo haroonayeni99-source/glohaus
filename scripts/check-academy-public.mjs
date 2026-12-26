@@ -81,7 +81,13 @@ try {
       const panel = nav.getByRole("navigation", { name: "More links", exact: true });
       if (await panel.getByRole("link", { name: "Owner/Admin", exact: true }).count())
         throw Error("Owner controls in public menu");
+      const home = panel.getByRole("link", {name:"Home",exact:true});
+      if ((await home.getAttribute("href")) !== "/" ||
+          await panel.getByRole("link",{name:/Academy training|My Learning|Professional Hub|Manage Courses|Academy Management/}).count())
+        throw Error("Incorrect signed-out destinations");
+      await home.focus();
       await page.keyboard.press("Escape");
+      if (await home.isVisible()) throw Error("More did not close on Escape");
       await page
         .getByRole("searchbox", { name: "What do you want to learn?" })
         .fill("braiding");

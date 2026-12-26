@@ -1,5 +1,18 @@
 # GLOHAUS completion register
 
+## Public navigation and signed-in journeys · 26 December 2026
+
+- PR #293 merged at be7006bf0962392f8e8893c0efee2ef99808473d; Vercel dpl_BJRuV5uCxyAVTtBUtwq8yvE5LN6D READY for production. Website: https://www.glohaus.shop/academy. The five requested primary links, home logo, Home in More, optional Professional Hub trainer entry and shorter professional menu are deployed independently of operational Academy. No changes to the approved homepage or Academy content layout.
+- All eight PR workflows passed at 95ca2abcf2bc716fd2a66be933721b36dd21af8f; all three main push workflows passed. Live public browsing run 51982178573 (job 160720949145): six signed-out cases, 390/768/1440 px, light/night. Header, menu, filters, privacy, sample rejection and no overflow passed. Production catalogue HTTP 200 with no approved courses. PWA installability, offline, reconnect and update checks passed in runner browsers, not on a physical installed phone.
+- Genuine production customer session: account → My Learning → Find Courses; the empty learning page was available and /professional/academy refused the customer. Genuine non-Owner professional session: Professional Hub → Become a Trainer → trainer or organisation intake, and Academy → More → Home / Academy training with no Owner links. The professional checked the live Hub card after deployment. No application was submitted or terms accepted on anyone’s behalf. No approved trainer or organisation journey is inferred.
+- Read-only readiness: production has no Academy tables. Isolated validation has the trainer, instructor, course, professional-profile projection, overview and management functions. The isolated application count was zero; this is not recovery or production readiness. PR #286 is not a production release. Preserve the production recovery gate, restricted database role and payment safeguards. No editor work.
+
+## Professional trainer application and course operations · 26 December 2026
+
+- Implemented — awaiting release checks: optional individual/organisation intake using the existing authenticated professional boundary and private support review procedures. An account-bound HttpOnly receipt provides review status and public staff replies on the submitting browser for up to 90 days. Earlier email/contact-only applications do not have these receipts. A resolved request never grants verification, publication or payment privileges.
+- Released separately from course-management schema, new payments and recovery. Approved trainer and organisation management must use verified, unexpired Academy records, not support text or Owner impersonation. No production migrations, application submissions with real identity evidence, payment changes or editor integration.
+- The signed-in evidence above supersedes the earlier failed-sign-in checkpoint below.
+
 ## Public Academy deployed · 26 December 2026
 
 - Public browsing deployed through PR #292 merge 6c15f6b6ca0637fe00f9be35b78cfa9167233312. Production deployment dpl_3wYdnzKdMbfB7xXaSTzy3BheDzk6 is READY. Live /academy renders the approved Find Courses layout and simplified Discover / Services / Products / Academy header with More. Live catalogue returned HTTP 200 with zero published courses, distinct from connection failure. No samples or private/Owner controls are published.

@@ -110,10 +110,10 @@ export function MobileSiteMenu({
               : "Website menu links"
           }
         >
-          {professionalWorkspace && <div className="professional-menu-groups">
+          {professionalWorkspace && <>
             <Link href="/">Home</Link>
             {professionalLinks.map(([label,href]) => <Link key={href} href={href}>{label}</Link>)}
-          </div>}
+          </>}
           {(!professionalWorkspace ? publicLinks.filter(([,href]) => !["/how-it-works","/professional-preview","/about","/faq"].includes(href)) : []).map(
             ([label, href]) => (
               <Link key={href} href={href} className={!professionalWorkspace && ["/", "/discover"].includes(href) ? "menu-primary-duplicate" : undefined}>

@@ -10,9 +10,13 @@ export const applicationSchema = z
     kind: z.enum(["trainer", "organisation"]),
     name: z.string().trim().min(2).max(100),
     subjects: z.string().trim().min(3).max(250),
-    experience: z.string().trim().min(20).max(1200),
-    qualifications: z.string().trim().min(5).max(600),
-    instructors: z.string().trim().max(700),
+    experience: z.string().trim().min(20).max(800),
+    qualifications: z.string().trim().max(400).default(""),
+    portfolio: z.string().trim().max(350).default(""),
+    outline: z.string().trim().max(350).default(""),
+    approach: z.string().trim().max(350).default(""),
+    safety: z.string().trim().max(350).default(""),
+    instructors: z.string().trim().max(450),
   })
   .strict()
   .refine((v) =>
@@ -65,7 +69,14 @@ export async function submitIntake(
       "Professional profile: " + account.professionalId,
       "Subjects: " + a.subjects,
       "Training experience: " + a.experience,
-      "Qualification and certificate details: " + a.qualifications,
+      "Qualification and certificate claims (unverified): " +
+        (a.qualifications || "None declared"),
+      "Portfolio or demonstration references: " +
+        (a.portfolio || "Request during review"),
+      "Course outline: " + (a.outline || "Request during review"),
+      "Teaching approach: " + (a.approach || "Request during review"),
+      "Safety arrangements: " + (a.safety || "Request during review"),
+      "Review identity privately. Do not treat platform approval as accreditation. Verify course recognition independently. Existing category restrictions apply.",
       ...(a.kind === "organisation" ? ["Teaching team: " + a.instructors] : []),
     ].join("\n\n"),
   });

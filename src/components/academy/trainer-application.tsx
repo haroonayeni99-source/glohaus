@@ -54,6 +54,16 @@ export function TrainerApplication() {
       aria-label="Academy trainer application"
       aria-busy={busy}
     >
+      <p>
+        Formal qualifications are not required to apply for eligible lower-risk
+        subjects. We review your identity, skills, experience, teaching plan and
+        safety arrangements. Higher-risk subjects remain restricted.
+      </p>
+      <p>
+        GLOHAUS Approved Trainer means platform approval only. It does not mean
+        accreditation or recognition of a qualification. Course and
+        qualification claims need separate evidence.
+      </p>
       <fieldset disabled={busy}>
         <label>
           Who will teach?
@@ -82,12 +92,7 @@ export function TrainerApplication() {
         </label>
         <label>
           Experience and training background
-          <textarea
-            required
-            name="experience"
-            minLength={20}
-            maxLength={1200}
-          />
+          <textarea required name="experience" minLength={20} maxLength={800} />
         </label>
         {org && (
           <label>
@@ -96,17 +101,40 @@ export function TrainerApplication() {
               required
               name="instructors"
               minLength={5}
-              maxLength={700}
+              maxLength={450}
             />
           </label>
         )}
         <label>
-          Qualifications, insurance and certificates offered
+          Qualifications and certificate claims (optional)
+          <textarea name="qualifications" maxLength={400} />
+        </label>
+        <label>
+          Portfolio or demonstration references
+          <textarea required name="portfolio" minLength={5} maxLength={350} />
+        </label>
+        <label>
+          Course outline and intended certificate
           <textarea
             required
-            name="qualifications"
-            minLength={5}
-            maxLength={600}
+            name="outline"
+            minLength={10}
+            maxLength={350}
+            placeholder="Describe the lessons. State: no certificate, attendance certificate, completion certificate or externally recognised qualification. Recognition needs evidence."
+          />
+        </label>
+        <label>
+          How you will teach and support learners
+          <textarea required name="approach" minLength={10} maxLength={350} />
+        </label>
+        <label>
+          Safety arrangements
+          <textarea
+            required
+            name="safety"
+            minLength={10}
+            maxLength={350}
+            placeholder="Explain safe practice, venue suitability, supervision and any insurance or permissions that apply."
           />
         </label>
         <small>

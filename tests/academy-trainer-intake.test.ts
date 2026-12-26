@@ -1,5 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import {
+  applicationSchema,
   readIntake,
   submitIntake,
   applicationStates,
@@ -124,4 +125,41 @@ it("uses a non-staff private reply and does not accept an application decision",
     expect.stringContaining("reply_support_case($1::uuid,$2,$3,false)"),
     [id, submit.mock.calls[0][3], "Further teaching experience details"],
   );
+});
+
+it("accepts a skilled applicant with no formal qualifications and preserves the review evidence", async () => {
+  const evidence = {
+    ...input,
+    qualifications: "",
+    portfolio: "Demonstration references",
+    outline: "Safe braiding basics; no certificate",
+    approach: "Show, practise and check understanding",
+    safety: "Supervised work with safe tools",
+  };
+  await submitIntake(db, account, evidence, "rate");
+  const request = submit.mock.calls[0][1];
+  expect(request.message).toContain("None declared");
+  for (const key of ["portfolio", "outline", "approach", "safety"] as const)
+    expect(request.message).toContain(evidence[key]);
+  expect(request.message).toContain(
+    "Do not treat platform approval as accreditation",
+  );
+  expect(request.email).toBe(account.email);
+});
+it("keeps the maximum organisation submission inside the existing support message limit", async () => {
+  const raw = {
+    kind: "organisation",
+    name: "n".repeat(100),
+    subjects: "s".repeat(250),
+    experience: "e".repeat(800),
+    qualifications: "q".repeat(400),
+    instructors: "i".repeat(450),
+    portfolio: "p".repeat(350),
+    outline: "o".repeat(350),
+    approach: "a".repeat(350),
+    safety: "s".repeat(350),
+  };
+  expect(applicationSchema.safeParse(raw).success).toBe(true);
+  await submitIntake(db, account, raw, "rate");
+  expect(submit.mock.calls[0][1].message.length).toBeLessThanOrEqual(4000);
 });

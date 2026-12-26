@@ -1,5 +1,13 @@
 # GLOHAUS completion register
 
+## Public Academy deployed · 26 December 2026
+
+- Public browsing deployed through PR #292 merge 6c15f6b6ca0637fe00f9be35b78cfa9167233312. Production deployment dpl_3wYdnzKdMbfB7xXaSTzy3BheDzk6 is READY. Live /academy renders the approved Find Courses layout and simplified Discover / Services / Products / Academy header with More. Live catalogue returned HTTP 200 with zero published courses, distinct from connection failure. No samples or private/Owner controls are published.
+- All ten PR workflows passed at a09fe1d40508313024228594ef05102974b83f15. Mobile regression was an outage-test timing issue: drain online prefetch requests before stopping the origin. The no-page-errors, offline status, service-worker response, private-cache exclusions, API failure, reconnection and explicit worker-update assertions were retained. Critical QA run 51974531297 passed all seven desktop/Android/iPhone WebKit light/night and update cases.
+- Live signed-out verification passed in run 51976547728: widths 390, 768 and 1440, light and night themes, six HTTP-200 cases, navigation, filters, approved geometry, no samples/private content, no overflow, live catalogue HTTP 200, private learning/trainer route sign-in protection and sample-course rejection. Evidence is in the academy-public-browsing Actions artifact. Desktop browser inspection independently confirmed the actual live empty catalogue page.
+- Connection investigation corrected an earlier incomplete finding: production DATABASE_URL already exists; the bulk environment connector had truncated its listing. The full isolated TLS certificate was retrieved separately and a protected preview was built using the existing isolated runtime connection. Its catalogue returned a valid empty response. The temporarily scoped connection was restored to PR #286; no password was revealed or rotated and no production database mutation occurred.
+- Status: public browsing deployed and verified; full task acceptance still awaits genuine customer and professional sign-in journeys. No suitable signed-in QA session is available in the browser; secure credential approval is required for those checks. Fixture and Owner sessions are not claimed as role acceptance. Production backup/isolated restoration remains separately unverified, so production migrations and new live payment restrictions remain in place.
+
 ## Public Academy release checkpoint · 26 December 2026
 
 - Status: Blocked — public browsing has not been deployed or accepted. Signed-out production /academy returned a not-found page on 26 December; PR #292 preview catalogue returned 503. No production database, payment or release configuration was changed.

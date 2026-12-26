@@ -5,7 +5,12 @@ import {
   TrainerApplication,
   TrainerReply,
 } from "@/components/academy/trainer-application";
-import { intakeFor } from "@/modules/academy/professional-status";
+import { TrainerWorkspace } from "@/components/academy/trainer-workspace";
+import {
+  trainingStatus,
+  canManage,
+} from "@/modules/academy/professional-workspace";
+import { intakeFor, trainingFor } from "@/modules/academy/professional-status";
 import { applicationStates } from "@/modules/academy/trainer-intake";
 import { academyBrowsingAccess } from "@/modules/academy/public-catalogue";
 import styles from "@/components/academy/academy.module.css";
@@ -19,12 +24,49 @@ export default async function Page() {
   const result = await pageAccount("professional", "/professional/academy");
   if (!result.account) return <AccessMessage code={result.error} />;
   const account = result.account;
-  const [record, access] = await Promise.all([
+  const [receipt, access, workspace] = await Promise.all([
     intakeFor(account),
     academyBrowsingAccess(),
+    trainingFor(account),
   ]);
+  const record = workspace === "unavailable" ? "unavailable" : receipt;
+  if (
+    workspace &&
+    workspace !== "unavailable" &&
+    (workspace.trainer ||
+      ((!record ||
+        (record !== "unavailable" && record.status === "resolved")) &&
+        workspace.canApply &&
+        access.available))
+  ) {
+    const t = workspace.trainer;
+    return (
+      <TrainerWorkspace
+        data={workspace}
+        manage={canManage(workspace)}
+        status={t ? trainingStatus(t) : ""}
+      />
+    );
+  }
   const reference =
     record && record !== "unavailable" ? record.id : "Academy application";
+  if (
+    workspace &&
+    workspace !== "unavailable" &&
+    !record &&
+    !workspace.canApply
+  )
+    return (
+      <main
+        id="main"
+        className={`pro-main pro-management-page ${styles.shell}`}
+      >
+        <Link href="/professional">Professional Hub</Link>
+        <h1>Become a Trainer</h1>
+        <p>Applications are currently paused. You can still browse courses.</p>
+        <Link href="/academy">Find Courses</Link>
+      </main>
+    );
   return (
     <main id="main" className={`pro-main pro-management-page ${styles.shell}`}>
       <header>

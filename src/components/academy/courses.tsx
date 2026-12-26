@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { AcademyPhotos, PublicCoursePhotos } from "./photos";
 import { AcademyMarketplace } from "./marketplace";
 import { AcademyCustomisation } from "./customisation";
 import { TrainerPayments } from "./connect";
@@ -98,6 +99,7 @@ function CourseDiscovery({
           return (
             <article key={c.id}>
               <CourseFacts course={c} hideTitle />
+              <PublicCoursePhotos photos={c.photos} />
               {courseLinks && (
                 <Link href={`/academy/trainers/${c.trainer_id}`}>
                   View trainer
@@ -566,7 +568,7 @@ function InstructorEditor({
   );
 }
 export function Teaching() {
-  const { data } = useAcademy();
+  const { preview, data } = useAcademy();
   const trainer = data.trainers.find((t) => t.user_id === data.userId);
   return (
     <section>
@@ -655,6 +657,7 @@ export function Teaching() {
             <article key={c.id + "-" + c.revision}>
               <strong>{c.status}</strong>
               <CourseFacts course={c} />
+              <AcademyPhotos courseId={c.id} preview={preview} />
               {c.status === "draft" && <Editor course={c} />}
               {c.status === "published" && <Reschedule course={c} />}
               {c.status === "published" && c.share_code && (

@@ -13,6 +13,7 @@ import { trainingFormats } from "@/modules/academy/marketplace";
 import styles from "./academy.module.css";
 
 export type Course = {
+  photos?: { id: string; url: string; kind: string; alt_text: string }[];
   instructor?: {
     name: string;
     biography: string;
@@ -85,6 +86,7 @@ export type Booking = {
   } | null;
 };
 export type Overview = {
+  catalogueUnavailable?: boolean;
   publicCourseIds?: string[];
   instructors?: {
     id: string;

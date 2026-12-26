@@ -15,6 +15,7 @@ import { useAcademy, cash, dateLabel, type Course } from "./shared";
 import styles from "./academy.module.css";
 
 export function CourseCard({ course }: { course: Course }) {
+  const image = course.photos?.[0]?.url ?? course.image_url;
   return (
     <article className={styles.courseCard}>
       <Link
@@ -22,9 +23,9 @@ export function CourseCard({ course }: { course: Course }) {
         href={`/academy/courses/${course.id}`}
         aria-label={`View ${course.title}`}
       >
-        {course.image_url ? (
+        {image ? (
           <Image
-            src={course.image_url}
+            src={image}
             alt={course.title}
             fill
             sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw"

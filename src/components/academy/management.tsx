@@ -1,4 +1,5 @@
 "use client";
+import { AcademyPhotos } from "./photos";
 import { useState } from "react";
 import {
   ACADEMY_CATEGORIES,
@@ -126,7 +127,7 @@ function Verify({
   );
 }
 export function Moderation() {
-  const { data } = useAcademy();
+  const { data, preview } = useAcademy();
   return (
     <>
       <section>
@@ -180,6 +181,7 @@ export function Moderation() {
                 {c.status} · Version {c.revision}
               </strong>
               <CourseFacts course={c} />
+              <AcademyPhotos courseId={c.id} owner preview={preview} />
               {c.status === "draft" && c.trainer_id !== data.userId && (
                 <Submit
                   label="Approve and publish course"

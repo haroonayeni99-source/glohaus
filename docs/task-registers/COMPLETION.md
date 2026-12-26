@@ -1,5 +1,18 @@
 # GLOHAUS completion register
 
+## 26 December — course photo permissions and withdrawal
+
+Status: Implemented — Awaiting Verification (operational draft; not production).
+
+- Added private, sanitised image uploads for classes, demonstrations and certificate presentations, with a counted permission reference for every identifiable person and explicit public-use attestation. Permission references and original storage paths remain private.
+- Added local canvas redaction before upload; only the flattened image is sent. Certificate details must be hidden. Uploads remain pending until independent Owner MFA review. Trainers cannot self-approve.
+- Added trainer/Owner withdrawal, immediate no-store public image exclusion, authenticated private review and public privacy-removal links. An expired provider may still withdraw existing photos. Withdrawn photos cannot be re-approved. Previously downloaded visitor copies cannot be recalled.
+- Catalogue/profile readers exclude legacy unreviewed course and portfolio images. Private customisation values remain stored; public photo display uses approved opaque gateway URLs only.
+- Five new database/validation tests passed, plus existing public marketplace/API focused tests (15 total). Typecheck and production build passed before the gallery follow-up. Full suite/native CI and hosted image-upload acceptance remain pending; do not label them accepted.
+- Applied only to isolated project rqsyakggwmpkqzzogvll: 20261226113000_academy_photo_permissions.sql, SHA-256 d7da9c0956ce0d4e101f7b1201b510a3359fec2d0b9496e1b3e17a2b8c890d03. Ledger readback matches; beauty_app direct table SELECT is denied. No production schema/payment settings changed.
+- Independent public browsing is in PR #292. Preserve that release when reconciling this operational draft. Production course management/photo uploads still require verified encrypted recovery and genuine role/media acceptance. No new payment approval is implied.
+
+
 ## Verified Owner design deployment · 26 December 2026
 
 - PR #291 merged as b067810fcb30196eedb0896b8657206c5dd3caee after all seven exact-head workflows passed at c4ad0a12b71bc6aafd034c922fa007068eb34d07. General verification passed 2,051 tests with three skips; the approved design fixture passed six light/night viewport, geometry and filter cases. Local build/typecheck/scoped lint also passed. Existing Owner MFA/access guard code is unchanged.

@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [academy-public-marketplace, academy-attendance-instructors, academy-refund-operations, academy-payments, academy-settlement-concurrency, academy-rescheduling, academy-connect, marketplace-resolution]
+        suite: [academy-photos, academy-public-marketplace, academy-attendance-instructors, academy-refund-operations, academy-payments, academy-settlement-concurrency, academy-rescheduling, academy-connect, marketplace-resolution]
     services:
       postgres:
         image: postgres:17

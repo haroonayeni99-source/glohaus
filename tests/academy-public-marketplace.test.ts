@@ -81,7 +81,14 @@ it("lets only currently approved participants customise their own presentation w
   const t = (await catalogue()).trainers[0];
   expect(t.name).toBe("Academy studio");
   expect(t.status).toBe("verified");
-  expect(t.portfolio).toEqual([
+  expect(t.portfolio).toBeUndefined();
+  const privatePortfolio = (
+    await db.query<{ portfolio: unknown }>(
+      "SELECT portfolio FROM beauty.academy_trainers WHERE user_id=$1",
+      [trainer],
+    )
+  ).rows[0].portfolio;
+  expect(privatePortfolio).toEqual([
     {
       type: "video",
       url: "https://media.example.test/demo.mp4",

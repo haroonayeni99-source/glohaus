@@ -49,7 +49,32 @@ try {
               exact: true,
             }),
           ).toBeVisible();
-          await expect(page.locator(".pro-nav-group > a")).toHaveCount(8);
+          const shortcuts = page.locator(".pro-nav-group > a");
+          expect(
+            await shortcuts.evaluateAll((nodes) =>
+              nodes.map((el) => el.getAttribute("href")),
+            ),
+          ).toEqual([
+            "/professional",
+            "/professional/bookings",
+            "/professional/clients",
+            "/professional/services",
+            "/professional/portfolio",
+            "/professional/business/finance",
+            "/professional/business/analytics",
+            "/professional/settings",
+            "/professional/academy",
+          ]);
+          await expect(shortcuts.last()).toHaveText("Academy training");
+          const hubEntry = page.getByRole("link", {
+            name: "Become a Trainer",
+            exact: true,
+          });
+          await expect(hubEntry).toBeVisible();
+          await expect(hubEntry).toHaveAttribute(
+            "href",
+            "/professional/academy",
+          );
           await expect(
             page.getByRole("heading", {
               name: "Build your community. Unlock LIVE.",

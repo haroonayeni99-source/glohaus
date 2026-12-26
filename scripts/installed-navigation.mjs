@@ -20,32 +20,23 @@ export async function installedNavigation(base) {
     await entry.goto(base + "/academy");
     const browser = context.browser();
     const protocol = await browser.newBrowserCDPSession();
-    const existing = new Set(context.pages());
+
     await protocol.send("PWA.install", {
       manifestId,
       installUrlOrBundleUrl: base + "/academy",
     });
     try {
-      const { targetId } = await protocol.send("PWA.launch", {
-        manifestId,
-        url: base + "/academy",
-      });
-      let app;
+      // Move the current in-scope tab into its installed app window. This
+      // retains the same page even on Chrome builds that reparent a tab.
+      const cdp = await context.newCDPSession(entry);
+      await cdp.send("PWA.openCurrentPageInApp", { manifestId });
+      const app = entry;
       await expect
         .poll(
-          async () => {
-            for (const page of context.pages()) {
-              if (existing.has(page) || page.isClosed()) continue;
-              const session = await context.newCDPSession(page);
-              const { targetInfo } = await session.send("Target.getTargetInfo");
-              await session.detach();
-              if (targetInfo.targetId === targetId) {
-                app = page;
-                return true;
-              }
-            }
-            return false;
-          },
+          () =>
+            app.evaluate(
+              () => matchMedia("(display-mode: standalone)").matches,
+            ),
           { timeout: 15000 },
         )
         .toBe(true);
@@ -105,6 +96,7 @@ export async function installedNavigation(base) {
       );
       return { standalone: true, widths: [1440, 390], menu: true, home: true };
     } finally {
+      if (!entry.isClosed()) await entry.close();
       await protocol.send("PWA.uninstall", { manifestId });
     }
   } finally {

@@ -59,9 +59,15 @@ try {
         name: "Main navigation",
         exact: true,
       });
-      for (const name of ["Discover", "Services", "Products", "Academy"])
-        if (!(await nav.getByRole("link", { name, exact: true }).isVisible()))
-          throw Error(`Missing visible ${name}`);
+      for (const name of ["Discover", "Services", "Products", "Academy"]) {
+        try {
+          await nav.getByRole("link", { name, exact: true }).waitFor({state:"visible"});
+        } catch (error) {
+          await page.screenshot({path:`reports/academy-public-failure-${width}-${theme}.png`,fullPage:true});
+          console.log(await nav.evaluate(el=>({html:el.outerHTML,display:getComputedStyle(el).display,parent:el.parentElement.outerHTML.slice(0,500)})));
+          throw error;
+        }
+      }
       const body = await page.locator("main#main").innerText();
       if (
         /Owner only|Owner Control|fictional|Example venue|preview-braids|My Learning|Become a Trainer/.test(

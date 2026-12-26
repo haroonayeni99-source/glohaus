@@ -27,7 +27,7 @@ export function AcademyBrowseLink({
       </span>
     );
   return (
-    <Link href="/academy" aria-current={current ? "page" : undefined}>
+    <Link prefetch={false} href="/academy" aria-current={current ? "page" : undefined}>
       {children}
     </Link>
   );

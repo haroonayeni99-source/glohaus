@@ -77,22 +77,22 @@ export function GlohausHeader({
           className={`glohaus-main-links ${styles.primaryNavigation}`}
           aria-label="Main navigation"
         >
-          <Link href="/explore" aria-label="Find a Professional">
+          <Link prefetch={false} href="/explore" aria-label="Find a Professional">
             Find a Professional
           </Link>
-          <Link
+          <Link prefetch={false}
             href="/discover"
             aria-current={pathname === "/discover" ? "page" : undefined}
           >
             Discover
           </Link>
-          <Link
+          <Link prefetch={false}
             href="/explore"
             aria-current={pathname === "/explore" ? "page" : undefined}
           >
             Services
           </Link>
-          <Link
+          <Link prefetch={false}
             href="/shop"
             aria-current={pathname === "/shop" ? "page" : undefined}
           >
@@ -113,10 +113,10 @@ export function GlohausHeader({
               }}
             >
               <nav aria-label="More links">
-                <Link href="/">Home</Link>
-                {signedIn && <Link href="/account/learning">My Learning</Link>}
+                <Link prefetch={false} href="/">Home</Link>
+                {signedIn && <Link prefetch={false} href="/account/learning">My Learning</Link>}
                 {signedIn && (
-                  <Link
+                  <Link prefetch={false}
                     href={
                       professionalAccount
                         ? "/messages?view=professional"
@@ -126,16 +126,16 @@ export function GlohausHeader({
                     Messages
                   </Link>
                 )}
-                <Link href="/share">Share</Link>
-                <Link href="/how-it-works">How It Works</Link>
+                <Link prefetch={false} href="/share">Share</Link>
+                <Link prefetch={false} href="/how-it-works">How It Works</Link>
                 {professionalAccount ? (
-                  <Link href="/professional/academy">Academy training</Link>
+                  <Link prefetch={false} href="/professional/academy">Academy training</Link>
                 ) : !signedIn ? (
-                  <Link href="/professional-preview">For Professionals</Link>
+                  <Link prefetch={false} href="/professional-preview">For Professionals</Link>
                 ) : null}
-                <Link href="/about">About</Link>
-                <Link href="/faq">FAQ</Link>
-                <Link href="/contact">Contact support</Link>
+                <Link prefetch={false} href="/about">About</Link>
+                <Link prefetch={false} href="/faq">FAQ</Link>
+                <Link prefetch={false} href="/contact">Contact support</Link>
               </nav>
               <ThemeToggle inline />
               {signedIn && <AccountControls />}
@@ -148,7 +148,7 @@ export function GlohausHeader({
         </p>
       )}
       <nav className="glohaus-header-actions" aria-label="Account navigation">
-        <Link
+        <Link prefetch={false}
           className="glohaus-search-link"
           href="/explore"
           aria-label="Search beauty"
@@ -156,23 +156,23 @@ export function GlohausHeader({
           <Search size={17} aria-hidden />
           <span>Search</span>
         </Link>
-        <Link
+        <Link prefetch={false}
           className="glohaus-notification-link"
           href={notificationHref}
           aria-label="Your GLOHAUS notifications"
         >
           <Bell size={19} aria-hidden />
         </Link>
-        <Link className="glohaus-sign-in" href={accountHref}>
+        <Link prefetch={false} className="glohaus-sign-in" href={accountHref}>
           {accountLabel}
         </Link>
         {!signedIn && !professional && (
-          <Link className="glohaus-sign-up" href="/sign-up">
+          <Link prefetch={false} className="glohaus-sign-up" href="/sign-up">
             Sign up
           </Link>
         )}
         {pathname === "/shop" && (
-          <Link
+          <Link prefetch={false}
             className="header-shop-cart"
             href={signedIn ? "/cart" : "/sign-in?returnTo=%2Fcart"}
           >

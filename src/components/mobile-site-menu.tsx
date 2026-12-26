@@ -111,9 +111,9 @@ export function MobileSiteMenu({
         >
           {professionalWorkspace && (
             <>
-              <Link href="/">Home</Link>
+              <Link prefetch={false} href="/">Home</Link>
               {professionalLinks.map(([label, href]) => (
-                <Link key={href} href={href}>
+                <Link prefetch={false} key={href} href={href}>
                   {label}
                 </Link>
               ))}
@@ -131,7 +131,7 @@ export function MobileSiteMenu({
               )
             : []
           ).map(([label, href]) => (
-            <Link
+            <Link prefetch={false}
               key={href}
               href={href}
               className={
@@ -151,9 +151,9 @@ export function MobileSiteMenu({
             aria-label="Mobile account links"
           >
             {signedIn && professionalAccount && (
-              <Link href="/professional">Professional Hub</Link>
+              <Link prefetch={false} href="/professional">Professional Hub</Link>
             )}
-            {signedIn && <Link href="/account/learning">My Learning</Link>}
+            {signedIn && <Link prefetch={false} href="/account/learning">My Learning</Link>}
             {accountLinks
               .filter(
                 ([, href]) =>
@@ -166,7 +166,7 @@ export function MobileSiteMenu({
                   ].includes(href),
               )
               .map(([label, href]) => (
-                <Link
+                <Link prefetch={false}
                   key={href}
                   href={protectedHref(href)}
                   className={
@@ -182,8 +182,8 @@ export function MobileSiteMenu({
               ))}
             {!signedIn && (
               <>
-                <Link href="/sign-in">Sign in</Link>
-                <Link href="/sign-up">Sign up</Link>
+                <Link prefetch={false} href="/sign-in">Sign in</Link>
+                <Link prefetch={false} href="/sign-up">Sign up</Link>
               </>
             )}
           </nav>
@@ -191,18 +191,18 @@ export function MobileSiteMenu({
         <details className="mobile-menu-help">
           <summary>Help & GLOHAUS</summary>
           <nav aria-label="Help and information">
-            <Link href="/how-it-works">How it works</Link>
+            <Link prefetch={false} href="/how-it-works">How it works</Link>
             {!signedIn && !professionalWorkspace && (
-              <Link href="/professional-preview">For professionals</Link>
+              <Link prefetch={false} href="/professional-preview">For professionals</Link>
             )}
-            <Link href="/about">About</Link>
-            <Link href="/faq">FAQ</Link>
-            <Link href="/contact">Contact support</Link>
+            <Link prefetch={false} href="/about">About</Link>
+            <Link prefetch={false} href="/faq">FAQ</Link>
+            <Link prefetch={false} href="/contact">Contact support</Link>
           </nav>
         </details>
         <ThemeToggle inline />
         {signedIn && canAccessAdmin && (
-          <Link className="mobile-menu-owner" href="/admin">
+          <Link prefetch={false} className="mobile-menu-owner" href="/admin">
             Owner/Admin
           </Link>
         )}

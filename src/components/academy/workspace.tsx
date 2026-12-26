@@ -156,6 +156,12 @@ export function AcademyWorkspace({
       setBusy(false);
     }
   };
+  const ownTrainer = data?.trainers.find((trainer) => trainer.user_id === data.userId);
+  const teachingLabel = ownTrainer?.status === "verified"
+    ? "Manage Courses"
+    : ownTrainer && ownTrainer.status !== "rejected"
+      ? "Application status"
+      : "Become a Trainer";
   const tabs = owner
     ? ["Applications", "Bookings", "Catalogue"]
     : ["Courses", "Bookings", "Teach"];
@@ -219,7 +225,7 @@ export function AcademyWorkspace({
                       : t === "Bookings"
                         ? "My Learning"
                         : t === "Teach"
-                          ? "Become a Trainer"
+                          ? teachingLabel
                           : t
                   }
                   aria-pressed={t === tab}
@@ -234,7 +240,7 @@ export function AcademyWorkspace({
                     : t === "Bookings"
                       ? "My Learning"
                       : t === "Teach"
-                        ? "Become a Trainer"
+                        ? teachingLabel
                         : t}
                 </button>
               ))}

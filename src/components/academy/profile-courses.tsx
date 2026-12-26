@@ -10,7 +10,7 @@ export async function ProfileAcademyCourses({
   professionalId: string;
 }) {
   if (!(await academyBrowsingAccess()).available) return null;
-  const ids = await withIdentity("", async (db) => {
+  const ids = await withIdentity<string[]>("", async (db) => {
     const ready = (
       await db.query<{ ready: boolean }>(
         "SELECT to_regprocedure('beauty.professional_academy_courses(uuid,boolean)') IS NOT NULL AS ready",
@@ -25,7 +25,7 @@ export async function ProfileAcademyCourses({
         )
       ).rows[0]?.courses ?? [];
     return data.map((c) => c.id);
-  }).catch(() => []);
+  }).catch((): string[] => []);
   if (!ids.length) return null;
   const data = await publicAcademyCatalogue().catch(() => null);
   const courses = data?.courses.filter((c) => ids.includes(c.id)) ?? [];

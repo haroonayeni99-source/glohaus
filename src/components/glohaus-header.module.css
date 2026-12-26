@@ -135,3 +135,20 @@ header.publicHeader nav.primaryNavigation {
     max-width: calc(100vw - 2rem);
   }
 }
+
+header.publicHeader nav.primaryNavigation .morePanel {
+  width: min(19rem, calc(100vw - 2rem));
+}
+header.publicHeader nav.primaryNavigation .morePanel nav {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .15rem;
+  margin: 0;
+}
+header.publicHeader nav.primaryNavigation .morePanel nav a {
+  display: flex;
+  width: 100%;
+  box-sizing: border-box;
+  white-space: normal;
+  border-bottom: 0;
+}

@@ -572,7 +572,9 @@ export function Teaching() {
   const trainer = data.trainers.find((t) => t.user_id === data.userId);
   return (
     <section>
-      <h2>Teach with GLOHAUS</h2>
+      <h2>{trainer?.status === "verified" ? "Manage Courses" : trainer && trainer.status !== "rejected" ? "Application status" : "Become a Trainer"}</h2>
+      <p>Academy participation is optional.</p>
+      {trainer?.status === "pending" && <p role="status">Your application is awaiting review. We will confirm the outcome before you can publish courses.</p>}
       {trainer && (
         <p>
           {trainer.name} · {trainer.status}

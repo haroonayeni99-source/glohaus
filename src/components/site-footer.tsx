@@ -26,26 +26,26 @@ export function SiteFooter() {
       </div>
       <nav aria-label="Explore GLOHAUS">
         <h2>Explore</h2>
-        <Link href="/discover">Get inspired</Link>
-        <Link href="/explore">Find professionals</Link>
-        <Link href="/shop">Marketplace</Link>
-        <Link href="/about">About GLOHAUS</Link>
+        <Link prefetch={false} href="/discover">Get inspired</Link>
+        <Link prefetch={false} href="/explore">Find professionals</Link>
+        <Link prefetch={false} href="/shop">Marketplace</Link>
+        <Link prefetch={false} href="/about">About GLOHAUS</Link>
       </nav>
       <nav aria-label="Help and professionals">
         <h2>Get started</h2>
-        <Link href="/how-it-works">How it works</Link>
-        <Link href="/faq">Help & FAQs</Link>
-        <Link href="/contact">Contact Us</Link>
-        <Link href="/install">Install GLOHAUS</Link>
-        <Link href="/sign-up?intent=professional">Join GLOHAUS PRO</Link>
-        <Link href="/professional-terms">Professional guidelines</Link>
+        <Link prefetch={false} href="/how-it-works">How it works</Link>
+        <Link prefetch={false} href="/faq">Help & FAQs</Link>
+        <Link prefetch={false} href="/contact">Contact Us</Link>
+        <Link prefetch={false} href="/install">Install GLOHAUS</Link>
+        <Link prefetch={false} href="/sign-up?intent=professional">Join GLOHAUS PRO</Link>
+        <Link prefetch={false} href="/professional-terms">Professional guidelines</Link>
       </nav>
       <nav aria-label="Legal policies">
         <h2>The details</h2>
-        <Link href="/legal">Legal &amp; Privacy Centre</Link>
-        <Link href="/cookies">Cookies</Link>
-        <Link href="/terms">Terms & conditions</Link>
-        <Link href="/privacy">Privacy policy</Link>
+        <Link prefetch={false} href="/legal">Legal &amp; Privacy Centre</Link>
+        <Link prefetch={false} href="/cookies">Cookies</Link>
+        <Link prefetch={false} href="/terms">Terms & conditions</Link>
+        <Link prefetch={false} href="/privacy">Privacy policy</Link>
         <button
           className="footer-analytics-preferences"
           type="button"
@@ -55,8 +55,8 @@ export function SiteFooter() {
         >
           Analytics preferences
         </button>
-        <Link href="/refunds">Cancellations & refunds</Link>
-        <Link href="/marketplace-terms">Marketplace terms</Link>
+        <Link prefetch={false} href="/refunds">Cancellations & refunds</Link>
+        <Link prefetch={false} href="/marketplace-terms">Marketplace terms</Link>
       </nav>
       <div className="site-footer-bottom">
         <span>© GLOHAUS</span>

@@ -1,7 +1,6 @@
 "use client";
 import { AcademyOwnerLink } from "@/components/academy-owner-link";
 
-
 import { useSignedIn, useProfessionalAccount } from "./auth-session";
 
 import Link from "@/components/branded-link";
@@ -31,12 +30,12 @@ const accountLinks = [
   ["Account & security", "/security"],
 ] as const;
 const professionalLinks = [
+  ["Professional Hub", "/professional"],
   ["Business Hub", "/professional/performance"],
-  ["Become a Trainer", "/professional/academy"],
+  ["Academy training", "/professional/academy"],
   ["Services & portfolio", "/professional/services"],
   ["Notifications & Communications", "/professional/settings/notifications"],
   ["Rules & Policies", "/professional/policies"],
-  ["Dashboard", "/professional"],
   ["Bookings", "/professional/bookings"],
   ["Clients", "/professional/clients"],
   ["Wallet", "/professional/wallet"],
@@ -110,17 +109,40 @@ export function MobileSiteMenu({
               : "Website menu links"
           }
         >
-          {professionalWorkspace && <>
-            <Link href="/">Home</Link>
-            {professionalLinks.map(([label,href]) => <Link key={href} href={href}>{label}</Link>)}
-          </>}
-          {(!professionalWorkspace ? publicLinks.filter(([,href]) => !["/how-it-works","/professional-preview","/about","/faq"].includes(href)) : []).map(
-            ([label, href]) => (
-              <Link key={href} href={href} className={!professionalWorkspace && ["/", "/discover"].includes(href) ? "menu-primary-duplicate" : undefined}>
-                {label}
-              </Link>
-            ),
+          {professionalWorkspace && (
+            <>
+              <Link prefetch={false} href="/">Home</Link>
+              {professionalLinks.map(([label, href]) => (
+                <Link prefetch={false} key={href} href={href}>
+                  {label}
+                </Link>
+              ))}
+            </>
           )}
+          {(!professionalWorkspace
+            ? publicLinks.filter(
+                ([, href]) =>
+                  ![
+                    "/how-it-works",
+                    "/professional-preview",
+                    "/about",
+                    "/faq",
+                  ].includes(href),
+              )
+            : []
+          ).map(([label, href]) => (
+            <Link prefetch={false}
+              key={href}
+              href={href}
+              className={
+                !professionalWorkspace && ["/", "/discover"].includes(href)
+                  ? "menu-primary-duplicate"
+                  : undefined
+              }
+            >
+              {label}
+            </Link>
+          ))}
           <AcademyOwnerLink />
         </nav>
         {!professionalWorkspace && (
@@ -128,26 +150,59 @@ export function MobileSiteMenu({
             className="mobile-menu-account"
             aria-label="Mobile account links"
           >
-            {signedIn && professionalAccount && <Link href="/professional">Professional Hub</Link>}
-            {accountLinks.map(([label, href]) => (
-              <Link key={href} href={protectedHref(href)} className={["/account/bookings", "/messages", "/account"].includes(href) ? "menu-primary-duplicate" : undefined}>
-                {label}
-              </Link>
-            ))}
+            {signedIn && professionalAccount && (
+              <Link prefetch={false} href="/professional">Professional Hub</Link>
+            )}
+            {signedIn && <Link prefetch={false} href="/account/learning">My Learning</Link>}
+            {accountLinks
+              .filter(
+                ([, href]) =>
+                  signedIn ||
+                  ![
+                    "/account",
+                    "/wallet",
+                    "/security",
+                    "/notifications",
+                  ].includes(href),
+              )
+              .map(([label, href]) => (
+                <Link prefetch={false}
+                  key={href}
+                  href={protectedHref(href)}
+                  className={
+                    ["/account/bookings", "/messages", "/account"].includes(
+                      href,
+                    )
+                      ? "menu-primary-duplicate"
+                      : undefined
+                  }
+                >
+                  {label}
+                </Link>
+              ))}
             {!signedIn && (
               <>
-                <Link href="/sign-in">Sign in</Link>
-                <Link href="/sign-up">Sign up</Link>
+                <Link prefetch={false} href="/sign-in">Sign in</Link>
+                <Link prefetch={false} href="/sign-up">Sign up</Link>
               </>
             )}
           </nav>
         )}
-        <details className="mobile-menu-help"><summary>Help & GLOHAUS</summary><nav aria-label="Help and information">
-          <Link href="/how-it-works">How it works</Link><Link href="/professional-preview">For professionals</Link><Link href="/about">About</Link><Link href="/faq">FAQ</Link><Link href="/contact">Contact support</Link>
-        </nav></details>
+        <details className="mobile-menu-help">
+          <summary>Help & GLOHAUS</summary>
+          <nav aria-label="Help and information">
+            <Link prefetch={false} href="/how-it-works">How it works</Link>
+            {!signedIn && !professionalWorkspace && (
+              <Link prefetch={false} href="/professional-preview">For professionals</Link>
+            )}
+            <Link prefetch={false} href="/about">About</Link>
+            <Link prefetch={false} href="/faq">FAQ</Link>
+            <Link prefetch={false} href="/contact">Contact support</Link>
+          </nav>
+        </details>
         <ThemeToggle inline />
         {signedIn && canAccessAdmin && (
-          <Link className="mobile-menu-owner" href="/admin">
+          <Link prefetch={false} className="mobile-menu-owner" href="/admin">
             Owner/Admin
           </Link>
         )}

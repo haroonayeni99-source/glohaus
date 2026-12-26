@@ -12,6 +12,8 @@ import {
   UserRound,
 } from "lucide-react";
 
+// Persistent navigation links are visible throughout the entire session.
+// Don't prefetch private redirects or queue background route requests offline.
 const items = [
   { id: "home", href: "/", label: "Home", icon: Home },
   { id: "discover", href: "/discover", label: "Discover", icon: Compass },
@@ -48,7 +50,7 @@ export function BottomNavigation({
             ? `/sign-in?returnTo=${encodeURIComponent(item.href)}`
             : item.href;
         return (
-          <Link
+          <Link prefetch={false}
             key={item.id}
             href={href}
             aria-current={active === item.id ? "page" : undefined}

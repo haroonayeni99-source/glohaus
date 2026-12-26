@@ -1,3 +1,4 @@
+import { installedNavigation } from "./installed-navigation.mjs";
 import { chromium } from "@playwright/test";
 import { spawn } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -151,11 +152,13 @@ try {
         .waitFor();
       await context.close();
     }
+  const installed = await installedNavigation(base);
   await writeFile(
     `reports/academy-public-${live ? "live" : "local"}.json`,
     JSON.stringify(
       {
         base,
+        installed,
         scope: "anonymous real page; no payments or account writes",
         results,
       },

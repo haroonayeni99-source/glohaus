@@ -156,7 +156,8 @@ export function AcademyWorkspace({
       setBusy(false);
     }
   };
-  const ownTrainer = data?.trainers.find((trainer) => trainer.user_id === data.userId);
+  const ownUserId = data?.userId;
+  const ownTrainer = data?.trainers.find((trainer) => trainer.user_id === ownUserId);
   const teachingLabel = ownTrainer?.status === "verified"
     ? "Manage Courses"
     : ownTrainer && ownTrainer.status !== "rejected"

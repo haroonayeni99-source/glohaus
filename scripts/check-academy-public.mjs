@@ -59,7 +59,7 @@ try {
         name: "Main navigation",
         exact: true,
       });
-      for (const name of ["Discover", "Services", "Products", "Academy"]) {
+      for (const name of ["Find a Professional", "Discover", "Services", "Products", "Academy"]) {
         try {
           await nav.getByRole("link", { name, exact: true }).waitFor({state:"visible"});
         } catch (error) {
@@ -77,6 +77,10 @@ try {
         throw Error("Private/sample content in public marketplace");
       await nav.getByText("More", { exact: true }).click();
       await nav.getByRole("link", { name: "FAQ", exact: true }).waitFor();
+      await nav.getByRole("link", { name: "Home", exact: true }).waitFor();
+      const panel = nav.getByRole("navigation", { name: "More links", exact: true });
+      if (await panel.getByRole("link", { name: "Owner/Admin", exact: true }).count())
+        throw Error("Owner controls in public menu");
       await page.keyboard.press("Escape");
       await page
         .getByRole("searchbox", { name: "What do you want to learn?" })

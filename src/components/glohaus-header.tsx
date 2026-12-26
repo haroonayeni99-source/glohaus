@@ -1,6 +1,7 @@
 "use client";
 import { AcademyBrowseLink } from "@/components/academy/browse-navigation";
 import styles from "./glohaus-header.module.css";
+import { AccountControls } from "./account-controls";
 import { ThemeToggle } from "./theme-toggle";
 import { useRef, useEffect } from "react";
 
@@ -99,7 +100,7 @@ export function GlohausHeader({
               pathname === "/academy" || pathname.startsWith("/academy/")
             }
           />
-          <details ref={more} className={styles.more}>
+          <details ref={more} className={styles.more} data-public-more>
             <summary>More</summary>
             <div
               className={styles.morePanel}
@@ -117,6 +118,7 @@ export function GlohausHeader({
                 <Link href="/contact">Contact support</Link>
               </nav>
               <ThemeToggle inline />
+              {signedIn && <AccountControls />}
             </div>
           </details>
         </nav>

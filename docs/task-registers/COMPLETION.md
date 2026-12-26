@@ -1,5 +1,13 @@
 # GLOHAUS completion register
 
+## Approved Academy Owner design release · 22 December 2026
+
+- Separate, presentation-only release of the Owner-approved masterclass marketplace design. Reuses the exact marketplace component, photo extracted from the approved reference, responsive styles, categories, filters and geometry-tested six-width/theme browser fixture from operational PR #286. Scoped to the existing authenticated Owner sample interface on production. No database/API/processor, release mode, public entitlement or account-role change is included.
+- The existing Owner guard and MFA, fictional-record notice and disabled writes are preserved. Existing learner/trainer/management controls and other pages remain intact. Shared file changes add optional TypeScript presentation fields only. The API-backed public marketplace, customisation and operational work continue separately in PR #286 and are not represented as deployed by this visual release.
+- The Owner authorises public non-payment activation subject to readiness, so further general publication/public permission is not required. Production recovery/restore and genuine operational/legal/provider acceptance still gate production schema activation. New live payments remain restricted. Existing accepted Stripe and database evidence remains unchanged.
+- Operational draft evidence is recorded in PR #286: 2,224 local passing tests / seven skips; eight native PostgreSQL suites and six light/night browser viewport cases passed at 958945be, with screenshot inspection and geometry checks. Exact limited-release tests, CI and production deployment are recorded once collected; this entry is not itself acceptance.
+
+
 ## Owner Admin correction · 21 December 2026
 
 - A genuine production Owner password session and TOTP MFA succeeded. The real dashboard and Feature & Release Control page were inspected. The Admin release page rendered the public navigation inside the persistent Admin workspace; the nested brand link targeted a missing local overview. Corrections remove duplicate public navigation on administrative Academy pages and route the brand back to the dashboard.

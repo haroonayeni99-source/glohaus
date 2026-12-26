@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "@/components/branded-link";
 import OwnerRouteLink from "next/link";
 import { releaseCatalogue } from "@/modules/release-control/catalogue";
+import { AcademyMarketplace } from "./marketplace";
 import { Discovery, Teaching } from "./courses";
 import { Bookings, Catalogue, Moderation } from "./management";
 import { CourseFacts, Workspace, type Overview } from "./shared";
@@ -108,7 +109,7 @@ export function OwnerVisualPreview({ integrated = false, section: initialSection
   const [managementView, setManagementView] = useState<"applications" | "catalogue">("applications");
 
   return (
-    <main id="main" className={styles.shell}>
+    <main id="main" className={`${styles.shell} ${section === "Courses" ? styles.marketShell : ""}`}>
       <header>
         <nav className={styles.row} aria-label="Owner destinations">
           <Link href="/explore">Beauty services</Link>
@@ -134,7 +135,7 @@ export function OwnerVisualPreview({ integrated = false, section: initialSection
       </nav>
 
       <Workspace.Provider value={{ data: example, owner: section === "Academy management", busy: false, preview: true, save: ignoreWrite }}>
-        {section === "Courses" && <Discovery initialQuery={query} courseLinks={integrated} />}
+        {section === "Courses" && <AcademyMarketplace initialQuery={query} />}
         {section === "Course" && course && (
           <section>
             <p><Link href={`/academy/trainers/${course.trainer_id}`}>View trainer profile</Link></p>

@@ -83,3 +83,55 @@ header.publicHeader nav.primaryNavigation a[aria-current="page"] {
     flex-wrap: wrap;
   }
 }
+
+/* Keep the approved page layouts; scope menu polish to the public header. */
+header.publicHeader nav.primaryNavigation {
+  gap: clamp(.5rem, 1.2vw, 1.25rem);
+  font-weight: 600;
+  letter-spacing: .01em;
+}
+.morePanel {
+  min-width: 17rem;
+  padding: .65rem;
+  border-radius: 18px;
+  max-height: min(70dvh, 38rem);
+  overflow-y: auto;
+}
+.morePanel nav a {
+  padding: .65rem .85rem;
+  border-radius: 10px;
+  line-height: 1.4;
+  text-decoration: none;
+}
+.morePanel nav a:hover, .morePanel nav a:focus-visible {
+  background: var(--ui-surface-raised, var(--ui-border));
+}
+.morePanel nav a:first-child {
+  font-weight: 750;
+  border-bottom: 1px solid var(--ui-border);
+}
+@media (max-width: 1100px) {
+  header.publicHeader { flex-wrap: wrap; }
+  header.publicHeader nav.primaryNavigation {
+    order: 3;
+    flex-basis: 100%;
+    justify-content: space-between;
+  }
+}
+@media (max-width: 600px) {
+  header.publicHeader nav.primaryNavigation {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .15rem .35rem;
+    font-size: .82rem;
+  }
+  header.publicHeader nav.primaryNavigation > a,
+  header.publicHeader nav.primaryNavigation > details > summary {
+    justify-content: center;
+    text-align: center;
+  }
+  .morePanel {
+    min-width: min(19rem, calc(100vw - 2rem));
+    max-width: calc(100vw - 2rem);
+  }
+}

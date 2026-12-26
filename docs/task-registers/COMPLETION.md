@@ -1,5 +1,13 @@
 # GLOHAUS completion register
 
+## Public Academy release checkpoint · 26 December 2026
+
+- Status: Blocked — public browsing has not been deployed or accepted. Signed-out production /academy returned a not-found page on 26 December; PR #292 preview catalogue returned 503. No production database, payment or release configuration was changed.
+- At PR #292 head e8bae3a9, nine workflows succeeded and Critical customer journeys QA failed in mobile-pwa-browser. The offline fallback, status and cache assertions were reached; the final no-page-errors assertion reported WebKit access-control errors for interrupted Next.js navigation prefetches. Cause and remedy are unconfirmed; do not suppress these errors or mark the check passed.
+- This session: production build and 12 focused Academy tests passed. Browser installation in the execution environment failed with HTTP 403 from the Playwright download host, so the mobile job was not reproduced locally. Previous fixture results do not constitute genuine customer or professional account verification.
+- Production database inspection found the restricted login role glohaus_runtime and no academy_public_catalogue function. Application code requires DATABASE_URL and rejects privileged/bypass credentials. PR #292 preview lacks a branch-scoped connection and returns UNAVAILABLE; the runtime password was not recovered from the available connector. Do not substitute owner credentials or treat a failed connection as an empty catalogue.
+- Recovery remains unverified; production migrations remain blocked until a secure complete backup and isolated restoration are verified. Public release remains independent of payments and operational Academy schema but requires a working restricted database connection and passing release checks. Genuine signed-out mobile/desktop and customer/professional checks remain outstanding.
+
 ## Independent public Academy browsing · 26 December 2026
 
 - Owner explicitly requests signed-out Find Courses now, independent of payments and schema-write readiness. The production catalogue/course/release tables are confirmed absent. This release publishes the approved design with the truthful empty production catalogue; it does not create demonstration listings or alter the database. If the catalogue database is unavailable, the approved browsing shell remains visible with a distinct temporary-unavailability message; the data API fails with 503.

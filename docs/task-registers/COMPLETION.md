@@ -1,5 +1,13 @@
 # GLOHAUS completion register
 
+## Verified Owner design deployment · 26 December 2026
+
+- PR #291 merged as b067810fcb30196eedb0896b8657206c5dd3caee after all seven exact-head workflows passed at c4ad0a12b71bc6aafd034c922fa007068eb34d07. General verification passed 2,051 tests with three skips; the approved design fixture passed six light/night viewport, geometry and filter cases. Local build/typecheck/scoped lint also passed. Existing Owner MFA/access guard code is unchanged.
+- Production Vercel deployment dpl_71WvypAtV1jDGbqmAcPbw7PMJDaQ is READY and assigned to www.glohaus.shop and glohaus.shop: https://glohaus1-a41gdikmz-haroon-glohaus.vercel.app. Homepage returned 200. The signed-out Academy request returned a streamed 200 shell containing the not-found message, with no marketplace heading; the public catalogue API remains 404. Private/no-store caching is retained. This is not a new authenticated Owner or hosted role acceptance claim.
+- The approved design is available within the existing Owner-only review on the live website. It retains the clearly labelled fictional-record review mode and disabled writes. Genuine public discovery, customisation and operational schema remain in PR #286, not deployed to production by this limited release. No production migration, public release flag or payment setting changed.
+- Public non-payment activation permission is resolved. Production recovery still needs backup-capable privileged access and a trusted private execution/archive route, followed by complete encrypted capture and fresh isolated restore. Genuine changed-feature role journeys and applicable operational/legal/provider readiness remain required. The new live financial flows remain separately restricted. Broader service/product complaint-hold and settlement integration remains unfinished coding work in PR #286, not an external-only blocker.
+
+
 ## Approved Academy Owner design release · 22 December 2026
 
 - Separate, presentation-only release of the Owner-approved masterclass marketplace design. Reuses the exact marketplace component, photo extracted from the approved reference, responsive styles, categories, filters and geometry-tested six-width/theme browser fixture from operational PR #286. Scoped to the existing authenticated Owner sample interface on production. No database/API/processor, release mode, public entitlement or account-role change is included.

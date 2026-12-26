@@ -94,6 +94,11 @@ export function ProfessionalDashboard({
             );
           })}
         </nav>
+        <section className="pro-panel" aria-label="Academy training">
+          <div className="pro-section-header"><h2>Teach with GLOHAUS Academy</h2>
+          <Link className="pro-pink-button" href="/professional/academy">Become a Trainer</Link></div>
+          <p>Share your skills independently or through a training organisation. Academy participation is optional.</p>
+        </section>
         {businessOverview || (
           <section
             className="pro-stat-grid"

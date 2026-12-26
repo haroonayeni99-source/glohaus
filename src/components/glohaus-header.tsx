@@ -77,6 +77,7 @@ export function GlohausHeader({
           className={`glohaus-main-links ${styles.primaryNavigation}`}
           aria-label="Main navigation"
         >
+          <Link href="/explore" aria-label="Find a Professional">Find a Professional</Link>
           <Link
             href="/discover"
             aria-current={pathname === "/discover" ? "page" : undefined}
@@ -110,9 +111,11 @@ export function GlohausHeader({
               }}
             >
               <nav aria-label="More links">
+                <Link href="/">Home</Link>
+                <Link href={accountHref}>{accountLabel}</Link>
                 <Link href="/share">Share</Link>
                 <Link href="/how-it-works">How It Works</Link>
-                <Link href="/professional-preview">For Professionals</Link>
+                {professionalAccount ? <Link href="/professional/academy">Academy training</Link> : !signedIn ? <Link href="/professional-preview">For Professionals</Link> : null}
                 <Link href="/about">About</Link>
                 <Link href="/faq">FAQ</Link>
                 <Link href="/contact">Contact support</Link>

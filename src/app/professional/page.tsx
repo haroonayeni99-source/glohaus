@@ -1,5 +1,5 @@
-import { intakeFor } from "@/modules/academy/professional-status";
-import { applicationStates } from "@/modules/academy/trainer-intake";
+import { professionalTrainingLink } from "@/modules/academy/professional-status";
+
 import { BusinessOverview } from "@/components/professional-business/overview";
 import { workspaceOverview } from "@/modules/professional-business/workspace";
 import {
@@ -75,17 +75,10 @@ export default async function Page({
       );
     }
   }
-  const intake = await intakeFor(result.account);
+  const training = await professionalTrainingLink(result.account);
   return (
     <ProfessionalDashboard
-      academyLabel={intake ? "Application status" : "Become a Trainer"}
-      academyStatus={
-        intake === "unavailable"
-          ? "Application status temporarily unavailable."
-          : intake
-            ? applicationStates[intake.status]
-            : undefined
-      }
+      {...training}
       businessOverview={businessOverview}
       account={result.account}
       data={data}

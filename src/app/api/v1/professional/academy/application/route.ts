@@ -11,6 +11,7 @@ import {
   submitIntake,
   replyToReview,
 } from "@/modules/academy/trainer-intake";
+import { loadWorkspace } from "@/modules/academy/professional-workspace";
 import { academyBrowsingAccess } from "@/modules/academy/public-catalogue";
 
 export async function POST(request: Request) {
@@ -28,6 +29,8 @@ export async function POST(request: Request) {
       .update(ip)
       .digest("hex");
     const result = await withAccount("professional", async (db, account) => {
+      if (await loadWorkspace(db, account))
+        throw new AccessError("INVALID_REQUEST", 409);
       const key = receiptName(account.id);
       const existing = await readIntake(db, account, jar.get(key)?.value);
       if (existing && existing.status !== "resolved")

@@ -1,5 +1,15 @@
 # GLOHAUS completion register
 
+## Verified Owner design deployment · 26 December 2026
+
+- PR #291 merged as b067810fcb30196eedb0896b8657206c5dd3caee after all seven exact-head workflows passed at c4ad0a12b71bc6aafd034c922fa007068eb34d07. General verification passed 2,051 tests with three skips; the approved design fixture passed six light/night viewport, geometry and filter cases. Local build/typecheck/scoped lint also passed. Existing Owner MFA/access guard code is unchanged.
+- Production Vercel deployment dpl_71WvypAtV1jDGbqmAcPbw7PMJDaQ is READY and assigned to www.glohaus.shop and glohaus.shop: https://glohaus1-a41gdikmz-haroon-glohaus.vercel.app. Homepage returned 200. The signed-out Academy request returned a streamed 200 shell containing the not-found message, with no marketplace heading; the public catalogue API remains 404. Private/no-store caching is retained. This is not a new authenticated Owner or hosted role acceptance claim.
+- The approved design is available within the existing Owner-only review on the live website. It retains the clearly labelled fictional-record review mode and disabled writes. Genuine public discovery, customisation and operational schema remain in PR #286, not deployed to production by this limited release. No production migration, public release flag or payment setting changed.
+- Public non-payment activation permission is resolved. Production recovery still needs backup-capable privileged access and a trusted private execution/archive route, followed by complete encrypted capture and fresh isolated restore. Genuine changed-feature role journeys and applicable operational/legal/provider readiness remain required. The new live financial flows remain separately restricted. Broader service/product complaint-hold and settlement integration remains unfinished coding work in PR #286, not an external-only blocker.
+
+All eleven workflows passed on operational head 4fbab0f44a064171821e80c3f4026a04e32bb534. Production source and its separate visual workflow have been reconciled into the operational draft. The published operational head before reconciliation is 4fbab0f44a064171821e80c3f4026a04e32bb534. No operational code was replaced by the older production baseline.
+
+
 ## Approved design verification · 22 December 2026
 
 - Corrected layout head 958945be557fdcf728f38d5bdd7759c79714a4ea passed all nine Academy jobs in run 51175761734: eight native PostgreSQL suites and the six light/night browser viewport cases, now including actual hero geometry and responsive search-column checks. Inspected the corrected desktop, tablet/night and mobile/light screenshots in artifact 17594329873 (SHA-256 5152ee30b4230871d7aaf9da21d39accbd873735e3cd9c0784085d20afd01a4c). Approved split layout is retained, and course cards use truthful image placeholders where the Owner fixtures contain no photos.

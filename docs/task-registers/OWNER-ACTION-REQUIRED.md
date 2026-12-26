@@ -1,5 +1,12 @@
 # GLOHAUS Owner action register
 
+## 26 December — approved design is live for Owner review
+
+The approved Academy design shipped through PR #291 after all seven checks passed. Production b067810f and Vercel dpl_71WvypAtV1jDGbqmAcPbw7PMJDaQ are verified READY; open https://www.glohaus.shop/academy while signed in as Owner. This is the existing clearly labelled review mode, with writes disabled. Operational public discovery/customisation remain in PR #286. No production schema or live payment change was made.
+
+Source publication, design acceptance and public non-payment activation permission are resolved; do not request them again. The remaining production-recovery action is a backup-capable privileged credential plus a trusted private execution/archive route, followed by complete encrypted capture and a fresh isolated restore. Use the existing production Supabase Connect and recovery instructions below; never put credentials or raw Auth data in chat or the public repository. Changed operational role journeys and applicable legal/provider readiness remain unverified. Stripe Sandbox Connect acceptance is separate and must not unnecessarily hold up eligible non-payment functionality.
+
+
 ## 22 December — public Academy permission resolved
 
 The Owner authorises the approved image-led Academy redesign and public non-payment activation for eligible approved profiles, subject to technical readiness and existing safeguards. Do not ask again for public/source/Preview permission. Production recovery, genuine operational acceptance and applicable legal/provider readiness remain separate; new live payments are still restricted.

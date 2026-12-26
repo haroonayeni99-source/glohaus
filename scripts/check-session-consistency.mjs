@@ -61,7 +61,7 @@ try {
       await page.goto("http://127.0.0.1:3004/faq");
       if (width >= 1100) await page.goto("http://127.0.0.1:3004/");
       const menu = page.locator(
-        width >= 1100 ? ".customer-desktop-topbar" : ".mobile-site-menu",
+        width >= 1100 ? ".customer-desktop-topbar" : "[data-public-more]",
       );
       if (width < 1100) await menu.locator(":scope > summary").click();
       await page.evaluate(() => sessionStorage.setItem("fail-signout", "yes"));

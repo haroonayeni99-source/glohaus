@@ -1,4 +1,4 @@
-import { AcademyOwnerLink } from "@/components/academy-owner-link";
+import { ProfileAcademyCourses } from "@/components/academy/profile-courses";
 import { PendingSubmitButton } from "@/components/pending-submit-button";
 import { businessSuiteReady } from "@/modules/professional-business/domain";
 import {readBundleSelection} from "@/modules/bundles/links";
@@ -272,7 +272,7 @@ export default async function Profile({
           />
         }
         booking={<>
-          <AcademyOwnerLink href="/academy">Browse Academy training alongside services</AcademyOwnerLink>
+          <ProfileAcademyCourses professionalId={data.professional.id} />
           {validSelection&&pairedService&&pairedProduct&&<section className="professional-section" aria-label="Service and product selection"><h2>Service + product selection</h2><p><strong>{pairedService.name}</strong> · {money(pairedService.price_pence)} base service. Options and the booking fee are shown before booking.</p><p><strong>{pairedProduct.name}</strong> · {money(pairedProduct.price_pence)}</p><p>{pairedProduct.description}</p><p>Book the service below and choose whether to add the product to your separate cart. This selection does not reserve stock or an appointment. Shipping, fees and refund terms remain separate.</p><AddToCartButton productId={pairedProduct.id}/></section>}
           {booking.selection&&!validSelection&&<p role="status">This service and product selection is unavailable. You can still browse the professional&apos;s current services.</p>}
           <BookingPicker

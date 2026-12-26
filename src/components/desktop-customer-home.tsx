@@ -1,4 +1,5 @@
 "use client";
+import { AcademyBrowseLink } from "./academy/browse-navigation";
 
 import { useSignedIn, useProfessionalAccount } from "./auth-session";
 
@@ -142,6 +143,7 @@ export function DesktopCustomerHome({
             <ShoppingBag size={20} />
             Marketplace
           </Link>
+          <AcademyBrowseLink />
           {signedIn && (
             <>
               <Link href={protectedHref("/wallet")}>

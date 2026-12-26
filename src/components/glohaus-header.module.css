@@ -1,0 +1,85 @@
+header.publicHeader nav.primaryNavigation {
+  display: flex;
+  gap: clamp(0.75rem, 2vw, 2rem);
+  align-items: center;
+  font-size: 0.95rem;
+}
+header.publicHeader nav.primaryNavigation a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+}
+header.publicHeader nav.primaryNavigation a[aria-current="page"] {
+  color: var(--ui-accent);
+  border-bottom: 3px solid var(--ui-accent);
+}
+.more {
+  position: relative;
+}
+.more summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  list-style: none;
+}
+.more summary::-webkit-details-marker {
+  display: none;
+}
+.more summary::after {
+  content: "⌄";
+  margin-left: 0.4rem;
+}
+.morePanel {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 60;
+  min-width: 15rem;
+  padding: 1rem;
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  border: 1px solid var(--ui-border);
+  border-radius: 10px;
+  box-shadow: var(--ui-shadow);
+}
+.morePanel nav {
+  display: grid;
+  gap: 0.25rem;
+}
+.morePanel nav a {
+  padding: 0.5rem;
+}
+@media (max-width: 900px) {
+  header.publicHeader {
+    flex-wrap: wrap;
+  }
+  header.publicHeader nav.primaryNavigation {
+    order: 3;
+    flex-basis: 100%;
+    justify-content: space-between;
+    gap: 0.45rem;
+    margin: 0;
+    padding: 0;
+    font-size: 0.9rem;
+  }
+  header.publicHeader nav.primaryNavigation a:nth-child(n) {
+    display: inline-flex;
+  }
+}
+header.publicHeader nav.primaryNavigation a:nth-child(n) {
+  display: inline-flex;
+}
+header.publicHeader nav.primaryNavigation a[aria-current="page"] {
+  color: #f19cbd;
+  border-bottom-color: #f19cbd;
+}
+.publicHeader .morePanel nav a {
+  color: var(--ui-text);
+}
+@media (max-width: 900px) {
+  header.publicHeader {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}

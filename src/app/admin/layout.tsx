@@ -39,7 +39,7 @@ export default async function AdminLayout({
   if (!access.account) return <AccessMessage code={access.error} returnTo={returnTo} />;
   return (
     <div className="admin-workspace admin-persistent-workspace">
-      <AdminNavigation account={access.account} />
+      <AdminNavigation account={access.account} resolutionEnabled={process.env.RESOLUTION_CENTRE_ENABLED === "true"} />
       <div className="admin-persistent-content">
         <OwnerWorkspaceHeader
           account={access.account}

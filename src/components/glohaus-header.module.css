@@ -1,0 +1,14 @@
+.academyNavigation {
+  justify-content: center;
+  gap: clamp(1rem, 3vw, 3rem);
+  font-size: 1rem;
+}
+.academyNavigation a[aria-current="page"] {
+  color: var(--ui-accent);
+  border-bottom: 3px solid var(--ui-accent);
+  padding-block: 0.75rem;
+}
+/* Preserve Products in the compact Academy header; the shared header hides its third link. */
+.academyNavigation.academyNavigation a:nth-child(3) {
+  display: inline-flex;
+}

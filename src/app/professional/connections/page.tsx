@@ -1,3 +1,4 @@
+import { releaseSnapshot } from "@/modules/release-control/server";
 import Link from "@/components/branded-link";
 import { pageAccount } from "@/lib/page-access";
 import { withIdentity } from "@/lib/db";
@@ -37,12 +38,13 @@ export default async function Connections({
         )
       ).rows,
   );
+  const access=await releaseSnapshot(["google-calendar","microsoft-calendar","universal-calendar","apple-calendar","instagram","tiktok"]);
   const ready = {
-    google: providerReady("google", a.professionalId!),
-    outlook: providerReady("outlook", a.professionalId!),
-    ics: providerReady("ics"),
-    instagram: providerReady("instagram", a.professionalId!),
-    tiktok: providerReady("tiktok", a.professionalId!),
+    google: access["google-calendar"].available && providerReady("google", a.professionalId!),
+    outlook: access["microsoft-calendar"].available && providerReady("outlook", a.professionalId!),
+    ics: access["universal-calendar"].available && providerReady("ics"),
+    instagram: access["instagram"].available && providerReady("instagram", a.professionalId!),
+    tiktok: access["tiktok"].available && providerReady("tiktok", a.professionalId!),
   };
   return (
     <div className="pro-app">
@@ -62,6 +64,7 @@ export default async function Connections({
           {...JSON.parse(JSON.stringify(data))}
           services={services}
           ready={ready}
+          canIssueSubscription={access["apple-calendar"].available && access["universal-calendar"].available}
           subscriptionEnabled={subscriptionReady(a.professionalId!)}
           callback={(await searchParams).connection}
         />

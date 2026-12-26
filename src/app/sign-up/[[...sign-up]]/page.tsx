@@ -1,7 +1,7 @@
 import {FoundingProgrammeOffer} from "@/components/founding-programme-offer";
 import Link from "@/components/branded-link";
 import { redirect } from "next/navigation";
-import { productionAuthUrl } from "@/lib/preview-auth";
+import { productionAuthUrl, isolatedValidationPreview } from "@/lib/preview-auth";
 import { BriefcaseBusiness, ChevronRight, UserRound } from "lucide-react";
 import { authConfigured } from "@/lib/config";
 import { AuthFrame } from "@/components/auth-frame";
@@ -90,7 +90,7 @@ export default async function Page({
     <AuthFrame audience={professional ? "professional" : "customer"}>
       {professional&&<FoundingProgrammeOffer/>}
       {authConfigured() ? (
-        <EmailAuthForm
+        <EmailAuthForm isolatedPreview={isolatedValidationPreview()}
           mode="sign-up"
           redirectTo={target}
           audience={professional ? "professional" : "customer"}

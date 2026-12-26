@@ -25,7 +25,7 @@ export type RegulatoryOverview = {
     id: string;
     name: string;
     active: boolean;
-    kind: "dentistry" | "tattoo";
+    kind: "dentistry" | "tattoo" | "piercing";
   }[];
   approvals: {
     professional_id: string;
@@ -38,3 +38,11 @@ export type RegulatoryOverview = {
     updated_at: string;
   }[];
 };
+
+// Never accept document references, dates of birth or user-supplied review dates.
+export const adultReviewSchema = z
+  .object({
+    customerId: z.uuid(),
+    decision: z.enum(["photo_id_checked_18_plus", "revoke"]),
+  })
+  .strict();

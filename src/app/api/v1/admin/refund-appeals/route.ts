@@ -1,3 +1,4 @@
+import { refundDecision } from "@/modules/marketplace-payments/decision-refunds";
 import { scheduleNotificationDelivery } from "@/modules/notifications/schedule";
 import { z } from "zod";
 import { withAdmin } from "@/modules/admin/repository";
@@ -37,14 +38,7 @@ export async function POST(request: Request) {
         ).rows[0].resolution,
     );
     if (resolution.amountPence > 0 && resolution.status === "queued") {
-      const refund = await stripe().refunds.create(
-        {
-          payment_intent: resolution.paymentIntentId,
-          amount: resolution.amountPence,
-          metadata: { refund_decision_id: resolution.decisionId },
-        },
-        { idempotencyKey: `glohaus-refund-${resolution.decisionId}` },
-      );
+      const refund = await refundDecision(stripe(), "service", { id: resolution.decisionId, amountPence: resolution.amountPence, paymentIntentId: resolution.paymentIntentId, status: resolution.status });
       await withPaymentWorker(async (db) => {
         await db.query("SELECT beauty.apply_refund_result($1,$2,$3,$4,$5)", [
           resolution.decisionId,

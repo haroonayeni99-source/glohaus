@@ -1,3 +1,7 @@
+import {
+  controlsEnabled,
+  releaseAvailable,
+} from "@/modules/release-control/server";
 import { z } from "zod";
 import { withAccount } from "@/lib/api-account";
 import { apiError, assertSameOrigin, json, smallJson } from "@/lib/http";
@@ -15,6 +19,8 @@ export async function POST(request: Request) {
     const input = socialInputSchema.safeParse(await smallJson(request, 10000));
     if (!input.success) throw new AccessError("INVALID_REQUEST", 400);
     const post = socialPostLink(input.data.url);
+    if (!(await releaseAvailable(post.platform)))
+      throw new AccessError("UNAVAILABLE", 409);
     const result = await withAccount("professional", async (db, account) => {
       const count = (
         await db.query<{ count: number }>(
@@ -74,6 +80,20 @@ export async function PUT(request: Request) {
     }
     const input = socialUpdateSchema.safeParse(body);
     if (!input.success) throw new AccessError("INVALID_REQUEST", 400);
+    if (controlsEnabled() && input.data.publicationStatus === "published") {
+      const platform = await withAccount(
+        "professional",
+        async (db, a) =>
+          (
+            await db.query<{ platform: string }>(
+              "SELECT platform FROM beauty.social_portfolio WHERE id=$1 AND professional_id=$2",
+              [input.data.id, a.professionalId],
+            )
+          ).rows[0]?.platform,
+      );
+      if (!platform || !(await releaseAvailable(platform)))
+        throw new AccessError("UNAVAILABLE", 409);
+    }
     await withAccount("professional", async (db, a) => {
       if (
         input.data.serviceId &&

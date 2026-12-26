@@ -75,7 +75,7 @@ export default async function Page() {
   if (!result.account)
     return (
       <AuthFrame>
-        <AccessMessage code={result.error ?? undefined} />
+        <AccessMessage code={result.error ?? undefined} returnTo="/admin" />
       </AuthFrame>
     );
   const isOwner = result.account.roles.includes("owner");

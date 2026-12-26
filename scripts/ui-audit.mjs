@@ -68,6 +68,9 @@ const css = (await readFile("node_modules/maplibre-gl/dist/maplibre-gl.css", "ut
       "../components/professional-notifications",
       "../components/professional-workspace",
       "../components/appointment-arrival",
+      ...(process.env.GLOHAUS_UI_AUDIT_DISCOVER === "1"
+        ? ["../components/business-tools", "../components/discovery-social-slides", "visual-refinement"]
+        : []),
       "theme-controls",
     ].map((name) => readFile(`src/app/${name}.css`, "utf8")),
   )

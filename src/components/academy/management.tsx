@@ -1,4 +1,5 @@
 "use client";
+import { AcademyPhotos } from "./photos";
 import { useState } from "react";
 import {
   ACADEMY_CATEGORIES,
@@ -70,7 +71,13 @@ export function Catalogue() {
   );
 }
 
-function Verify({ id }: { id: string }) {
+function Verify({
+  id,
+  instructor = false,
+}: {
+  id: string;
+  instructor?: boolean;
+}) {
   const [decision, setDecision] = useState<
     "verified" | "suspended" | "rejected"
   >("verified");
@@ -78,12 +85,13 @@ function Verify({ id }: { id: string }) {
     <Submit
       label="Record decision"
       build={(v) => ({
-        action: "verify",
+        action: instructor ? "verifyInstructor" : "verify",
         id,
         status: decision,
         verified_until: v.until ? new Date(v.until).toISOString() : null,
         checks: !!v.checks,
         reason: v.reason,
+        verified_qualifications: v.verified_qualifications || "",
       })}
     >
       <label>
@@ -100,6 +108,10 @@ function Verify({ id }: { id: string }) {
       {decision === "verified" && (
         <>
           <label>
+            Verified qualifications to display publicly (leave blank if none)
+            <textarea name="verified_qualifications" maxLength={1000} />
+          </label>
+          <label>
             Verification expires (device time)
             <input type="datetime-local" required name="until" />
           </label>
@@ -115,7 +127,7 @@ function Verify({ id }: { id: string }) {
   );
 }
 export function Moderation() {
-  const { data } = useAcademy();
+  const { data, preview } = useAcademy();
   return (
     <>
       <section>
@@ -143,6 +155,22 @@ export function Moderation() {
           ))}
         </div>
       </section>
+      {!!data.instructors?.length && (
+        <section>
+          <h2>Organisation instructors</h2>
+          <div className={styles.grid}>
+            {data.instructors.map((i) => (
+              <article key={i.id}>
+                <h3>{i.name}</h3>
+                <p>
+                  {i.status} · {i.evidence}
+                </p>
+                <Verify id={i.id} instructor />
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
       <section>
         <h2>Course review</h2>
         {!data.courses.length && <p>No submissions yet.</p>}
@@ -153,6 +181,7 @@ export function Moderation() {
                 {c.status} · Version {c.revision}
               </strong>
               <CourseFacts course={c} />
+              <AcademyPhotos courseId={c.id} owner preview={preview} />
               {c.status === "draft" && c.trainer_id !== data.userId && (
                 <Submit
                   label="Approve and publish course"
@@ -187,7 +216,7 @@ function LearnerActions({
   booking: Booking;
   before: boolean;
 }) {
-  const { data } = useAcademy();
+  const { data, preview } = useAcademy();
   const cases = data.cases.filter((item) => item.booking_id === b.id);
   const kinds = ["refund", "dispute"].filter(
     (kind) => !cases.some((item) => item.kind === kind),
@@ -197,12 +226,35 @@ function LearnerActions({
       {((b.status === "pending" && before) ||
         (b.status === "confirmed" &&
           b.payment_option === "deposit" &&
-          Number(b.payment?.balancePence) > 0)) && (
-        <Submit
-          label={b.status === "pending" ? "Continue to payment" : "Pay balance"}
-          build={() => ({ action: "checkout", bookingId: b.id })}
-        />
+          Number(b.payment?.balancePence) > 0)) &&
+        (preview || data.paymentsEnabled === true ? (
+          <Submit
+            label={
+              b.status === "pending" ? "Continue to payment" : "Pay balance"
+            }
+            build={() => ({ action: "checkout", bookingId: b.id })}
+          />
+        ) : (
+          <p>Online payment is currently unavailable.</p>
+        ))}
+      {b.status === "confirmed" && b.check_in_code && (
+        <details>
+          <summary>Your learner check-in code</summary>
+          <p>Share this code with your trainer when you arrive.</p>
+          <code>{b.check_in_code}</code>
+          <a href={`/api/v1/academy/check-in-qr?bookingId=${b.id}`} download>
+            Download check-in QR code
+          </a>
+        </details>
       )}
+      {!before &&
+        ["confirmed", "completed"].includes(b.status) &&
+        !b.learner_confirmed_at && (
+          <Submit
+            label="Confirm I attended"
+            build={() => ({ action: "confirmAttendance", id: b.id })}
+          />
+        )}
       {before && ["pending", "confirmed"].includes(b.status) && (
         <details>
           <summary>Cancel booking</summary>
@@ -300,6 +352,19 @@ export function Bookings() {
                   {c.venue} · {dateLabel(c.starts_at)} (UK)
                 </p>
               )}
+              {c?.sessions && c.sessions.length > 1 && (
+                <details>
+                  <summary>All course sessions (UK time)</summary>
+                  <ol>
+                    {c.sessions.map((session, i) => (
+                      <li key={i}>
+                        {dateLabel(session.starts_at)} –{" "}
+                        {dateLabel(session.ends_at)}
+                      </li>
+                    ))}
+                  </ol>
+                </details>
+              )}
               {payment && (
                 <>
                   <p>
@@ -314,6 +379,16 @@ export function Bookings() {
                         {dateLabel(payment.balanceDueAt)} (UK)
                       </strong>
                     )}
+                  {!!payment.refundedPence && (
+                    <p>Refunded {cash(payment.refundedPence)}</p>
+                  )}
+                  {payment.refunds?.map((r, i) => (
+                    <p key={i}>
+                      Refund {cash(r.amountPence)} · {r.status}
+                      {r.initiatedAt &&
+                        ` · Initiated ${dateLabel(r.initiatedAt)}`}
+                    </p>
+                  ))}
                   {owner && <p>Commission {cash(payment.feePence)}</p>}
                 </>
               )}
@@ -325,7 +400,41 @@ export function Bookings() {
               )}
               {!owner &&
                 b.trainer_id === data.userId &&
-                b.status === "confirmed" &&
+                b.status === "confirmed" && (
+                  <details>
+                    <summary>Check in learner</summary>
+                    <Submit
+                      label="Confirm learner check-in"
+                      build={(v) => ({
+                        action: "checkIn",
+                        id: b.id,
+                        code: v.code,
+                      })}
+                    >
+                      <label>
+                        Learner check-in code
+                        <input
+                          name="code"
+                          required
+                          maxLength={36}
+                          autoComplete="off"
+                        />
+                      </label>
+                    </Submit>
+                  </details>
+                )}
+              {b.checked_in_at && (
+                <p>Checked in {dateLabel(b.checked_in_at)}</p>
+              )}
+              {b.learner_confirmed_at && (
+                <p>
+                  Learner confirmed attendance{" "}
+                  {dateLabel(b.learner_confirmed_at)}
+                </p>
+              )}
+              {!owner &&
+                b.trainer_id === data.userId &&
+                ["confirmed", "completed"].includes(b.status) &&
                 c &&
                 new Date(c.ends_at) <= new Date() && (
                   <Submit
@@ -334,6 +443,7 @@ export function Bookings() {
                       action: "attendance",
                       id: b.id,
                       attendance: v.result as "attended" | "absent",
+                      ...(v.evidence ? { evidence: v.evidence } : {}),
                     })}
                   >
                     <label>
@@ -346,6 +456,20 @@ export function Bookings() {
                         <option value="absent">Absent</option>
                       </select>
                     </label>
+                    <label>
+                      Completion evidence reference
+                      <textarea
+                        name="evidence"
+                        minLength={5}
+                        maxLength={500}
+                        defaultValue={b.completion_evidence ?? ""}
+                      />
+                    </label>
+                    <p>
+                      Record evidence if no check-in was captured. Missing
+                      evidence is sent for review. Learner confirmation is
+                      optional.
+                    </p>
                   </Submit>
                 )}
               {cases.map((x) => (
@@ -354,6 +478,73 @@ export function Bookings() {
                     {x.kind} · {x.status}
                   </summary>
                   <p>{x.reason}</p>
+                  {x.review_due_at && (
+                    <p>
+                      Initial review target: {dateLabel(x.review_due_at)} ·
+                      Straightforward decision target:{" "}
+                      {x.decision_due_at && dateLabel(x.decision_due_at)}
+                    </p>
+                  )}
+                  {x.messages?.map((m) => (
+                    <p key={m.id}>
+                      <strong>
+                        {m.kind === "request"
+                          ? "Evidence requested"
+                          : "Evidence submitted"}
+                      </strong>{" "}
+                      · {dateLabel(m.created_at)}
+                      <br />
+                      {m.body}
+                    </p>
+                  ))}
+                  {["open", "approved"].includes(x.status) && (
+                    <Submit
+                      label={
+                        independent ? "Request evidence" : "Submit evidence"
+                      }
+                      build={(v) => ({
+                        action: independent
+                          ? "requestEvidence"
+                          : "caseEvidence",
+                        id: x.id,
+                        body: v.body,
+                      })}
+                    >
+                      <label>
+                        {independent
+                          ? "Evidence needed"
+                          : "Evidence and private references"}
+                        <textarea
+                          required
+                          name="body"
+                          minLength={5}
+                          maxLength={2000}
+                        />
+                      </label>
+                    </Submit>
+                  )}
+                  {independent &&
+                    x.kind === "refund" &&
+                    x.status === "approved" &&
+                    payment?.refunds?.some((r) =>
+                      ["failed", "canceled"].includes(r.status),
+                    ) && (
+                      <Submit
+                        label="Reopen failed refund for review"
+                        build={(v) => ({
+                          action: "reopenRefund",
+                          id: x.id,
+                          reason: v.reason,
+                        })}
+                      >
+                        <p>
+                          Only definitively failed operations may be reviewed
+                          again. Pending or unknown outcomes must be reconciled
+                          first.
+                        </p>
+                        <Reason />
+                      </Submit>
+                    )}
                   {independent && x.status === "open" && (
                     <Submit
                       label="Record resolution"
@@ -363,6 +554,13 @@ export function Bookings() {
                         status: v.status as
                           "approved" | "rejected" | "resolved",
                         reason: v.reason,
+                        ...(x.kind === "refund" && v.refundAmount
+                          ? {
+                              refund_pence: Math.round(
+                                Number(v.refundAmount) * 100,
+                              ),
+                            }
+                          : {}),
                       })}
                     >
                       <label>
@@ -377,10 +575,24 @@ export function Bookings() {
                               <option value="rejected">Reject refund</option>
                             </>
                           ) : (
-                            <option value="resolved">Resolve dispute</option>
+                            <option value="resolved">
+                              Close after evidence review
+                            </option>
                           )}
                         </select>
                       </label>
+                      {x.kind === "refund" && (
+                        <label>
+                          Refund amount in pounds (blank for full remaining
+                          amount)
+                          <input
+                            name="refundAmount"
+                            type="number"
+                            min="0.01"
+                            step="0.01"
+                          />
+                        </label>
+                      )}
                       <Reason />
                     </Submit>
                   )}

@@ -1,3 +1,12 @@
+import { authorize } from "@/modules/accounts/domain";
+import { findAccount } from "@/modules/accounts/repository";
+import { withIdentity } from "@/lib/db";
+import { acquisitionFeatures } from "@/modules/release-control/routes";
+import {
+  controlsEnabled,
+  releaseSnapshot,
+} from "@/modules/release-control/server";
+import { verifiedSecondFactorAge } from "@/lib/auth-assurance";
 import { legalPublicPaths } from "@/modules/legal/identity";
 import { readPublicEnvironment } from "@/lib/public-runtime-config";
 import { createServerClient } from "@supabase/ssr";
@@ -60,6 +69,29 @@ async function publicSiteEnabled() {
     // infrastructure problem cannot accidentally take the public site down.
     return true;
   }
+}
+
+async function releaseIdentity(request: NextRequest) {
+  if (!authConfigured()) return null;
+  const client = createServerClient(
+    readPublicEnvironment("NEXT_PUBLIC_SUPABASE_URL")!,
+    publicSupabaseKey()!,
+    { cookies: { getAll: () => request.cookies.getAll(), setAll: () => {} } },
+  );
+  const { data, error } = await client.auth.getClaims();
+  const claims = data?.claims;
+  if (
+    error ||
+    typeof claims?.sub !== "string" ||
+    typeof claims.email !== "string"
+  )
+    return null;
+  return {
+    authId: claims.sub,
+    email: claims.email,
+    displayName: "",
+    secondFactorAge: verifiedSecondFactorAge(claims),
+  };
 }
 
 async function canBypassMaintenance(request: NextRequest) {
@@ -154,6 +186,54 @@ async function routeProxy(request: NextRequest) {
     ? await updateSession(request)
     : NextResponse.next({ request });
 
+  if (
+    controlsEnabled() ||
+    (/^\/academy(?:\/|$)/.test(request.nextUrl.pathname) || request.nextUrl.pathname === "/academies")
+  ) {
+    let features: string[];
+    try {
+      features = acquisitionFeatures(request.nextUrl.pathname, request.method);
+    } catch {
+      return new NextResponse(null, { status: 400 });
+    }
+    if (features.length) {
+      const identity = await releaseIdentity(request).catch(() => null);
+      const access = await releaseSnapshot(features, identity);
+      const checks = features.map((id) => access[id]);
+      const denied =
+        checks.find((d) => !d.visible) ?? checks.find((d) => !d.available);
+      // The same page still checks its release rule and independently verifies
+      // the Owner before rendering the read-only preview. No API uses this path.
+      const academyPreview =
+        denied && identity &&
+        ["GET", "HEAD"].includes(request.method) &&
+        (/^\/academy(?:\/(?:courses|trainers|train)(?:\/|$)|$)/.test(request.nextUrl.pathname) || request.nextUrl.pathname === "/academies") &&
+        await withIdentity(identity.authId, async db =>
+          authorize(await findAccount(db, identity.authId), identity, "admin").roles.includes("owner"),
+        ).catch(() => false);
+      if (denied && !academyPreview) {
+        const message = !denied.visible
+          ? "Not found"
+          : denied.reason === "coming_soon"
+            ? "Coming soon"
+            : "Temporarily unavailable";
+        const init = { status: !denied.visible ? 404 : 503 };
+        const response = carrySessionCookies(
+          sessionResponse,
+          request.nextUrl.pathname.startsWith("/api/")
+            ? NextResponse.json(
+                {
+                  error: { code: denied.visible ? "UNAVAILABLE" : "NOT_FOUND" },
+                },
+                init,
+              )
+            : new NextResponse(message, init),
+        );
+        response.headers.set("Cache-Control", "private, no-store");
+        return response;
+      }
+    }
+  }
   if (request.nextUrl.pathname === "/maintenance") {
     return maintenanceResponse(request, sessionResponse);
   }

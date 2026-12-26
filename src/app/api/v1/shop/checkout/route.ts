@@ -1,3 +1,5 @@
+import { marketplacePaymentIntent } from "@/modules/marketplace-payments/checkout";
+import { releaseAvailable } from "@/modules/release-control/server";
 import { withAccount } from "@/lib/api-account";
 import { apiError, assertSameOrigin, json } from "@/lib/http";
 import { AccessError } from "@/modules/accounts/domain";
@@ -16,6 +18,7 @@ export async function POST(request: Request) {
 
   try {
     assertSameOrigin(request);
+    if (!(await releaseAvailable("marketplace-products", true))) throw new AccessError("UNAVAILABLE", 409);
     if (!paymentReady()) throw new AccessError("UNAVAILABLE", 503);
 
     const prepared = await withAccount("customer", async (db, account) => {
@@ -62,12 +65,7 @@ export async function POST(request: Request) {
         metadata: {
           glohaus_shop_checkout_id: prepared.checkout.id,
         },
-        payment_intent_data: {
-          transfer_group: `shop_${prepared.checkout.id}`,
-          metadata: {
-            glohaus_shop_checkout_id: prepared.checkout.id,
-          },
-        },
+        payment_intent_data: marketplacePaymentIntent("shop", prepared.checkout.id, { glohaus_shop_checkout_id: prepared.checkout.id }),
         integration_identifier: prepared.checkout.integrationIdentifier,
         expires_at: expiresAt,
         success_url: `${origin}/account/orders?checkout=success`,

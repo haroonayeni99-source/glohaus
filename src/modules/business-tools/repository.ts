@@ -1,3 +1,5 @@
+import { controlsEnabled,releaseSnapshot } from "@/modules/release-control/server";
+import { providerFeature } from "@/modules/release-control/routes";
 import "server-only";
 import { createHash } from "node:crypto";
 import type { SqlClient } from "@/modules/accounts/repository";
@@ -60,11 +62,30 @@ export async function publicSocialPosts(
   db: SqlClient,
   professionalId?: string,
   categoryId?: string,
+  selection?: { postId?: string; saved?: boolean; liked?: boolean; followedBy?: string | null; page?: number },
 ) {
+  const conditions = ["($1::uuid IS NULL OR s.professional_id=$1)",
+    "($2::uuid IS NULL OR EXISTS(SELECT 1 FROM beauty.public_professional_specialities p WHERE p.professional_id=s.professional_id AND p.category_id=$2))"];
+  const params: (string | number | null)[] = [professionalId || null, categoryId || null];
+  if (selection?.postId) {
+    conditions.push(`s.id=$${params.push(selection.postId)}`);
+  } else if (!professionalId && !selection?.saved && !selection?.liked) {
+    conditions.push("s.preview_position<=3");
+  }
+  if (selection?.saved || selection?.liked) conditions.push(`EXISTS(SELECT 1 FROM beauty.social_post_engagement e WHERE e.post_id=s.id AND e.${selection.liked ? "liked" : "saved"})`);
+  if (selection?.followedBy) conditions.push(`EXISTS(SELECT 1 FROM beauty.professional_follows f WHERE f.professional_id=s.professional_id AND f.customer_id=$${params.push(selection.followedBy)})`);
+  const personalCollection = selection?.saved || selection?.liked;
+  const limit = params.push(personalCollection ? 41 : 80);
+  const offset = params.push(personalCollection ? ((selection.page ?? 1) - 1) * 40 : 0);
   const posts = (
     await db.query<PublicSocialPost>(
-      `SELECT s.* FROM (SELECT p.*,row_number() OVER(PARTITION BY p.professional_id ORDER BY p.featured DESC,p.sort_order,p.source_created_at DESC NULLS LAST,p.id) AS preview_position FROM beauty.public_social_portfolio p) s WHERE ($1::uuid IS NULL OR s.professional_id=$1) AND ($1::uuid IS NOT NULL OR s.preview_position<=3) AND ($2::uuid IS NULL OR EXISTS(SELECT 1 FROM beauty.public_professional_specialities p WHERE p.professional_id=s.professional_id AND p.category_id=$2)) ORDER BY s.featured DESC,s.sort_order,s.source_created_at DESC NULLS LAST,s.id LIMIT 80`,
-      [professionalId || null, categoryId || null],
+      `SELECT s.* FROM (
+         SELECT p.*,row_number() OVER(PARTITION BY p.professional_id ORDER BY p.featured DESC,p.sort_order,p.source_created_at DESC NULLS LAST,p.id) AS preview_position
+         FROM beauty.public_social_portfolio p
+       ) s WHERE ${conditions.join(" AND ")}
+       ORDER BY s.featured DESC,s.sort_order,s.source_created_at DESC NULLS LAST,s.id
+       LIMIT $${limit} OFFSET $${offset}`,
+      params,
     )
   ).rows;
   return posts.map((post) => ({
@@ -175,14 +196,19 @@ export async function syncProfessional(
     authId,
     async (db) =>
       (
-        await db.query<{ id: string }>(
-          `SELECT id FROM beauty.business_connections WHERE professional_id=$1 AND status<>'disconnected' AND ($2::uuid IS NULL OR id=$2) AND (lease_until IS NULL OR lease_until<now()) AND (NOT ($3::boolean OR $5::boolean) OR provider IN('google','outlook','ics')) AND ($3::boolean OR $2::uuid IS NOT NULL OR next_sync_at<=now()) AND (provider IN('google','outlook','ics') OR (beauty.social_sync_allowed(professional_id) AND ($2::uuid IS NOT NULL OR (sync_enabled AND social_mode<>'manual' AND coalesce(last_error,'')<>'RECONNECT_REQUIRED')))) ORDER BY CASE WHEN provider IN('google','outlook','ics') THEN 0 ELSE 1 END,next_sync_at LIMIT $4`,
+        await db.query<{ id: string; provider:string }>(
+          `SELECT id,provider FROM beauty.business_connections WHERE professional_id=$1 AND status<>'disconnected' AND ($2::uuid IS NULL OR id=$2) AND (lease_until IS NULL OR lease_until<now()) AND (NOT ($3::boolean OR $5::boolean) OR provider IN('google','outlook','ics')) AND ($3::boolean OR $2::uuid IS NOT NULL OR next_sync_at<=now()) AND (provider IN('google','outlook','ics') OR (beauty.social_sync_allowed(professional_id) AND ($2::uuid IS NOT NULL OR (sync_enabled AND social_mode<>'manual' AND coalesce(last_error,'')<>'RECONNECT_REQUIRED')))) ORDER BY CASE WHEN provider IN('google','outlook','ics') THEN 0 ELSE 1 END,next_sync_at LIMIT $4`,
           [professionalId, connectionId || null, force, limit, calendarOnly],
         )
       ).rows,
   );
   const outcomes: boolean[] = [];
-  for (const { id } of candidates) {
+  for (const { id,provider } of candidates) {
+    if(controlsEnabled()){
+      const key=providerFeature(provider);
+      const decisions=await releaseSnapshot([key],{authId,displayName:"",email:"",secondFactorAge:null});
+      if(!decisions[key]?.available)continue;
+    }
     const lease = await withIdentity(
       authId,
       async (db) =>

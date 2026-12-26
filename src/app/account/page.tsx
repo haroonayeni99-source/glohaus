@@ -27,6 +27,7 @@ import { AccountControls } from "@/components/account-controls";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Your account" };
 const links = [
+  ...(process.env.RESOLUTION_CENTRE_ENABLED === "true" ? [["Resolution Centre", "Track refunds, appeals and disputes", "/resolution-centre", ShieldCheck] as const] : []),
   ["Your profile", "Your name and photo", "/account/profile", UserRound],
   [
     "Bookings",

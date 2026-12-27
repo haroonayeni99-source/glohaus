@@ -49,7 +49,13 @@ export function PrintCertificate() {
     </button>
   );
 }
-export function RevokeCertificate({ id }: { id: string }) {
+export function RevokeCertificate({
+  id,
+  delegated = false,
+}: {
+  id: string;
+  delegated?: boolean;
+}) {
   const [message, setMessage] = useState(""),
     [busy, setBusy] = useState(false);
   return (
@@ -83,7 +89,12 @@ export function RevokeCertificate({ id }: { id: string }) {
     >
       <label>
         Reason for revocation
-        <textarea name="reason" required minLength={5} maxLength={500} />
+        <textarea
+          name="reason"
+          required
+          minLength={delegated ? 10 : 5}
+          maxLength={500}
+        />
       </label>
       <button disabled={busy}>Revoke certificate</button>
       <p role="status">{message}</p>

@@ -6,8 +6,10 @@ export function RecognitionWorkspace({
   owner,
   records,
   courses = [],
+  delegated = false,
 }: {
   owner: boolean;
+  delegated?: boolean;
   records: CourseRecognition[];
   courses?: { id: string; title: string }[];
 }) {
@@ -138,7 +140,7 @@ export function RecognitionWorkspace({
                   <textarea
                     required
                     name="reason"
-                    minLength={5}
+                    minLength={delegated ? 10 : 5}
                     maxLength={500}
                   />
                 </label>

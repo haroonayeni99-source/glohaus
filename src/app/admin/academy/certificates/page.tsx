@@ -1,5 +1,6 @@
 import { pageAccount } from "@/lib/page-access";
-import { withOwner } from "@/modules/admin/repository";
+import { adminDelegationReady } from "@/modules/admin-permissions/management";
+import { withOwner, withAdminCapability } from "@/modules/admin/repository";
 import { AccessMessage } from "@/components/access-message";
 import { RevokeCertificate } from "@/components/academy/certificate-actions";
 import type { LearningCertificate } from "@/modules/academy/certificates";
@@ -10,22 +11,43 @@ export const metadata = {
 };
 export default async function Page() {
   const access = await pageAccount("admin", "/admin/academy/certificates");
-  if (!access.account?.roles.includes("owner"))
+  if (
+    !access.account ||
+    (!access.account.roles.includes("owner") && !adminDelegationReady())
+  )
     return <AccessMessage code={access.error ?? "FORBIDDEN"} />;
+  const review = <T,>(
+    work: (db: import("@/modules/accounts/repository").SqlClient) => Promise<T>,
+  ) =>
+    adminDelegationReady()
+      ? withAdminCapability("certificates.review", undefined, false, work)
+      : withOwner(work);
   const records =
     process.env.ACADEMY_CERTIFICATES_ENABLED === "true"
-      ? await withOwner(
+      ? await review(
           async (db) =>
             (
               await db.query<{ data: LearningCertificate[] }>(
-                "SELECT beauty.owner_academy_certificates() AS data",
+                adminDelegationReady()
+                  ? "SELECT beauty.admin_learning_certificates() AS data"
+                  : "SELECT beauty.owner_academy_certificates() AS data",
               )
             ).rows[0].data,
         ).catch(() => null)
       : null;
   return (
     <main id="main" className="public-info-page">
-      <a href="/admin/academy">Academy management</a>
+      <a
+        href={
+          access.account.roles.includes("owner")
+            ? "/admin/academy"
+            : "/admin/workspace"
+        }
+      >
+        {access.account.roles.includes("owner")
+          ? "Academy management"
+          : "Admin workbench"}
+      </a>
       <h1>Learning certificates</h1>
       {records ? (
         records.length ? (
@@ -38,7 +60,10 @@ export default async function Page() {
               {c.revoked_at ? (
                 <p>Revoked: {c.revocation_reason}</p>
               ) : (
-                <RevokeCertificate id={c.id} />
+                <RevokeCertificate
+                  id={c.id}
+                  delegated={!access.account.roles.includes("owner")}
+                />
               )}
             </article>
           ))

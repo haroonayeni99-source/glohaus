@@ -25,9 +25,10 @@ DO $$ DECLARE old text;updated text;BEGIN
  IF old=updated THEN RAISE EXCEPTION 'APPLICATION_DELIVERY_CAPABILITY_PATCH_MISMATCH';END IF;EXECUTE updated;
 END $$;
 CREATE FUNCTION beauty.my_admin_capabilities() RETURNS text[] LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path=pg_catalog AS $$
-DECLARE actor uuid:=beauty.require_admin();result text[];
+DECLARE actor uuid;result text[];
 BEGIN
- IF EXISTS(SELECT FROM beauty.user_roles WHERE user_id=actor AND role='owner') THEN PERFORM beauty.require_owner();RETURN ARRAY['applications.view','professionals.approve','trainers.approve','documents.review','professionals.suspend','courses.manage','certificates.review','enquiries.manage','complaints.manage','refunds.authorise','content.moderate'];END IF;
+ IF EXISTS(SELECT FROM beauty.users u JOIN beauty.user_roles r ON r.user_id=u.id WHERE u.auth_id=beauty.auth_id() AND r.role='owner') THEN PERFORM beauty.require_owner();RETURN ARRAY['applications.view','professionals.approve','trainers.approve','documents.review','professionals.suspend','courses.manage','certificates.review','enquiries.manage','complaints.manage','refunds.authorise','content.moderate'];END IF;
+ actor:=beauty.require_admin();
  SELECT permissions INTO result FROM beauty.delegated_admin_access WHERE user_id=actor AND enabled;
  IF result IS NULL THEN RAISE EXCEPTION 'FORBIDDEN' USING ERRCODE='42501';END IF;RETURN result;
 END $$;

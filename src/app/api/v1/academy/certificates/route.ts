@@ -1,5 +1,6 @@
 import { withAccount } from "@/lib/api-account";
-import { withOwner } from "@/modules/admin/repository";
+import { adminDelegationReady } from "@/modules/admin-permissions/management";
+import { withOwner, withAdminCapability } from "@/modules/admin/repository";
 import { apiError, assertSameOrigin, json, smallJson } from "@/lib/http";
 import { AccessError } from "@/modules/accounts/domain";
 import { certificateAction } from "@/modules/academy/certificates";
@@ -12,12 +13,17 @@ export async function POST(request: Request) {
     if (!parsed.success) throw new AccessError("INVALID_REQUEST", 400);
     const p = parsed.data;
     if (p.action === "revoke") {
-      await withOwner(async (db) => {
+      const work = async (
+        db: import("@/modules/accounts/repository").SqlClient,
+      ) => {
         await db.query(
           "SELECT beauty.owner_revoke_academy_certificate($1,$2)",
           [p.id, p.reason],
         );
-      });
+      };
+      if (adminDelegationReady())
+        await withAdminCapability("certificates.review", p.reason, true, work);
+      else await withOwner(work);
       return json({ saved: true });
     }
     const id = await withAccount(

@@ -1,5 +1,6 @@
 import { withAccount } from "@/lib/api-account";
-import { withOwner } from "@/modules/admin/repository";
+import { adminDelegationReady } from "@/modules/admin-permissions/management";
+import { withOwner, withAdminCapability } from "@/modules/admin/repository";
 import type { SqlClient } from "@/modules/accounts/repository";
 import { apiError, assertSameOrigin, json, smallJson } from "@/lib/http";
 import { AccessError } from "@/modules/accounts/domain";
@@ -16,8 +17,16 @@ export async function POST(request: Request) {
         JSON.stringify(parsed.data),
       ]);
     };
-    if (parsed.data.action === "decideRecognition") await withOwner(save);
-    else await withAccount("professional", save);
+    if (parsed.data.action === "decideRecognition") {
+      if (adminDelegationReady())
+        await withAdminCapability(
+          "certificates.review",
+          parsed.data.reason,
+          true,
+          save,
+        );
+      else await withOwner(save);
+    } else await withAccount("professional", save);
     return json({ saved: true });
   } catch (e) {
     if (typeof e === "object" && e !== null && "code" in e) {

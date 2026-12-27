@@ -61,6 +61,8 @@ export async function POST(request: Request) {
     scheduleNotificationDelivery();
     return json({ saved: true });
   } catch (e) {
+    if (e instanceof Error && e.message === "REFUND_RECONCILIATION_REQUIRED")
+      return json({ error: { code: "REFUND_RECONCILIATION_REQUIRED" } }, 409);
     return policyError(e);
   }
 }

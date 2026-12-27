@@ -136,3 +136,14 @@ it("rejects mismatched provider data and never resubmits a pending decision", as
   expect((await POST(request())).status).toBe(200);
   expect(state.refund).not.toHaveBeenCalled();
 });
+
+it("does not call Stripe when an old queued operation requires reconciliation", async () => {
+  state.query.mockRejectedValue(Error("REFUND_RECONCILIATION_REQUIRED"));
+  const response = await POST(request());
+  expect(response.status).toBe(409);
+  expect(await response.json()).toMatchObject({
+    error: { code: "REFUND_RECONCILIATION_REQUIRED" },
+  });
+  expect(state.refund).not.toHaveBeenCalled();
+  expect(state.worker).not.toHaveBeenCalled();
+});

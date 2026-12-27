@@ -164,3 +164,23 @@ it("shares daily authority with service bookings and omits private shipping deta
   expect(queue).not.toContain("Fixture address");
   expect(queue).not.toContain("customer@example.test");
 });
+
+it("blocks stale uncertain queued retries without consuming new authority", async () => {
+  const id = await order(500);
+  const d = (await refund("owner", id)).rows[0].data;
+  await db.query(
+    "UPDATE beauty.product_order_refund_decisions SET created_at=now()-interval '24 hours' WHERE id=$1",
+    [d.id],
+  );
+  await expect(refund("owner", id)).rejects.toThrow(
+    "REFUND_RECONCILIATION_REQUIRED",
+  );
+  expect(
+    (
+      await db.query(
+        "SELECT request_id FROM beauty.refund_authority_reservations WHERE request_id=$1",
+        [d.id],
+      )
+    ).rows,
+  ).toHaveLength(1);
+});

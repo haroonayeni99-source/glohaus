@@ -1,5 +1,6 @@
 import { apiError,json } from "@/lib/http";
 const messages:Record<string,string>={
+ REFUND_RECONCILIATION_REQUIRED:"This earlier refund needs processor reconciliation before it can be retried. No new refund was sent.",
  OWNER_REFUND_APPROVAL_REQUIRED:"This refund exceeds your remaining authority. The appeal remains open for the Owner to review; no refund was sent.",
 
  CALENDAR_UNAVAILABLE:"The professional’s connected calendar needs to sync before this time can be booked. Please try again shortly.",

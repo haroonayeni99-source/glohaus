@@ -80,6 +80,11 @@ export function OwnerPerformance({ initial }: { initial: PerformanceReport }) {
               {w.approvals} approved · {w.declines} declined ·{" "}
               {w.information_requests} information requests
             </dd>
+            <dt>Recorded failed operations / access denials</dt>
+            <dd>
+              {w.administrative_failures ?? "Unavailable"} /{" "}
+              {w.access_denials ?? "Unavailable"}
+            </dd>
             <dt>First public case replies</dt>
             <dd>
               {w.first_replies} · {w.first_replies_after_due} after recorded due

@@ -20,9 +20,11 @@ export function AdminProductRefund({ orderId }: { orderId: string }) {
           setMessage(
             r.ok
               ? "Refund decision recorded. Refresh to check its payment status."
-              : result.error?.code === "OWNER_REFUND_APPROVAL_REQUIRED"
-                ? "This refund needs Owner approval. Nothing was refunded."
-                : "Could not confirm the refund. Refresh before trying again.",
+              : result.error?.code === "REFUND_RECONCILIATION_REQUIRED"
+                ? "This queued refund needs reconciliation against Stripe before retrying."
+                : result.error?.code === "OWNER_REFUND_APPROVAL_REQUIRED"
+                  ? "This refund needs Owner approval. Nothing was refunded."
+                  : "Could not confirm the refund. Refresh before trying again.",
           );
         } catch {
           setMessage(

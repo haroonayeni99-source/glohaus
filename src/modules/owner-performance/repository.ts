@@ -25,6 +25,8 @@ export type PerformanceReport = {
     approvals: number;
     declines: number;
     information_requests: number;
+    administrative_failures?: number;
+    access_denials?: number;
     first_replies: number;
     mean_first_reply_seconds: number | null;
     first_replies_after_due: number;

@@ -199,3 +199,23 @@ it.skipIf(process.env.GLOHAUS_NATIVE_DATABASE !== "1")(
     ).toBe(14000);
   },
 );
+
+it("requires reconciliation of a stale uncertain queued booking refund without allocating another allowance", async () => {
+  const f = await fixture(1000);
+  await resolve("owner", f.appeal);
+  await db.query(
+    "UPDATE beauty.refund_decisions SET overridden_at=now()-interval '24 hours' WHERE id=$1",
+    [f.decision],
+  );
+  await expect(resolve("owner", f.appeal)).rejects.toThrow(
+    "REFUND_RECONCILIATION_REQUIRED",
+  );
+  expect(
+    (
+      await db.query(
+        "SELECT request_id FROM beauty.refund_authority_reservations WHERE request_id=$1",
+        [f.decision],
+      )
+    ).rows,
+  ).toHaveLength(1);
+});

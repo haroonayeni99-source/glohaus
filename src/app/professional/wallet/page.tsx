@@ -57,6 +57,13 @@ export default async function ProfessionalWalletPage() {
       />
       <main id="main" className="pro-main pro-list-page">
         <h1>Finances</h1>
+        {process.env.RESOLUTION_CENTRE_ENABLED === "true" && (
+          <p>
+            <Link href="/resolution-centre">
+              Refunds, appeals and payment disputes
+            </Link>
+          </p>
+        )}
         <Link className="button button-light" href="/professional/commission">
           Your commission and founding rewards
         </Link>

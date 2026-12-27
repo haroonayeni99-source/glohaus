@@ -17,6 +17,15 @@ export default async function Page() {
   if (!access.account.roles.includes("owner")) notFound();
   return (
     <main id="main" style={{ maxWidth: 1100, margin: "0 auto", padding: 24 }}>
+      <nav aria-label="Financial resolution queues">
+        <a href="/admin#refund-appeals">Service refund appeals</a>
+        {process.env.ADMIN_REFUND_AUTHORITY_ENABLED === "true" && (
+          <>
+            <a href="/admin/product-refunds">Product refunds</a>
+            <a href="/admin/academy/refunds">Academy refunds</a>
+          </>
+        )}
+      </nav>
       <ResolutionCentre owner />
     </main>
   );

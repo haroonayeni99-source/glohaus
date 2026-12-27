@@ -1,3 +1,4 @@
+import { withAdministrativeAttempt } from "@/modules/admin-permissions/attempts";
 import { adminDelegationReady } from "@/modules/admin-permissions/management";
 import type { AdminPermission } from "@/modules/admin-permissions/policy";
 import { cache } from "react";
@@ -191,11 +192,14 @@ export type OwnerControls = {
   }[];
 };
 export async function withAdmin<T>(work: (db: SqlClient) => Promise<T>) {
-  return withAccount("admin", async (db, account) => {
-    if (adminDelegationReady() && !account.roles.includes("owner")) throw new AccessError("FORBIDDEN", 403);
-    await db.query("SELECT set_config('app.admin_verified','true',true)");
-    return work(db);
-  });
+  return withAdministrativeAttempt("unmapped", () =>
+    withAccount("admin", async (db, account) => {
+      if (adminDelegationReady() && !account.roles.includes("owner"))
+        throw new AccessError("FORBIDDEN", 403);
+      await db.query("SELECT set_config('app.admin_verified','true',true)");
+      return work(db);
+    }),
+  );
 }
 
 /** Unmapped legacy admin operations become Owner-only during delegation.
@@ -207,16 +211,18 @@ export async function withAdminCapability<T>(
   work: (db: SqlClient) => Promise<T>,
 ) {
   if (!adminDelegationReady()) return withAdmin(work);
-  return withAccount("admin", async (db, account) => {
-    await db.query("SELECT set_config('app.admin_verified','true',true)");
-    if (!account.roles.includes("owner"))
-      await db.query("SELECT beauty.require_admin_permission($1,$2,$3)", [
-        capability,
-        reason ?? null,
-        material,
-      ]);
-    return work(db);
-  });
+  return withAdministrativeAttempt(capability, () =>
+    withAccount("admin", async (db, account) => {
+      await db.query("SELECT set_config('app.admin_verified','true',true)");
+      if (!account.roles.includes("owner"))
+        await db.query("SELECT beauty.require_admin_permission($1,$2,$3)", [
+          capability,
+          reason ?? null,
+          material,
+        ]);
+      return work(db);
+    }),
+  );
 }
 
 /**
@@ -225,11 +231,14 @@ export async function withAdminCapability<T>(
  * require_owner() again before reading or changing protected data.
  */
 export async function withOwner<T>(work: (db: SqlClient) => Promise<T>) {
-  return withAccount("admin", async (db, account) => {
-    if (!account.roles.includes("owner")) throw new AccessError("FORBIDDEN", 403);
-    await db.query("SELECT set_config('app.admin_verified','true',true)");
-    return work(db);
-  });
+  return withAdministrativeAttempt("owner", () =>
+    withAccount("admin", async (db, account) => {
+      if (!account.roles.includes("owner"))
+        throw new AccessError("FORBIDDEN", 403);
+      await db.query("SELECT set_config('app.admin_verified','true',true)");
+      return work(db);
+    }),
+  );
 }
 
 export const adminOverview = cache(async function adminOverview() {

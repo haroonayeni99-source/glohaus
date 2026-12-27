@@ -1,5 +1,13 @@
 # GLOHAUS completion register
 
+## Owner application management draft · 27 December 2026
+
+- Prepared `/admin/applications`: Owner/MFA-only Academy intake list, name/email/reference search, status filters and persistent approval/decline/information/suspension/revocation decisions. Decisions use an additive append-only ledger, reviewer and timestamp, revision-conflict checks and no mandatory expiry. No migration applied. Decision writes return unavailable before the schema exists. Existing public applications and browsing are preserved.
+- Investigation confirmed an existing application remained open after an Owner public reply and a private retention note. Neither comment created Academy approval. No duplicate, inferred approval, role grant or public example listing was created. Keep applicant details out of this public register.
+- This is partial implementation: professional verification and partnership unification, uncapped application listing, applicant decision notifications, automatic approved-trainer access, course publication/recognition and extended learner reviews remain unfinished. The new decision ledger alone does not grant trainer rights. The support list fallback is limited to its existing 100 records.
+- Isolated PGlite decision tests plus existing workspace/intake tests passed 22 assertions. Scoped lint passed. Typecheck caught a test result type and was corrected for rerun; final typecheck and scoped lint passed after the correction. Genuine production decision/approved-role acceptance remains pending, as do encrypted production recovery and isolated restoration. No paid commitment, financial term approval, migration or new live payment activation.
+
+
 ## Experience-led applications and requested activation · 26 December 2026
 
 - **Deployed and manually verified:** b016b77d84e451ca68d1f91c20284ff5569e23bd, /professional/academy. The existing non-Owner professional session rendered the new application on production. Qualification claims are optional; the live input has no required attribute. Both individual and organisation selections work, and organisations have an instructor-roles field. The form requests portfolio/demonstration references, course outline and certificate intention, teaching approach and safety arrangements. The UI distinguishes GLOHAUS approval from accreditation. No real application, contract acceptance, test course or review was submitted.

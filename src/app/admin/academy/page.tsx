@@ -22,7 +22,9 @@ export default async function AcademyManagementPage() {
   return (
     <>
       <nav aria-label="Academy review tools">
-        <a href="/admin/academy/reviews">Learner reviews</a>
+        <a href="/admin/academy/reviews">Learner reviews</a>{" "}
+        <a href="/admin/academy/recognition">Course recognition</a>{" "}
+        <a href="/admin/academy/certificates">Certificates</a>
       </nav>
       <AcademyWorkspace
         resolutionEnabled={process.env.RESOLUTION_CENTRE_ENABLED === "true"}

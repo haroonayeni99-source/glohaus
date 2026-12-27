@@ -22,7 +22,7 @@ export type Course = {
   title: string;
   description: string;
   category: string;
-  qualification: "attendance" | "accredited";
+  qualification: "attendance" | "completion" | "none" | "accredited";
   accreditation: string | null;
   sessions?: { starts_at: string; ends_at: string }[] | null;
   starts_at: string;

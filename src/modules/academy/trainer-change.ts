@@ -76,7 +76,12 @@ export const trainerChange = z
         title: z.string().trim().min(3).max(120),
         description: z.string().trim().min(10).max(2000),
         category: z.enum(academyCategories),
-        qualification: z.enum(["attendance", "accredited"]),
+        qualification: z.enum([
+          "attendance",
+          "completion",
+          "none",
+          "accredited",
+        ]),
         accreditation: z.string().trim().max(300).nullable(),
         starts_at: date,
         ends_at: date,

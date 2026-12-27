@@ -1,3 +1,4 @@
+import { IssueCertificate } from "@/components/academy/certificate-actions";
 import { LearnerReviewForm } from "@/components/academy/learner-review";
 import type { LearnerReview } from "@/modules/academy/reviews";
 import Link from "@/components/branded-link";
@@ -79,6 +80,10 @@ export default async function Page() {
             <article key={record.id}>
               <h2>{record.course?.title ?? "Course booking"}</h2>
               <p>{record.status}</p>
+              {process.env.ACADEMY_CERTIFICATES_ENABLED === "true" &&
+                record.status === "completed" && (
+                  <IssueCertificate bookingId={record.id} />
+                )}
               {record.canReview && (
                 <LearnerReviewForm
                   bookingId={record.id}

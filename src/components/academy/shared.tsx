@@ -7,6 +7,7 @@ import {
 } from "react";
 import type { z } from "zod";
 import type { academyAction } from "@/modules/academy/contract";
+import { certificateLabel } from "@/modules/academy/certificate-label";
 import { ActionLoading } from "@/components/action-loading";
 import styles from "./academy.module.css";
 
@@ -25,7 +26,7 @@ export type Course = {
   title: string;
   description: string;
   category: string;
-  qualification: "attendance" | "accredited";
+  qualification: "attendance" | "completion" | "none" | "accredited";
   accreditation: string | null;
   sessions?: { starts_at: string; ends_at: string }[] | null;
   starts_at: string;
@@ -225,11 +226,7 @@ export function CourseFacts({
         <time dateTime={c.starts_at}>{dateLabel(c.starts_at)}</time> –{" "}
         <time dateTime={c.ends_at}>{dateLabel(c.ends_at)}</time> (UK)
       </p>
-      <p>
-        {c.qualification === "accredited"
-          ? "Accredited · " + c.accreditation
-          : "Attendance only · No accredited qualification"}
-      </p>
+      <p>{certificateLabel(c.qualification, c.accreditation)}</p>
       <strong>
         {cash(c.price_pence)} · {c.available} of {c.capacity} places available
       </strong>

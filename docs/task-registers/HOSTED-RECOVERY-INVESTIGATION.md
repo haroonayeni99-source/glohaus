@@ -32,3 +32,9 @@ Official sources checked:
 - https://docs.github.com/en/billing/concepts/product-billing/github-actions
 
 No complete production capture or isolated restoration has occurred in this investigation.
+
+## Additional existing-runner preflight — 27 December 2026
+
+A genuinely different route was checked: using the already available hosted coding executor as a capture runner, without provisioning a paid sandbox or involving the Mac. The production provider reports `ACTIVE_HEALTHY`, PostgreSQL 17, London region. In this executor, both the actual direct database hostname and the London session-pooler hostnames failed DNS resolution (`Temporary failure in name resolution`) before authentication; native PostgreSQL client tools are absent. No production credential, temporary database role, export or archive was created. Installing a free client would not resolve the demonstrated network/access limitation.
+
+This does not prove every hosted runner is impossible. It does establish that this existing executor has not supplied the missing native database transport. A usable authorised runner/network, secure credential binding and verified private encrypted destination/key custody are still needed before genuine isolated recovery can run. No new local setup request or financial commitment was introduced.

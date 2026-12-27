@@ -78,9 +78,10 @@ function SessionFields({ course }: { course?: Course }) {
   );
 }
 export function CourseEditor({ course: c }: { course?: Course }) {
-  const [accredited, setAccredited] = useState(
-    c?.qualification === "accredited",
+  const [certificateType, setCertificateType] = useState(
+    c?.qualification ?? "attendance",
   );
+  const accredited = certificateType === "accredited";
   return (
     <details>
       <summary>{c ? "Edit draft" : "Create a course"}</summary>
@@ -92,7 +93,7 @@ export function CourseEditor({ course: c }: { course?: Course }) {
           title: v.title,
           description: v.description,
           category: v.category as (typeof academyCategories)[number],
-          qualification: accredited ? "accredited" : "attendance",
+          qualification: certificateType,
           accreditation: v.accreditation || null,
           ...sessionValues(v),
           venue: v.venue,
@@ -214,10 +215,14 @@ export function CourseEditor({ course: c }: { course?: Course }) {
         <label>
           Qualification
           <select
-            value={accredited ? "accredited" : "attendance"}
-            onChange={(e) => setAccredited(e.target.value === "accredited")}
+            value={certificateType}
+            onChange={(e) =>
+              setCertificateType(e.target.value as typeof certificateType)
+            }
           >
-            <option value="attendance">Attendance only</option>
+            <option value="attendance">Attendance certificate</option>
+            <option value="completion">Completion certificate</option>
+            <option value="none">No certificate</option>
             <option value="accredited">Accredited qualification</option>
           </select>
         </label>

@@ -188,6 +188,9 @@ export function TrainerWorkspace({
             )}
             <section>
               <h2>Your courses</h2>
+              <Link href="/professional/academy/recognition">
+                Course recognition evidence and decisions
+              </Link>
               <p>
                 Save a draft, then publish an eligible course when it is ready.
                 Saving a draft does not take a payment.
@@ -209,7 +212,7 @@ export function TrainerWorkspace({
                   {c.status === "draft" ? (
                     <>
                       <CourseEditor course={c} />
-                      {data.canPublish && c.qualification === "attendance" && (
+                      {data.canPublish && (
                         <button
                           type="button"
                           disabled={saving || refreshing}

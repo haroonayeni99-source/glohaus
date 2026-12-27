@@ -40,6 +40,16 @@ await build({
     "next/form": resolve("tests/fixtures/next-form.tsx"),
     "next/image": resolve("tests/fixtures/next-image.tsx"),
   },
+  plugins: [{
+    name: "public-header-module",
+    setup(builder) {
+      builder.onLoad({ filter: /glohaus-header\.module\.css$/ }, async ({ path }) => {
+        const source = await readFile(path, "utf8");
+        const names = [...new Set([...source.matchAll(/\.([a-zA-Z_][a-zA-Z0-9_-]*)/g)].map(match => match[1]))];
+        return { contents: `export default ${JSON.stringify(Object.fromEntries(names.map(name => [name,name])))}`, loader: "js" };
+      });
+    },
+  }],
   loader: { ".css": "empty" },
   tsconfig: "tsconfig.json",
 });
@@ -47,6 +57,7 @@ const css = (await readFile("node_modules/maplibre-gl/dist/maplibre-gl.css", "ut
   await Promise.all(
     [
       "globals",
+      "../components/glohaus-header.module",
       "../components/taxonomy",
       "homepage-category-media",
       "ui-upgrades",

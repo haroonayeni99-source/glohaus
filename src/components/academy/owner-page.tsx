@@ -10,10 +10,11 @@ import { AccessError, authorize } from "@/modules/accounts/domain";
 import { findAccount } from "@/modules/accounts/repository";
 import { OwnerVisualPreview, type AcademyPreviewSection } from "./owner-visual-preview";
 
-export async function AcademyOwnerPage({ section, item, query }: {
+export async function AcademyOwnerPage({ section, item, query, privatePreview = false }: {
   section: AcademyPreviewSection;
   item?: string;
   query?: string;
+  privatePreview?: boolean;
 }) {
   const access = await getIdentity().then(identity => withIdentity(identity.authId, async db => {
     const account = authorize(await findAccount(db, identity.authId), identity);
@@ -23,10 +24,10 @@ export async function AcademyOwnerPage({ section, item, query }: {
   })).catch(error =>
     error instanceof AccessError && error.code === "MFA_REQUIRED" ? "mfa" : "hidden",
   );
-  const returnTo = section === "Release controls" ? "/admin/releases" : section === "Academy management" ? "/admin/academy" : section === "Learner dashboard" ? "/academy/bookings" : section === "Trainer registration" ? "/academy/train" : section === "Partnerships" ? "/academies" : section === "Course" ? `/academy/courses/${item}` : section === "Trainer" ? `/academy/trainers/${item}` : "/academy";
+  const returnTo = privatePreview ? "/admin/academy/preview" : section === "Release controls" ? "/admin/releases" : section === "Academy management" ? "/admin/academy" : section === "Learner dashboard" ? "/academy/bookings" : section === "Trainer registration" ? "/academy/train" : section === "Partnerships" ? "/academies" : section === "Course" ? `/academy/courses/${item}` : section === "Trainer" ? `/academy/trainers/${item}` : "/academy";
   if (access === "mfa") return <AuthFrame><AccessMessage code="MFA_REQUIRED" returnTo={returnTo} /></AuthFrame>;
   if (access !== "owner") notFound();
-  const administrative = section === "Release controls" || section === "Academy management";
+  const administrative = privatePreview || section === "Release controls" || section === "Academy management";
   return (
     <>
       {!administrative && <PublicHeader signedIn />}

@@ -1,6 +1,5 @@
-import { ReleaseNavigation } from "@/components/release-navigation";
-import { controlsEnabled,releaseSnapshot } from "@/modules/release-control/server";
-import { releaseCatalogue } from "@/modules/release-control/catalogue";
+import { academyBrowsingAccess } from "@/modules/academy/public-catalogue";
+import { AcademyBrowseNavigation } from "@/components/academy/browse-navigation";
 import { SiteNavigationShell } from "@/components/site-navigation-shell";
 import { Suspense } from "react";
 import { PageLoading } from "@/components/page-loading";
@@ -65,14 +64,14 @@ export const viewport: Viewport = {
   ],
 };
 async function PlatformContent({ children }: { children: React.ReactNode }) {
-  const [labels, signedIn, releaseAccess] = await Promise.all([
+  const [labels, signedIn, academyAccess] = await Promise.all([
     publicLabels(),
     publicViewerSignedIn(),
-    controlsEnabled()?releaseSnapshot(releaseCatalogue.map(f=>f.id)):Promise.resolve({}),
+    academyBrowsingAccess(),
   ]);
   return (
     <AuthSessionProvider initialSignedIn={signedIn}>
-      <PlatformLabelsProvider labels={labels}><ReleaseNavigation value={releaseAccess}><SiteNavigationShell>{children}</SiteNavigationShell></ReleaseNavigation></PlatformLabelsProvider>
+      <PlatformLabelsProvider labels={labels}><AcademyBrowseNavigation value={academyAccess}><SiteNavigationShell>{children}</SiteNavigationShell></AcademyBrowseNavigation></PlatformLabelsProvider>
     </AuthSessionProvider>
   );
 }

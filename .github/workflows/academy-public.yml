@@ -1,0 +1,35 @@
+name: Public Academy browsing
+on:
+  pull_request:
+    paths: ['src/components/academy/**','src/modules/academy/public-*.ts','src/app/academy/**','src/components/glohaus-header*','scripts/check-academy-public.mjs','.github/workflows/academy-public.yml']
+  push:
+    branches: [main]
+    paths: ['src/components/academy/**','src/modules/academy/public-*.ts','src/app/academy/**','src/components/glohaus-header*','scripts/check-academy-public.mjs','.github/workflows/academy-public.yml']
+permissions:
+  contents: read
+jobs:
+  browse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec vitest run tests/academy-browsing.test.ts tests/academy-public-page.test.ts --maxWorkers=1
+      - run: pnpm build
+      - uses: ./.github/actions/prepare-test-browsers
+      - run: node scripts/check-academy-public.mjs
+      - if: github.event_name == 'push'
+        run: node scripts/check-academy-public.mjs
+        env:
+          GLOHAUS_LIVE_CHECK: 'true'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: academy-public-browsing
+          path: reports/academy-public-*

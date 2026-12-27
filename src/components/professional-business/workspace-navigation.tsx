@@ -2,6 +2,7 @@
 import Link from "@/components/branded-link";
 import { usePathname } from "next/navigation";
 import {
+  GraduationCap,
   CalendarDays,
   House,
   UsersRound,
@@ -55,7 +56,8 @@ export function WorkspaceNavigation({
       >
         {sections.map((s, i) => {
           const Icon = icons[i],
-            active = s.label === current.label;
+            active =
+              path !== "/professional/academy" && s.label === current.label;
           return (
             <div className="pro-nav-group" key={s.label}>
               <Link href={s.href} aria-current={active ? "page" : undefined}>
@@ -85,6 +87,15 @@ export function WorkspaceNavigation({
             </div>
           );
         })}
+        <div className="pro-nav-group">
+          <Link
+            href="/professional/academy"
+            aria-current={path === "/professional/academy" ? "page" : undefined}
+          >
+            <GraduationCap size={19} aria-hidden />
+            <span>Academy training</span>
+          </Link>
+        </div>
       </nav>
       <nav
         className="pro-workspace-bottom"
@@ -100,8 +111,9 @@ export function WorkspaceNavigation({
             ][i],
             active =
               i === 4
-                ? !mobile.slice(0, 4).some((x) => x.label === current.label)
-                : s.label === current.label;
+                ? path === "/professional/academy" ||
+                  !mobile.slice(0, 4).some((x) => x.label === current.label)
+                : path !== "/professional/academy" && s.label === current.label;
           return (
             <Link
               key={s.label}

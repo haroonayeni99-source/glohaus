@@ -1,3 +1,5 @@
+import { professionalTrainingLink } from "@/modules/academy/professional-status";
+
 import { BusinessOverview } from "@/components/professional-business/overview";
 import { workspaceOverview } from "@/modules/professional-business/workspace";
 import {
@@ -73,8 +75,10 @@ export default async function Page({
       );
     }
   }
+  const training = await professionalTrainingLink(result.account);
   return (
     <ProfessionalDashboard
+      {...training}
       businessOverview={businessOverview}
       account={result.account}
       data={data}

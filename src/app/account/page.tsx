@@ -7,6 +7,7 @@ import {
   Bell,
   Bookmark,
   CalendarDays,
+  GraduationCap,
   ChevronRight,
   Compass,
   ShieldCheck,
@@ -27,13 +28,14 @@ import { AccountControls } from "@/components/account-controls";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Your account" };
 const links = [
-  ...(process.env.RESOLUTION_CENTRE_ENABLED === "true" ? [["Resolution Centre", "Track refunds, appeals and disputes", "/resolution-centre", ShieldCheck] as const] : []),
+  ["My Learning", "Your courses and training bookings", "/account/learning", GraduationCap],
   ["Your profile", "Your name and photo", "/account/profile", UserRound],
   [
     "Bookings",
     "Upcoming appointments, history, reviews and rebooking",
     "/account/bookings",
     CalendarDays,
+  GraduationCap,
   ],
   [
     "Wallet & payments",
@@ -101,7 +103,7 @@ export default async function Page() {
         </section>
         {!profile?.first_name && <p className="form-notice"><Link href="/account/profile">Add your name and an optional photo</Link> so your professional can recognise you.</p>}
         <div className="account-workspace-grid">{[
-          {title: "Bookings & purchases", routes: ["/account/bookings", "/account/reviews", "/account/orders", "/wallet"]},
+          {title: "Bookings & purchases", routes: ["/account/learning", "/account/bookings", "/account/reviews", "/account/orders", "/wallet"]},
           {title: "Community & ideas", routes: ["/account/invite", "/feature-votes"]},
           {title: "Account & settings", routes: ["/account/profile", "/security", "/notifications", "/account/notifications", "/install"]},
         ].map(group => <section className="account-tool-section" key={group.title}>

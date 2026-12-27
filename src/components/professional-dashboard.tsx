@@ -14,6 +14,8 @@ export function ProfessionalDashboard({
   data,
   setup = null,
   activity = null,
+  academyLabel = "Become a Trainer",
+  academyStatus,
   businessOverview = null,
   businessSuiteEnabled = false,
 }: {
@@ -21,6 +23,8 @@ export function ProfessionalDashboard({
   data: DashboardData;
   setup?: SetupProgress | null;
   activity?: MyActivity | null;
+  academyLabel?: string;
+  academyStatus?: string;
   businessOverview?: React.ReactNode;
   businessSuiteEnabled?: boolean;
 }) {
@@ -94,6 +98,18 @@ export function ProfessionalDashboard({
             );
           })}
         </nav>
+        <section className="pro-panel" aria-label="Academy training">
+          <div className="pro-section-header">
+            <h2>Teach with GLOHAUS Academy</h2>
+            <Link className="pro-pink-button" href="/professional/academy">
+              {academyLabel}
+            </Link>
+          </div>
+          <p>
+            {academyStatus ??
+              "Share your skills independently or through a training organisation. Academy participation is optional."}
+          </p>
+        </section>
         {businessOverview || (
           <section
             className="pro-stat-grid"

@@ -256,6 +256,9 @@ try {
         path: `reports/pwa-${name}-${theme}.png`,
         fullPage: true,
       });
+      // Drain online navigation prefetches before intentionally removing the origin.
+      // Keep pageerror collection active throughout the outage and reconnection.
+      await page.waitForLoadState("networkidle");
       // Playwright 1.63 WebKit kills SW-fulfilled requests before dispatch when
       // setOffline(true) is used: microsoft/playwright#42775. Stop the actual
       // local origin instead, retaining all fallback/status/cache assertions.

@@ -1,3 +1,4 @@
+import { enforceAdminSession } from "@/modules/admin-permissions/session";
 import { cache } from "react";
 import { recordProfessionalVisit } from "@/modules/professional-activity/repository";
 import "server-only";
@@ -28,7 +29,12 @@ export const pageAccount = cache(async function pageAccount(
     const identity = await getIdentity();
     try {
       const account = await withIdentity(identity.authId, async (db) => {
-        const account = authorize(await findAccount(db, identity.authId), identity, role);
+        const account = authorize(
+          await findAccount(db, identity.authId),
+          identity,
+          role,
+        );
+        await enforceAdminSession(db, account, identity);
         await recordProfessionalVisit(db, account);
         return account;
       });
@@ -38,15 +44,26 @@ export const pageAccount = cache(async function pageAccount(
       if (!accountDatabaseUnavailable(error)) throw error;
 
       const account = authorize(await supabaseAccount(), identity, role);
+      if (
+        process.env.ADMIN_SESSION_ENFORCEMENT_ENABLED === "true" &&
+        account.roles.includes("admin") &&
+        !account.roles.includes("owner")
+      )
+        throw new AccessError("UNAVAILABLE", 503);
 
       return { account, error: null };
     }
   } catch (error) {
     if (error instanceof AccessError) {
       if (error.code === "UNAUTHENTICATED") {
-        const signIn = role === "professional" ? "/professional/sign-in" : "/sign-in";
+        const signIn =
+          role === "professional" ? "/professional/sign-in" : "/sign-in";
         const destination = safeReturnTo(returnTo, "");
-        redirect(destination ? `${signIn}?${new URLSearchParams({ returnTo: destination })}` : signIn);
+        redirect(
+          destination
+            ? `${signIn}?${new URLSearchParams({ returnTo: destination })}`
+            : signIn,
+        );
       }
       if (error.code === "ONBOARDING_REQUIRED")
         redirect(

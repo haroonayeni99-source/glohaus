@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Submit, type Overview } from "./shared";
+import { Submit, type Overview } from "./trainer-forms";
 export function AcademyCustomisation({
   trainer,
 }: {

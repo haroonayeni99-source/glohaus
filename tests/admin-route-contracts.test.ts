@@ -145,3 +145,43 @@ it.each(cases.filter(item => item.owner))("keeps $name Owner-only for a verified
   // The existing role guard runs before setting the verified DB context.
   expect(mocks.query).not.toHaveBeenCalled();
 });
+
+it("makes unmapped legacy mutations Owner-only when delegation is enabled", async () => {
+  vi.stubEnv("ADMIN_DELEGATION_ENABLED", "true");
+  vi.stubEnv("ADMIN_SESSION_ENFORCEMENT_ENABLED", "true");
+  vi.stubEnv("ADMIN_PERMISSION_COVERAGE_VERIFIED", "true");
+  try {
+    mocks.roles = ["admin"];
+    const item = cases.find((x) => x.name === "user status")!;
+    expect((await manage(request(item))).status).toBe(403);
+    expect(mocks.query).not.toHaveBeenCalled();
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
+it("checks the explicit content capability before executing a delegated moderation mutation", async () => {
+  vi.stubEnv("ADMIN_DELEGATION_ENABLED", "true");
+  vi.stubEnv("ADMIN_SESSION_ENFORCEMENT_ENABLED", "true");
+  vi.stubEnv("ADMIN_PERMISSION_COVERAGE_VERIFIED", "true");
+  try {
+    mocks.roles = ["admin"];
+    const item = cases.find((x) => x.name === "post moderation")!;
+    mocks.query.mockImplementation(async (sql: string) => {
+      if (sql.includes("require_admin_permission"))
+        throw { code: "42501", message: "FORBIDDEN" };
+      return { rows: [] };
+    });
+    expect((await manage(request(item))).status).toBe(403);
+    expect(mocks.query).toHaveBeenCalledWith(
+      "SELECT beauty.require_admin_permission($1,$2,$3)",
+      ["content.moderate", reason, true],
+    );
+    expect(
+      mocks.query.mock.calls.some(([sql]) =>
+        String(sql).includes("admin_moderate_post"),
+      ),
+    ).toBe(false);
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});

@@ -1,4 +1,3 @@
-import { AcademyOwnerLink } from "@/components/academy-owner-link";
 import { PageNavigation } from "./persistent-navigation";
 import "./professional-workspace.css";
 import { businessSuiteReady } from "@/modules/professional-business/domain";
@@ -41,8 +40,7 @@ export function ProfessionalNavigation({
             className="pro-header-shortcuts"
             aria-label="Professional shortcuts"
           >
-            {process.env.RESOLUTION_CENTRE_ENABLED === "true" && <Link href="/resolution-centre">Resolution Centre</Link>}
-            <AcademyOwnerLink href="/academy/train">Academy training</AcademyOwnerLink>
+            <Link href="/professional/academy">Academy training</Link>
             <Link href="/professional/performance">
               <LayoutDashboard size={14} aria-hidden />
               Business Hub

@@ -1,3 +1,4 @@
+import { enforceAdminSession } from "@/modules/admin-permissions/session";
 import { recordProfessionalVisit } from "@/modules/professional-activity/repository";
 import "server-only";
 import { getIdentity } from "./identity";
@@ -15,6 +16,7 @@ export async function withAccount<T>(
       identity,
       role,
     );
+    await enforceAdminSession(db, account, identity);
     await recordProfessionalVisit(db, account);
     return work(db, account);
   });

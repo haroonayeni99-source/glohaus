@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { withIdentity } from "@/lib/db";
-import { withAdmin } from "@/modules/admin/repository";
+import { withAdminCapability } from "@/modules/admin/repository";
 import { supportTokenHash } from "@/modules/support/cases";
 import { AccessError } from "@/modules/accounts/domain";
 import { apiError, assertSameOrigin, json, smallJson } from "@/lib/http";
@@ -29,7 +29,9 @@ export async function GET(
       ? await withIdentity("", (db) =>
           read(db, supportTokenHash(request), false),
         )
-      : await withAdmin((db) => read(db, null, true));
+      : await withAdminCapability("enquiries.manage", undefined, false, (db) =>
+          read(db, null, true),
+        );
     return json(data);
   } catch (error) {
     return apiError(error);

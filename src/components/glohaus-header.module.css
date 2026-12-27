@@ -1,14 +1,170 @@
-.academyNavigation {
-  justify-content: center;
-  gap: clamp(1rem, 3vw, 3rem);
-  font-size: 1rem;
+header.publicHeader nav.primaryNavigation {
+  display: flex;
+  gap: clamp(0.75rem, 2vw, 2rem);
+  align-items: center;
+  font-size: 0.95rem;
 }
-.academyNavigation a[aria-current="page"] {
+header.publicHeader nav.primaryNavigation a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+}
+header.publicHeader nav.primaryNavigation a[aria-current="page"] {
   color: var(--ui-accent);
   border-bottom: 3px solid var(--ui-accent);
-  padding-block: 0.75rem;
 }
-/* Preserve Products in the compact Academy header; the shared header hides its third link. */
-.academyNavigation.academyNavigation a:nth-child(3) {
+.more {
+  position: relative;
+}
+.more summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  list-style: none;
+}
+.more summary::-webkit-details-marker {
+  display: none;
+}
+.more summary::after {
+  content: "⌄";
+  margin-left: 0.4rem;
+}
+.morePanel {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 60;
+  min-width: 15rem;
+  padding: 1rem;
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  border: 1px solid var(--ui-border);
+  border-radius: 10px;
+  box-shadow: var(--ui-shadow);
+}
+.morePanel nav {
+  display: grid;
+  gap: 0.25rem;
+}
+.morePanel nav a {
+  padding: 0.5rem;
+}
+@media (max-width: 900px) {
+  header.publicHeader {
+    flex-wrap: wrap;
+  }
+  header.publicHeader nav.primaryNavigation {
+    order: 3;
+    flex-basis: 100%;
+    justify-content: space-between;
+    gap: 0.45rem;
+    margin: 0;
+    padding: 0;
+    font-size: 0.9rem;
+  }
+  header.publicHeader nav.primaryNavigation a:nth-child(n) {
+    display: inline-flex;
+  }
+}
+header.publicHeader nav.primaryNavigation a:nth-child(n) {
   display: inline-flex;
+}
+header.publicHeader nav.primaryNavigation a[aria-current="page"] {
+  color: #f19cbd;
+  border-bottom-color: #f19cbd;
+}
+.publicHeader .morePanel nav a {
+  color: var(--ui-text);
+}
+@media (max-width: 900px) {
+  header.publicHeader {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}
+
+/* Keep the approved page layouts; scope menu polish to the public header. */
+header.publicHeader nav.primaryNavigation {
+  gap: clamp(.5rem, 1.2vw, 1.25rem);
+  font-weight: 600;
+  letter-spacing: .01em;
+}
+.morePanel {
+  min-width: 17rem;
+  padding: .65rem;
+  border-radius: 18px;
+  max-height: min(70dvh, 38rem);
+  overflow-y: auto;
+}
+.morePanel nav a {
+  padding: .65rem .85rem;
+  border-radius: 10px;
+  line-height: 1.4;
+  text-decoration: none;
+}
+.morePanel nav a:hover, .morePanel nav a:focus-visible {
+  background: var(--ui-surface-raised, var(--ui-border));
+}
+.morePanel nav a:first-child {
+  font-weight: 750;
+  border-bottom: 1px solid var(--ui-border);
+}
+@media (max-width: 1100px) {
+  header.publicHeader { flex-wrap: wrap; }
+  header.publicHeader nav.primaryNavigation {
+    order: 3;
+    flex-basis: 100%;
+    justify-content: space-between;
+  }
+}
+@media (max-width: 600px) {
+  header.publicHeader nav.primaryNavigation {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .15rem .35rem;
+    font-size: .82rem;
+  }
+  header.publicHeader nav.primaryNavigation > a,
+  header.publicHeader nav.primaryNavigation > details > summary {
+    justify-content: center;
+    text-align: center;
+  }
+  .morePanel {
+    min-width: min(19rem, calc(100vw - 2rem));
+    max-width: calc(100vw - 2rem);
+  }
+}
+
+header.publicHeader nav.primaryNavigation .morePanel {
+  width: min(19rem, calc(100vw - 2rem));
+}
+header.publicHeader nav.primaryNavigation .morePanel nav {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .15rem;
+  margin: 0;
+}
+header.publicHeader nav.primaryNavigation .morePanel nav a {
+  display: flex;
+  width: 100%;
+  box-sizing: border-box;
+  white-space: normal;
+  border-bottom: 0;
+}
+
+/* Keep secondary actions reachable above the software keyboard or app bar. */
+header.publicHeader nav.primaryNavigation .morePanel {
+  max-height: min(68dvh, max(9rem, calc(100dvh - 12rem - env(safe-area-inset-bottom))));
+  overscroll-behavior: contain;
+}
+header.publicHeader nav.primaryNavigation .morePanel nav a:focus-visible,
+header.publicHeader nav.primaryNavigation .more > summary:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: -3px;
+}
+@media (display-mode: standalone) and (max-width: 820px) {
+  header.publicHeader nav.primaryNavigation .morePanel {
+    padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
+  }
 }

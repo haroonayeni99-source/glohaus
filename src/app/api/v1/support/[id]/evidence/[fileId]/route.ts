@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { get } from "@vercel/blob";
 import { withIdentity } from "@/lib/db";
-import { withAdmin } from "@/modules/admin/repository";
+import { withAdminCapability } from "@/modules/admin/repository";
 import { supportTokenHash } from "@/modules/support/cases";
 import { AccessError } from "@/modules/accounts/domain";
 import { apiError } from "@/lib/http";
@@ -28,7 +28,9 @@ export async function GET(
       ? await withIdentity("", (db) =>
           read(db, supportTokenHash(request), false),
         )
-      : await withAdmin((db) => read(db, null, true));
+      : await withAdminCapability("documents.review", undefined, false, (db) =>
+          read(db, null, true),
+        );
     if (!path) return new Response("Not found", { status: 404 });
     const blob = await get(path, {
       access: "private",

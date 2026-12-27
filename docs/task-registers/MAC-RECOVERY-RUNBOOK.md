@@ -1,3 +1,5 @@
+> Superseded: the Owner withdrew all local setup and execution on 27 December 2026. This file is retained as historical source only. Do not ask the Owner to run it. See HOSTED-RECOVERY-INVESTIGATION.md.
+
 # One consolidated Mac recovery procedure
 
 This is the Owner's unavoidable local authentication step. Do not reset the database password again. No hosted upgrade or new subscription is required by this procedure. It installs open-source tools locally when missing. Existing service quotas and network charges still apply.

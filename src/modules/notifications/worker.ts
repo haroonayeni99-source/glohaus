@@ -1,3 +1,4 @@
+import { deliverAdminInvitations } from "@/modules/admin-permissions/notifications";
 import { prepareWaitingList } from "@/modules/professional-business/worker";
 import { deliverSupportForwarding } from "@/modules/support-mail/worker";
 import { deliverSupportNotifications } from "@/modules/support/notifications";
@@ -22,7 +23,12 @@ const DEFAULT_APP_URL = "https://glohaus.shop";
 const DEFAULT_EMAIL_FROM = "GLOHAUS <noreply@glohaus.shop>";
 export async function runNotificationWorker() {
   const preparationFailures: string[] = [];
-  try { await prepareWaitingList(); } catch { preparationFailures.push("waitingList"); console.error("Notification preparation failed", { stage: "waitingList" }); }
+  try {
+    await prepareWaitingList();
+  } catch {
+    preparationFailures.push("waitingList");
+    console.error("Notification preparation failed", { stage: "waitingList" });
+  }
   let journeyRouting:
     Awaited<ReturnType<typeof refreshJourneyRoutes>> | { error: string };
   try {
@@ -149,6 +155,14 @@ export async function runNotificationWorker() {
         ).rows,
     );
     const resend = new Resend(process.env.RESEND_API_KEY);
+    let adminInvitations:
+      { processed: number; accepted: number } | { error: string };
+    try {
+      adminInvitations = await deliverAdminInvitations(resend, from);
+    } catch {
+      adminInvitations = { error: "ADMIN_INVITATION_DELIVERY_PENDING" };
+      preparationFailures.push("adminInvitations");
+    }
     let supportEmail:
       | Awaited<ReturnType<typeof deliverSupportNotifications>>
       | { error: string };
@@ -341,6 +355,7 @@ export async function runNotificationWorker() {
       }
     }
     const summary = {
+      adminInvitations,
       supportEmail,
       push,
       journeyRouting,

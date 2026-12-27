@@ -1,3 +1,5 @@
+import { adminDelegationReady } from "@/modules/admin-permissions/management";
+import type { AdminPermission } from "@/modules/admin-permissions/policy";
 import { cache } from "react";
 import { readPublicEnvironment } from "@/lib/public-runtime-config";
 import type { FeatureVoteItem } from "@/lib/feature-voting";
@@ -189,8 +191,30 @@ export type OwnerControls = {
   }[];
 };
 export async function withAdmin<T>(work: (db: SqlClient) => Promise<T>) {
-  return withAccount("admin", async (db) => {
+  return withAccount("admin", async (db, account) => {
+    if (adminDelegationReady() && !account.roles.includes("owner")) throw new AccessError("FORBIDDEN", 403);
     await db.query("SELECT set_config('app.admin_verified','true',true)");
+    return work(db);
+  });
+}
+
+/** Unmapped legacy admin operations become Owner-only during delegation.
+ * Mapped operations must use this helper with one explicit capability. */
+export async function withAdminCapability<T>(
+  capability: AdminPermission,
+  reason: string | undefined,
+  material: boolean,
+  work: (db: SqlClient) => Promise<T>,
+) {
+  if (!adminDelegationReady()) return withAdmin(work);
+  return withAccount("admin", async (db, account) => {
+    await db.query("SELECT set_config('app.admin_verified','true',true)");
+    if (!account.roles.includes("owner"))
+      await db.query("SELECT beauty.require_admin_permission($1,$2,$3)", [
+        capability,
+        reason ?? null,
+        material,
+      ]);
     return work(db);
   });
 }

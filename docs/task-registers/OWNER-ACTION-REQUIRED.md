@@ -1,5 +1,8 @@
 # OWNER ACTION REQUIRED — Haroon Must Assist
 
+27 December 2026: older setup requests below are historical. Do not request local tools, FileVault or Terminal execution. See HOSTED-RECOVERY-INVESTIGATION.md for current limitations. The preview Blob store connection is now confirmed by provider metadata; do not repeat O-008 as an unperformed connection request. Real upload acceptance remains separate.
+
+
 Updated: 19 November 2026. Technical tasks and evidence remain in [INDEPENDENT-WORK.md](INDEPENDENT-WORK.md). Do not ask for passwords, recovery codes, tokens or private connection strings in chat. Use the provider's secure sign-in/configuration process.
 
 ## 1. Can Do Now

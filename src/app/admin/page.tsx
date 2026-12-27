@@ -709,7 +709,7 @@ export default async function Page() {
               </section>
             ))}
         <AdminSection id="support" title="Support & Disputes">
-          {isOwner && <p><a href="/admin/applications">Applications — trainer and organisation review</a></p>}
+          {isOwner && <p><a href="/admin/management">Admin Management</a>{" · "}<a href="/admin/applications">Applications — trainer and organisation review</a></p>}
           <AdminSupportInbox initial={support} owner={isOwner} />
         </AdminSection>
         <AdminFinancePanel data={finance} />

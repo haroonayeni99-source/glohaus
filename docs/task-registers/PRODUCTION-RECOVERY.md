@@ -1,5 +1,8 @@
 # Production backup and recovery
 
+Current route: local setup is withdrawn. See [hosted recovery investigation](HOSTED-RECOVERY-INVESTIGATION.md). The older workstation procedures below are historical, not current Owner instructions. No autonomous recovery route has yet been verified.
+
+
 The release gate is O-002 in the Owner action register. Production uses hosted Supabase PostgreSQL 17 and separate Vercel Blob media. Preserve the existing isolated QA project. Rehearse recovery in a fresh isolated instance without public ingress, workers, real payments, provider calls or mail delivery.
 
 ## Backup scope

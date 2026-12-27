@@ -4,13 +4,15 @@ const db = await createTestDatabase(),
   owner = crypto.randomUUID(),
   admin = crypto.randomUUID(),
   old = crypto.randomUUID(),
-  fresh = crypto.randomUUID();
+  fresh = crypto.randomUUID(),
+  unseen = crypto.randomUUID(),
+  adminAuth = crypto.randomUUID();
 async function as(who: string, sql: string, values: unknown[] = []) {
   return db.transaction(async (tx) => {
     await tx.exec("SET LOCAL ROLE beauty_app");
     await tx.query(
       "SELECT set_config('app.auth_id',$1,true),set_config('app.admin_verified','true',true)",
-      [who],
+      [who === "admin" ? adminAuth : who],
     );
     return tx.query(sql, values);
   });
@@ -18,8 +20,8 @@ async function as(who: string, sql: string, values: unknown[] = []) {
 beforeAll(async () => {
   await applyTestMigrations(db);
   await db.query(
-    "INSERT INTO beauty.users(id,auth_id,email,display_name) VALUES($1,'owner','owner@example.test','Owner'),($2,'admin','admin@example.test','Admin')",
-    [owner, admin],
+    "INSERT INTO beauty.users(id,auth_id,email,display_name) VALUES($1,'owner','owner@example.test','Owner'),($2,$3,'admin@example.test','Admin')",
+    [owner, admin, adminAuth],
   );
   await db.query(
     "INSERT INTO beauty.user_roles(user_id,role) VALUES($1,'owner'),($2,'admin')",
@@ -32,6 +34,10 @@ it("rejects old sessions even after access is restored and accepts a fresh authe
     "owner",
     "SELECT beauty.owner_set_admin_access($1,true,ARRAY['applications.view'],0)",
     [admin],
+  );
+  await db.query(
+    "INSERT INTO auth.sessions(id,user_id,created_at) VALUES($1,$2,now()-interval '1 day'),($3,$2,now()-interval '1 day')",
+    [old, adminAuth, unseen],
   );
   await as("admin", "SELECT beauty.check_delegated_admin_session($1)", [old]);
   await as(
@@ -50,7 +56,18 @@ it("rejects old sessions even after access is restored and accepts a fresh authe
   await expect(
     as("admin", "SELECT beauty.check_delegated_admin_session($1)", [old]),
   ).rejects.toThrow("FORBIDDEN");
+  await expect(
+    as("admin", "SELECT beauty.check_delegated_admin_session($1)", [unseen]),
+  ).rejects.toThrow("FORBIDDEN");
+  await db.query(
+    "INSERT INTO auth.sessions(id,user_id,created_at) VALUES($1,$2,clock_timestamp())",
+    [fresh, adminAuth],
+  );
   await as("admin", "SELECT beauty.check_delegated_admin_session($1)", [fresh]);
+  await db.query("DELETE FROM auth.sessions WHERE id=$1", [fresh]);
+  await expect(
+    as("admin", "SELECT beauty.check_delegated_admin_session($1)", [fresh]),
+  ).rejects.toThrow("FORBIDDEN");
 });
 it("does not manufacture MFA assurance for a general account request", async () => {
   const { enforceAdminSession } =

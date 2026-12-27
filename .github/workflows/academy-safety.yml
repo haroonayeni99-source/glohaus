@@ -9,6 +9,9 @@ on:
       - 'src/modules/marketplace-payments/**'
       - 'db/migrations/**'
       - 'tests/academy-*.test.ts'
+      - 'tests/admin-refund-integration.test.ts'
+      - 'tests/admin-session-revocation.test.ts'
+      - 'src/modules/admin-permissions/**'
       - 'tests/marketplace-resolution*.test.ts'
       - '.github/workflows/academy-safety.yml'
 permissions:
@@ -20,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [academy-photos, academy-public-marketplace, academy-attendance-instructors, academy-refund-operations, academy-payments, academy-settlement-concurrency, academy-rescheduling, academy-connect, marketplace-resolution]
+        suite: [admin-session-revocation, admin-refund-integration, academy-application-activation, academy-course-recognition, academy-certificates, academy-learner-reviews, academy-photos, academy-public-marketplace, academy-attendance-instructors, academy-refund-operations, academy-payments, academy-settlement-concurrency, academy-rescheduling, academy-connect, marketplace-resolution]
     services:
       postgres:
         image: postgres:17

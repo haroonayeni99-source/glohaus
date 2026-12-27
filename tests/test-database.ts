@@ -31,6 +31,7 @@ export async function createTestDatabase() {
     await adapter.exec(`CREATE ROLE authenticated NOLOGIN; CREATE ROLE anon NOLOGIN;
       CREATE SCHEMA auth;
       CREATE TABLE auth.users(id uuid PRIMARY KEY,email text,email_confirmed_at timestamptz);
+      CREATE TABLE auth.sessions(id uuid PRIMARY KEY,user_id uuid NOT NULL,created_at timestamptz NOT NULL DEFAULT now(),not_after timestamptz);
       CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql AS $$
         SELECT nullif(current_setting('test.auth_id',true),'')::uuid $$;`);
     // The tests use only the common SQL/transaction/close interface above.
@@ -44,6 +45,7 @@ export async function createTestDatabase() {
     CREATE ROLE anon NOLOGIN;
     CREATE SCHEMA auth;
     CREATE TABLE auth.users(id uuid PRIMARY KEY,email text,email_confirmed_at timestamptz);
+      CREATE TABLE auth.sessions(id uuid PRIMARY KEY,user_id uuid NOT NULL,created_at timestamptz NOT NULL DEFAULT now(),not_after timestamptz);
     CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql AS $$
       SELECT nullif(current_setting('test.auth_id',true),'')::uuid
     $$;

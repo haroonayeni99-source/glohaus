@@ -14,6 +14,7 @@ export type Account = {
   deletedAt?: string | null;
 };
 export type Identity = {
+  sessionId?: string;
   authId: string;
   email: string;
   displayName: string;
@@ -52,13 +53,15 @@ export const enrolmentSchema = z
       ctx.addIssue({
         code: "custom",
         path: ["adultConfirmed"],
-        message: "Professional accounts are available only to people aged 18 or over.",
+        message:
+          "Professional accounts are available only to people aged 18 or over.",
       });
     if (value.professionalTermsAccepted !== true)
       ctx.addIssue({
         code: "custom",
         path: ["professionalTermsAccepted"],
-        message: "Accept the Professional Terms to create a professional account.",
+        message:
+          "Accept the Professional Terms to create a professional account.",
       });
   });
 
@@ -74,14 +77,17 @@ export function authorize(
     Boolean(account.restrictedUntil) &&
     Number.isFinite(Date.parse(account.restrictedUntil!)) &&
     Date.parse(account.restrictedUntil!) > Date.now();
-  if (account.status !== "active" || Boolean(account.deletedAt) || timedRestrictionActive)
+  if (
+    account.status !== "active" ||
+    Boolean(account.deletedAt) ||
+    timedRestrictionActive
+  )
     throw new AccessError("ACCOUNT_INACTIVE", 403);
   const hasRequiredRole =
     !role ||
     account.roles.includes(role) ||
     (role === "admin" && account.roles.includes("owner"));
-  if (!hasRequiredRole)
-    throw new AccessError("FORBIDDEN", 403);
+  if (!hasRequiredRole) throw new AccessError("FORBIDDEN", 403);
   if (
     role === "admin" &&
     (identity.secondFactorAge === null ||

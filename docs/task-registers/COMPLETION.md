@@ -273,3 +273,10 @@ External: provider consent/identity/publisher approvals, Google Console access, 
 ## Continuation after 1438bc72
 
 Implemented Owner settings UI (load/reload, mode/reason, revision errors, invitation grant/revoke controls and audit display) plus invitation API and audited SQL grant/revoke function with active-account validation and maximum 90-day expiry. All remain gated OFF and undeployed; invitation evaluation and website-wide enforcement are still outstanding. Isolated PGlite migration smoke passed owner denial, stale revision rejection, grant/revoke and atomic audit count. This was a minimal isolated harness, not full migrations/native PostgreSQL RLS proof. Typechecking passed. Scoped lint identified effect/purity issues, corrected before the final rerun. Preserve the existing tests/business-tools.test.ts unrelated calendar correction. Next: reconcile remote/main, run native complete-schema tests, enforce invitation expiry/account bindings, integrate route/API/worker boundaries, complete remaining business/Academy work. No external blocker excuses these unimplemented requirements.
+
+
+## 27 December 2026 — migration-independent Owner activity views
+
+Implemented read-only `/admin/activity` and `/admin/performance` with Owner + MFA server enforcement and private, non-cacheable API responses. Uses the existing protected production projection without migrations. The interface explicitly identifies its latest-100-record window; recorded workload is not a complete employee performance or refund-execution report. Sensitive metadata is omitted. Full multi-source history, lifecycle measures and operational Academy work remain in the separate recovery-gated branches.
+
+Validation: four focused API/repository checks passed (legacy scope, Owner denial, MFA denial, invalid filters), TypeScript, scoped lint and production build passed. Deployment and authenticated production verification pending. No production data mutation, payment activation or financial terms changed.

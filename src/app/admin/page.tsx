@@ -722,6 +722,7 @@ export default async function Page() {
         />
         {owner && (
           <AdminSection id="audit" title="Owner audit log">
+            <p><a href="/admin/activity">Activity &amp; Audit History</a>{" · "}<a href="/admin/performance">Admin activity overview</a></p>
             <div className="service-edit-list">
               {owner.audit.map((entry) => (
                 <article className="service-edit-row" key={entry.id}>

@@ -1,5 +1,13 @@
 # GLOHAUS completion register
 
+## Owner history and workload implementation · 27 December 2026
+
+- Added Owner/MFA-only /admin/activity, /admin/performance and private /api/v1/admin/activity. The existing production Owner projection provides a read-only latest-100 legacy window, explicitly labelled as limited. Search and filters operate on recorded data; raw metadata/credentials are not sent to the client. Workload figures describe loaded event counts and distinguish refund authorisation from execution. Unsupported lifecycle metrics are labelled unavailable rather than zero.
+- Added an isolated-first multi-source audit page function spanning existing audit, delegated access, explicit application decisions and refund authority. It uses deterministic timestamp/key pagination, Owner/MFA checks and no mutable audit API. This migration is unapplied; full history remains subject to recovery. Two migrated-database/domain tests passed tied-timestamp pagination beyond 100 rows, Owner/MFA denial and safe state projection. Four API contract tests passed private caching, read-only legacy fallback, denial and invalid filter handling; typecheck passed.
+- Preparing the migration-independent recent-history view as a separate release from main. No production deployment or genuine Owner acceptance is yet recorded. Do not label the full audit/performance requirement complete from the limited legacy view. Further failed-attempt instrumentation, lifecycle assignments/resolution-quality metrics and complete permission snapshots remain unfinished.
+- Began reconciling operational draft #286 with current approvals/public browsing in a separate integration worktree. Current public/header/layout versions win conflicts. Existing operational types are retained for private components. Integration is not release acceptance and must pass its own changed-scope checks; no production changes or payment/financial approval are inferred.
+
+
 ## Delegated operation boundaries · 27 December 2026
 
 - Added an explicit capability-aware server boundary. During activated delegation, unmapped legacy `withAdmin` operations fail closed for non-Owner users. Mapped content moderation and complaint actions check their selected capability and material-action reason; support case management requires enquiries permission and evidence downloads require document-review permission. Owner-only operations remain independently protected. User-wide account changes and combined professional-trust mutations stay on the unmapped Owner boundary until safely split/mapped.

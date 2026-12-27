@@ -158,13 +158,8 @@ export function OwnerApplications({
               <form onSubmit={(e) => decide(e, r, d)}>
                 <fieldset disabled={busy || !ready}>
                   <label>
-                    Decision reason or information needed
-                    <textarea
-                      required
-                      name="reason"
-                      minLength={5}
-                      maxLength={1000}
-                    />
+                    Optional note, or information the applicant needs to supply
+                    <textarea name="reason" maxLength={1000} />
                   </label>
                   <button type="submit" name="decision" value="approved">
                     Approve

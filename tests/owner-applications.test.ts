@@ -136,3 +136,11 @@ it("queues exactly one applicant notice per successful decision and keeps every 
     }),
   ).rejects.toThrow();
 });
+it("does not require an Owner internal note but requires actionable information requests", () => {
+  const input = { id, decision: "approved", revision: 0 };
+  expect(decisionInput.parse(input).reason).toBe("Owner decision recorded");
+  expect(
+    decisionInput.safeParse({ ...input, decision: "awaiting_information" })
+      .success,
+  ).toBe(false);
+});

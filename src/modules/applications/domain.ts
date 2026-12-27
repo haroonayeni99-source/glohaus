@@ -11,10 +11,19 @@ export const decisionInput = z
   .object({
     id: z.uuid(),
     decision: z.enum(decisions),
-    reason: z.string().trim().min(5).max(1000),
+    reason: z.string().trim().max(1000).default(""),
     revision: z.number().int().min(0),
   })
-  .strict();
+  .strict()
+  .superRefine((v, ctx) => {
+    if (v.decision === "awaiting_information" && v.reason.length < 5)
+      ctx.addIssue({
+        code: "custom",
+        path: ["reason"],
+        message: "Describe the information the applicant needs to supply.",
+      });
+  })
+  .transform((v) => ({ ...v, reason: v.reason || "Owner decision recorded" }));
 export type Decision = {
   application_id: string;
   decision: (typeof decisions)[number];

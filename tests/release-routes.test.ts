@@ -27,6 +27,36 @@ it.each([
   ["/p/studio/services/1", "marketplace-services"],
 ])("restricts %s", (path, key) => expect(route(path, "POST")).toContain(key));
 
-it.each(["/academy/courses/course-id", "/academy/train", "/academy/trainers/trainer-id", "/api/v1/professional/live/start", "/api/v1/live/session/token"])("guards nested acquisition path %s", path => {
-  expect(route(path, "GET")).toEqual([path.includes("live") ? "live" : "academy"]);
+it.each([
+  "/academy/courses/course-id",
+  "/academy/train",
+  "/academy/trainers/trainer-id",
+  "/api/v1/professional/live/start",
+  "/api/v1/live/session/token",
+])("guards nested acquisition path %s", (path) => {
+  expect(route(path, "GET")).toEqual([
+    path.includes("live") ? "live" : "academy",
+  ]);
+});
+
+import { academyBrowsingPath } from "@/modules/release-control/routes";
+it.each([
+  "/academy",
+  "/academy/",
+  "/academy/courses/course-id",
+  "/academy/trainers/trainer-id",
+])("recognises independent public read page %s", (path) => {
+  expect(academyBrowsingPath(path, "GET")).toBe(true);
+  expect(academyBrowsingPath(path, "HEAD")).toBe(true);
+  expect(academyBrowsingPath(path, "POST")).toBe(false);
+});
+it.each([
+  "/academy/train",
+  "/academy/bookings",
+  "/academy/wallet",
+  "/academy/courses/course-id/edit",
+  "/api/v1/academy",
+  "/api/academy/checkout",
+])("never bypasses an operational path %s", (path) => {
+  expect(academyBrowsingPath(path, "GET")).toBe(false);
 });

@@ -36,6 +36,7 @@ export type SupportRequest = {
     | "resolved"
     | "appealed";
   response_due_at?: string;
+  information_received_at?: string | null;
   first_response_at?: string | null;
   created_at: string;
 };

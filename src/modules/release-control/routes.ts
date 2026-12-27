@@ -48,7 +48,11 @@ export function acquisitionFeatures(
   if (p === "/professional/referrals" || p === "/account/invite")
     return ["rewards"];
   if (path === "/academies") return featureChain("academy-partnerships");
-  if (path === "/academy" || /^\/academy\/(courses|trainers|train)(\/|$)/.test(path)) return ["academy"];
+  if (
+    path === "/academy" ||
+    /^\/academy\/(courses|trainers|train)(\/|$)/.test(path)
+  )
+    return ["academy"];
   const provider = p.match(
     /^\/professional\/connections\/([^/]+)\/(callback|calendars)$/,
   );
@@ -82,4 +86,17 @@ export function acquisitionFeatures(
     }
   }
   return [];
+}
+
+/** Public discovery pages enforce the independent browsing policy on the server.
+ * Never treat management, enrolment, account records or API writes as browsing. */
+export function academyBrowsingPath(pathname: string, method: string) {
+  if (method !== "GET" && method !== "HEAD") return false;
+  const path = decodeURIComponent(pathname.split(/[?#]/)[0]).replace(
+    /\/+$/,
+    "",
+  );
+  return (
+    path === "/academy" || /^\/academy\/(courses|trainers)\/[^/]+$/.test(path)
+  );
 }

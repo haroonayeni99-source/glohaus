@@ -1,7 +1,10 @@
 import { authorize } from "@/modules/accounts/domain";
 import { findAccount } from "@/modules/accounts/repository";
 import { withIdentity } from "@/lib/db";
-import { acquisitionFeatures } from "@/modules/release-control/routes";
+import {
+  acquisitionFeatures,
+  academyBrowsingPath,
+} from "@/modules/release-control/routes";
 import {
   controlsEnabled,
   releaseSnapshot,
@@ -188,11 +191,16 @@ async function routeProxy(request: NextRequest) {
 
   if (
     controlsEnabled() ||
-    (/^\/academy(?:\/|$)/.test(request.nextUrl.pathname) || request.nextUrl.pathname === "/academies")
+    /^\/academy(?:\/|$)/.test(request.nextUrl.pathname) ||
+    request.nextUrl.pathname === "/academies"
   ) {
     let features: string[];
     try {
       features = acquisitionFeatures(request.nextUrl.pathname, request.method);
+      // Public course/provider pages enforce academyBrowsingAccess themselves.
+      // Operational authoring/payment prerequisites must not close discovery.
+      if (academyBrowsingPath(request.nextUrl.pathname, request.method))
+        features = features.filter((feature) => feature !== "academy");
     } catch {
       return new NextResponse(null, { status: 400 });
     }
@@ -205,12 +213,20 @@ async function routeProxy(request: NextRequest) {
       // The same page still checks its release rule and independently verifies
       // the Owner before rendering the read-only preview. No API uses this path.
       const academyPreview =
-        denied && identity &&
+        denied &&
+        identity &&
         ["GET", "HEAD"].includes(request.method) &&
-        (/^\/academy(?:\/(?:courses|trainers|train)(?:\/|$)|$)/.test(request.nextUrl.pathname) || request.nextUrl.pathname === "/academies") &&
-        await withIdentity(identity.authId, async db =>
-          authorize(await findAccount(db, identity.authId), identity, "admin").roles.includes("owner"),
-        ).catch(() => false);
+        (/^\/academy(?:\/(?:courses|trainers|train)(?:\/|$)|$)/.test(
+          request.nextUrl.pathname,
+        ) ||
+          request.nextUrl.pathname === "/academies") &&
+        (await withIdentity(identity.authId, async (db) =>
+          authorize(
+            await findAccount(db, identity.authId),
+            identity,
+            "admin",
+          ).roles.includes("owner"),
+        ).catch(() => false));
       if (denied && !academyPreview) {
         const message = !denied.visible
           ? "Not found"

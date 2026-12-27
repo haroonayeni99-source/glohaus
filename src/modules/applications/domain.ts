@@ -33,11 +33,17 @@ export type Decision = {
   revision: number;
 };
 export function isApplication(r: SupportRequest) {
-  return /^Academy application: (independent trainer|training organisation)$/.test(
+  return /^(Academy application: (independent trainer|training organisation|partnership)|Professional application: verification)$/.test(
     r.reference,
   );
 }
 export function applicationStatus(r: SupportRequest, d?: Decision) {
+  if (
+    d?.decision === "awaiting_information" &&
+    r.information_received_at &&
+    Date.parse(r.information_received_at) > Date.parse(d.decided_at)
+  )
+    return "pending";
   return (
     d?.decision ??
     (r.status === "awaiting_customer" ? "awaiting_information" : "pending")

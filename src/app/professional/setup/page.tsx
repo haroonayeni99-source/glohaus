@@ -159,6 +159,11 @@ export default async function ProfessionalSetup() {
                   ? "New paid marketplace activity is restricted while this account is reviewed."
                   : `You can start on Starter access without verification. You have ${progress.verification.starterBookingsRemaining ?? 0} of 5 starter bookings remaining. Unverified services are limited to £200 or less and paid in full through GLOHAUS at booking. Verification unlocks partial deposits, higher-value services, product selling and withdrawals.`}
           </p>
+          <p>
+            <Link href="/professional/applications">
+              Platform applications and evidence
+            </Link>
+          </p>
           {progress.verification.status !== "verified" &&
             progress.verification.status !== "restricted" && (
               <Link

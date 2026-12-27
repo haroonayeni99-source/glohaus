@@ -33,7 +33,8 @@ const stages = [
 ] as const;
 
 export default async function AcademyPartnershipsPage() {
-  if (!(await releaseAvailable("academy-partnerships"))) return <AcademyOwnerPage section="Partnerships" />;
+  if (!(await releaseAvailable("academy-partnerships")))
+    return <AcademyOwnerPage section="Partnerships" />;
   const signedIn = await publicViewerSignedIn();
   return (
     <>
@@ -91,7 +92,10 @@ export default async function AcademyPartnershipsPage() {
             this page.
           </p>
           <p>
-            <Link href="/contact">Get in touch</Link> to discuss a possible
+            <Link href="/professional/applications">
+              Apply for non-payment partnership review
+            </Link>{" "}
+            or <Link href="/contact">get in touch</Link> to discuss a possible
             pilot.
           </p>
         </section>

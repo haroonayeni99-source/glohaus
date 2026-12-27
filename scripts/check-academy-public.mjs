@@ -9,9 +9,12 @@ const server = live
   : spawn(
       "pnpm",
       ["exec", "next", "start", "--hostname", "127.0.0.1", "--port", "3044"],
-      { stdio: "ignore", env: process.env },
+      { stdio: ["ignore", "pipe", "pipe"], env: process.env },
     );
 let browser;
+let serverOutput = "";
+for (const stream of [server?.stdout, server?.stderr]) stream?.on("data", chunk => { serverOutput = (serverOutput + chunk.toString()).slice(-6000); });
+let lastStatus = null;
 try {
   let ready = false;
   for (let i = 0; i < (live ? 150 : 60); i++) {
@@ -20,6 +23,7 @@ try {
         signal: AbortSignal.timeout(10000),
       });
       const html = await response.text();
+      lastStatus = response.status;
       if (response.ok && html.includes("Master your craft.")) {
         ready = true;
         break;
@@ -27,7 +31,7 @@ try {
     } catch {}
     await new Promise((r) => setTimeout(r, 2000));
   }
-  if (!ready) throw Error("Public Academy did not become available");
+  if (!ready) throw Error(`Public Academy did not become available (HTTP ${lastStatus ?? "unreachable"}; server exit ${server?.exitCode ?? "running"}).\n${serverOutput}`);
   browser = await chromium.launch({
     executablePath: process.env.GLOHAUS_TEST_BROWSER || undefined,
     args: ["--no-sandbox"],

@@ -1,5 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
-vi.mock("@/modules/notifications/schedule",()=>({scheduleNotificationDelivery:vi.fn()}));
+vi.mock("@/modules/notifications/schedule", () => ({
+  scheduleNotificationDelivery: vi.fn(),
+}));
 const mocks = vi.hoisted(() => ({
   create: vi.fn(),
   admin: vi.fn(),
@@ -8,7 +10,15 @@ const mocks = vi.hoisted(() => ({
 vi.mock("@/lib/db", () => ({
   withIdentity: (_id: string, work: (db: object) => unknown) => work({}),
 }));
-vi.mock("@/modules/admin/repository", () => ({ withAdmin: mocks.admin }));
+vi.mock("@/modules/admin/repository", () => ({
+  withAdmin: mocks.admin,
+  withAdminCapability: (
+    _capability: string,
+    _reason: string | undefined,
+    _material: boolean,
+    work: (db: object) => unknown,
+  ) => mocks.admin(work),
+}));
 vi.mock("@/modules/support/repository", () => ({
   createSupportRequest: mocks.create,
   setSupportStatus: mocks.status,

@@ -59,7 +59,7 @@ export function OwnerApplications({
       });
       if (!response.ok) throw Error();
       setMessage(
-        "Decision recorded. Academy access remains subject to its release requirements.",
+        "Decision recorded. Access remains subject to the applicable release requirements.",
       );
       router.refresh();
     } catch {
@@ -130,8 +130,11 @@ export function OwnerApplications({
             >
               <h2>{r.name}</h2>
               <p>
-                {r.reference.replace("Academy application: ", "")} ·{" "}
-                {applicationStatus(r, d).replaceAll("_", " ")}
+                {r.reference.replace(
+                  /^(Academy|Professional) application: /,
+                  "",
+                )}{" "}
+                · {applicationStatus(r, d).replaceAll("_", " ")}
               </p>
               <p>
                 {r.email} · Reference: {r.id}
@@ -189,9 +192,7 @@ export function OwnerApplications({
             </article>
           );
         })}
-      {!apps.length && (
-        <p>No Academy applications found in the current support inbox.</p>
-      )}
+      {!apps.length && <p>No applications found.</p>}
     </>
   );
 }

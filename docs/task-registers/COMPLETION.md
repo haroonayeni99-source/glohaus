@@ -1,5 +1,13 @@
 # GLOHAUS completion register
 
+## Authenticated application continuity and recovery handoff · 27 December 2026
+
+- Added isolated-first account binding for Academy applications. It verifies the existing private receipt, authenticated active professional, matching submitted contact and professional profile. Display names and approval comments never confer ownership. Cross-account receipt claims and direct table access are denied. Linked applicants can retrieve their latest case on another device without exposing the stored access hash. The integration is OFF unless ACADEMY_ACCOUNT_LINKING_ENABLED is explicitly enabled after migration/readiness. Existing production receipt flows are unchanged.
+- Validation: new migrated-database binding test passed wrong-receipt denial, cross-account denial, legitimate linking and cross-device retrieval. Twelve existing affected decision/intake checks passed; typecheck passed and scoped lint is tracked with this checkpoint. No real application was changed or linked and no approval or public sample was created. Automatic course rights and authenticated cross-device replies still need integration; this is not full Academy activation.
+- Recovery: Owner reports a trusted computer but no saved privileged database password, and intends to reset/save it privately. This is not confirmation of completed reset. Read-only source metadata shows independent application and payment login roles; active payment connection used glohaus_payment_runtime while postgres appeared as the management API. Application and payment source refuse privileged owner credentials. This reduces rotation risk but cannot exclude an occasional external client. Await confirmation that the credential is saved and the workstation OS before giving secure local capture commands. Never request the credential or a dump in chat. No credential reset was performed by the agent; no new paid destination was created.
+- Production recovery, complete role/permission integration, Academy and the remaining register are still open. No source-only result is counted as production acceptance. Preserve all migration and live-payment restrictions.
+
+
 ## Owner protection scope and isolated safeguards · 27 December 2026
 
 - The latest Owner brief additionally authorises two administrative account types, individually selected Standard Admin capabilities, exclusive Owner finances/security/release/legal controls, meaningful staff explanations, optional Owner internal notes, protected activity history and employee workload/quality views. It approves £50 cumulative delegated refund authority per original transaction and £150 per admin per UK calendar day, with Owner escalation. These limits do not approve commissions or activate payments.

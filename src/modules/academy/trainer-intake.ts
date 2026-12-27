@@ -95,6 +95,12 @@ export async function submitIntake(
   );
   if (!z.uuid().safeParse(id).success)
     throw new AccessError("UNAVAILABLE", 503);
+  if (process.env.ACADEMY_ACCOUNT_LINKING_ENABLED === "true") {
+    await db.query("SELECT beauty.link_my_application($1::uuid,$2)", [
+      id,
+      receiptHash(account.id, nonce),
+    ]);
+  }
   return { id, receipt: id + "." + nonce };
 }
 export async function readIntake(
@@ -103,7 +109,35 @@ export async function readIntake(
   receipt?: string,
 ): Promise<Intake | null> {
   requireProfessional(account);
-  if (!receipt) return null;
+  if (!receipt) {
+    if (process.env.ACADEMY_ACCOUNT_LINKING_ENABLED !== "true") return null;
+    const found = (
+      await db.query<{
+        item: {
+          id: string;
+          status: string;
+          applicationDecision?: { decision: string };
+          events: {
+            public: boolean;
+            fromStaff: boolean;
+            body: string;
+            created_at: string;
+          }[];
+        } | null;
+      }>("SELECT beauty.my_application_case() AS item")
+    ).rows[0]?.item;
+    if (!found) return null;
+    const status = found.applicationDecision?.decision ?? found.status;
+    if (!Object.hasOwn(applicationStates, status))
+      throw new AccessError("UNAVAILABLE", 503);
+    return {
+      id: found.id,
+      status: status as Intake["status"],
+      reply: found.events
+        .filter((e) => e.public && e.fromStaff)
+        .sort((a, b) => b.created_at.localeCompare(a.created_at))[0]?.body,
+    };
+  }
   const [id, nonce, extra] = receipt.split(".");
   if (
     !z.uuid().safeParse(id).success ||
@@ -124,6 +158,11 @@ export async function readIntake(
   ).rows[0];
   if (!row || !Object.hasOwn(applicationStates, row.status))
     throw new AccessError("UNAVAILABLE", 503);
+  if (process.env.ACADEMY_ACCOUNT_LINKING_ENABLED === "true")
+    await db.query("SELECT beauty.link_my_application($1::uuid,$2)", [
+      id,
+      receiptHash(account.id, nonce),
+    ]);
   return {
     id,
     status: row.status as Intake["status"],

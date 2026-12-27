@@ -1,5 +1,12 @@
 # GLOHAUS completion register
 
+## Session revocation and consolidated Mac recovery · 27 December 2026
+
+- Owner confirms the privileged password was reset and saved securely, and the trusted workstation is macOS. Do not ask routine tool-configuration questions or request the password again. Added `MAC-RECOVERY-RUNBOOK.md` and a Mac setup/capture helper. It detects/installs free tools, requires FileVault, prompts locally without echo, verifies TLS, encrypts database outputs and checks archive parsing. Shell syntax passed. It has NOT run on the Mac or captured/restored production. Full private media/configuration export and provider-aware isolated restoration remain unautomated and unverified; these are explicit release blockers, not a completed recovery claim.
+- Added delegated admin application-session revocation. Registered session IDs remain blocked after suspension and subsequent re-enablement; a fresh authenticated session is required. Server source uses signed session IDs and rechecks MFA before marking the database admin context. Administrative page fallback fails closed if session enforcement cannot be checked. Both page/API account helpers have the guard. Activation flag remains off pending schema and comprehensive entry-point verification. This does not claim revocation of all Supabase refresh tokens or every provider session.
+- Two session tests passed (revocation/restoration and no manufactured MFA), prior capability test passed, typecheck and scoped lint passed. Remaining invitations, capability route mapping, full audit/performance UI, payment/Academy integrations and the rest of the register are still unfinished. No production migration, source data restore, application approval, payment or credential change was made by the agent.
+
+
 ## Authenticated application continuity and recovery handoff · 27 December 2026
 
 - Added isolated-first account binding for Academy applications. It verifies the existing private receipt, authenticated active professional, matching submitted contact and professional profile. Display names and approval comments never confer ownership. Cross-account receipt claims and direct table access are denied. Linked applicants can retrieve their latest case on another device without exposing the stored access hash. The integration is OFF unless ACADEMY_ACCOUNT_LINKING_ENABLED is explicitly enabled after migration/readiness. Existing production receipt flows are unchanged.

@@ -15,6 +15,8 @@ export async function getIdentity(): Promise<Identity> {
   if (error || !authId || !email) throw new AccessError("UNAUTHENTICATED", 401);
   return {
     authId,
+    sessionId:
+      typeof claims?.session_id === "string" ? claims.session_id : undefined,
     email,
     // Customer-provided identity details are display data, never authorization.
     customerName: customerNameFromMetadata(claims?.user_metadata),

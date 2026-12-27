@@ -98,9 +98,11 @@ export function TrainerWorkspace({
       }
       if (!response.ok) {
         notify(
-          response.status === 400
-            ? "Check the details, dates and qualifications. Nothing was saved."
-            : "We couldn’t confirm this change. Refresh before trying again.",
+          response.status === 409
+            ? "This course changed. Refresh before trying again."
+            : response.status === 400
+              ? "Check the details, dates and qualifications. Nothing was saved."
+              : "We couldn’t confirm this change. Refresh before trying again.",
         );
         return false;
       }
@@ -112,8 +114,10 @@ export function TrainerWorkspace({
           : parsed.data.action === "saveInstructor"
             ? "Instructor submitted for independent verification."
             : parsed.data.action === "save"
-              ? "Draft saved. Publication requires independent review."
-              : "Profile saved.",
+              ? "Draft saved."
+              : parsed.data.action === "publishCourse"
+                ? "Course published. View it in the Academy marketplace."
+                : "Profile saved.",
       );
       refresh(() => router.refresh());
       return true;
@@ -185,8 +189,8 @@ export function TrainerWorkspace({
             <section>
               <h2>Your courses</h2>
               <p>
-                Save a draft for independent review. Saving won’t publish a
-                course or take a payment.
+                Save a draft, then publish an eligible course when it is ready.
+                Saving a draft does not take a payment.
               </p>
               <CourseEditor key={courses.length} />
               {courses.length === 0 && <p>No courses yet.</p>}
@@ -203,7 +207,24 @@ export function TrainerWorkspace({
                     UK · {c.capacity} places
                   </p>
                   {c.status === "draft" ? (
-                    <CourseEditor course={c} />
+                    <>
+                      <CourseEditor course={c} />
+                      {data.canPublish && c.qualification === "attendance" && (
+                        <button
+                          type="button"
+                          disabled={saving || refreshing}
+                          onClick={() =>
+                            void save({
+                              action: "publishCourse",
+                              id: c.id,
+                              revision: c.revision,
+                            })
+                          }
+                        >
+                          Publish course
+                        </button>
+                      )}
+                    </>
                   ) : c.status === "published" ? (
                     <Link href={`/academy/courses/${c.id}`}>
                       View public listing

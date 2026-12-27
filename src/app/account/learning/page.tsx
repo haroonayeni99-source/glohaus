@@ -1,3 +1,5 @@
+import { LearnerReviewForm } from "@/components/academy/learner-review";
+import type { LearnerReview } from "@/modules/academy/reviews";
 import Link from "@/components/branded-link";
 import { pageAccount } from "@/lib/page-access";
 import { withIdentity } from "@/lib/db";
@@ -29,15 +31,35 @@ export default async function Page() {
             course_id: string;
             learner_id: string;
             status: string;
+            attendance: string | null;
           }[];
         };
       }>("SELECT beauty.academy_overview(false,true,false) AS data")
     ).rows[0].data;
+    const reviewsReady =
+      process.env.ACADEMY_LEARNER_REVIEWS_ENABLED === "true" &&
+      (
+        await db.query<{ ready: boolean }>(
+          "SELECT to_regprocedure('beauty.my_academy_reviews()') IS NOT NULL AS ready",
+        )
+      ).rows[0].ready;
+    const reviews = reviewsReady
+      ? (
+          await db.query<{ data: LearnerReview[] }>(
+            "SELECT beauty.my_academy_reviews() AS data",
+          )
+        ).rows[0].data
+      : [];
     return data.bookings
       .filter((b) => b.learner_id === account.id)
       .map((b) => ({
         id: b.id,
         status: b.status,
+        canReview:
+          reviewsReady &&
+          b.status === "completed" &&
+          b.attendance === "attended",
+        review: reviews.find((r) => r.booking_id === b.id),
         course: data.courses.find((c) => c.id === b.course_id),
       }));
   }).catch(() => null);
@@ -57,6 +79,12 @@ export default async function Page() {
             <article key={record.id}>
               <h2>{record.course?.title ?? "Course booking"}</h2>
               <p>{record.status}</p>
+              {record.canReview && (
+                <LearnerReviewForm
+                  bookingId={record.id}
+                  review={record.review}
+                />
+              )}
               {record.course && (
                 <time dateTime={record.course.starts_at}>
                   {new Date(record.course.starts_at).toLocaleString("en-GB", {

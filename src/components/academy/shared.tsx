@@ -118,7 +118,13 @@ export type Overview = {
   bookings: Booking[];
   reviews: {
     course_id: string;
-    booking_id: string;
+    booking_id?: string;
+    trainer_id?: string;
+    course_title?: string;
+    teaching_rating?: number | null;
+    value_rating?: number | null;
+    created_at?: string;
+    response_body?: string | null;
     rating: number;
     body: string;
   }[];
@@ -199,7 +205,13 @@ export function Submit({
     </form>
   );
 }
-export function CourseFacts({ course: c, hideTitle=false }: { course: Course;hideTitle?:boolean }) {
+export function CourseFacts({
+  course: c,
+  hideTitle = false,
+}: {
+  course: Course;
+  hideTitle?: boolean;
+}) {
   return (
     <>
       <div className={styles.badge}>

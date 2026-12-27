@@ -1,9 +1,25 @@
 # GLOHAUS completion register
+## Trainer publication and learner reviews — 27 December 2026
+
+Added release-gated self-publication for approved trainers’ own lower-risk attendance courses. SQL independently checks ownership, current approval, course revision, dates, overlapping sessions, outcomes, cancellation information and organisation instructor eligibility. Profile projection follows the real professional/user binding. Lower-risk platform approval expiry is optional; explicit expirations remain enforced. External accreditation is not automatically publishable.
+
+Added authenticated completed-learner review/edit, optional teaching/value ratings, trainer response and Owner/MFA moderation with mandatory reasons and audit records. Public projections expose feedback on the trainer’s current catalogue without learner identities or booking IDs. Hidden reviews remain private after edits. My Learning and Owner review controls are integrated behind `ACADEMY_LEARNER_REVIEWS_ENABLED`. Publication additionally requires `ACADEMY_COURSE_PUBLICATION_ENABLED` and the existing public-release conditions.
+
+Evidence: 20 application/instructor/workspace checks, nine publication/route checks, and 12 review/public-page/API checks passed; TypeScript passed. This is isolated implementation evidence, not live activation. Separate certificate/recognition extensions and broader outstanding admin/refund/financial tasks remain unfinished. No production migrations, fictional publications, payments or financial terms were introduced.
+
 ## Operational Academy integration — 27 December 2026
 
 Reconciled the operational Academy branch with PR #297/current public site without restoring the older marketplace design. Added an explicit application-to-trainer bridge: private receipt/account binding plus Owner decision unlocks individual/organisation authoring; suspension/revocation immediately removes management and public catalogue eligibility. Late secure linking reconciles an existing decision; an old receipt cannot reverse a newer decision. Comments do not approve accounts. New non-payment approvals record no draft agreement, acceptance timestamp, invented qualification or mandatory trainer expiry; existing explicit restrictions remain. Checkout remains blocked for records without commercial acceptance.
 
 Isolated validation: 25 focused tests across lifecycle, instructors, application activation, workspace and current public pages passed; TypeScript and scoped lint passed. Earlier binding/decision/public projection tests (24 checks) also passed. This is source integration, not production completion. No migration or live data mutation occurred. Self-publication, separate course recognition, certificate extensions, review extensions, broader permissions/refunds and other incomplete requirements still require implementation/verification. Recovery and restricted-payment gates remain in force.
+
+
+## Owner history and workload implementation · 27 December 2026
+
+- Added Owner/MFA-only /admin/activity, /admin/performance and private /api/v1/admin/activity. The existing production Owner projection provides a read-only latest-100 legacy window, explicitly labelled as limited. Search and filters operate on recorded data; raw metadata/credentials are not sent to the client. Workload figures describe loaded event counts and distinguish refund authorisation from execution. Unsupported lifecycle metrics are labelled unavailable rather than zero.
+- Added an isolated-first multi-source audit page function spanning existing audit, delegated access, explicit application decisions and refund authority. It uses deterministic timestamp/key pagination, Owner/MFA checks and no mutable audit API. This migration is unapplied; full history remains subject to recovery. Two migrated-database/domain tests passed tied-timestamp pagination beyond 100 rows, Owner/MFA denial and safe state projection. Four API contract tests passed private caching, read-only legacy fallback, denial and invalid filter handling; typecheck passed.
+- Preparing the migration-independent recent-history view as a separate release from main. No production deployment or genuine Owner acceptance is yet recorded. Do not label the full audit/performance requirement complete from the limited legacy view. Further failed-attempt instrumentation, lifecycle assignments/resolution-quality metrics and complete permission snapshots remain unfinished.
+- Began reconciling operational draft #286 with current approvals/public browsing in a separate integration worktree. Current public/header/layout versions win conflicts. Existing operational types are retained for private components. Integration is not release acceptance and must pass its own changed-scope checks; no production changes or payment/financial approval are inferred.
 
 
 ## Delegated operation boundaries · 27 December 2026

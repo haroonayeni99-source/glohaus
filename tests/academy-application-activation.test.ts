@@ -6,6 +6,7 @@ const owner = crypto.randomUUID(),
   org = crypto.randomUUID();
 const profiles = [crypto.randomUUID(), crypto.randomUUID()];
 const applications: string[] = [];
+let publishedCourse: string;
 async function as(who: string, sql: string, params: unknown[] = []) {
   return db.transaction(async (tx) => {
     await tx.exec("SET LOCAL ROLE beauty_app");
@@ -108,12 +109,86 @@ it("unlocks linked individual and organisation authoring from explicit approval 
     ]),
   ).rejects.toThrow();
 });
-it("suspension removes catalogue visibility and authoring immediately while preserving records", async () => {
-  const course = crypto.randomUUID();
+it("publishes an approved trainer's own lower-risk course to the marketplace and correct profile, denies stale and cross-account actions", async () => {
+  const start = new Date(Date.now() + 2 * 86400000).toISOString(),
+    end = new Date(Date.now() + 2 * 86400000 + 7200000).toISOString();
+  const body = {
+    action: "save",
+    title: "Makeup teaching",
+    description: "Safe practical makeup teaching",
+    category: "Makeup artistry",
+    qualification: "attendance",
+    accreditation: null,
+    starts_at: start,
+    ends_at: end,
+    venue: "London classroom",
+    capacity: 5,
+    price_pence: 15000,
+    deposit_pence: null,
+    learning_outcomes: "Prepare and apply makeup safely.",
+    cancellation_terms: "Contact the trainer to request cancellation.",
+  };
+  publishedCourse = (
+    await as(
+      "trainer",
+      "SELECT beauty.academy_manage($1,false,false) AS data",
+      [JSON.stringify(body)],
+    )
+  ).rows[0].data as string;
+  await expect(
+    as("organisation", "SELECT beauty.academy_manage($1,true,false)", [
+      JSON.stringify({
+        action: "publishCourse",
+        id: publishedCourse,
+        revision: 1,
+      }),
+    ]),
+  ).rejects.toThrow("FORBIDDEN");
+  await expect(
+    as("trainer", "SELECT beauty.academy_manage($1,false,false)", [
+      JSON.stringify({
+        action: "publishCourse",
+        id: publishedCourse,
+        revision: 2,
+      }),
+    ]),
+  ).rejects.toThrow("REVISION_CONFLICT");
+  await as("trainer", "SELECT beauty.academy_manage($1,false,false)", [
+    JSON.stringify({
+      action: "publishCourse",
+      id: publishedCourse,
+      revision: 1,
+    }),
+  ]);
   await db.query(
-    "INSERT INTO beauty.academy_courses(id,trainer_id,title,description,category,qualification,starts_at,ends_at,venue,capacity,price_pence,status) VALUES($1,$2,'Makeup teaching','Safe practical teaching','Makeup artistry','attendance',now()+interval '2 days',now()+interval '2 days 2 hours','London',5,15000,'published')",
-    [course, person],
+    "UPDATE beauty.professional_profiles SET publication_status='published',slug='approved-training-fixture',business_name='Training studio',city='London',bio='Isolated fixture for safe practical training.' WHERE id=$1",
+    [profiles[0]],
   );
+  expect(
+    JSON.stringify(
+      (
+        await as(
+          "",
+          "SELECT beauty.professional_academy_courses($1,false) AS data",
+          [profiles[0]],
+        )
+      ).rows[0].data,
+    ),
+  ).toContain(publishedCourse);
+  expect(
+    JSON.stringify(
+      (
+        await as(
+          "",
+          "SELECT beauty.professional_academy_courses($1,false) AS data",
+          [profiles[1]],
+        )
+      ).rows[0].data,
+    ),
+  ).not.toContain(publishedCourse);
+});
+it("suspension removes catalogue visibility and authoring immediately while preserving records", async () => {
+  const course = publishedCourse;
   expect(
     JSON.stringify(
       (await as("", "SELECT beauty.academy_public_catalogue(false) AS data"))

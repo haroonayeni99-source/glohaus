@@ -112,13 +112,12 @@ function Verify({
             <textarea name="verified_qualifications" maxLength={1000} />
           </label>
           <label>
-            Verification expires (device time)
-            <input type="datetime-local" required name="until" />
+            Expiry only if required by the evidence (device time)
+            <input type="datetime-local" name="until" />
           </label>
           <label>
-            <input type="checkbox" required name="checks" />I checked identity,
-            age, competence, qualifications, insurance and safeguarding
-            evidence.
+            <input type="checkbox" required name="checks" />I reviewed the submitted identity, experience, teaching and safety
+            evidence, including any legally required qualifications or insurance.
           </label>
         </>
       )}

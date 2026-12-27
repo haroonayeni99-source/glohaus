@@ -296,7 +296,7 @@ function InstructorSelect({ current }: { current?: string | null }) {
           Choose a verified instructor
         </option>
         {data.instructors
-          ?.filter((i) => i.status === "verified" && !!i.verified_until)
+          ?.filter((i) => i.status === "verified")
           .map((i) => (
             <option key={i.id} value={i.id}>
               {i.name}

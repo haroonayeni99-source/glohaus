@@ -56,6 +56,7 @@ export function publicAcademyProjection(
   raw: {
     courses?: Record<string, unknown>[];
     trainers?: Record<string, unknown>[];
+    reviews?: Record<string, unknown>[];
   },
   consentReady = false,
 ): Overview {
@@ -103,6 +104,25 @@ export function publicAcademyProjection(
   return {
     ...emptyPublicAcademy(),
     courses: courses as Overview["courses"],
+    reviews: (raw.reviews ?? [])
+      .filter((r) =>
+        (raw.courses ?? []).some(
+          (c) => c.status === "published" && c.trainer_id === r.trainer_id,
+        ),
+      )
+      .map((r) =>
+        pick(r, [
+          "course_id",
+          "trainer_id",
+          "course_title",
+          "rating",
+          "body",
+          "teaching_rating",
+          "value_rating",
+          "created_at",
+          "response_body",
+        ]),
+      ) as Overview["reviews"],
     trainers: trainers as Overview["trainers"],
   };
 }

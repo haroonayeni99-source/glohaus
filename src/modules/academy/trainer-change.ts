@@ -24,6 +24,13 @@ export const trainerChange = z
   .discriminatedUnion("action", [
     z
       .object({
+        action: z.literal("publishCourse"),
+        id,
+        revision: z.number().int().positive(),
+      })
+      .strict(),
+    z
+      .object({
         action: z.literal("apply"),
         kind: z.enum(["trainer", "partner"]),
         name: z.string().trim().min(2).max(120),

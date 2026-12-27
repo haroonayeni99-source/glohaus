@@ -1,3 +1,4 @@
+import { publicAcademyProjection } from "@/modules/academy/public-projection";
 import { withIdentity } from "@/lib/db";
 import { scheduleNotificationDelivery } from "@/modules/notifications/schedule";
 import { withAccount } from "@/lib/api-account";
@@ -38,11 +39,10 @@ export async function GET(request: Request) {
           ).rows[0].data,
       );
       return json({
-        ...data,
+        ...publicAcademyProjection(data, true),
         userId: "",
         bookings: [],
         cases: [],
-        reviews: [],
         partnersEnabled: flags.partnersEnabled,
         klarnaEnabled: false,
         paymentsEnabled: false,

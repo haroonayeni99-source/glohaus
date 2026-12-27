@@ -1,5 +1,13 @@
 # GLOHAUS completion register
 
+## PR #297 functional decision delivery · 27 December 2026
+
+- Added a second isolated-first migration: a decision transaction appends its audit row, updates the applicant-visible case and queues exactly one applicant email for that revision. The existing notification worker uses provider idempotency and retry/acceptance tracking; applicant notices go to the submitting address, while existing staff alerts retain their recipient. Email provider acceptance is not final delivery. No real mail was sent in verification.
+- Applicant intake displays explicit approval/decline/suspension/revocation decisions after its existing private receipt authorisation. Private reviewer details are not included in the applicant decision projection. A dedicated Owner-only application query retains records beyond the ordinary support inbox's 100-record limit.
+- Validation: 11 impacted tests passed across decision/audit/outbox permissions, a 106-application list, existing intake and real migration-backed account isolation. Typecheck passed. No production migrations, settings, approvals or payments changed. The existing application investigation is reused; no duplicate or public sample was created.
+- Still unfinished: binding legacy applications to authenticated trainer identities and automatic operational course access; professional/partnership unification; certificate recognition/review extensions and complete publication/learner journeys. Production recovery and hosted acceptance remain unverified. These are not all deployment-only blockers. The new migration and functional source are not production activation.
+
+
 ## Owner application management draft · 27 December 2026
 
 - Prepared `/admin/applications`: Owner/MFA-only Academy intake list, name/email/reference search, status filters and persistent approval/decline/information/suspension/revocation decisions. Decisions use an additive append-only ledger, reviewer and timestamp, revision-conflict checks and no mandatory expiry. No migration applied. Decision writes return unavailable before the schema exists. Existing public applications and browsing are preserved.

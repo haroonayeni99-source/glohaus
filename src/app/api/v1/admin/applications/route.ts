@@ -1,3 +1,4 @@
+import { scheduleNotificationDelivery } from "@/modules/notifications/schedule";
 import { withOwner } from "@/modules/admin/repository";
 import { apiError, assertSameOrigin, json, smallJson } from "@/lib/http";
 import { decisionInput } from "@/modules/applications/domain";
@@ -22,6 +23,7 @@ export async function POST(request: Request) {
         v.revision,
       ]);
     });
+    scheduleNotificationDelivery();
     return json({ saved: true });
   } catch (error) {
     return apiError(error);

@@ -85,3 +85,54 @@ it("does not reinterpret old comments or closed tickets as approval", () => {
     }).success,
   ).toBe(true);
 });
+
+it("queues exactly one applicant notice per successful decision and keeps every application searchable", async () => {
+  expect(
+    (
+      await db.query<{ count: number }>(
+        "SELECT count(*)::int AS count FROM beauty.support_email_jobs WHERE request_id=$1 AND kind='applicant_decision'",
+        [id],
+      )
+    ).rows[0].count,
+  ).toBe(3);
+  const jobs = (
+    await db.query<{ id: string }>(
+      "SELECT id FROM beauty.support_email_jobs WHERE request_id=$1 AND kind='applicant_decision'",
+      [id],
+    )
+  ).rows;
+  await db.transaction(async (tx) => {
+    await tx.exec("SET LOCAL ROLE beauty_payment_worker");
+    const data = (
+      await tx.query<{ data: { email: string; decision: string } }>(
+        "SELECT beauty.application_notification($1) AS data",
+        [jobs[0].id],
+      )
+    ).rows[0].data;
+    expect(data.email).toBe("qa@example.test");
+  });
+  await db.query(
+    "INSERT INTO beauty.support_requests(name,email,topic,reference,message,rate_key) SELECT 'Older application '||n,'fixture@example.test','Professional account','Academy application: independent trainer','Supporting experience and course evidence',repeat('b',64) FROM generate_series(1,105) n",
+  );
+  await db.transaction(async (tx) => {
+    await tx.exec("SET LOCAL ROLE beauty_app");
+    await tx.query(
+      "SELECT set_config('app.auth_id','owner',true),set_config('app.admin_verified','true',true)",
+    );
+    expect(
+      (
+        await tx.query<{ data: unknown[] }>(
+          "SELECT beauty.owner_application_requests() AS data",
+        )
+      ).rows[0].data,
+    ).toHaveLength(106);
+  });
+  await expect(
+    db.transaction(async (tx) => {
+      await tx.exec("SET LOCAL ROLE beauty_app");
+      await tx.query("SELECT beauty.application_notification($1)", [
+        jobs[0].id,
+      ]);
+    }),
+  ).rejects.toThrow();
+});

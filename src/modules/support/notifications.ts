@@ -18,12 +18,34 @@ export async function deliverSupportNotifications(
   for (const job of jobs) {
     let provider: string | null = null;
     try {
+      const applicant =
+        job.kind === "applicant_decision"
+          ? await withPaymentWorker(
+              async (db) =>
+                (
+                  await db.query<{
+                    data: { email: string; decision: string } | null;
+                  }>("SELECT beauty.application_notification($1) AS data", [
+                    job.id,
+                  ])
+                ).rows[0]?.data,
+            )
+          : null;
+      if (job.kind === "applicant_decision" && !applicant)
+        throw Error("DECISION_UNAVAILABLE");
       const response = await resend.emails.send(
         {
           from,
-          to: "glohausuk@gmail.com",
-          subject: `GLOHAUS support: ${job.kind} · ${job.request_id}`,
-          text: `Support ticket ${job.request_id} requires attention.
+          to: applicant?.email ?? "glohausuk@gmail.com",
+          subject: applicant
+            ? "GLOHAUS application update"
+            : `GLOHAUS support: ${job.kind} · ${job.request_id}`,
+          text: applicant
+            ? `Your application status is now: ${applicant.decision.replaceAll("_", " ")}. Sign in to review the decision and any information requested: https://www.glohaus.shop/professional/academy
+
+Reference: ${job.request_id}
+Platform approval does not confer external accreditation or activate payments.`
+            : `Support ticket ${job.request_id} requires attention.
 
 Review the private case in the Owner/Admin Support inbox:
 https://www.glohaus.shop/admin#support

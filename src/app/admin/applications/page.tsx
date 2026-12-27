@@ -19,7 +19,18 @@ export default async function Page() {
         "SELECT to_regprocedure('beauty.owner_application_decisions()') IS NOT NULL AS ready",
       )
     ).rows[0].ready;
-    const requests = await supportInbox(db);
+    const listReady = (
+      await db.query<{ ready: boolean }>(
+        "SELECT to_regprocedure('beauty.owner_application_requests()') IS NOT NULL AS ready",
+      )
+    ).rows[0].ready;
+    const requests = listReady
+      ? (
+          await db.query<{
+            data: import("@/modules/support/domain").SupportRequest[];
+          }>("SELECT beauty.owner_application_requests() AS data")
+        ).rows[0].data
+      : await supportInbox(db);
     const history = ready
       ? (
           await db.query<{ data: Decision[] }>(

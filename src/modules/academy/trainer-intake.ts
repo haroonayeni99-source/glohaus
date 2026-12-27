@@ -24,6 +24,11 @@ export const applicationSchema = z
   );
 
 export const applicationStates = {
+  approved: "Approved",
+  declined: "Declined",
+  suspended: "Approval suspended",
+  revoked: "Approval revoked",
+  awaiting_information: "More information requested",
   open: "Application received",
   under_review: "Under review",
   awaiting_customer: "More information requested",
@@ -110,7 +115,7 @@ export async function readIntake(
   const row = (
     await db.query<{ status: string; reply: string | null }>(
       `WITH ticket AS MATERIALIZED (SELECT beauty.support_case($1::uuid,$2,false) AS item)
- SELECT item->>'status' AS status,
+ SELECT coalesce(item->'applicationDecision'->>'decision',item->>'status') AS status,
  (SELECT e->>'body' FROM jsonb_array_elements(item->'events') e
  WHERE e->>'public'='true' AND e->>'fromStaff'='true' AND length(trim(e->>'body'))>0
  ORDER BY e->>'created_at' DESC LIMIT 1) AS reply FROM ticket`,
@@ -133,7 +138,11 @@ export async function replyToReview(
 ) {
   requireProfessional(account);
   const application = await readIntake(db, account, receipt);
-  if (!application || !receipt || application.status === "resolved")
+  if (
+    !application ||
+    !receipt ||
+    ["resolved", "declined", "revoked"].includes(application.status)
+  )
     throw new AccessError("FORBIDDEN", 403);
   const nonce = receipt.split(".")[1];
   await db.query("SELECT beauty.reply_support_case($1::uuid,$2,$3,false)", [

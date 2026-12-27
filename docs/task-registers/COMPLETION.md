@@ -280,3 +280,8 @@ Implemented Owner settings UI (load/reload, mode/reason, revision errors, invita
 Implemented read-only `/admin/activity` and `/admin/performance` with Owner + MFA server enforcement and private, non-cacheable API responses. Uses the existing protected production projection without migrations. The interface explicitly identifies its latest-100-record window; recorded workload is not a complete employee performance or refund-execution report. Sensitive metadata is omitted. Full multi-source history, lifecycle measures and operational Academy work remain in the separate recovery-gated branches.
 
 Validation: four focused API/repository checks passed (legacy scope, Owner denial, MFA denial, invalid filters), TypeScript, scoped lint and production build passed. Deployment and authenticated production verification pending. No production data mutation, payment activation or financial terms changed.
+
+
+## Migration-independent application discovery — 27 December 2026
+
+Added protected Owner `/admin/applications` and a visible Owner dashboard link. Searches actual application names, emails, references and submitted evidence within the existing latest-100 support projection. A full case reference retrieves its exact protected record and supporting documents/history even outside that window. Explicitly discloses the listing limit and that comments do not approve applicants. No schema writes, approval mutations, payment activation or fictional cases. Three discovery checks, TypeScript, scoped lint and full production build passed. CI, deployment and authenticated Owner acceptance pending. Full approvals remain on the recovery-gated integration branch.

@@ -32,9 +32,43 @@ export async function BusinessReports({
   const period = statementPeriod(q);
   if (!period)
     return <p role="alert">Choose a valid period of no more than 366 days.</p>;
-  const report = await withIdentity(a.authId, (db) =>
-    businessReport(db, a.professionalId!, period.from, period.to),
-  );
+  let report;
+  try {
+    report = await withIdentity(a.authId, (db) =>
+      businessReport(db, a.professionalId!, period.from, period.to),
+    );
+  } catch {
+    const path =
+      view === "finance"
+        ? "/professional/business/finance"
+        : view === "analytics"
+          ? "/professional/business/analytics"
+          : "/professional/business/reports";
+    return (
+      <main
+        id="main"
+        className="pro-main pro-management-page professional-business-page"
+      >
+        <Link href="/professional/business">Business workspace</Link>
+        <h1>
+          {view === "finance"
+            ? "Finances"
+            : view === "analytics"
+              ? "Analytics"
+              : "Reports"}
+        </h1>
+        <p role="alert">
+          Your report could not be loaded. Your records are unchanged.
+        </p>
+        <Link href={`${path}?from=${period.from}&to=${period.to}`}>
+          Try again
+        </Link>
+        <p>
+          <Link href="/professional/wallet">Open your wallet</Link>
+        </p>
+      </main>
+    );
+  }
   const s = report.summary,
     download = `/api/v1/professional/business/reports?from=${period.from}&to=${period.to}`;
   const cash: [string, number][] = [

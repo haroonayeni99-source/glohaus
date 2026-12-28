@@ -1,3 +1,4 @@
+import { academyVideoPath } from "@/modules/academy/videos";
 import { get } from "@vercel/blob";
 import { withAccount } from "@/lib/api-account";
 import { withOwner } from "@/modules/admin/repository";
@@ -30,9 +31,13 @@ export async function GET(
       ? await withOwner(load)
       : await withAccount(undefined, load);
     if (
-      !/^academy\/photos\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.webp$/.test(
-        photo.blob_path,
-      )
+      !(
+        photo.mime_type === "image/webp" &&
+        /^academy\/photos\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.webp$/.test(
+          photo.blob_path,
+        )
+      ) &&
+      !academyVideoPath(photo.blob_path, photo.mime_type)
     )
       throw new AccessError("UNAVAILABLE", 404);
     const result = await get(photo.blob_path, { access: "private" });
@@ -40,7 +45,7 @@ export async function GET(
       throw new AccessError("UNAVAILABLE", 404);
     return new Response(result.stream, {
       headers: {
-        "Content-Type": "image/webp",
+        "Content-Type": photo.mime_type,
         "Cache-Control": "private, no-store",
         "X-Content-Type-Options": "nosniff",
       },

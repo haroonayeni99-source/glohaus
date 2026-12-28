@@ -63,22 +63,32 @@ describe("Web Push delivery", () => {
     vi.stubEnv("VAPID_PUBLIC_KEY", "public");
     vi.stubEnv("VAPID_PRIVATE_KEY", "private");
     vi.stubEnv("VAPID_SUBJECT", "mailto:support@glohaus.shop");
-    mocks.query
-      .mockResolvedValueOnce({
-        rows: [
-          {
-            id: "job",
-            endpoint: "https://fcm.googleapis.com/fcm/send/test",
-            p256dh: "key",
-            auth: "auth",
-            notification_id: "notification",
-            href: "/professional/orders",
-          },
-        ],
-      })
-      .mockResolvedValue({ rows: [] });
+    mocks.query.mockImplementation(async (sql: string) =>
+      sql.includes("claim_push_deliveries")
+        ? {
+            rows: [
+              {
+                id: "job",
+                endpoint: "https://fcm.googleapis.com/fcm/send/test",
+                p256dh: "key",
+                auth: "auth",
+                notification_id: "notification",
+                href: "/professional/orders",
+              },
+            ],
+          }
+        : { rows: [] },
+    );
     mocks.send.mockResolvedValue({ statusCode: 201 });
     expect(await deliverPushNotifications()).toMatchObject({ accepted: 1 });
+    expect(mocks.query).toHaveBeenNthCalledWith(
+      1,
+      "SELECT set_config('app.rebooking_enabled',$1,true)",
+      ["false"],
+    );
+    expect(String(mocks.query.mock.calls[1][0])).toContain(
+      "claim_push_deliveries",
+    );
     expect(mocks.send.mock.calls[0][1]).toContain("glohaus-notification");
     expect(mocks.send.mock.calls[0][1]).not.toMatch(
       /customer|payment|service|product|email/i,

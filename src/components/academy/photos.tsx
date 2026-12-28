@@ -1,4 +1,5 @@
 "use client";
+import { AcademyVideoUpload } from "./video-upload";
 import Image from "next/image";
 import Link from "@/components/branded-link";
 import { useRef, useState, type FormEvent } from "react";
@@ -6,6 +7,7 @@ type Photo = {
   id: string;
   kind: string;
   destination?: string;
+  mime_type?: string;
   alt_text: string;
   status: string;
   consent_references: string[];
@@ -138,8 +140,9 @@ export function AcademyPhotos({
       {trainerId && (
         <p>
           Permission must specifically cover public Academy profile, cover or
-          portfolio use. Still images remain private until independently
-          reviewed. Remote image/video URLs are private draft references.
+          portfolio use. Images and uploaded portfolio videos remain private
+          until independently reviewed. Remote image/video URLs are private
+          draft references.
         </p>
       )}
       <p>
@@ -153,6 +156,9 @@ export function AcademyPhotos({
       ) : (
         <>
           <p role="status">{message}</p>
+          {!owner && trainerId && (
+            <AcademyVideoUpload trainerId={trainerId} onSaved={reload} />
+          )}
           {!owner && (
             <form onSubmit={upload}>
               <label>
@@ -321,16 +327,24 @@ export function AcademyPhotos({
               <p>
                 {p.kind} · {p.status}
               </p>
-              {p.status !== "withdrawn" && (
-                <Image
-                  src={`/api/academy/photo-review/${p.id}${suffix}`}
-                  alt={p.alt_text}
-                  width={900}
-                  height={600}
-                  unoptimized
-                  style={{ maxWidth: "100%", height: "auto" }}
-                />
-              )}
+              {p.status !== "withdrawn" &&
+                (p.mime_type?.startsWith("video/") ? (
+                  <video
+                    src={`/api/academy/photo-review/${p.id}${suffix}`}
+                    controls
+                    preload="none"
+                    aria-label={p.alt_text}
+                  />
+                ) : (
+                  <Image
+                    src={`/api/academy/photo-review/${p.id}${suffix}`}
+                    alt={p.alt_text}
+                    width={900}
+                    height={600}
+                    unoptimized
+                    style={{ maxWidth: "100%", height: "auto" }}
+                  />
+                ))}
               {p.destination && p.destination !== "course" && (
                 <p>Requested public use: {p.destination}</p>
               )}
@@ -368,7 +382,8 @@ export function AcademyPhotos({
                     <label>
                       <input name="checks" type="checkbox" />I checked
                       permission for this public use and all identifiable
-                      people, image suitability and certificate redactions.
+                      people, image/video suitability, audio rights and
+                      certificate redactions.
                     </label>
                   )}
                   <label>

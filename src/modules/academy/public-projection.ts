@@ -120,11 +120,13 @@ export function publicAcademyProjection(
                       !!item && typeof item === "object",
                   )
                   .filter(
-                    (item) => item.type === "image" && !!photoUrl(item.url),
+                    (item) =>
+                      ["image", "video"].includes(String(item.type)) &&
+                      !!photoUrl(item.url),
                   )
                   .slice(0, 20)
                   .map((item) => ({
-                    type: "image",
+                    type: item.type as "image" | "video",
                     url: photoUrl(item.url),
                     caption:
                       typeof item.caption === "string"

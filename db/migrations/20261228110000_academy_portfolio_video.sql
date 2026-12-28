@@ -8,6 +8,7 @@ ALTER TABLE beauty.academy_photos ADD CHECK(
 CREATE FUNCTION beauty.academy_video_register(p jsonb) RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
 DECLARE actor uuid:=beauty.academy_profile_photo_upload_access((p->>'trainerId')::uuid);target uuid:=(p->>'id')::uuid;item jsonb;BEGIN
  PERFORM 1 FROM beauty.academy_trainers WHERE user_id=actor FOR UPDATE;
+ IF EXISTS(SELECT FROM beauty.academy_photos WHERE id=target AND trainer_id=actor AND blob_path=p->>'blobPath' AND mime_type=p->>'mimeType' AND destination='portfolio') THEN RETURN target;END IF;
  IF p->>'mimeType' NOT IN('video/mp4','video/webm','video/quicktime') OR p->'consentConfirmed' IS DISTINCT FROM 'true'::jsonb OR p->'certificateDetailsHidden' IS DISTINCT FROM 'true'::jsonb OR jsonb_typeof(p->'consentReferences') IS DISTINCT FROM 'array' OR jsonb_array_length(p->'consentReferences') IS DISTINCT FROM (p->>'identifiablePeople')::int THEN RAISE EXCEPTION 'INVALID_REQUEST' USING ERRCODE='22023';END IF;
  IF (SELECT count(*) FROM beauty.academy_photos WHERE trainer_id=actor AND destination<>'course' AND status IN('pending','approved'))>=25 THEN RAISE EXCEPTION 'INVALID_REQUEST' USING ERRCODE='22023';END IF;
  FOR item IN SELECT value FROM jsonb_array_elements(p->'consentReferences') LOOP IF jsonb_typeof(item)<>'string' OR length(trim(item#>>'{}')) NOT BETWEEN 5 AND 500 THEN RAISE EXCEPTION 'INVALID_REQUEST' USING ERRCODE='22023';END IF;END LOOP;

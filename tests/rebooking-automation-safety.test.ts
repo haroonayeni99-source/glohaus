@@ -223,3 +223,72 @@ it("excludes refunds, disputes and active marketplace complaints on the latest v
   );
   expect(await eligible()).toBeNull();
 });
+it("serializes concurrent queue preparation against the Owner cap and a subsequent stop", async () => {
+  await db.query(
+    "UPDATE beauty.professional_profiles SET slug='reminder-cap-fixture',business_name='Isolated studio',bio='Isolated fixture profile',city='London',category='Nails',publication_status='published' WHERE id=$1",
+    [profile],
+  );
+  const service = (
+    await db.query<{ id: string }>(
+      "SELECT id FROM beauty.services WHERE professional_id=$1 LIMIT 1",
+      [profile],
+    )
+  ).rows[0].id;
+  await db.query("UPDATE beauty.business_suite_rollout SET enabled=true");
+  for (let index = 0; index < 3; index++) {
+    const uid = crypto.randomUUID(),
+      bid = crypto.randomUUID();
+    await db.query(
+      "INSERT INTO beauty.users(id,auth_id,email,display_name) VALUES($1,$2,$2||'@example.test','Isolated customer')",
+      [uid, "cap-" + uid],
+    );
+    await db.query(
+      "INSERT INTO beauty.user_roles(user_id,role) VALUES($1,'customer')",
+      [uid],
+    );
+    await db.query(
+      "INSERT INTO beauty.bookings(id,professional_id,customer_id,service_id,service_name,customer_name,professional_name,starts_at,ends_at,duration_minutes,price_pence,deposit_pence,status,hold_expires_at,completed_at) VALUES($1,$2,$3,$4,'Nails','Customer','Studio',now()-interval '41 days',now()-interval '41 days'+interval '1 hour',60,10000,1500,'completed',now(),now()-interval '40 days')",
+      [bid, profile, uid, service],
+    );
+    await db.query(
+      "INSERT INTO beauty.payments(booking_id,captured_pence,status) VALUES($1,1500,'paid')",
+      [bid],
+    );
+    await db.query(
+      "INSERT INTO beauty.customer_rebooking_preferences(customer_id,professional_id,enabled,interval_days) VALUES($1,$2,true,28)",
+      [uid, profile],
+    );
+  }
+  await as(
+    "owner",
+    "SELECT beauty.owner_set_rebooking_automation(true,1,10,'Reviewed isolated concurrency safeguards')",
+  );
+  const prepare = () =>
+    db.transaction(async (tx) => {
+      await tx.exec("SET LOCAL ROLE beauty_payment_worker");
+      await tx.query("SELECT set_config('app.rebooking_enabled','true',true)");
+      return Number(
+        (
+          await tx.query<{ n: number }>(
+            "SELECT beauty.prepare_rebooking_reminders(20,NULL) AS n",
+          )
+        ).rows[0].n,
+      );
+    });
+  const results = await Promise.all([prepare(), prepare(), prepare()]);
+  expect(results.reduce((sum, n) => sum + n, 0)).toBe(1);
+  expect(
+    Number(
+      (
+        await db.query<{ n: number }>(
+          "SELECT count(*) AS n FROM beauty.rebooking_automation_reservations",
+        )
+      ).rows[0].n,
+    ),
+  ).toBe(1);
+  await as(
+    "owner",
+    "SELECT beauty.owner_set_rebooking_automation(false,25,100,'Stop optional reminder preparation')",
+  );
+  expect(await prepare()).toBe(0);
+});

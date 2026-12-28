@@ -800,6 +800,7 @@ export default async function Page() {
           {isOwner && (
             <p>
               <a href="/admin/management">Admin Management</a>
+              {process.env.REBOOKING_CONTROLS_ENABLED === "true" && <>{" · "}<a href="/admin/rebooking-automation">Rebooking reminder controls</a></>}
               {" · "}
               <a href="/admin/applications">
                 Applications — trainer and organisation review

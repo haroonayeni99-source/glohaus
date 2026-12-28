@@ -18,6 +18,7 @@ export default async function Page() {
       <main id="main" className="pro-main pro-management-page">
         <h1>Settings</h1>
         <nav className="pro-settings-grid" aria-label="Professional settings">
+          {process.env.REBOOKING_CONTROLS_ENABLED === "true" && <Link href="/professional/settings/rebooking">Rebooking reminders<span aria-hidden>→</span></Link>}
           {professionalSections(false)[7].children.map((x) => (
             <Link href={x.href} key={x.href}>
               {x.label}

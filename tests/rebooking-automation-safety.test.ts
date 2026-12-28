@@ -186,6 +186,19 @@ it("excludes refunds, disputes and active marketplace complaints on the latest v
       )
     ).rows[0].id;
   expect(await eligible()).toBe(booking);
+  await expect(
+    as("customer", "SELECT beauty.set_my_rebooking_service_interval($1,90)", [
+      service,
+    ]),
+  ).rejects.toThrow("FORBIDDEN");
+  await as("pro", "SELECT beauty.set_my_rebooking_service_interval($1,90)", [
+    service,
+  ]);
+  expect(await eligible()).toBeNull();
+  await as("pro", "SELECT beauty.set_my_rebooking_service_interval($1,NULL)", [
+    service,
+  ]);
+  expect(await eligible()).toBe(booking);
   await db.query(
     "UPDATE beauty.payments SET refunded_pence=100,status='partially_refunded' WHERE booking_id=$1",
     [booking],

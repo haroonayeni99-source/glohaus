@@ -5,6 +5,8 @@ ALTER TABLE beauty.rebooking_service_intervals FORCE ROW LEVEL SECURITY;
 REVOKE ALL ON beauty.rebooking_service_intervals FROM PUBLIC,anon,authenticated,beauty_app,beauty_payment_worker;
 GRANT SELECT,INSERT,UPDATE,DELETE ON beauty.rebooking_service_intervals TO beauty_notification_ops;
 CREATE POLICY rebooking_service_internal ON beauty.rebooking_service_intervals TO beauty_notification_ops USING(true) WITH CHECK(true);
+GRANT SELECT(id,professional_id,name,active) ON beauty.services TO beauty_notification_ops;
+CREATE POLICY rebooking_service_lookup ON beauty.services FOR SELECT TO beauty_notification_ops USING(true);
 CREATE FUNCTION beauty.my_rebooking_automation() RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
 DECLARE pro uuid;BEGIN
  SELECT p.id INTO pro FROM beauty.professional_profiles p JOIN beauty.users u ON u.id=p.user_id WHERE u.auth_id=beauty.auth_id() AND u.status='active' AND u.deleted_at IS NULL AND (u.restricted_until IS NULL OR u.restricted_until<=now());IF pro IS NULL THEN RAISE EXCEPTION 'FORBIDDEN' USING ERRCODE='42501';END IF;

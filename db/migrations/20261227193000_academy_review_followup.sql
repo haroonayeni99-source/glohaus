@@ -32,7 +32,7 @@ DECLARE actor uuid:=beauty.academy_actor(); result uuid; person beauty.users; ca
  SELECT support_request_id INTO result FROM beauty.academy_review_reports WHERE review_id=target AND reporter_id=actor;
  IF FOUND THEN RETURN result; END IF;
  SELECT * INTO person FROM beauty.users WHERE id=actor;
- result:=beauty.submit_support_request(left(coalesce(nullif(trim(person.display_name),''),'Account holder'),100),person.email,'Complaint / appeal','Academy review '||target::text,trim(reason),encode(sha256(convert_to('academy_review_report:'||actor::text,'UTF8')),'hex'));
+ result:=beauty.submit_support_request(CASE WHEN length(trim(person.display_name))>=2 THEN left(trim(person.display_name),100) ELSE 'Account holder' END,person.email,'Complaint / appeal','Academy review '||target::text,trim(reason),encode(sha256(convert_to('academy_review_report:'||actor::text,'UTF8')),'hex'));
  INSERT INTO beauty.academy_review_reports(review_id,reporter_id,support_request_id) VALUES(target,actor,result);
  RETURN result;
 END $$;

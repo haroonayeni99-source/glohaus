@@ -1,5 +1,16 @@
 # GLOHAUS completion register
 
+## Production release and recovered integration — 28 December 2026
+
+PR #301 passed all seven exact-head workflows and merged as `9d34a943a10c45dd7d3dc48149bf36e63f62dfc4`. Vercel `dpl_8J8M5kwGDTt1QJvZSB4EWoU5xj68` is READY on www.glohaus.shop. This releases only honest financial-report retry handling. Authenticated live report acceptance remains pending. PR #300 application discovery remains deployed; full approval mutations remain recovery-gated.
+
+Recovered integration includes reviewed profile/cover/portfolio image controls, corrected final public catalogue adapter (recognition/reviews no longer bypassed), private digital product upload/checkout/delivery source and separate disabled reminder safety. Nine focused database checks across digital delivery/profile media/reminder eligibility passed, two parsed-PDF security checks passed, TypeScript and scoped lint passed. Earlier 156-page build evidence predates the newest digital/profile changes and must not substitute for their final build. Native CI found bigint assertion mismatches cascading into later hold tests; numeric projections are corrected and six isolated hold checks pass again. Native rerun is pending. The private digital Response BodyInit type regression is corrected.
+
+Unfinished coding: full reminder Owner/professional controls and service intervals; digital controller/negative-path coverage and final integrated delivery/reconciliation acceptance; remote portfolio-video consent/publication; remaining service/product partial and post-shipment refund integration where outcome policy is not specified. The £50/£150 authority limits do not define return eligibility or cancellation deadlines. Do not call these external-only blockers or production-ready features. New source stays gated OFF.
+
+External release dependencies remain complete secure production capture and genuine isolated database/Auth/configuration/media restore; secure genuine Owner/MFA and approved trainer/organisation/learner acceptance; applicable Stripe Sandbox/Connect and provider/legal/financial decisions. Local Mac administration is withdrawn. No production migration, paid resource, unapproved financial term or new live payment was introduced.
+
+
 ## Current authoritative continuation — 27 December 2026
 
 This section supersedes historical “unfinished/current/active” status wording below. Source implementation, isolated verification, production deployment and genuine role journeys remain separate acceptance stages. Integrated checkpoint `60b0bd9b1ed5e07565b843825b3c1c5e23288dd0` passed all native Academy safety jobs; its foundation browser fixture needed a terminating-redirect mock correction, now committed. Earlier `022ce61002b172bca8930827a5d4650ad38fdc4b` passed all ten workflows, including public Academy browsing. Latest exact-head checks must still be confirmed.

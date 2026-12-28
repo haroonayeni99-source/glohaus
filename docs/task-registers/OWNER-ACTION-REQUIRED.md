@@ -1,5 +1,17 @@
 # GLOHAUS Owner action register
 
+## Current position — 27 December 2026 (supersedes older setup requests)
+
+The Mac, Terminal and FileVault recovery route is permanently withdrawn. Do not follow the historical local export instructions below, request local installations or ask for passwords, connection strings or database dumps in chat. The database password was already reset and saved privately; no further reset is requested.
+
+Production recovery remains gated on a secure hosted credential binding, backup-capable execution transport and private encrypted archive/key custody, followed by a genuine fresh isolated restoration of database, Auth, configuration and referenced media. Existing connector access has not established this complete route. See [HOSTED-RECOVERY-INVESTIGATION.md](HOSTED-RECOVERY-INVESTIGATION.md) for the approaches already investigated; do not repeat rejected approaches without new evidence. No paid backup, runner or storage commitment is approved. Independent development and migration-independent deployment continue.
+
+PR #300 is merged at `8a808394ddefe7520bea9a70de8dc1ec2896a3ca`; production deployment `dpl_21Ueg5KidfdMP9LiA1so2JcpwSnq` is READY on [www.glohaus.shop](https://www.glohaus.shop). Public Academy browsing loads the approved catalogue (zero published courses observed). The signed-out application dashboard correctly returns to Owner sign-in. An expired Owner session means authenticated application search and genuine approval acceptance have not been claimed. Scoped delegated approval/course controls and the expanded performance/report source remain separately gated as recorded in [COMPLETION.md](COMPLETION.md).
+
+Only consolidated unavoidable account authentication, legal consent or an explicitly priced financial decision should be requested. No local database administration is required from the Owner. The 25% platform / 15% referral scenario is unapproved; it is not an onboarding prerequisite.
+
+## Historical entries — not current instructions
+
 ## 26 December — approved design is live for Owner review
 
 The approved Academy design shipped through PR #291 after all seven checks passed. Production b067810f and Vercel dpl_71WvypAtV1jDGbqmAcPbw7PMJDaQ are verified READY; open https://www.glohaus.shop/academy while signed in as Owner. This is the existing clearly labelled review mode, with writes disabled. Operational public discovery/customisation remain in PR #286. No production schema or live payment change was made.

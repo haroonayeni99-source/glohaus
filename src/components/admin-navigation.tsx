@@ -92,10 +92,19 @@ const ownerSections = [
 
 const adminGroups = adminTaskGroups;
 
-export function AdminNavigation({ account, resolutionEnabled = false }: { account: Account; resolutionEnabled?: boolean }) {
+export function AdminNavigation({ account, resolutionEnabled = false, delegated = false }: { account: Account; resolutionEnabled?: boolean; delegated?: boolean }) {
   return (
     <PageNavigation>
-      <AdminNavigationContent account={account} resolutionEnabled={resolutionEnabled} />
+      {delegated ? (
+        <aside className="admin-navigation" aria-label="Administration navigation">
+          <Link href="/admin/workspace">GLOHAUS ADMIN · My workbench</Link>
+          <p>{account.displayName}</p>
+          <p>Your workbench shows the tools assigned by the Owner.</p>
+          <Link href="/security">Account security</Link>
+          <Link href="/">Return to GLOHAUS</Link>
+          <AccountControls />
+        </aside>
+      ) : <AdminNavigationContent account={account} resolutionEnabled={resolutionEnabled} />}
     </PageNavigation>
   );
 }

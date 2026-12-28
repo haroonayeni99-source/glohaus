@@ -1,3 +1,4 @@
+import { adminDelegationReady } from "@/modules/admin-permissions/management";
 import { headers } from "next/headers";
 import { safeReturnTo } from "@/lib/return-to";
 import { Suspense } from "react";
@@ -39,13 +40,13 @@ export default async function AdminLayout({
   if (!access.account) return <AccessMessage code={access.error} returnTo={returnTo} />;
   return (
     <div className="admin-workspace admin-persistent-workspace">
-      <AdminNavigation account={access.account} resolutionEnabled={process.env.RESOLUTION_CENTRE_ENABLED === "true"} />
+      <AdminNavigation account={access.account} delegated={adminDelegationReady() && !access.account.roles.includes("owner")} resolutionEnabled={process.env.RESOLUTION_CENTRE_ENABLED === "true"} />
       <div className="admin-persistent-content">
         <OwnerWorkspaceHeader
           account={access.account}
           search={
             <Suspense fallback={<LoadingDots />}>
-              <Search />
+              {(!adminDelegationReady() || access.account.roles.includes("owner")) && <Search />}
             </Suspense>
           }
         />

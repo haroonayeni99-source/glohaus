@@ -26,7 +26,8 @@ export function PaymentComplaintHolds({ owner = false }: { owner?: boolean }) {
     }
   }, [owner]);
   useEffect(() => {
-    void load();
+    const timer = setTimeout(() => void load(), 0);
+    return () => clearTimeout(timer);
   }, [load]);
   async function submit(event: FormEvent<HTMLFormElement>, id?: string) {
     event.preventDefault();
@@ -49,11 +50,14 @@ export function PaymentComplaintHolds({ owner = false }: { owner?: boolean }) {
         ),
       });
       if (!response.ok) throw Error();
+      const outcome = (await response.json()) as { status: string };
       form.reset();
       setMessage(
         id
           ? "Review hold released. The decision is recorded in audit history."
-          : "Complaint recorded against your original purchase. Your case will be reviewed.",
+          : outcome.status === "released"
+            ? "This purchase already has a resolved complaint. The existing Owner decision is shown below; no new hold was created."
+            : "Complaint recorded against your original purchase. Your case will be reviewed.",
       );
       await load();
     } catch {

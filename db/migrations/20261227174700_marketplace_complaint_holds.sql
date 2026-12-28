@@ -4,7 +4,11 @@ CREATE ROLE beauty_complaint_ops NOLOGIN NOSUPERUSER NOBYPASSRLS;
 GRANT beauty_complaint_ops TO postgres;
 GRANT USAGE ON SCHEMA beauty TO beauty_complaint_ops;
 GRANT EXECUTE ON FUNCTION beauty.auth_id(),beauty.require_owner(),beauty.write_admin_audit(uuid,text,text,uuid,text,uuid,text,jsonb) TO beauty_complaint_ops;
-GRANT SELECT ON beauty.user_roles,beauty.users,beauty.professional_profiles,beauty.bookings,beauty.payments,beauty.financial_quotes,beauty.product_orders,beauty.financial_ledger_transactions TO beauty_complaint_ops;
+GRANT UPDATE ON beauty.bookings,beauty.payments,beauty.product_orders TO beauty_complaint_ops;
+GRANT SELECT ON beauty.user_roles,beauty.users,beauty.professional_profiles,beauty.bookings,beauty.payments,beauty.financial_quotes,beauty.product_orders,beauty.financial_ledger_transactions,beauty.financial_ledger_accounts,beauty.financial_ledger_entries TO beauty_complaint_ops;
+CREATE POLICY complaint_lock_bookings ON beauty.bookings FOR UPDATE TO beauty_complaint_ops USING(true) WITH CHECK(false);
+CREATE POLICY complaint_lock_payments ON beauty.payments FOR UPDATE TO beauty_complaint_ops USING(true) WITH CHECK(false);
+CREATE POLICY complaint_lock_orders ON beauty.product_orders FOR UPDATE TO beauty_complaint_ops USING(true) WITH CHECK(false);
 CREATE POLICY complaint_roles ON beauty.user_roles FOR SELECT TO beauty_complaint_ops USING(true);
 CREATE POLICY complaint_users ON beauty.users FOR SELECT TO beauty_complaint_ops USING(true);
 CREATE POLICY complaint_profiles ON beauty.professional_profiles FOR SELECT TO beauty_complaint_ops USING(true);
@@ -12,6 +16,8 @@ CREATE POLICY complaint_bookings ON beauty.bookings FOR SELECT TO beauty_complai
 CREATE POLICY complaint_payments ON beauty.payments FOR SELECT TO beauty_complaint_ops USING(true);
 CREATE POLICY complaint_quotes ON beauty.financial_quotes FOR SELECT TO beauty_complaint_ops USING(true);
 CREATE POLICY complaint_orders ON beauty.product_orders FOR SELECT TO beauty_complaint_ops USING(true);
+CREATE POLICY complaint_accounts ON beauty.financial_ledger_accounts FOR SELECT TO beauty_complaint_ops USING(true);
+CREATE POLICY complaint_entries ON beauty.financial_ledger_entries FOR SELECT TO beauty_complaint_ops USING(true);
 CREATE POLICY complaint_ledger ON beauty.financial_ledger_transactions FOR SELECT TO beauty_complaint_ops USING(true);
 CREATE TABLE beauty.marketplace_payment_holds(
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -20,6 +26,7 @@ CREATE TABLE beauty.marketplace_payment_holds(
  customer_id uuid NOT NULL REFERENCES beauty.users(id),
  professional_id uuid NOT NULL REFERENCES beauty.professional_profiles(id),
  proceeds_pence integer NOT NULL CHECK(proceeds_pence>=0),
+ available_encumbrance_pence integer NOT NULL DEFAULT 0 CHECK(available_encumbrance_pence>=0 AND available_encumbrance_pence<=proceeds_pence),
  reason text NOT NULL CHECK(length(trim(reason)) BETWEEN 10 AND 2000),
  created_at timestamptz NOT NULL DEFAULT now(),
  released_at timestamptz,
@@ -40,20 +47,20 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog AS $$
 $$;
 CREATE FUNCTION beauty.professional_review_hold(target uuid) RETURNS bigint
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog AS $$
- SELECT coalesce(sum(least(h.proceeds_pence,CASE WHEN h.original_kind='booking' THEN
+ SELECT coalesce(sum(least(h.available_encumbrance_pence,CASE WHEN h.original_kind='booking' THEN
  coalesce((SELECT greatest(0,p.captured_pence-p.refunded_pence) FROM beauty.payments p WHERE p.booking_id=h.original_id),0)
  ELSE coalesce((SELECT CASE WHEN o.status='refunded' THEN 0 ELSE o.total_pence END FROM beauty.product_orders o WHERE o.id=h.original_id),0) END)),0)
  FROM beauty.marketplace_payment_holds h WHERE h.professional_id=target AND h.released_at IS NULL
  AND EXISTS(SELECT 1 FROM beauty.financial_ledger_transactions t WHERE t.kind='release' AND t.reference_id=h.original_id AND t.reference_type=CASE WHEN h.original_kind='booking' THEN 'booking' ELSE 'product_order' END)
 $$;
-CREATE FUNCTION beauty.open_my_payment_complaint(kind text,target uuid,explanation text) RETURNS jsonb
+CREATE FUNCTION beauty.open_my_payment_complaint(purchase_kind text,target uuid,explanation text) RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
-DECLARE actor uuid; pro uuid; buyer uuid; proceeds integer; captured integer; result beauty.marketplace_payment_holds;
+DECLARE actor uuid; pro uuid; buyer uuid; proceeds integer; captured integer; result beauty.marketplace_payment_holds; encumbrance integer:=0; available bigint; released timestamptz;
 BEGIN
  SELECT id INTO actor FROM beauty.users WHERE auth_id=beauty.auth_id() AND status='active';
  IF actor IS NULL THEN RAISE EXCEPTION 'FORBIDDEN' USING ERRCODE='42501'; END IF;
- IF kind IS NULL OR kind NOT IN('booking','order') OR target IS NULL OR explanation IS NULL OR length(trim(explanation)) NOT BETWEEN 10 AND 2000 THEN RAISE EXCEPTION 'INVALID_REQUEST' USING ERRCODE='22023'; END IF;
- IF kind='booking' THEN
+ IF purchase_kind IS NULL OR purchase_kind NOT IN('booking','order') OR target IS NULL OR explanation IS NULL OR length(trim(explanation)) NOT BETWEEN 10 AND 2000 THEN RAISE EXCEPTION 'INVALID_REQUEST' USING ERRCODE='22023'; END IF;
+ IF purchase_kind='booking' THEN
  SELECT b.customer_id,b.professional_id,q.professional_proceeds_pence,greatest(0,p.captured_pence-p.refunded_pence)
  INTO buyer,pro,proceeds,captured FROM beauty.bookings b JOIN beauty.payments p ON p.booking_id=b.id JOIN beauty.financial_quotes q ON q.booking_id=b.id
  WHERE b.id=target AND p.status IN('paid','partially_refunded','refund_required');
@@ -63,9 +70,28 @@ BEGIN
  END IF;
  IF buyer IS DISTINCT FROM actor OR captured IS NULL OR captured<=0 THEN RAISE EXCEPTION 'NOT_FOUND' USING ERRCODE='42501'; END IF;
  PERFORM pg_advisory_xact_lock(hashtextextended(pro::text,0));
- INSERT INTO beauty.marketplace_payment_holds(original_kind,original_id,customer_id,professional_id,proceeds_pence,reason)
- VALUES(kind,target,actor,pro,least(proceeds,captured),trim(explanation)) ON CONFLICT(original_kind,original_id) DO NOTHING;
- SELECT * INTO result FROM beauty.marketplace_payment_holds WHERE original_kind=kind AND original_id=target;
+ IF purchase_kind='booking' THEN
+ SELECT b.customer_id,b.professional_id,q.professional_proceeds_pence,greatest(0,p.captured_pence-p.refunded_pence)
+ INTO buyer,pro,proceeds,captured FROM beauty.bookings b JOIN beauty.payments p ON p.booking_id=b.id JOIN beauty.financial_quotes q ON q.booking_id=b.id
+ WHERE b.id=target AND p.status IN('paid','partially_refunded','refund_required') FOR UPDATE OF b,p;
+ ELSE
+ SELECT o.customer_id,o.professional_id,o.professional_proceeds_pence,o.total_pence INTO buyer,pro,proceeds,captured FROM beauty.product_orders o
+ WHERE o.id=target AND o.status IN('paid','processing','shipped','delivered','refund_pending') FOR UPDATE OF o;
+ END IF;
+ IF buyer IS DISTINCT FROM actor OR captured IS NULL OR captured<=0 THEN RAISE EXCEPTION 'NOT_FOUND' USING ERRCODE='42501'; END IF;
+
+ -- Do not turn a complaint into recovery from unrelated future earnings.
+ -- Legacy pooled payouts lack source allocation: only encumber proceeds whose
+ -- release is still provably unspent at intake. A later withdrawal must not
+ -- cause the fixed encumbrance to disappear or be increased.
+ SELECT posted_at INTO released FROM beauty.financial_ledger_transactions WHERE beauty.financial_ledger_transactions.kind='release' AND reference_id=target AND reference_type=CASE WHEN purchase_kind='booking' THEN 'booking' ELSE 'product_order' END ORDER BY posted_at LIMIT 1;
+ IF released IS NOT NULL AND NOT EXISTS(SELECT 1 FROM beauty.payments p WHERE purchase_kind='booking' AND p.booking_id=target AND p.stripe_transfer_id IS NOT NULL) AND NOT EXISTS(SELECT 1 FROM beauty.product_orders o WHERE purchase_kind='order' AND o.id=target AND o.stripe_transfer_id IS NOT NULL) AND NOT EXISTS(SELECT 1 FROM beauty.financial_ledger_transactions WHERE professional_id=pro AND beauty.financial_ledger_transactions.kind='payout' AND posted_at>=released) THEN
+  SELECT greatest(0,coalesce(-sum(e.amount_pence),0)) INTO available FROM beauty.financial_ledger_accounts a LEFT JOIN beauty.financial_ledger_entries e ON e.account_id=a.id WHERE a.professional_id=pro AND a.code='professional_available';
+  encumbrance:=least(proceeds,captured,greatest(0,available-beauty.professional_review_hold(pro)))::integer;
+ END IF;
+ INSERT INTO beauty.marketplace_payment_holds(original_kind,original_id,customer_id,professional_id,proceeds_pence,available_encumbrance_pence,reason)
+ VALUES(purchase_kind,target,actor,pro,least(proceeds,captured),encumbrance,trim(explanation)) ON CONFLICT(original_kind,original_id) DO NOTHING;
+ SELECT * INTO result FROM beauty.marketplace_payment_holds WHERE original_kind=purchase_kind AND original_id=target;
  RETURN jsonb_build_object('id',result.id,'status',CASE WHEN result.released_at IS NULL THEN 'under_review' ELSE 'released' END);
 END $$;
 CREATE FUNCTION beauty.payment_complaint_cases(owner_view boolean DEFAULT false) RETURNS jsonb
@@ -77,7 +103,7 @@ BEGIN
  IF actor IS NULL THEN RAISE EXCEPTION 'FORBIDDEN' USING ERRCODE='42501'; END IF;
  RETURN coalesce((SELECT jsonb_agg(item ORDER BY created_at DESC,id DESC) FROM (
  SELECT h.id,h.created_at,jsonb_build_object('id',h.id,'kind',h.original_kind,'originalId',h.original_id,'reason',h.reason,'createdAt',h.created_at,
- 'proceedsPence',h.proceeds_pence,'status',CASE WHEN h.released_at IS NULL THEN 'under_review' ELSE 'released' END,'releasedAt',h.released_at,'releaseReason',h.release_reason) item
+ 'proceedsPence',h.proceeds_pence,'availableHeldPence',h.available_encumbrance_pence,'status',CASE WHEN h.released_at IS NULL THEN 'under_review' ELSE 'released' END,'releasedAt',h.released_at,'releaseReason',h.release_reason) item
  FROM beauty.marketplace_payment_holds h WHERE owner_view OR h.customer_id=actor OR EXISTS(SELECT 1 FROM beauty.professional_profiles p WHERE p.id=h.professional_id AND p.user_id=actor)
  ORDER BY h.created_at DESC,h.id DESC LIMIT 100) scoped),'[]'::jsonb);
 END $$;

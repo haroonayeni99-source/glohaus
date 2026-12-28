@@ -184,6 +184,7 @@ async function productOrders(
     tracking_number: string | null;
     shipped_at: Date | null;
     delivered_at: Date | null;
+    fulfilment_kind: "physical" | "digital";
     created_at: Date;
     refund_amount_pence: number | null;
     refund_status: ProductOrder["refundStatus"];
@@ -196,6 +197,7 @@ async function productOrders(
       o.recipient_name,o.address_line1,o.address_line2,o.city,o.postcode,
       o.country_code,o.tracking_carrier,o.tracking_number,o.shipped_at,
       o.delivered_at,o.created_at,
+      ${process.env.DIGITAL_PRODUCT_DELIVERY_ENABLED === "true" ? "o.fulfilment_kind" : "'physical'"} AS fulfilment_kind,
       max(refund.amount_pence) AS refund_amount_pence,
       max(refund.status) AS refund_status,
       max(refund.reason) AS refund_reason,
@@ -239,6 +241,7 @@ async function productOrders(
     trackingNumber: row.tracking_number,
     shippedAt: row.shipped_at,
     deliveredAt: row.delivered_at,
+    fulfilmentKind: row.fulfilment_kind,
     createdAt: row.created_at,
     refundAmountPence: row.refund_amount_pence,
     refundStatus: row.refund_status,

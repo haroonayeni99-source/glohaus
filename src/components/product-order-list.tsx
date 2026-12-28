@@ -22,14 +22,19 @@ function trackingUrl(carrier: string | null, trackingNumber: string | null) {
   if (!carrier || !trackingNumber) return null;
   const code = encodeURIComponent(trackingNumber.trim());
   const name = carrier.trim().toLowerCase();
-  if (name.includes("royal mail")) return `https://www.royalmail.com/track-your-item#/tracking-results/${code}`;
-  if (name.includes("parcelforce")) return `https://www.parcelforce.com/track-trace?trackNumber=${code}`;
+  if (name.includes("royal mail"))
+    return `https://www.royalmail.com/track-your-item#/tracking-results/${code}`;
+  if (name.includes("parcelforce"))
+    return `https://www.parcelforce.com/track-trace?trackNumber=${code}`;
   if (name.includes("dpd")) return `https://track.dpd.co.uk/parcels/${code}`;
-  if (name.includes("evri") || name.includes("hermes")) return `https://www.evri.com/track/parcel/${code}`;
+  if (name.includes("evri") || name.includes("hermes"))
+    return `https://www.evri.com/track/parcel/${code}`;
   if (name.includes("yodel")) return `https://www.yodel.co.uk/track/${code}`;
   if (name.includes("ups")) return `https://www.ups.com/track?tracknum=${code}`;
-  if (name.includes("fedex")) return `https://www.fedex.com/fedextrack/?trknbr=${code}`;
-  if (name.includes("dhl")) return `https://www.dhl.com/gb-en/home/tracking.html?tracking-id=${code}`;
+  if (name.includes("fedex"))
+    return `https://www.fedex.com/fedextrack/?trknbr=${code}`;
+  if (name.includes("dhl"))
+    return `https://www.dhl.com/gb-en/home/tracking.html?tracking-id=${code}`;
   return null;
 }
 
@@ -76,9 +81,15 @@ export function ProductOrderList({
             : order,
         ),
       );
-      setNotice("Delivery confirmed. Professional proceeds remain protected for 48 hours before becoming available.");
+      setNotice(
+        "Delivery confirmed. Professional proceeds remain protected for 48 hours before becoming available.",
+      );
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "Delivery could not be confirmed.");
+      setNotice(
+        error instanceof Error
+          ? error.message
+          : "Delivery could not be confirmed.",
+      );
     } finally {
       setBusyId(null);
     }
@@ -115,17 +126,16 @@ export function ProductOrderList({
       );
     } catch (error) {
       setNotice(
-        error instanceof Error ? error.message : "The refund could not be started.",
+        error instanceof Error
+          ? error.message
+          : "The refund could not be started.",
       );
     } finally {
       setBusyId(null);
     }
   }
 
-  async function advance(
-    id: string,
-    status: "processing" | "shipped",
-  ) {
+  async function advance(id: string, status: "processing" | "shipped") {
     setBusyId(id);
     setNotice("");
     try {
@@ -164,7 +174,9 @@ export function ProductOrderList({
       setTracking("");
     } catch (error) {
       setNotice(
-        error instanceof Error ? error.message : "This order could not be updated.",
+        error instanceof Error
+          ? error.message
+          : "This order could not be updated.",
       );
     } finally {
       setBusyId(null);
@@ -235,20 +247,30 @@ export function ProductOrderList({
             ))}
           </div>
 
-          <div className="product-order-address">
-            <strong>Delivery</strong>
-            <span>{order.recipientName}</span>
-            <span>{order.addressLine1}</span>
-            {order.addressLine2 && <span>{order.addressLine2}</span>}
-            <span>
-              {order.city} · {order.postcode} · {order.countryCode}
-            </span>
-          </div>
+          {order.fulfilmentKind === "digital" ? (
+            <p>
+              Private digital PDF purchase. Download through Your digital
+              purchases.
+            </p>
+          ) : (
+            <div className="product-order-address">
+              <strong>Delivery</strong>
+              <span>{order.recipientName}</span>
+              <span>{order.addressLine1}</span>
+              {order.addressLine2 && <span>{order.addressLine2}</span>}
+              <span>
+                {order.city} · {order.postcode} · {order.countryCode}
+              </span>
+            </div>
+          )}
 
-          {(order.refundStatus || order.status === "refund_pending" || order.status === "refunded") && (
+          {(order.refundStatus ||
+            order.status === "refund_pending" ||
+            order.status === "refunded") && (
             <div className="product-order-refund">
               <strong>
-                {order.status === "refunded" || order.refundStatus === "succeeded"
+                {order.status === "refunded" ||
+                order.refundStatus === "succeeded"
                   ? "Refund completed"
                   : order.refundStatus === "failed"
                     ? "Refund needs attention"
@@ -278,7 +300,8 @@ export function ProductOrderList({
                 <small>{order.trackingNumber}</small>
                 {order.shippedAt && (
                   <small>
-                    Shipped {new Intl.DateTimeFormat("en-GB", {
+                    Shipped{" "}
+                    {new Intl.DateTimeFormat("en-GB", {
                       dateStyle: "medium",
                       timeZone: "Europe/London",
                     }).format(new Date(order.shippedAt))}
@@ -287,7 +310,10 @@ export function ProductOrderList({
               </span>
               {trackingUrl(order.trackingCarrier, order.trackingNumber) && (
                 <a
-                  href={trackingUrl(order.trackingCarrier, order.trackingNumber)!}
+                  href={trackingUrl(
+                    order.trackingCarrier,
+                    order.trackingNumber,
+                  )!}
                   target="_blank"
                   rel="noreferrer"
                 >
@@ -297,7 +323,9 @@ export function ProductOrderList({
             </div>
           )}
 
-          {mode === "professional" && <ProductOrderReplyHelper order={order} />}
+          {mode === "professional" && order.fulfilmentKind !== "digital" && (
+            <ProductOrderReplyHelper order={order} />
+          )}
           <footer>
             <div>
               <span>Products</span>
@@ -321,6 +349,7 @@ export function ProductOrderList({
             )}
 
             {mode === "professional" &&
+              order.fulfilmentKind !== "digital" &&
               (order.status === "paid" || order.status === "processing") && (
                 <div className="product-order-actions">
                   {order.status === "paid" && (
@@ -339,11 +368,15 @@ export function ProductOrderList({
                         placeholder="Reason for cancelling and refunding"
                         value={refundReason}
                         maxLength={500}
-                        onChange={(event) => setRefundReason(event.target.value)}
+                        onChange={(event) =>
+                          setRefundReason(event.target.value)
+                        }
                       />
                       <button
                         type="button"
-                        disabled={busyId !== null || refundReason.trim().length < 5}
+                        disabled={
+                          busyId !== null || refundReason.trim().length < 5
+                        }
                         onClick={() => void refundUnshippedOrder(order.id)}
                       >
                         Confirm full refund
@@ -362,7 +395,8 @@ export function ProductOrderList({
                   ) : shippingOrder === order.id ? (
                     <div className="shipping-fields">
                       <p className="form-help">
-                        Tracking is required before an order can be marked as shipped.
+                        Tracking is required before an order can be marked as
+                        shipped.
                       </p>
                       <input
                         aria-label="Shipping carrier"
@@ -425,7 +459,11 @@ export function ProductOrderList({
           </footer>
         </article>
       ))}
-      {notice && <p className="form-notice" role="status">{notice}</p>}
+      {notice && (
+        <p className="form-notice" role="status">
+          {notice}
+        </p>
+      )}
     </div>
   );
 }

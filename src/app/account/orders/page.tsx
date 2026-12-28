@@ -1,3 +1,4 @@
+import { DigitalProductDownloads } from "@/components/digital-product-downloads";
 import { WorkspaceIntro } from "@/components/workspace-intro";
 export const dynamic = "force-dynamic";
 
@@ -28,8 +29,16 @@ export default async function CustomerOrdersPage() {
     <>
       <PublicHeader signedIn />
       <main id="main" className="catalog-page product-orders-page">
-        <WorkspaceIntro eyebrow="SHOP ORDERS" title="Your product orders."><p>Track your GLOHAUS Shop purchases, shipping updates, delivery and refunds in one place.</p></WorkspaceIntro>
+        <WorkspaceIntro eyebrow="SHOP ORDERS" title="Your product orders.">
+          <p>
+            Track your GLOHAUS Shop purchases, shipping updates, delivery and
+            refunds in one place.
+          </p>
+        </WorkspaceIntro>
         <ProductOrderList initialOrders={orders} mode="customer" />
+        {process.env.DIGITAL_PRODUCT_DELIVERY_ENABLED === "true" && (
+          <DigitalProductDownloads />
+        )}
       </main>
       <BottomNavigation active="profile" signedIn />
     </>

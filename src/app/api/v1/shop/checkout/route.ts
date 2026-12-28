@@ -18,7 +18,8 @@ export async function POST(request: Request) {
 
   try {
     assertSameOrigin(request);
-    if (!(await releaseAvailable("marketplace-products", true))) throw new AccessError("UNAVAILABLE", 409);
+    if (!(await releaseAvailable("marketplace-products", true)))
+      throw new AccessError("UNAVAILABLE", 409);
     if (!paymentReady()) throw new AccessError("UNAVAILABLE", 503);
 
     const prepared = await withAccount("customer", async (db, account) => {
@@ -30,6 +31,11 @@ export async function POST(request: Request) {
       };
     });
     checkoutId = prepared.checkout.id;
+    if (
+      prepared.checkout.fulfilmentKind === "digital" &&
+      process.env.DIGITAL_PRODUCT_DELIVERY_ENABLED !== "true"
+    )
+      throw new AccessError("UNAVAILABLE", 409);
 
     if (prepared.checkout.stripeSessionId) {
       const existing = await stripe().checkout.sessions.retrieve(
@@ -50,7 +56,10 @@ export async function POST(request: Request) {
         mode: "payment",
         customer_email: prepared.email,
         billing_address_collection: "auto",
-        shipping_address_collection: { allowed_countries: ["GB"] },
+        shipping_address_collection:
+          prepared.checkout.fulfilmentKind === "digital"
+            ? undefined
+            : { allowed_countries: ["GB"] },
         line_items: prepared.checkout.items.map((item) => ({
           quantity: item.quantity,
           price_data: {
@@ -65,7 +74,11 @@ export async function POST(request: Request) {
         metadata: {
           glohaus_shop_checkout_id: prepared.checkout.id,
         },
-        payment_intent_data: marketplacePaymentIntent("shop", prepared.checkout.id, { glohaus_shop_checkout_id: prepared.checkout.id }),
+        payment_intent_data: marketplacePaymentIntent(
+          "shop",
+          prepared.checkout.id,
+          { glohaus_shop_checkout_id: prepared.checkout.id },
+        ),
         integration_identifier: prepared.checkout.integrationIdentifier,
         expires_at: expiresAt,
         success_url: `${origin}/account/orders?checkout=success`,

@@ -235,4 +235,27 @@ it("binds immutable digital delivery to the original paid buyer", async () => {
       )
     ).rows[0].ok,
   ).toBe(false);
+  await db.query(
+    "UPDATE beauty.product_orders SET status='refund_pending' WHERE id=$1",
+    [item.order_id],
+  );
+  expect(
+    (
+      await asUser("checkout-customer", (sql) =>
+        sql.query<{ data: unknown }>(
+          "SELECT beauty.my_digital_delivery($1) AS data",
+          [item.id],
+        ),
+      )
+    ).rows[0].data,
+  ).toBeNull();
+  await expect(
+    asPaymentWorker((sql) =>
+      sql.query("SELECT beauty.record_digital_delivery($1,$2,$3)", [
+        item.id,
+        customerId,
+        file,
+      ]),
+    ),
+  ).rejects.toThrow("FORBIDDEN");
 });

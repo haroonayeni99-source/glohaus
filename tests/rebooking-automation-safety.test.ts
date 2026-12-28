@@ -288,6 +288,20 @@ it("serializes concurrent queue preparation against the Owner cap and a subseque
   ).toBe(1);
   await as(
     "owner",
+    "SELECT beauty.owner_set_rebooking_automation(true,10,1,'Retain monthly reservation ceiling')",
+  );
+  expect(await prepare()).toBe(0);
+  // Fixture-only clock movement verifies conservative prior-day carryover.
+  await db.query(
+    "UPDATE beauty.rebooking_automation_reservations SET created_at=now()-interval '23 hours'",
+  );
+  await as(
+    "owner",
+    "SELECT beauty.owner_set_rebooking_automation(true,1,10,'Retain daily carryover ceiling')",
+  );
+  expect(await prepare()).toBe(0);
+  await as(
+    "owner",
     "SELECT beauty.owner_set_rebooking_automation(false,25,100,'Stop optional reminder preparation')",
   );
   expect(await prepare()).toBe(0);

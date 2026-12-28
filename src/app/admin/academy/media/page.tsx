@@ -29,7 +29,9 @@ export default async function Page() {
       <h1>Academy profile media</h1>
       <p>
         Review the requested public use, permission references and redactions.
-        Only approved sanitised still images become public.
+        Only independently approved images and uploaded portfolio videos become
+        public. Review video content, audio rights and embedded private
+        information in full.
       </p>
       {records ? (
         records.length ? (

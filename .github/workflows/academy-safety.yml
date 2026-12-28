@@ -6,6 +6,11 @@ on:
       - 'src/components/academy/**'
       - 'src/app/academy/**'
       - 'scripts/check-academy-owner-navigation.mjs'
+      - 'scripts/check-rebooking-controls.mjs'
+      - 'src/modules/notifications/rebooking*.ts'
+      - 'src/components/rebooking-automation-controls.tsx'
+      - 'src/app/**/rebooking*/**'
+      - 'tests/rebooking-*.test.ts'
       - 'src/modules/marketplace-payments/**'
       - 'db/migrations/**'
       - 'tests/academy-*.test.ts'
@@ -30,7 +35,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [digital-product-delivery, academy-profile-media, rebooking-automation-safety, prospective-product-release, academy-review-followup, marketplace-payment-holds, delegated-application-workbench, delegated-course-certificate, owner-performance, admin-attempt-audit, admin-product-refund-authority, academy-refund-authority, unified-platform-applications, admin-session-revocation, admin-refund-integration, academy-application-activation, academy-course-recognition, academy-certificates, academy-learner-reviews, academy-photos, academy-public-marketplace, academy-attendance-instructors, academy-refund-operations, academy-payments, academy-settlement-concurrency, academy-rescheduling, academy-connect, marketplace-resolution]
+        suite: [academy-portfolio-video, digital-product-delivery, academy-profile-media, rebooking-automation-safety, prospective-product-release, academy-review-followup, marketplace-payment-holds, delegated-application-workbench, delegated-course-certificate, owner-performance, admin-attempt-audit, admin-product-refund-authority, academy-refund-authority, unified-platform-applications, admin-session-revocation, admin-refund-integration, academy-application-activation, academy-course-recognition, academy-certificates, academy-learner-reviews, academy-photos, academy-public-marketplace, academy-attendance-instructors, academy-refund-operations, academy-payments, academy-settlement-concurrency, academy-rescheduling, academy-connect, marketplace-resolution]
     services:
       postgres:
         image: postgres:17
@@ -71,6 +76,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - uses: ./.github/actions/prepare-test-browsers
       - run: node scripts/check-academy-owner-navigation.mjs
+      - run: node scripts/check-rebooking-controls.mjs
 
       - uses: actions/upload-artifact@v4
         if: always()

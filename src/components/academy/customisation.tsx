@@ -70,8 +70,8 @@ export function AcademyCustomisation({
         </label>
         <p>
           These HTTPS links are private draft references. Use reviewed profile
-          images below to publish still images. Keep learner and identity
-          documents private.
+          images below to publish images or uploaded portfolio videos. Keep
+          learner and identity documents private.
         </p>
         {portfolio.map((item, i) => (
           <fieldset key={i}>

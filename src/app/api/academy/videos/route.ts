@@ -30,6 +30,12 @@ export async function POST(request: Request) {
           JSON.parse(clientPayload ?? "{}"),
         );
         const owner = await withAccount("professional", async (db, account) => {
+          const ready = (
+            await db.query<{ ready: boolean }>(
+              "SELECT to_regprocedure('beauty.academy_video_register(jsonb)') IS NOT NULL AS ready",
+            )
+          ).rows[0]?.ready;
+          if (!ready) throw new AccessError("UNAVAILABLE", 503);
           await db.query(
             "SELECT beauty.academy_profile_photo_upload_access($1)",
             [metadata.trainerId],
@@ -78,7 +84,9 @@ export async function POST(request: Request) {
             ]),
           );
         } catch (error) {
-          console.error("Private Academy video registration requires reconciliation");
+          console.error(
+            "Private Academy video registration requires reconciliation",
+          );
           throw error;
         }
       },

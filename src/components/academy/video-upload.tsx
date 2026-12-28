@@ -22,7 +22,7 @@ export function AcademyVideoUpload({
         Upload your own video only. Obtain permission for every identifiable
         person and all audio. Remove private certificate details and embedded
         personal information before uploading. Videos are not transcoded or
-        stripped of metadata. Maximum250MB.
+        stripped of metadata. Maximum 250 MB.
       </p>
       <form
         onSubmit={async (event) => {
@@ -37,7 +37,7 @@ export function AcademyVideoUpload({
             file.size > VIDEO_MAX_BYTES ||
             !Object.hasOwn(academyVideoTypes, file.type)
           ) {
-            setMessage("Choose an MP4, WebM or MOV video within250MB.");
+            setMessage("Choose an MP4, WebM or MOV video within 250 MB.");
             return;
           }
           const metadata = academyVideoSubmission.safeParse({

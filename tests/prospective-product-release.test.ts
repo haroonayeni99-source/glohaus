@@ -175,3 +175,51 @@ it("requires valid delivery evidence, rejects future/inverted timestamps, and ke
     as("buyer", "SELECT beauty.product_release_eligible($1)", [id]),
   ).rejects.toThrow(/permission denied/);
 });
+it("copies the immutable checkout version when an older unpaid checkout is captured after the release migration", async () => {
+  const checkout = crypto.randomUUID(),
+    product = crypto.randomUUID();
+  await db.query(
+    "INSERT INTO beauty.products(id,professional_id,name,price_pence,stock_quantity) VALUES($1,$2,'Snapshot product',4000,2)",
+    [product, profile],
+  );
+  await db.query(
+    "INSERT INTO beauty.shop_checkouts(id,customer_id,stripe_session_id,fee_percentage_basis_points,amount_pence,status,expires_at,release_policy) VALUES($1,$2,'cs_legacy_version',0,4000,'checkout_created',now()+interval '1 hour','legacy_shipping_48h')",
+    [checkout, buyer],
+  );
+  await db.query(
+    "INSERT INTO beauty.shop_checkout_items(checkout_id,product_id,professional_id,professional_name,product_name,unit_price_pence,quantity,line_total_pence) VALUES($1,$2,$3,'Studio','Snapshot product',4000,1,4000)",
+    [checkout, product, profile],
+  );
+  await db.transaction(async (tx) => {
+    await tx.exec("SET LOCAL ROLE beauty_payment_worker");
+    await tx.query(
+      "SELECT beauty.apply_shop_checkout_payment('evt_legacy_version',$1,'cs_legacy_version','pi_legacy_version',4000,'gbp',$2)",
+      [
+        checkout,
+        JSON.stringify({
+          name: "Buyer",
+          address: {
+            line1: "Fixture address",
+            city: "London",
+            postal_code: "SE1 1AA",
+            country: "GB",
+          },
+        }),
+      ],
+    );
+  });
+  expect(
+    (
+      await db.query<{ policy: string }>(
+        "SELECT release_policy AS policy FROM beauty.product_orders WHERE checkout_reference=$1",
+        [checkout],
+      )
+    ).rows[0].policy,
+  ).toBe("legacy_shipping_48h");
+  await expect(
+    db.query(
+      "UPDATE beauty.shop_checkouts SET release_policy='confirmed_delivery_48h_v1' WHERE id=$1",
+      [checkout],
+    ),
+  ).rejects.toThrow("IMMUTABLE_RELEASE_POLICY");
+});

@@ -1,8 +1,9 @@
+import { requestOrigin } from "@/lib/request-origin";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { put, del } from "@vercel/blob";
 import { withAccount } from "@/lib/api-account";
-import { apiError, assertSameOrigin, json } from "@/lib/http";
+import { apiError, json } from "@/lib/http";
 import { AccessError } from "@/modules/accounts/domain";
 import {
   assertDigitalDeliveryReady,
@@ -30,10 +31,44 @@ export async function POST(request: Request) {
   let path: string | undefined;
   try {
     assertDigitalDeliveryReady();
-    assertSameOrigin(request);
+    if (request.headers.get("origin") !== requestOrigin(request))
+      throw new AccessError("FORBIDDEN", 403);
+    if (
+      !request.headers
+        .get("content-type")
+        ?.toLowerCase()
+        .startsWith("multipart/form-data;")
+    )
+      throw new AccessError("INVALID_REQUEST", 415);
     if (Number(request.headers.get("content-length")) > 5300000)
       throw new AccessError("INVALID_REQUEST", 400);
-    const form = await request.formData(),
+    const reader = request.body?.getReader();
+    if (!reader) throw new AccessError("INVALID_REQUEST", 400);
+    const chunks: Uint8Array[] = [];
+    let size = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        size += value.byteLength;
+        if (size > 5300000) {
+          await reader.cancel();
+          throw new AccessError("INVALID_REQUEST", 413);
+        }
+        chunks.push(value);
+      }
+    } finally {
+      reader.releaseLock();
+    }
+    const body = new Uint8Array(size);
+    let offset = 0;
+    for (const chunk of chunks) {
+      body.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    const form = await new Response(body.buffer, {
+        headers: { "content-type": request.headers.get("content-type")! },
+      }).formData(),
       id = form.get("productId"),
       file = form.get("file");
     if (
@@ -55,7 +90,9 @@ export async function POST(request: Request) {
       throw new AccessError("FORBIDDEN", 403);
     if (!process.env.BLOB_READ_WRITE_TOKEN)
       throw new AccessError("UNAVAILABLE", 503);
-    const bytes = await validateDigitalPdf(new Uint8Array(await file.arrayBuffer()));
+    const bytes = await validateDigitalPdf(
+      new Uint8Array(await file.arrayBuffer()),
+    );
     path = `digital-products/${id}/${randomUUID()}.pdf`;
     const uploaded = await put(path, Buffer.from(bytes), {
       access: "private",

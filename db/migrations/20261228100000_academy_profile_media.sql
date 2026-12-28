@@ -29,14 +29,14 @@ CREATE FUNCTION beauty.academy_photo_decision(p jsonb,is_owner boolean) RETURNS 
 DECLARE actor uuid:=beauty.academy_actor();photo beauty.academy_photos;op text:=p->>'action';BEGIN
  SELECT * INTO photo FROM beauty.academy_photos WHERE id=(p->>'id')::uuid;
  IF NOT FOUND THEN RAISE EXCEPTION 'FORBIDDEN' USING ERRCODE='42501';END IF;
- IF photo.destination='course' THEN RETURN beauty.academy_course_photo_decision(p,is_owner);END IF;
+ IF photo.destination='course' THEN RETURN beauty.academy_course_photo_decision(p,coalesce(is_owner,false));END IF;
  IF is_owner THEN PERFORM beauty.require_owner();END IF;
- IF (NOT is_owner AND actor<>photo.trainer_id) OR length(trim(coalesce(p->>'reason',''))) NOT BETWEEN 5 AND 500 THEN RAISE EXCEPTION 'FORBIDDEN' USING ERRCODE='42501';END IF;
+ IF (NOT coalesce(is_owner,false) AND actor<>photo.trainer_id) OR length(trim(coalesce(p->>'reason',''))) NOT BETWEEN 5 AND 500 THEN RAISE EXCEPTION 'FORBIDDEN' USING ERRCODE='42501';END IF;
  PERFORM 1 FROM beauty.academy_trainers WHERE user_id=photo.trainer_id FOR UPDATE;
  SELECT * INTO photo FROM beauty.academy_photos WHERE id=photo.id FOR UPDATE;
  IF op='withdraw' THEN UPDATE beauty.academy_photos SET status='withdrawn',withdrawn_at=coalesce(withdrawn_at,now()),reason=p->>'reason' WHERE id=photo.id;
  ELSIF op IN('approve','reject') THEN
-  IF NOT is_owner OR actor=photo.trainer_id OR photo.status<>'pending' OR (op='approve' AND p->'checks' IS DISTINCT FROM 'true'::jsonb) THEN RAISE EXCEPTION 'FORBIDDEN' USING ERRCODE='42501';END IF;
+  IF NOT coalesce(is_owner,false) OR actor=photo.trainer_id OR photo.status<>'pending' OR (op='approve' AND p->'checks' IS DISTINCT FROM 'true'::jsonb) THEN RAISE EXCEPTION 'FORBIDDEN' USING ERRCODE='42501';END IF;
   IF op='approve' THEN
    IF NOT EXISTS(SELECT FROM beauty.academy_trainers t JOIN beauty.users u ON u.id=t.user_id WHERE t.user_id=photo.trainer_id AND t.status='verified' AND (t.verified_until IS NULL OR t.verified_until>now()) AND u.status='active' AND u.deleted_at IS NULL AND (u.restricted_until IS NULL OR u.restricted_until<=now())) THEN RAISE EXCEPTION 'FORBIDDEN' USING ERRCODE='42501';END IF;
    IF photo.destination='portfolio' AND (SELECT count(*) FROM beauty.academy_photos WHERE trainer_id=photo.trainer_id AND destination='portfolio' AND status='approved')>=20 THEN RAISE EXCEPTION 'INVALID_REQUEST' USING ERRCODE='22023';END IF;

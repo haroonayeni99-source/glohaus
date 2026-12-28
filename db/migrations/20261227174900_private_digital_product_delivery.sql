@@ -158,3 +158,9 @@ CREATE OR REPLACE FUNCTION beauty.product_release_eligible(target uuid) RETURNS 
  AND o.digital_verified_access_at<=now()-interval '24 hours')
  FROM beauty.product_orders o WHERE o.id=target),false)
 $$;
+
+-- Digital delivery has private access evidence, never fabricated carrier data.
+ALTER TABLE beauty.product_orders DROP CONSTRAINT product_orders_tracking_required_when_shipped;
+ALTER TABLE beauty.product_orders ADD CONSTRAINT product_orders_tracking_required_when_shipped CHECK(
+ (fulfilment_kind='digital' AND status<>'shipped') OR status NOT IN('shipped','delivered') OR
+ (length(trim(coalesce(tracking_carrier,'')))>=2 AND length(trim(coalesce(tracking_number,'')))>=3));

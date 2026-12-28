@@ -170,6 +170,7 @@ export function TrainerWorkspace({
         {manage && t ? (
           <section aria-label="Your training business">
             <AcademyCustomisation key={t.user_id + t.name} trainer={t} />
+            <AcademyPhotos trainerId={t.user_id} />
             {t.kind === "partner" && partnersEnabled && (
               <section>
                 <h2>Instructors</h2>

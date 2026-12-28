@@ -55,7 +55,7 @@ export async function POST(request: Request) {
       throw new AccessError("FORBIDDEN", 403);
     if (!process.env.BLOB_READ_WRITE_TOKEN)
       throw new AccessError("UNAVAILABLE", 503);
-    const bytes = validateDigitalPdf(new Uint8Array(await file.arrayBuffer()));
+    const bytes = await validateDigitalPdf(new Uint8Array(await file.arrayBuffer()));
     path = `digital-products/${id}/${randomUUID()}.pdf`;
     const uploaded = await put(path, Buffer.from(bytes), {
       access: "private",

@@ -1,7 +1,11 @@
 import { z } from "zod";
 export const photoSubmission = z
   .object({
-    courseId: z.uuid(),
+    courseId: z.uuid().optional(),
+    trainerId: z.uuid().optional(),
+    destination: z
+      .enum(["course", "profile", "cover", "portfolio"])
+      .default("course"),
     kind: z.enum(["class", "demonstration", "certificate"]),
     altText: z.string().trim().min(3).max(200),
     identifiablePeople: z.number().int().min(0).max(100),
@@ -15,6 +19,13 @@ export const photoSubmission = z
       .regex(/^[A-Za-z0-9+/]*={0,2}$/),
   })
   .strict()
+  .refine(
+    (v) =>
+      v.destination === "course"
+        ? !!v.courseId && !v.trainerId
+        : !!v.trainerId && !v.courseId,
+    "Choose the matching course or trainer scope",
+  )
   .refine(
     (v) => v.identifiablePeople === v.consentReferences.length,
     "Provide a permission reference for every identifiable person",

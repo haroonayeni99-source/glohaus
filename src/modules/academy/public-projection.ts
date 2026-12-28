@@ -98,9 +98,43 @@ export function publicAcademyProjection(
           }
         : {}),
     }));
+  const photoUrl = (value: unknown) =>
+    typeof value === "string" &&
+    /^\/api\/academy\/photos\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+      value,
+    )
+      ? value
+      : null;
   const trainers = (raw.trainers ?? [])
     .filter((t) => t.status === "verified")
-    .map((t) => pick(t, trainerKeys));
+    .map((t) => ({
+      ...pick(t, trainerKeys),
+      ...(consentReady
+        ? {
+            profile_image_url: photoUrl(t.profile_image_url),
+            cover_image_url: photoUrl(t.cover_image_url),
+            portfolio: Array.isArray(t.portfolio)
+              ? t.portfolio
+                  .filter(
+                    (item): item is Record<string, unknown> =>
+                      !!item && typeof item === "object",
+                  )
+                  .filter(
+                    (item) => item.type === "image" && !!photoUrl(item.url),
+                  )
+                  .slice(0, 20)
+                  .map((item) => ({
+                    type: "image",
+                    url: photoUrl(item.url),
+                    caption:
+                      typeof item.caption === "string"
+                        ? item.caption.slice(0, 300)
+                        : "",
+                  }))
+              : [],
+          }
+        : {}),
+    }));
   return {
     ...emptyPublicAcademy(),
     courses: courses as Overview["courses"],

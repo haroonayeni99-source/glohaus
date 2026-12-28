@@ -41,7 +41,7 @@ export async function GET(
     });
     if (blob?.statusCode !== 200)
       return new Response("Not found", { status: 404 });
-    const bytes = validateDigitalPdf(
+    const bytes = await validateDigitalPdf(
       new Uint8Array(await new Response(blob.stream).arrayBuffer()),
     );
     // Record access only after the authenticated original's private bytes exist.

@@ -49,6 +49,20 @@ async function as<T>(
     throw error;
   }
 }
+async function enableRebookingFixture(tx: SqlClient, bookingId: string) {
+  await tx.query("SELECT set_config('app.rebooking_enabled','true',true)");
+  await tx.query(
+    "UPDATE beauty.rebooking_automation_controls SET enabled=true",
+  );
+  await tx.query(
+    "INSERT INTO beauty.rebooking_professional_controls(professional_id,paused) VALUES($1,false)",
+    [pro],
+  );
+  await tx.query(
+    "INSERT INTO beauty.payments(booking_id,captured_pence,status) VALUES($1,1500,'paid') ON CONFLICT(booking_id) DO UPDATE SET captured_pence=1500,status='paid'",
+    [bookingId],
+  );
+}
 async function fixture(work: (tx: SqlClient) => Promise<void>) {
   try {
     await db.transaction(async (tx) => {
@@ -692,6 +706,7 @@ describe("business operations privacy and reporting", () => {
         ),
       ).rejects.toThrow();
       const id = await booking(tx, "completed");
+      await enableRebookingFixture(tx, id);
       await tx.query(
         "UPDATE beauty.bookings SET completed_at=now()-interval '35 days' WHERE id=$1",
         [id],
@@ -1358,6 +1373,7 @@ describe("business capability expiry and consent", () => {
   it("requires both customer reminder consent and the existing rebooking email preference, including at claim time", () =>
     fixture(async (tx) => {
       const id = await booking(tx, "completed");
+      await enableRebookingFixture(tx, id);
       await tx.query(
         "UPDATE beauty.bookings SET completed_at=now()-interval '40 days' WHERE id=$1",
         [id],

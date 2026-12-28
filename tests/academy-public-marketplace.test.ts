@@ -81,7 +81,7 @@ it("lets only currently approved participants customise their own presentation w
   const t = (await catalogue()).trainers[0];
   expect(t.name).toBe("Academy studio");
   expect(t.status).toBe("verified");
-  expect(t.portfolio).toBeUndefined();
+  expect(t.portfolio).toEqual([]);
   const privatePortfolio = (
     await db.query<{ portfolio: unknown }>(
       "SELECT portfolio FROM beauty.academy_trainers WHERE user_id=$1",

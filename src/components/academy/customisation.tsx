@@ -69,8 +69,9 @@ export function AcademyCustomisation({
           />
         </label>
         <p>
-          Use HTTPS links to images or videos you have permission to share. Keep
-          learner and identity documents private.
+          These HTTPS links are private draft references. Use reviewed profile
+          images below to publish still images. Keep learner and identity
+          documents private.
         </p>
         {portfolio.map((item, i) => (
           <fieldset key={i}>

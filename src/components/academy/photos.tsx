@@ -5,6 +5,7 @@ import { useRef, useState, type FormEvent } from "react";
 type Photo = {
   id: string;
   kind: string;
+  destination?: string;
   alt_text: string;
   status: string;
   consent_references: string[];
@@ -14,10 +15,12 @@ type Photo = {
 /** Originals stay on the device; only the flattened canvas is submitted. */
 export function AcademyPhotos({
   courseId,
+  trainerId,
   owner = false,
   preview = false,
 }: {
-  courseId: string;
+  courseId?: string;
+  trainerId?: string;
   owner?: boolean;
   preview?: boolean;
 }) {
@@ -32,7 +35,7 @@ export function AcademyPhotos({
     suffix = owner ? "?owner=1" : "";
   async function reload() {
     const r = await fetch(
-      `/api/academy/photos?course=${courseId}${owner ? "&owner=1" : ""}`,
+      `/api/academy/photos?${trainerId ? "trainer=" + trainerId : "course=" + courseId}${owner ? "&owner=1" : ""}`,
       { cache: "no-store" },
     );
     if (!r.ok) throw Error("Course photos are temporarily unavailable.");
@@ -59,7 +62,9 @@ export function AcademyPhotos({
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            courseId,
+            ...(trainerId
+              ? { trainerId, destination: v.get("destination") }
+              : { courseId }),
             kind: v.get("kind"),
             altText: v.get("altText"),
             identifiablePeople: people,
@@ -125,7 +130,18 @@ export function AcademyPhotos({
           reload().catch((e) => setMessage(e.message));
       }}
     >
-      <summary>Course photos and permissions</summary>
+      <summary>
+        {trainerId
+          ? "Academy profile images and permissions"
+          : "Course photos and permissions"}
+      </summary>
+      {trainerId && (
+        <p>
+          Permission must specifically cover public Academy profile, cover or
+          portfolio use. Still images remain private until independently
+          reviewed. Remote image/video URLs are private draft references.
+        </p>
+      )}
       <p>
         Share classes, demonstrations and certificate presentations only with
         permission from everyone identifiable. Keep permission records privately
@@ -184,6 +200,16 @@ export function AcademyPhotos({
                   }}
                 />
               </label>
+              {trainerId && (
+                <label>
+                  Public use
+                  <select name="destination" required>
+                    <option value="profile">Profile image</option>
+                    <option value="cover">Cover image</option>
+                    <option value="portfolio">Portfolio image</option>
+                  </select>
+                </label>
+              )}
               <label>
                 Photo type
                 <select name="kind" required>
@@ -305,6 +331,9 @@ export function AcademyPhotos({
                   style={{ maxWidth: "100%", height: "auto" }}
                 />
               )}
+              {p.destination && p.destination !== "course" && (
+                <p>Requested public use: {p.destination}</p>
+              )}
               {owner && (
                 <>
                   <p>
@@ -338,8 +367,8 @@ export function AcademyPhotos({
                   {owner && (
                     <label>
                       <input name="checks" type="checkbox" />I checked
-                      permission for all identifiable people, image suitability
-                      and certificate redactions.
+                      permission for this public use and all identifiable
+                      people, image suitability and certificate redactions.
                     </label>
                   )}
                   <label>

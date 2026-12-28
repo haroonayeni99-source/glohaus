@@ -20,14 +20,18 @@ export async function GET(request: Request) {
   try {
     enabled();
     const q = new URL(request.url).searchParams,
-      course = z.uuid().safeParse(q.get("course"));
-    if (!course.success) throw new AccessError("INVALID_REQUEST", 400);
+      course = z.uuid().safeParse(q.get("course")),
+      trainer = z.uuid().safeParse(q.get("trainer"));
+    if (course.success === trainer.success)
+      throw new AccessError("INVALID_REQUEST", 400);
     const owner = q.get("owner") === "1",
       load = async (db: SqlClient) =>
         (
           await db.query<{ photos: unknown[] }>(
-            "SELECT beauty.academy_photo_list($1,$2) AS photos",
-            [course.data, owner],
+            trainer.success
+              ? "SELECT beauty.academy_profile_photo_list($1,$2) AS photos"
+              : "SELECT beauty.academy_photo_list($1,$2) AS photos",
+            [trainer.success ? trainer.data : course.data, owner],
           )
         ).rows[0];
     return json(
@@ -68,8 +72,14 @@ export async function POST(request: Request) {
       async (db) =>
         (
           await db.query<{ actor: string }>(
-            "SELECT beauty.academy_photo_upload_access($1) AS actor",
-            [parsed.data.courseId],
+            parsed.data.destination === "course"
+              ? "SELECT beauty.academy_photo_upload_access($1) AS actor"
+              : "SELECT beauty.academy_profile_photo_upload_access($1) AS actor",
+            [
+              parsed.data.destination === "course"
+                ? parsed.data.courseId
+                : parsed.data.trainerId,
+            ],
           )
         ).rows[0].actor,
     );

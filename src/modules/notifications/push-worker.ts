@@ -1,4 +1,5 @@
 import "server-only";
+import { setRebookingDeliveryGate } from "./rebooking";
 import { pushReceiptToken } from "./device-receipts";
 import webPush from "web-push";
 import { withPaymentWorker } from "@/modules/payments/worker";
@@ -29,14 +30,14 @@ export async function deliverPushNotifications() {
     subject = process.env.VAPID_SUBJECT;
   if (!publicKey || !privateKey || !subject)
     return { configured: false, processed: 0, accepted: 0 };
-  const jobs = await withPaymentWorker(
-    async (db) =>
-      (
-        await db.query<PushJob>(
-          "SELECT d.*,beauty.push_departure_heading(d.notification_id) AS reminder_title FROM beauty.claim_push_deliveries() d",
-        )
-      ).rows,
-  );
+  const jobs = await withPaymentWorker(async (db) => {
+    await setRebookingDeliveryGate(db);
+    return (
+      await db.query<PushJob>(
+        "SELECT d.*,beauty.push_departure_heading(d.notification_id) AS reminder_title FROM beauty.claim_push_deliveries() d",
+      )
+    ).rows;
+  });
   let accepted = 0;
   // Bounded concurrency keeps slow push providers from consuming the cron budget.
   for (let start = 0; start < jobs.length; start += 5) {

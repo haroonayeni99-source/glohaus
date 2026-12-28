@@ -3,6 +3,11 @@ import { prepareWaitingList } from "@/modules/professional-business/worker";
 import { deliverSupportForwarding } from "@/modules/support-mail/worker";
 import { deliverSupportNotifications } from "@/modules/support/notifications";
 import "server-only";
+import {
+  rebookingAutomationEnabled,
+  rebookingUnsubscribeText,
+  setRebookingDeliveryGate,
+} from "./rebooking";
 import { refreshJourneyRoutes } from "@/modules/journey-routing/worker";
 import { deliverPushNotifications } from "@/modules/notifications/push-worker";
 import { safeNotificationHref } from "@/modules/notifications/preferences";
@@ -142,18 +147,23 @@ export async function runNotificationWorker() {
           )
         ).rows,
     );
-    const professionalJobs = await withPaymentWorker(
-      async (db) =>
-        (
-          await db.query<{
-            id: string;
-            email: string;
-            title: string;
-            body: string;
-            href: string;
-          }>("SELECT * FROM beauty.claim_professional_alert_emails()")
-        ).rows,
-    );
+    const professionalJobs = await withPaymentWorker(async (db) => {
+      await setRebookingDeliveryGate(db);
+      return (
+        await db.query<{
+          id: string;
+          email: string;
+          title: string;
+          body: string;
+          href: string;
+          unsubscribe_token?: string | null;
+        }>(
+          rebookingAutomationEnabled()
+            ? "SELECT jobs.*,beauty.rebooking_email_unsubscribe_token(jobs.id) AS unsubscribe_token FROM beauty.claim_professional_alert_emails() jobs"
+            : "SELECT * FROM beauty.claim_professional_alert_emails()",
+        )
+      ).rows;
+    });
     const resend = new Resend(process.env.RESEND_API_KEY);
     let adminInvitations:
       { processed: number; accepted: number } | { error: string };
@@ -332,7 +342,7 @@ export async function runNotificationWorker() {
             from,
             to: job.email,
             subject: `GLOHAUS · ${job.title}`,
-            text: `${job.body}\n\nOpen securely: ${new URL(safeNotificationHref(job.href), appUrl).href}\n\nThe GLOHAUS team`,
+            text: `${job.body}\n\nOpen securely: ${new URL(safeNotificationHref(job.href), appUrl).href}${rebookingUnsubscribeText(job.unsubscribe_token, appUrl)}\n\nThe GLOHAUS team`,
           },
           { idempotencyKey: `glohaus-notification-${job.id}` },
         );

@@ -53,9 +53,10 @@ export async function GET(
         delivery.fileId,
       ]);
     });
-    return new Response(bytes, {
+    return new Response(new Uint8Array(bytes).buffer, {
       headers: {
         "Content-Type": "application/pdf",
+        "Content-Security-Policy": "sandbox; default-src 'none'",
         "Content-Disposition": `attachment; filename="${delivery.filename.replace(/[^a-zA-Z0-9_. -]/g, "_")}"`,
         "Cache-Control": "private, no-store",
         "X-Content-Type-Options": "nosniff",

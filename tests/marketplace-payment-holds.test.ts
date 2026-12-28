@@ -164,7 +164,7 @@ it("encumbers released original proceeds and requires reasoned MFA Owner release
   expect(
     (
       await db.query<{ n: number }>(
-        "SELECT beauty.professional_review_hold($1) AS n",
+        "SELECT beauty.professional_review_hold($1)::integer AS n",
         [profile],
       )
     ).rows[0].n,
@@ -202,7 +202,7 @@ it("encumbers released original proceeds and requires reasoned MFA Owner release
   expect(
     (
       await db.query<{ n: number }>(
-        "SELECT beauty.professional_review_hold($1) AS n",
+        "SELECT beauty.professional_review_hold($1)::integer AS n",
         [profile],
       )
     ).rows[0].n,
@@ -345,7 +345,7 @@ it("does not invent recovery rights against future earnings after an unattribute
   expect(
     (
       await db.query<{ n: number }>(
-        "SELECT beauty.professional_review_hold($1) AS n",
+        "SELECT beauty.professional_review_hold($1)::integer AS n",
         [profile],
       )
     ).rows[0].n,

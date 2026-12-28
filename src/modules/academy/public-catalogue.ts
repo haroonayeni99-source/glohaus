@@ -76,11 +76,7 @@ export async function publicAcademyCatalogue(): Promise<Overview> {
           courses: Record<string, unknown>[];
           trainers: Record<string, unknown>[];
         };
-      }>(
-        ready.photos
-          ? "SELECT beauty.academy_consent_catalogue(true) AS data"
-          : "SELECT beauty.academy_public_catalogue(true) AS data",
-      )
+      }>("SELECT beauty.academy_public_catalogue(true) AS data")
     ).rows[0].data;
     return publicAcademyProjection(raw, ready.photos);
   });

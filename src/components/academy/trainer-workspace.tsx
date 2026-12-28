@@ -7,6 +7,7 @@ import type { WorkspaceData } from "@/modules/academy/professional-workspace";
 import { trainerChange } from "@/modules/academy/trainer-change";
 import { Workspace, Submit } from "./trainer-forms";
 import { CourseEditor, InstructorEditor } from "./trainer-editors";
+import { AcademyPhotos } from "./photos";
 import { AcademyCustomisation } from "./customisation";
 import styles from "./academy.module.css";
 
@@ -214,6 +215,7 @@ export function TrainerWorkspace({
                     })}{" "}
                     UK · {c.capacity} places
                   </p>
+                  <AcademyPhotos courseId={c.id} />
                   {c.status === "draft" ? (
                     <>
                       <CourseEditor course={c} />

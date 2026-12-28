@@ -1,4 +1,5 @@
 "use client";
+import { CourseInformation } from "./course-information";
 import { PublicReviews } from "./public-reviews";
 import { certificateLabel } from "@/modules/academy/certificate-label";
 import Link from "@/components/branded-link";
@@ -87,6 +88,7 @@ export function PublicAcademyBrowse({
             <Link href={`/academy/trainers/${course.trainer_id}`}>
               Meet {course.trainer_name}
             </Link>
+            <CourseInformation course={course} />
             <PublicReviews
               reviews={data.reviews.filter(
                 (r) => r.trainer_id === course.trainer_id,

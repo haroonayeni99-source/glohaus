@@ -1,6 +1,7 @@
 import type { SqlClient } from "@/modules/accounts/repository";
 
 export type WalletOverview = {
+  reviewHoldPence?: number;
   pendingPence: number;
   availablePence: number;
   reservedPence: number;

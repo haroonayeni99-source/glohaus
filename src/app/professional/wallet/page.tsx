@@ -46,7 +46,12 @@ export default async function ProfessionalWalletPage() {
     openDisputes.some((dispute) => dispute.reserveShortfallPence > 0);
   const withdrawablePence = tieredFullFreeze
     ? 0
-    : Math.max(0, wallet.availablePence - disputeSafetyBufferPence);
+    : Math.max(
+        0,
+        wallet.availablePence -
+          disputeSafetyBufferPence -
+          (wallet.reviewHoldPence ?? 0),
+      );
   const restricted = tieredFullFreeze || wallet.instantPayoutBlocked;
   return (
     <div className="pro-app">
@@ -89,6 +94,14 @@ export default async function ProfessionalWalletPage() {
           </article>
           <article>
             <strong>{money(wallet.reservedPence)}</strong>
+            {(wallet.reviewHoldPence ?? 0) > 0 && (
+              <p>
+                {money(
+                  Math.min(wallet.availablePence, wallet.reviewHoldPence ?? 0),
+                )}{" "}
+                of available funds is under complaint review.
+              </p>
+            )}
             <span>Reserved</span>
           </article>
           <article>

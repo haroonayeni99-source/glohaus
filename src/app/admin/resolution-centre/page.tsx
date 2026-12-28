@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { pageAccount } from "@/lib/page-access";
 import { AccessMessage } from "@/components/access-message";
+import { PaymentComplaintHolds } from "@/components/payment-complaint-holds";
 import { ResolutionCentre } from "@/components/resolution-centre";
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -27,6 +28,9 @@ export default async function Page() {
         )}
       </nav>
       <ResolutionCentre owner />
+      {process.env.MARKETPLACE_COMPLAINT_HOLDS_ENABLED === "true" && (
+        <PaymentComplaintHolds owner />
+      )}
     </main>
   );
 }

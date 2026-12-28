@@ -1,0 +1,103 @@
+import { pageAccount } from "@/lib/page-access";
+import { AccessMessage } from "@/components/access-message";
+import { withOwner } from "@/modules/admin/repository";
+import { discoverApplications } from "@/modules/application-discovery/read";
+export const dynamic = "force-dynamic";
+export const metadata = {
+  title: "Find applications",
+  robots: { index: false, follow: false },
+};
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
+  const access = await pageAccount("admin", "/admin/applications");
+  if (!access.account?.roles.includes("owner"))
+    return <AccessMessage code={access.error ?? "FORBIDDEN"} />;
+  const params = await searchParams,
+    q = typeof params.q === "string" ? params.q.trim().slice(0, 200) : "";
+  const data = await withOwner((db) => discoverApplications(db, q)).catch(
+    () => null,
+  );
+  return (
+    <main id="main" className="public-info-page">
+      <a href="/admin">Owner dashboard</a>
+      <h1>Find applications</h1>
+      <form method="get">
+        <label>
+          Name, email, business or full application reference
+          <input name="q" type="search" maxLength={200} defaultValue={q} />
+        </label>
+        <button>Search applications</button>
+      </form>
+      <p>
+        Search currently covers applications within the latest 100 support
+        records. A full reference searches its exact case even outside that
+        window.
+      </p>
+      <p>
+        Decision recording and automatic trainer access are awaiting the
+        recovery-safe database release. Existing comments are not approval.
+      </p>
+      {data ? (
+        <>
+          {data.matches.map((r) => (
+            <article key={r.id}>
+              <h2>{r.name}</h2>
+              <p>
+                {r.email} · {r.reference}
+              </p>
+              <p>
+                Case status: {r.status} · Reference: {r.id}
+              </p>
+              <p style={{ whiteSpace: "pre-wrap" }}>{r.message}</p>
+              <a href={"/admin/applications?q=" + r.id}>
+                Open documents and case history
+              </a>
+            </article>
+          ))}
+          {data.direct && (
+            <article>
+              <h2>Case {data.direct.id}</h2>
+              <p>
+                {data.direct.topic} · {data.direct.status}
+              </p>
+              <p style={{ whiteSpace: "pre-wrap" }}>{data.direct.message}</p>
+              <h3>Supporting documents</h3>
+              {data.direct.evidence.map((f) => (
+                <p key={f.id}>
+                  <a
+                    href={`/api/v1/support/${data.direct!.id}/evidence/${f.id}`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {f.caption || "Supporting evidence"}
+                  </a>
+                </p>
+              ))}
+              <h3>Case history</h3>
+              {data.direct.events.map((e) => (
+                <p key={e.id}>
+                  {new Date(e.created_at).toLocaleString("en-GB", {
+                    timeZone: "Europe/London",
+                  })}{" "}
+                  · {e.fromStaff ? "Staff" : "Applicant"} ·{" "}
+                  {e.public ? "Applicant-visible" : "Private"}: {e.body}
+                </p>
+              ))}
+            </article>
+          )}
+          {!data.matches.length && !data.direct && (
+            <p>
+              No matching application in this window. Try its full reference to
+              retrieve an older case.
+            </p>
+          )}
+        </>
+      ) : (
+        <p role="status">Application records are temporarily unavailable.</p>
+      )}
+    </main>
+  );
+}

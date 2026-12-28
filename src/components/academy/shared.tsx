@@ -118,6 +118,7 @@ export type Overview = {
   courses: Course[];
   bookings: Booking[];
   reviews: {
+    id?: string;
     course_id: string;
     booking_id?: string;
     trainer_id?: string;

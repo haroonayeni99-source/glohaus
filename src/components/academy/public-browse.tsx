@@ -1,4 +1,5 @@
 "use client";
+import { PublicReviews } from "./public-reviews";
 import { certificateLabel } from "@/modules/academy/certificate-label";
 import Link from "@/components/branded-link";
 import Image from "next/image";
@@ -86,36 +87,22 @@ export function PublicAcademyBrowse({
             <Link href={`/academy/trainers/${course.trainer_id}`}>
               Meet {course.trainer_name}
             </Link>
-            <section aria-label="Trainer learner reviews">
-              <h2>Reviews of this trainer’s courses</h2>
-              {data.reviews.filter((r) => r.trainer_id === course.trainer_id)
-                .length ? (
-                data.reviews
-                  .filter((r) => r.trainer_id === course.trainer_id)
-                  .map((r, i) => (
-                    <article key={i}>
-                      <p>{r.rating}/5 · Verified learner</p>
-                      <p>{r.course_title}</p>
-                      <p>{r.body}</p>
-                      {r.teaching_rating && (
-                        <p>Teaching: {r.teaching_rating}/5</p>
-                      )}
-                      {r.value_rating && <p>Value: {r.value_rating}/5</p>}
-                      {r.response_body && (
-                        <blockquote>
-                          Trainer response: {r.response_body}
-                        </blockquote>
-                      )}
-                    </article>
-                  ))
-              ) : (
-                <p>No learner reviews yet.</p>
+            <PublicReviews
+              reviews={data.reviews.filter(
+                (r) => r.trainer_id === course.trainer_id,
               )}
-            </section>
+            />
             <p>Enrolment is not currently open.</p>
           </section>
         ) : (
-          <AcademyMarketplace trainerId={trainerId} />
+          <>
+            <AcademyMarketplace trainerId={trainerId} />
+            {trainerId && (
+              <PublicReviews
+                reviews={data.reviews.filter((r) => r.trainer_id === trainerId)}
+              />
+            )}
+          </>
         )}
       </Workspace.Provider>
     </main>

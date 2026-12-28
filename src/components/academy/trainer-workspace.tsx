@@ -144,6 +144,11 @@ export function TrainerWorkspace({
     <main id="main" className={`pro-main pro-management-page ${styles.shell}`}>
       <header>
         <Link href="/professional">Professional Hub</Link>
+        {manage && (
+          <Link href="/professional/academy/reviews">
+            Learner feedback and responses
+          </Link>
+        )}
         <h1>
           {manage
             ? "Manage Courses"

@@ -112,6 +112,7 @@ export function publicAcademyProjection(
       )
       .map((r) =>
         pick(r, [
+          "id",
           "course_id",
           "trainer_id",
           "course_title",

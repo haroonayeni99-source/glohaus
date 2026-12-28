@@ -10,15 +10,22 @@ export function AcademyReviewModeration({
     [busy, setBusy] = useState(false);
   return (
     <>
+      <a href="/admin#support">Review reports in the support inbox</a>
       <p role="status">{message}</p>
       {records.length ? (
         records.map((r) => (
-          <article key={r.booking_id}>
+          <article
+            key={r.booking_id}
+            id={r.public_id ? `review-${r.public_id}` : undefined}
+          >
             <h2>{r.title}</h2>
             <p>
               {r.rating}/5 · {r.moderation_status}
             </p>
             <p>{r.body}</p>
+            {r.public_id && (
+              <p>Report reference: Academy review {r.public_id}</p>
+            )}
             <form
               onSubmit={async (e) => {
                 e.preventDefault();

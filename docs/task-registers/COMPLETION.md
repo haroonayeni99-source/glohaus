@@ -1,4 +1,35 @@
 # GLOHAUS completion register
+
+## Current authoritative continuation — 27 December 2026
+
+This section supersedes historical “unfinished/current/active” status wording below. Source implementation, isolated verification, production deployment and genuine role journeys remain separate acceptance stages. Integrated checkpoint `60b0bd9b1ed5e07565b843825b3c1c5e23288dd0` passed all native Academy safety jobs; its foundation browser fixture needed a terminating-redirect mock correction, now committed. Earlier `022ce61002b172bca8930827a5d4650ad38fdc4b` passed all ten workflows, including public Academy browsing. Latest exact-head checks must still be confirmed.
+
+| Area | Current source | Production / remaining acceptance |
+|---|---|---|
+| Public browsing/applications | Existing approved catalogue/search and application intake preserved. | Previously verified https://www.glohaus.shop/academy remains live without sample listings. |
+| Owner performance/audit | Full date-window response and application elapsed times, due misses, case resolutions, decisions, refund authority and separate observed processor outcomes. Academy/support history and append-only future execution transitions included. | Existing live activity/performance still uses the labelled latest-100 projection. New migration-dependent reporting is not production-accepted. No invented historical execution dates, hours or quality scores. |
+| Failed administrative attempts | Separate-transaction fixed-code failure audit survives business rollback; five observations per authenticated actor/scope/minute; Owner/MFA-only reads and immutable storage. | ADMIN_ATTEMPT_AUDIT_ENABLED remains OFF. Captures future authenticated administrative boundaries; pre-boundary/unauthenticated and downstream provider errors remain outside this instrument. |
+| Delegated operations | Application workbench, scoped professional/trainer approval and suspension, actual reviewer-role history, course publication and certificate/recognition review with meaningful explanations and Owner-account protections. | Delegation/session/coverage switches remain OFF. Other legacy operations remain Owner-only. Genuine hosted Owner/Admin/MFA acceptance and release coverage verification remain required. |
+| Academy operations | Account-bound intake/evidence/replies, non-payment approval-to-authoring, profile/marketplace publication, separate recognition and private attendance/completion certificates. | Recovery-gated migrations and genuine approved individual/organisation/learner production journeys remain outstanding. Stripe KYC and external recognition remain separate. |
+| Refunds / Resolution Centre | Booking, product and Academy canonical authority queues, validated processor/result/ledger paths, idempotency, reconciliation of stale/uncertain requests and protected Resolution Centre links. | These are implemented source integrations, not live processor acceptance. Preserve £50 cumulative delegated authority per original booking/order, £150 per admin UK day, Owner escalation and refundable-amount limits. New authority/payment gates stay OFF pending genuine provider/reconciliation acceptance. |
+
+Reporting checks passed nine focused assertions, 112 affected boundary/contracts checks and ten attempt/report/read checks, plus TypeScript/scoped lint. New native suites include delegated application/course operations, Owner performance/attempts and product/Academy refund authority. Reuse accepted evidence; do not treat simulated processor results as genuine payments.
+
+### True coding/integration gaps versus external dependencies
+
+- Coding: Academy review source has attended-booking SQL eligibility, one review per booking, overall/teaching/value ratings, response API and independent moderation. Reachable trainer-response controls, accurate public average/count and account-bound reporting still need completion. A response API alone is not complete UI functionality.
+- Coding/integration: finish the changed-scope inventory and any remaining wallet/complaint-hold/financial/reporting/release paths. The new queues alone do not complete the entire business register. Assignment, resolution-quality and working-hour metrics lack an approved recorded measurement model and remain explicitly unavailable rather than fabricated.
+- External recovery: no complete encrypted production capture or genuine fresh isolated database/Auth/configuration/media restore is verified. Existing hosted runner authentication, native transport and private encrypted archive/key-custody limitations are recorded in HOSTED-RECOVERY-INVESTIGATION.md. The Mac/Terminal/FileVault route is permanently withdrawn; never request credentials or dumps in chat or provision paid resources without approval.
+- Authentication/release: genuine Owner production acceptance needs a fresh secure Owner/MFA session. PR #300 passed its six workflows and merged as `8a808394`; production deployment/acceptance is still being confirmed. Do not infer deployment from merge alone.
+- Provider/legal: genuine Stripe test-mode/Connect access, relevant provider consent/publisher decisions, Google Console access, legal operator/public-address/contract information, Klarna and unavailable physical-device acceptance remain external only where required. They do not block independent coding or eligible releases.
+- Financial decision: **25% platform and 15% referral commissions are unapproved draft-only scenarios.** Other new payout/deposit/cancellation/referral obligations also need separate explicit decisions. The approved £50/£150 administrative refund limits approve none of those terms. Non-payment approval records no commercial agreement or acceptance timestamp; see ACADEMY-TERMS-DECISION.md.
+
+Continue by fixing exact-head regressions and completing independent integration gaps, pushing checkpoints promptly, deploying verified migration-independent changes separately, then verifying secure capture/restoration before production migrations and genuine feature-specific role acceptance before activation. No new live payment, genuine application decision, fictional publication or financial agreement was created by this development.
+
+## Historical implementation checkpoints
+
+The original dated evidence below is retained; its status labels describe those checkpoints and do not override the current continuation above.
+
 ## Unified applications and release regression fixes — 27 December 2026
 
 Extended the explicit decision/account-binding workflow to professional verification and non-payment Academy partnerships. Applicants provide experience, qualifications if held, demonstrations, safety information and private evidence references/scans themselves. Added an authenticated applications page, private evidence upload/read, cross-device information replies, searchable Owner sections and pending-review state after information is received. Professional platform approval preserves Stripe KYC, identity/business badges, payment readiness, account standing and higher-risk controls; it does not grant trainer access. Partnership approval enables the partner training record subject to release controls, with no commercial agreement or acceptance timestamp. Decision emails point to the relevant applicant workspace.
@@ -253,7 +284,7 @@ Use the requirement IDs below alongside the existing register. Evidence applies 
 | PAY-002c | Cancellation, refunds and no-shows | Blocked — External Dependency | Historical capture and full refund matched between Stripe and the booking ledger. Verify current cancellation rules, payment outcomes and no-show evidence in the sandbox. |
 | PAY-002d | Platform fees and professional payouts | Blocked — External Dependency | Sandbox Connect and real provider events for fee calculation, payout accounting and failure. |
 | PAY-002e | Academy full and deposit bookings, remaining balance and reminders | Blocked — External Dependency | Local signed webhook simulation covers deposits/balances and deadline behaviour. Verify exact processor amounts and reminder scheduling against genuine sandbox events. |
-| PAY-002f | Academy trainer settlements and commission | Blocked — External Dependency | Local 25% marketplace and 15% trainer-attributed tests retained. Verify staged earnings, settlement and reconciliation in approved sandbox accounts. |
+| PAY-002f | Academy trainer settlements and commission | Blocked — Owner decision and provider acceptance | 25%/15% calculations are unapproved draft scenarios, retained only as test evidence. Obtain explicit terms before live acceptance and verify agreed settlement/reconciliation in authorised sandbox accounts. |
 | PAY-002g | Klarna | Blocked — External Dependency | Sandbox eligibility and provider approval evidence required. |
 | PAY-002h | Webhooks, duplicate, delayed and failed payments, financial reconciliation | Blocked — External Dependency | Local signature and duplicate tests retained. Verify genuine test events, safe failure, retry and matched balances. |
 
@@ -306,7 +337,7 @@ This section supersedes the 19 December inventory retained below. The work is in
 
 ## Historical inventory • 19 December 2026
 
-Checkpoint: 19 December 2026. This is the active register for the current completion order; older registers remain historical evidence. A local commit, mock test or interface is not completion. Public release restrictions remain unchanged. No real charges, paid services or live payment settings may be changed.
+Historical checkpoint: 19 December 2026. The current authoritative continuation above supersedes this inventory. A local commit, mock test or interface is not completion. Public release restrictions remain unchanged. No real charges, paid services or live payment settings may be changed.
 
 ## Exact continuation state
 
@@ -343,7 +374,7 @@ Checkpoint: 19 December 2026. This is the active register for the current comple
 | Academy payments | Klarna | Approval/eligibility external; technical audit pending | Check existing supported payment methods; no unsupported availability claims |
 | Academy payments | Deposits/balance 24h before start | Outstanding | Durable due dates, timezone handling, reminders, idempotent settlement |
 | Academy payments | Cancellation/deposit retention | Legal approval needed; development remains | No blanket forfeiture or alteration of live booking policies |
-| Academy payments | 25% platform/15% trainer source | Authorised for Academy only, undeveloped | Reliable source attribution; immutable financial snapshots; do not alter service commissions |
+| Academy payments | 25% platform / 15% referral draft source scenarios | Unapproved draft-only tests; no financial authorisation | No live commission or inferred agreement. Retain source/snapshot tests as draft evidence only; preserve service commissions. |
 | Academy payments | Reconciliation/controlled payouts | Outstanding | Separate pending/settled figures, refund/dispute reserves, controlled release |
 | Specialties | Tattoo artistry/body piercing | Outstanding audit | Inspect taxonomy, eligibility, licensing/insurance/safety controls; restrict until verified |
 | Google | Calendar selection/availability/export | Existing single target | Separate availability multi-selection still outstanding |

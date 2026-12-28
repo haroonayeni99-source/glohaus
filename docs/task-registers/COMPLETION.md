@@ -1,5 +1,12 @@
 # GLOHAUS completion register
 
+## Frozen launch scope — 31 January 2027 deadline
+
+Owner confirmed the existing approved scope is frozen, with commercial launch readiness required by31January2027, preferably sooner. Do not introduce redesigns or optional scope. Track implementation separately from deployed and genuine role acceptance; unverified checkpoints do not count as operational.
+
+28December authenticated browser evidence: MFA completed; Owner dashboard loaded exclusive Owner controls; application discovery displayed Luxe Beauty Training Studio0de55c48-7261-45e4-8a83-592f72f68abe and exact history. It is open; staff comments are not a formal trainer decision. No supporting documents appeared in this case. Owner activity/performance loaded labelled legacy-only data; Academy management remains clearly labelled disabled fictional preview. No decision, invitation, fee, refund or public sample was changed. Upload controller checks exposed/fixed JSON-only multipart rejection and now pass5negative/private-binding cases. Latest full CI exposed a stale shipment chronology fixture and push notification regression; correcting these before any integrated release.
+
+
 ## Production release and recovered integration — 28 December 2026
 
 PR #301 passed all seven exact-head workflows and merged as `9d34a943a10c45dd7d3dc48149bf36e63f62dfc4`. Vercel `dpl_8J8M5kwGDTt1QJvZSB4EWoU5xj68` is READY on www.glohaus.shop. This releases only honest financial-report retry handling. Authenticated live report acceptance remains pending. PR #300 application discovery remains deployed; full approval mutations remain recovery-gated.

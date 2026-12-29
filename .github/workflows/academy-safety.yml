@@ -24,6 +24,7 @@ on:
       - 'tests/admin-*.test.ts'
       - 'tests/marketplace-resolution*.test.ts'
       - 'tests/marketplace-payment-holds.test.ts'
+      - 'tests/payout-source-allocation.test.ts'
       - 'tests/prospective-product-release.test.ts'
       - '.github/workflows/academy-safety.yml'
 permissions:
@@ -35,7 +36,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [academy-portfolio-video, digital-product-delivery, academy-profile-media, rebooking-automation-safety, prospective-product-release, academy-review-followup, marketplace-payment-holds, delegated-application-workbench, delegated-course-certificate, owner-performance, admin-attempt-audit, admin-product-refund-authority, academy-refund-authority, unified-platform-applications, admin-session-revocation, admin-refund-integration, academy-application-activation, academy-course-recognition, academy-certificates, academy-learner-reviews, academy-photos, academy-public-marketplace, academy-attendance-instructors, academy-refund-operations, academy-payments, academy-settlement-concurrency, academy-rescheduling, academy-connect, marketplace-resolution]
+        suite: [payout-source-allocation,academy-portfolio-video, digital-product-delivery, academy-profile-media, rebooking-automation-safety, prospective-product-release, academy-review-followup, marketplace-payment-holds, delegated-application-workbench, delegated-course-certificate, owner-performance, admin-attempt-audit, admin-product-refund-authority, academy-refund-authority, unified-platform-applications, admin-session-revocation, admin-refund-integration, academy-application-activation, academy-course-recognition, academy-certificates, academy-learner-reviews, academy-photos, academy-public-marketplace, academy-attendance-instructors, academy-refund-operations, academy-payments, academy-settlement-concurrency, academy-rescheduling, academy-connect, marketplace-resolution]
     services:
       postgres:
         image: postgres:17

@@ -21,6 +21,9 @@ export default async function Page() {
   return (
     <main id="main" style={{ maxWidth: 1100, margin: "0 auto", padding: 24 }}>
       <nav aria-label="Financial resolution queues">
+        {process.env.PAYOUT_SOURCE_ALLOCATION_ENABLED === "true" && (
+          <a href="/admin/payout-sources">Payout source reconciliation</a>
+        )}
         <a href="/admin#refund-appeals">Service refund appeals</a>
         {process.env.ADMIN_REFUND_AUTHORITY_ENABLED === "true" && (
           <>

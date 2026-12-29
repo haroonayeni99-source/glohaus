@@ -37,6 +37,7 @@ BEGIN
  FROM beauty.financial_ledger_transactions t JOIN beauty.financial_ledger_entries e ON e.transaction_id=t.id JOIN beauty.financial_ledger_accounts a ON a.id=e.account_id
  WHERE t.professional_id=pro AND t.kind='release' AND t.reference_type IN('booking','product_order') AND t.reference_id IS NOT NULL AND a.code='professional_available'
  AND t.posted_at>=(SELECT started_at FROM beauty.payout_allocation_cutover)
+ AND NOT beauty.payment_under_review(CASE WHEN t.reference_type='booking' THEN 'booking' ELSE 'order' END,t.reference_id)
  -- An earlier unattributed pool debit obscures the source. Do not invent FIFO
  -- attribution for history or treat later earnings as recovered historic funds.
  AND NOT EXISTS(SELECT 1 FROM beauty.financial_ledger_transactions debit JOIN beauty.financial_ledger_entries de ON de.transaction_id=debit.id JOIN beauty.financial_ledger_accounts da ON da.id=de.account_id

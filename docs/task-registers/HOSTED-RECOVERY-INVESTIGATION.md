@@ -56,3 +56,13 @@ Account-specific read-only cost check on29December: the connected cost tool retu
 ### Observed personal authentication dependency — 29 December
 
 The existing Supabase backup dashboard session expired. Following the dashboard's LAST USED GitHub sign-in method reached GitHub's mandatory enrolment page for haroonayeni99-source: "Two-factor authentication (2FA) is required" and "You may no longer delay this requirement". This blocks access to the account-specific managed backup/upgrade quote, not the existing GitHub connector used for source pushes. No new authenticator, recovery codes, password or paid plan was created by the agent. Personal completion of GitHub2FA enrolment is required; preserve recovery codes privately. Return through the existing Supabase sign-in flow afterward. Do not approve a subscription or new project as part of this authentication step.
+
+## Actual Marketplace quote inspected — 29 December
+
+The GitHub security step is complete and Supabase dashboard access works again. The production organisation is confirmed Free and managed through Vercel Marketplace in team glo-haus (Hobby), distinct from the existing haroon-glohaus production-hosting team. Billing changes must use the existing integration settings, not a guessed Supabase self-serve checkout.
+
+Read-only plan selection at https://vercel.com/glo-haus/~/integrations/supabase/icfg_loAHTafC1SFwfGe0srESS2ej/settings produced the unsubmitted quote: Total Costs (excluding overages) USD35/month = Pro25 + isolated-validation Micro10 + production Micro10 - compute credits10. There is no payment method configured for this integration. Pro selection applies to both connected databases. The Continue button was NOT pressed, no billing plan changed, and no payment method was added. Spend cap remains enabled according to Supabase billing.
+
+A separate restored project will have an additional compute/disk quote; advertised additional Micro projects start at USD10/month, usage prorated by runtime, and the exact clone quote cannot be confirmed before the paid backup exists. Do not call USD35 an all-inclusive recovery bill or claim the clone/media/configuration verification is complete. No PITR or unrelated add-on is requested.
+
+Current personal dependency is financial approval and secure payment-method entry, rather than further GitHub2FA enrolment. Existing project backups remain unavailable on Free. Provider-managed backup/isolated clone is a candidate DB route; private media/configuration recovery and genuine verification remain agent work and still block migrations.

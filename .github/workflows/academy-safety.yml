@@ -27,6 +27,9 @@ on:
       - 'tests/payout-source-allocation.test.ts'
       - 'tests/prospective-product-release.test.ts'
       - '.github/workflows/academy-safety.yml'
+concurrency:
+  group: academy-safety-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:

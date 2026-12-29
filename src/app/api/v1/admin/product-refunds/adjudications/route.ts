@@ -5,9 +5,9 @@ import { stripe } from "@/modules/payments/stripe";
 import { apiError, assertSameOrigin, smallJson, json } from "@/lib/http";
 import { AccessError } from "@/modules/accounts/domain";
 import {
-  executeApprovedRefund,
-  type ApprovedRefund,
-} from "@/modules/marketplace-payments/refunds";
+  executeOwnerProductRefund,
+  type OwnerProductRefundPlan,
+} from "@/modules/marketplace-payments/owner-product-refunds";
 const input = z
   .object({
     requestId: z.uuid(),
@@ -31,33 +31,27 @@ export async function POST(request: Request) {
     const plan = await withOwner(
       async (db) =>
         (
-          await db.query<{ data: ApprovedRefund & { status: string } }>(
+          await db.query<{ data: OwnerProductRefundPlan }>(
             "SELECT beauty.owner_adjudicate_product_refund($1,$2,$3,$4,$5) AS data",
             [p.requestId, p.orderId, p.caseId, p.amountPence, p.reason],
           )
         ).rows[0].data,
     );
-    if (plan.status === "queued")
-      await executeApprovedRefund(stripe(), plan, {
-        recovery: async () => {
-          throw Error("RECOVERY_NOT_AUTHORISED");
-        },
-        refund: async (refund) => {
-          await withPaymentWorker(async (db) => {
-            await db.query(
-              "SELECT beauty.record_owner_product_refund($1,$2,$3,$4,$5)",
-              [
-                plan.id,
-                refund.id,
-                typeof refund.payment_intent === "string"
-                  ? refund.payment_intent
-                  : refund.payment_intent?.id,
-                refund.amount,
-                refund.status,
-              ],
-            );
-          });
-        },
+    const refund = await executeOwnerProductRefund(stripe(), plan);
+    if (refund)
+      await withPaymentWorker(async (db) => {
+        await db.query(
+          "SELECT beauty.record_owner_product_refund($1,$2,$3,$4,$5)",
+          [
+            plan.id,
+            refund.id,
+            typeof refund.payment_intent === "string"
+              ? refund.payment_intent
+              : refund.payment_intent?.id,
+            refund.amount,
+            refund.status,
+          ],
+        );
       });
     return json({ saved: true });
   } catch (e) {

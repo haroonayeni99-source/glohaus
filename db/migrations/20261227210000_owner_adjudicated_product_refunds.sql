@@ -31,7 +31,7 @@ BEGIN
  PERFORM beauty.write_admin_audit(actor,'owner','product_refund.adjudicated',o.customer_id,'order',o.id,explanation,jsonb_build_object('requestId',d.id,'caseId',evidence,'amountPence',amount,'funding','platform_operating_capital'));
  END IF;
  IF d.status='queued' AND d.approved_at<=now()-interval '23 hours' THEN RAISE EXCEPTION 'REFUND_RECONCILIATION_REQUIRED' USING ERRCODE='22023'; END IF;
- RETURN jsonb_build_object('id',d.id,'intent',o.provider_payment_intent_id,'amount',d.amount_pence,'approvedAt',d.approved_at,'transferId',NULL,'recoveryPence',0,'needsRecovery',false,'status',d.status);
+ RETURN jsonb_build_object('id',d.id,'intent',o.provider_payment_intent_id,'amount',d.amount_pence,'approvedAt',d.approved_at,'transferId',NULL,'recoveryPence',0,'needsRecovery',false,'status',d.status,'stripeRefundId',d.stripe_refund_id);
 END $$;
 CREATE FUNCTION beauty.record_owner_product_refund(target uuid,ref text,intent text,amount integer,result text) RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
 DECLARE d beauty.owner_product_refunds;o beauty.product_orders;

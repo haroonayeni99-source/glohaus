@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import type { LearnerReview } from "@/modules/academy/reviews";
 export function LearnerReviewForm({
   bookingId,
@@ -8,6 +9,7 @@ export function LearnerReviewForm({
   bookingId: string;
   review?: LearnerReview;
 }) {
+  const router = useRouter();
   const [message, setMessage] = useState(""),
     [busy, setBusy] = useState(false);
   return (
@@ -41,6 +43,7 @@ export function LearnerReviewForm({
                 ? "Review saved. Thank you for sharing your experience."
                 : "Review could not be saved. Check that the course is completed and try again.",
             );
+            if (result.ok) router.refresh();
           } catch {
             setMessage("Review could not be confirmed. Please try again.");
           } finally {

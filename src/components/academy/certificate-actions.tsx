@@ -11,6 +11,7 @@ export function IssueCertificate({ bookingId }: { bookingId: string }) {
         disabled={busy}
         onClick={async () => {
           setBusy(true);
+          setMessage("");
           try {
             const r = await fetch("/api/v1/academy/certificates", {
               method: "POST",
@@ -27,8 +28,11 @@ export function IssueCertificate({ bookingId }: { bookingId: string }) {
             if (
               typeof result.id === "string" &&
               /^[0-9a-f-]{36}$/i.test(result.id)
-            )
+            ) {
               router.push("/account/certificates/" + result.id);
+            } else {
+              throw new Error("Missing certificate confirmation");
+            }
           } catch {
             setMessage("Certificate could not be confirmed. Please refresh.");
           } finally {

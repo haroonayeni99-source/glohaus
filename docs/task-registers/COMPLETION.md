@@ -1,5 +1,15 @@
 # GLOHAUS completion register
 
+## Unblocked Academy continuation — 29 December 2026
+
+Source checkpoint99132308 passed nine workflows including complete native Academy safety and the approved design/public browsing checks; foundation was still in progress when reviewed. Preserve those results. No new migration, schema deployment, authentication request or financial commitment was made.
+
+Closed three additional integration defects: trainer draft-construction/date exceptions now show actionable status feedback instead of failing silently; successful learner review submission refreshes My Learning so the stored review is reflected; a successful HTTP certificate response without a certificate ID produces a recoverable error rather than leaving the learner without feedback. Existing backend eligibility, account binding, evidence, moderation and payment restrictions are unchanged.
+
+Validation:24 checks in8 affected Academy suites passed, including3 actual DOM submission/recovery checks. Scoped lint and TypeScript passed. Previously accepted responsive/theme/design and native PostgreSQL permission/payment evidence is reused; these DOM checks do not claim genuine mobile devices or live account/provider acceptance. Latest changed-head hosted CI remains required. These corrections belong to the migration-gated Academy journeys; no safe independently activated public feature is claimed from this patch. Existing production Academy browsing, application intake/search and PR302 remain preserved.
+
+No identified remaining coding gap in this narrowly changed form-recovery slice. Remaining Academy activation work is reviewed migration preflight after verified recovery, staged flags, genuine approved individual/organisation/instructor publication, learner booking/certificate/review and private-media/provider/financial acceptance. Passing synthetic/native tests does not substitute for those journeys. Financial terms and live payments remain separately restricted; non-payment approval creates no commercial agreement.
+
 ## Final-launch continuation — 29 December 2026
 
 Latest pushed checkpoint fcb002ca: Academy payment/release safety workflow52546070329 completed successfully, including native PostgreSQL payout-source allocation, digital delivery, reviewed portfolio video, approval/recognition/certificates/reviews, refund authority and settlement safeguards. Nine of ten workflows completed successfully; foundation was still running at this observation. Do not repeat those unchanged successful jobs. Genuine hosted roles/provider acceptance remains outstanding.

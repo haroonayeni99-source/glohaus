@@ -18,7 +18,7 @@ import type { Overview } from "@/components/academy/shared";
 const hidden = { visible: false, available: false, reason: "hidden" };
 /** Browsing is independent of enrolment, schema writes and payment approval.
  * Once persistent Owner controls are enabled, all six modes still apply. */
-export async function academyBrowsingAccess(): Promise<ReleaseDecision> {
+async function academyFeatureBrowsingAccess(feature: "academy" | "academy-partnerships"): Promise<ReleaseDecision> {
   if (process.env.ACADEMY_BROWSING_ENABLED === "false") return hidden;
   if (process.env.OWNER_RELEASE_CONTROLS_ENABLED !== "true")
     return { visible: true, available: true, reason: "available" };
@@ -42,8 +42,8 @@ export async function academyBrowsingAccess(): Promise<ReleaseDecision> {
       }
       const access = (
         await db.query<{ access: { mode: ReleaseMode; invited: boolean } }>(
-          "SELECT beauty.feature_release_access('academy',$1::uuid) AS access",
-          [userId],
+          "SELECT beauty.feature_release_access($2::text,$1::uuid) AS access",
+          [userId, feature],
         )
       ).rows[0]?.access;
       if (!access || !releaseModes.includes(access.mode)) return hidden;
@@ -59,6 +59,15 @@ export async function academyBrowsingAccess(): Promise<ReleaseDecision> {
   } catch {
     return hidden;
   }
+}
+export function academyBrowsingAccess() {
+  return academyFeatureBrowsingAccess("academy");
+}
+/** Informational partnerships browsing grants no application, teaching or payment access. */
+export async function academyPartnershipBrowsingAccess(): Promise<ReleaseDecision> {
+  const parent = await academyBrowsingAccess();
+  if (!parent.available) return parent;
+  return academyFeatureBrowsingAccess("academy-partnerships");
 }
 export async function publicAcademyCatalogue(): Promise<Overview> {
   return withIdentity("", async (db) => {

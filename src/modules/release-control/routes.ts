@@ -97,6 +97,6 @@ export function academyBrowsingPath(pathname: string, method: string) {
     "",
   );
   return (
-    path === "/academy" || /^\/academy\/(courses|trainers)\/[^/]+$/.test(path)
+    path === "/academy" || path === "/academies" || /^\/academy\/(courses|trainers)\/[^/]+$/.test(path)
   );
 }

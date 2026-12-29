@@ -1,4 +1,4 @@
-import { releaseAvailable } from "@/modules/release-control/server";
+import { academyPartnershipBrowsingAccess } from "@/modules/academy/public-catalogue";
 import { AcademyOwnerPage } from "@/components/academy/owner-page";
 import Link from "@/components/branded-link";
 import type { Metadata } from "next";
@@ -33,7 +33,7 @@ const stages = [
 ] as const;
 
 export default async function AcademyPartnershipsPage() {
-  if (!(await releaseAvailable("academy-partnerships")))
+  if (!(await academyPartnershipBrowsingAccess()).available)
     return <AcademyOwnerPage section="Partnerships" />;
   const signedIn = await publicViewerSignedIn();
   return (

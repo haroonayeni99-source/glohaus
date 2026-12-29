@@ -16,6 +16,7 @@ vi.mock("@/lib/identity", () => ({
 }));
 import {
   academyBrowsingAccess,
+  academyPartnershipBrowsingAccess,
   publicAcademyCatalogue,
 } from "@/modules/academy/public-catalogue";
 import { publicAcademyProjection } from "@/modules/academy/public-projection";
@@ -123,4 +124,22 @@ it("publishes only permission-projection photo endpoints and hides their private
   expect(result.courses[0].photos).toHaveLength(1);
   expect(JSON.stringify(result)).not.toContain("private");
   expect(JSON.stringify(result)).not.toContain("external.test");
+});
+
+it("allows non-payment partnership information without operational prerequisites", async () => {
+  vi.stubEnv("ACADEMY_ENABLED", "false");
+  vi.stubEnv("ACADEMY_APPROVED", "false");
+  vi.stubEnv("OWNER_RELEASE_CONTROLS_ENABLED", "false");
+  expect((await academyPartnershipBrowsingAccess()).available).toBe(true);
+  expect(mocks.query).not.toHaveBeenCalled();
+});
+it("retains independent parent and partnership browsing restrictions", async () => {
+  vi.stubEnv("OWNER_RELEASE_CONTROLS_ENABLED", "true");
+  mocks.query.mockResolvedValueOnce({ rows: [{ access: { mode: "public", invited: false } }] })
+    .mockResolvedValueOnce({ rows: [{ access: { mode: "paused", invited: false } }] });
+  expect((await academyPartnershipBrowsingAccess()).available).toBe(false);
+  expect(mocks.query.mock.calls[1][1]).toEqual([null, "academy-partnerships"]);
+  mocks.query.mockClear().mockResolvedValue({ rows: [{ access: { mode: "hidden", invited: false } }] });
+  expect((await academyPartnershipBrowsingAccess()).available).toBe(false);
+  expect(mocks.query).toHaveBeenCalledOnce();
 });

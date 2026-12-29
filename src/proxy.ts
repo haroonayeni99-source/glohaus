@@ -200,7 +200,7 @@ async function routeProxy(request: NextRequest) {
       // Public course/provider pages enforce academyBrowsingAccess themselves.
       // Operational authoring/payment prerequisites must not close discovery.
       if (academyBrowsingPath(request.nextUrl.pathname, request.method))
-        features = features.filter((feature) => feature !== "academy");
+        features = features.filter((feature) => feature !== "academy" && feature !== "academy-partnerships");
     } catch {
       return new NextResponse(null, { status: 400 });
     }

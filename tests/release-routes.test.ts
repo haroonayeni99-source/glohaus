@@ -60,3 +60,9 @@ it.each([
 ])("never bypasses an operational path %s", (path) => {
   expect(academyBrowsingPath(path, "GET")).toBe(false);
 });
+
+it("delegates partnership information to its server browsing policy without bypassing application acquisition", () => {
+  expect(academyBrowsingPath("/academies", "GET")).toBe(true);
+  expect(academyBrowsingPath("/academies", "POST")).toBe(false);
+  expect(academyBrowsingPath("/professional/applications", "GET")).toBe(false);
+});

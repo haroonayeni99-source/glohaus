@@ -1,5 +1,15 @@
 # GLOHAUS completion register
 
+## Individual release-gate review — 29 December 2026
+
+Reviewed all38 directly named runtime ENABLED/APPROVED/READY predicates plus dynamic provider and persisted catalogue boundaries; see RELEASE-GATE-REVIEW.md. Read-only production pg_proc confirms new Academy, digital-delivery and release-control functions are absent, while existing shop/admin/finance functions remain installed. No data or schema changed. Most new operational gates are therefore real migration/acceptance dependencies, rather than additional owner approvals.
+
+Found and removed one unnecessary restriction in source: public Academy Partnership information/contact access was tied to teaching/payment activation. PR303 supplies a read-only independent browsing policy, retaining both parent and partnership persisted restrictions when controls are enabled. It exposes no staff controls, fictional listings, enrolment, payment or new financial terms. The integration proxy is updated to defer only this GET/HEAD information route to its server browsing policy; application/management writes keep acquisition controls.
+
+Products review identified a pre-render race between quantity updates, clear and checkout. PR303 reserves mutation state synchronously, preserves existing checkout idempotency and releases the guard on failure. A DOM race/retry test covers this. Fifty focused integration routing/browsing/cart checks passed; independent main-based patch passed14 focused checks, scoped lint and TypeScript. Required exact-head release CI and live deployment acceptance remain pending at this checkpoint. Do not call PR303 live before those finish.
+
+All five priority areas were checked for gating dependencies: Academy operational schema; Products existing physical paths versus new digital/refund schema; Owner scopes/MFA/new release/audit schema; finance existing reporting versus new ledger/hold/refund functions; security/provider/role acceptance. This is not a completed full-site penetration test or proof that every commercial journey works. Existing passing security/native/viewport evidence is reused. ACCEPTANCE-COUNT-WORKSHEET.md remains a counted subset, not a whole-site percentage. Products and a complete website-wide audit still lack a complete accepted scope denominator; do not invent percentages for them.
+
 ## Unblocked Academy continuation — 29 December 2026
 
 Source checkpoint99132308 passed nine workflows including complete native Academy safety and the approved design/public browsing checks; foundation was still in progress when reviewed. Preserve those results. No new migration, schema deployment, authentication request or financial commitment was made.

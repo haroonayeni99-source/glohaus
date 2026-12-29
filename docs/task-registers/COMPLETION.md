@@ -1,5 +1,11 @@
 # GLOHAUS completion register
 
+## TikTok independent release verified —29December2026
+
+PR305 passed all seven exact-head workflows atb3632efb94cef23ab69635ffd7c134961a36c92c and merged asa43a8acb306ae8b57ccb7e76338a06ae60c86164. Production deployment dpl_Cs3HmJd5isbXxd7xDzZsHWxgjHtU is READY on www.glohaus.shop. A fresh unauthenticated TikTok callback request returned303 through the existing error redirect; no exchange, consent or successful reconnection is claimed. The callback eligibility correction is deployed. Public TikTok and Instagram connections remain off.
+
+Existing sandbox7704605851088259093 retains the matching existing target account, minimum scopes and exact callback URI; no settings or target users changed. Fresh end-to-end import remains blocked by the existing professional account sign-in and TikTok reconnection/consent. Instagram is explicitly on hold for the required new screencast. No production migration, financial change, new app or secret extraction occurred.
+
 ## TikTok priority verification — 29 December 2026
 
 Existing TikTok app7704607254674278420 is Live in production since22December13:28 according to the authenticated developer dashboard. Approved scopes are user.info.basic and video.list; the existing app and sandbox are retained. Production TIKTOK_ENABLED and INSTAGRAM_ENABLED were confirmed false without decrypting secrets.

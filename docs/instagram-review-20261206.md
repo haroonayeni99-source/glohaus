@@ -1,5 +1,9 @@
 # Instagram review and production readiness — 6 December 2026
 
+## Latest feedback —29December2026
+
+Authenticated Meta review confirms instagram_business_basic remains not approved and the app is unpublished. The latest submission list shows23December, while feedback for1854262195766881 labels the underlying6December request. Meta explicitly requires a new complete screencast showing login, permission consent and the stated use case with English explanations/captions. Owner instructed a hold when a new recording or personal involvement is required. No new submission, recording, permission or publication was attempted. The historical submission evidence below does not represent current approval.
+
 ## Submitted
 
 Meta app `1812717093254725` (Instagram Login app `1364896145537972`).

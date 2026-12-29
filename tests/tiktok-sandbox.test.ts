@@ -17,3 +17,11 @@ it('reports only fixed sandbox OAuth categories, never provider descriptions',as
   vi.stubGlobal('fetch',vi.fn(async()=>new Response(JSON.stringify({error:'untrusted private value'}),{status:400})));
   await expect(providerJson('https://open.tiktokapis.com/v2/oauth/token/',{},true)).rejects.toThrow('RECONNECT_REQUIRED');
 });
+
+it('keeps TikTok profile links separate from video links and strips share tracking',async()=>{
+ const {socialProfileLink,socialPostLink}=await import('@/modules/business-tools/domain');
+ expect(socialProfileLink(' https://www.tiktok.com/@studio.name/?_t=tracking ', 'tiktok')).toBe('https://www.tiktok.com/@studio.name');
+ expect(()=>socialProfileLink('https://www.tiktok.com/@studio/video/123456','tiktok')).toThrow('INVALID_SOCIAL_PROFILE');
+ expect(socialPostLink('https://www.tiktok.com/@studio/video/123456?tracking=private').url).toBe('https://www.tiktok.com/@studio/video/123456');
+ for(const url of ['https://tiktok.com.evil.test/@studio','https://evil@www.tiktok.com/@studio','http://www.tiktok.com/@studio']) expect(()=>socialProfileLink(url,'tiktok')).toThrow();
+});

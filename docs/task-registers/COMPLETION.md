@@ -1,5 +1,18 @@
 # GLOHAUS completion register
 
+## TikTok priority verification — 29 December 2026
+
+Existing TikTok app7704607254674278420 is Live in production since22December13:28 according to the authenticated developer dashboard. Approved scopes are user.info.basic and video.list; the existing app and sandbox are retained. Production TIKTOK_ENABLED and INSTAGRAM_ENABLED were confirmed false without decrypting secrets.
+
+The existing public test profile renders its stored TikTok profile link. Its existing published TikTok embed was loaded only after consent; genuine playback advanced, iframe pause and GLOHAUS resume worked, sound control reached unmuted/volume100 state, and unload removed the player. No new post/profile was published, relabelled or approved. This is playback evidence, not a genuine newly connected trainer journey.
+
+The saved TikTok connection is error/RECONNECT_REQUIRED; last successful import is22November. No token was read or reset. The professional Connections route currently requires personal professional sign-in, then TikTok consent/reconnection. A new end-to-end import cannot be claimed. Existing minimum scopes, account-bound state, sandbox/production token separation, private-draft import and hidden-choice preservation remain intact.
+
+Fixed a callback eligibility gap: TikTok previously skipped the providerReady recheck applied to the other OAuth providers. It now refuses exchange/storage when test access or provider availability was removed during consent. Existing approved sandbox reconnection remains allowed.92 existing scoped checks and3 additional callback/profile-link checks pass, plus lint and TypeScript. Final release CI/deployment remain pending at this checkpoint.
+
+Meta latest submission is not approved and the app remains unpublished. Feedback on submission1854262195766881 explicitly requires a new complete login/permission/import demonstration with explanatory captions. Per Owner instruction Instagram is on hold; no recording, resubmission, permission or app-setting change was made.
+
+
 ## Independent marketplace and Owner reliability release · 29 December 2026
 
 - Current-schema release candidate based on PR #302. No migrations, feature switches, policy, account privileges or live payment configuration changes. Do not deploy the migration-dependent integration branch with it.

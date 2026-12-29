@@ -40,6 +40,10 @@ beforeAll(async () => {
     [booking, pro, learner, service],
   );
   await db.query(
+    "INSERT INTO beauty.payments(booking_id,captured_pence,status) VALUES($1,1000,'paid')",
+    [booking],
+  );
+  await db.query(
     "INSERT INTO beauty.refund_decisions(booking_id,actor_id,reasonable_cause_accepted,refund_percent,amount_pence,reason) VALUES($1,$2,true,100,1000,'Service refund evidence')",
     [booking, provider],
   );

@@ -1,4 +1,5 @@
 import "server-only";
+import type Stripe from "stripe";
 import { stripe } from "./stripe";
 
 export type PayoutAuditRecord = {
@@ -30,14 +31,23 @@ export async function auditPayout(row: PayoutAuditRecord) {
       ],
     };
   try {
-    const transfer = row.provider_transfer_id
-      ? await stripe().transfers.retrieve(row.provider_transfer_id)
-      : (
-          await stripe().transfers.list({
-            transfer_group: `withdrawal_${row.id}`,
-            limit: 2,
-          })
-        ).data[0];
+    let transfer: Stripe.Transfer | undefined;
+    if (row.provider_transfer_id)
+      transfer = await stripe().transfers.retrieve(row.provider_transfer_id);
+    else {
+      const page = await stripe().transfers.list({
+        transfer_group: `withdrawal_${row.id}`,
+        limit: 100,
+      });
+      const matches = page.data.filter(
+        (t) => t.metadata?.glohaus_payout_id === row.id,
+      );
+      if (page.has_more || matches.length > 1)
+        issues.push(
+          "Transfer lookup is incomplete or ambiguous. Reconcile the exact withdrawal before taking action.",
+        );
+      else transfer = matches[0];
+    }
     if (transfer) {
       const destination =
         typeof transfer.destination === "string"
@@ -61,23 +71,32 @@ export async function auditPayout(row: PayoutAuditRecord) {
         );
     } else if (!["failed", "cancelled"].includes(row.status))
       issues.push("Stripe transfer is not confirmed.");
-    const payout = row.provider_payout_id
-      ? await stripe().payouts.retrieve(
-          row.provider_payout_id,
-          {},
-          { stripeAccount: row.stripe_account_id },
-        )
-      : (
-          await stripe().payouts.list(
-            {
-              limit: 100,
-              created: {
-                gte: Math.floor(new Date(row.created_at).getTime() / 1000) - 60,
-              },
-            },
-            { stripeAccount: row.stripe_account_id },
-          )
-        ).data.find((p) => p.metadata?.glohaus_payout_id === row.id);
+    let payout: Stripe.Payout | undefined;
+    if (row.provider_payout_id)
+      payout = await stripe().payouts.retrieve(
+        row.provider_payout_id,
+        {},
+        { stripeAccount: row.stripe_account_id },
+      );
+    else {
+      const page = await stripe().payouts.list(
+        {
+          limit: 100,
+          created: {
+            gte: Math.floor(new Date(row.created_at).getTime() / 1000) - 60,
+          },
+        },
+        { stripeAccount: row.stripe_account_id },
+      );
+      const matches = page.data.filter(
+        (p) => p.metadata?.glohaus_payout_id === row.id,
+      );
+      if (page.has_more || matches.length > 1)
+        issues.push(
+          "Bank payout lookup is incomplete or ambiguous. Reconcile the exact withdrawal before taking action.",
+        );
+      else payout = matches[0];
+    }
     if (payout) {
       stripeStatus = payout.status;
       if (

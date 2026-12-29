@@ -87,3 +87,10 @@ Academy and Owner/finance counted criteria remain in ACCEPTANCE-COUNT-WORKSHEET.
 ## Release outcome
 
 PR303 is merged as50364471a6d0205647759705da572b118d262675 after all seven exact-head workflows passed. Deployment dpl_2L8BAhseY9pZ9jJz2YmnMUf7NdNN is READY on www.glohaus.shop. The public /academies information page was verified in the genuine signed-out production browser. The /cart authentication redirect remains enforced. Remaining runtime flags and stored Owner restrictions were not indiscriminately changed.
+
+
+### Trainer intake boundary — integration only
+
+The existing /academy/train page is a redirect, not training access. Removing operational acquisition checks only from GET/HEAD on this exact alias restores the catalogue link to /professional/academy. That page and the application API independently check the authenticated professional and ordinary browsing/intake permissions. POST and nested management paths remain operationally controlled. No change to enrolment, legacy receipts, publication, partner approvals, courses, invitation policy, Owner-only previews or payments. This change only matters in the integration release that introduces persistent route enforcement; current production already sends the alias to the professional intake. Marketing/discovery must not inherit paid checkout or authoring prerequisites. See tests/release-routes.test.ts and academy-browsing.test.ts.
+
+No further flag removals are justified by a successful component render alone. For each remaining switch, use its row above and the named missing production evidence, not the status of the whole integration branch. Existing rights, reports, payouts and refunds remain governed by their original account and settlement rules.

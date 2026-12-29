@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "@/components/branded-link";
 import { PackageCheck, Truck } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { ProductOrder } from "@/modules/shop/domain";
 import { ProductOrderReplyHelper } from "./product-order-reply-helper";
 
@@ -46,6 +46,14 @@ export function ProductOrderList({
   mode: "customer" | "professional";
 }) {
   const [orders, setOrders] = useState(initialOrders);
+  const submitting = useRef(false);
+  function start(id: string) {
+    if (submitting.current) return false;
+    submitting.current = true;
+    setBusyId(id);
+    setNotice("");
+    return true;
+  }
   const [busyId, setBusyId] = useState<string | null>(null);
   const [shippingOrder, setShippingOrder] = useState<string | null>(null);
   const [carrier, setCarrier] = useState("");
@@ -55,8 +63,7 @@ export function ProductOrderList({
   const [notice, setNotice] = useState("");
 
   async function confirmDelivery(id: string) {
-    setBusyId(id);
-    setNotice("");
+    if (!start(id)) return;
     try {
       const response = await fetch(`/api/v1/account/orders/${id}/delivery`, {
         method: "POST",
@@ -64,11 +71,22 @@ export function ProductOrderList({
         body: "{}",
       });
       const data = await response.json();
-      if (!response.ok)
-        throw new Error(
-          data.error?.code === "INVALID_REQUEST"
+      if (!response.ok) {
+        setNotice(
+          data?.error?.code === "INVALID_REQUEST"
             ? "This order cannot be confirmed as delivered yet."
             : "Delivery could not be confirmed.",
+        );
+        return;
+      }
+      if (
+        data?.order?.id !== id ||
+        data.order.status !== "delivered" ||
+        !data.order.deliveredAt ||
+        !Number.isFinite(Date.parse(data.order.deliveredAt))
+      )
+        throw new Error(
+          "Check your order history before confirming delivery again.",
         );
       setOrders((current) =>
         current.map((order) =>
@@ -84,13 +102,12 @@ export function ProductOrderList({
       setNotice(
         "Delivery confirmed. Professional proceeds remain protected for 48 hours before becoming available.",
       );
-    } catch (error) {
+    } catch {
       setNotice(
-        error instanceof Error
-          ? error.message
-          : "Delivery could not be confirmed.",
+        "Delivery could not be confirmed. Check your order history before retrying.",
       );
     } finally {
+      submitting.current = false;
       setBusyId(null);
     }
   }
@@ -98,8 +115,7 @@ export function ProductOrderList({
   async function refundUnshippedOrder(id: string) {
     const reason = refundReason.trim();
     if (reason.length < 5 || busyId) return;
-    setBusyId(id);
-    setNotice("");
+    if (!start(id)) return;
     try {
       const response = await fetch("/api/v1/professional/orders/refunds", {
         method: "POST",
@@ -107,16 +123,24 @@ export function ProductOrderList({
         body: JSON.stringify({ orderId: id, reason }),
       });
       const data = await response.json();
-      if (!response.ok)
-        throw new Error(
-          data.error?.code === "INVALID_REQUEST"
+      if (!response.ok) {
+        setNotice(
+          data?.error?.code === "INVALID_REQUEST"
             ? "This order can no longer be refunded from this screen."
-            : "The refund could not be started. Please try again.",
+            : "The refund could not be confirmed. Check the order before retrying.",
         );
+        return;
+      }
 
+      if (data?.saved !== true)
+        throw new Error(
+          "We couldn’t confirm the refund. Check the order before retrying.",
+        );
       setOrders((current) =>
         current.map((order) =>
-          order.id === id ? { ...order, status: "refund_pending" } : order,
+          order.id === id
+            ? { ...order, status: "refund_pending", refundReason: reason }
+            : order,
         ),
       );
       setRefundOrder(null);
@@ -124,20 +148,18 @@ export function ProductOrderList({
       setNotice(
         "Refund started. The customer payment status will update after Stripe confirms the refund.",
       );
-    } catch (error) {
+    } catch {
       setNotice(
-        error instanceof Error
-          ? error.message
-          : "The refund could not be started.",
+        "We couldn’t confirm the refund. Check the order before retrying.",
       );
     } finally {
+      submitting.current = false;
       setBusyId(null);
     }
   }
 
   async function advance(id: string, status: "processing" | "shipped") {
-    setBusyId(id);
-    setNotice("");
+    if (!start(id)) return;
     try {
       const response = await fetch(`/api/v1/professional/orders/${id}`, {
         method: "PUT",
@@ -149,13 +171,27 @@ export function ProductOrderList({
         }),
       });
       const data = await response.json();
-      if (!response.ok)
-        throw new Error(
-          data.error?.code === "INVALID_REQUEST"
+      if (!response.ok) {
+        setNotice(
+          data?.error?.code === "INVALID_REQUEST"
             ? "Check the fulfilment details and try again."
             : "This order could not be updated.",
         );
+        return;
+      }
 
+      if (
+        data?.order?.id !== id ||
+        data.order.status !== status ||
+        (status === "shipped" &&
+          (data.order.trackingCarrier !== carrier.trim() ||
+            data.order.trackingNumber !== tracking.trim() ||
+            !data.order.shippedAt ||
+            !Number.isFinite(Date.parse(data.order.shippedAt))))
+      )
+        throw new Error(
+          "We couldn’t confirm this update. Check the order before retrying.",
+        );
       setOrders((current) =>
         current.map((order) =>
           order.id === id
@@ -172,13 +208,12 @@ export function ProductOrderList({
       setShippingOrder(null);
       setCarrier("");
       setTracking("");
-    } catch (error) {
+    } catch {
       setNotice(
-        error instanceof Error
-          ? error.message
-          : "This order could not be updated.",
+        "We couldn’t confirm this update. Check the order before retrying.",
       );
     } finally {
+      submitting.current = false;
       setBusyId(null);
     }
   }
@@ -399,6 +434,8 @@ export function ProductOrderList({
                         shipped.
                       </p>
                       <input
+                        disabled={busyId !== null}
+                        maxLength={80}
                         aria-label="Shipping carrier"
                         placeholder="Carrier (required)"
                         value={carrier}
@@ -416,6 +453,8 @@ export function ProductOrderList({
                         <option value="DHL" />
                       </datalist>
                       <input
+                        disabled={busyId !== null}
+                        maxLength={120}
                         aria-label="Tracking number"
                         placeholder="Tracking number (required)"
                         value={tracking}
@@ -438,7 +477,13 @@ export function ProductOrderList({
                       <button
                         type="button"
                         disabled={busyId !== null}
-                        onClick={() => setShippingOrder(order.id)}
+                        onClick={() => {
+                          setRefundOrder(null);
+                          setRefundReason("");
+                          setCarrier("");
+                          setTracking("");
+                          setShippingOrder(order.id);
+                        }}
                       >
                         Add tracking & ship
                       </button>
@@ -446,6 +491,9 @@ export function ProductOrderList({
                         type="button"
                         disabled={busyId !== null}
                         onClick={() => {
+                          setShippingOrder(null);
+                          setCarrier("");
+                          setTracking("");
                           setRefundOrder(order.id);
                           setRefundReason("");
                         }}

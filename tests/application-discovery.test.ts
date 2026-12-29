@@ -83,3 +83,14 @@ it("uses the complete operational list without relabelling it as a legacy window
   expect(data.limited).toBe(false);
   expect(query).not.toHaveBeenCalled();
 });
+
+it("propagates a failed exact lookup to the Owner retry view rather than reporting no case", async () => {
+  const query = vi
+    .fn()
+    .mockRejectedValueOnce(
+      Object.assign(new Error("read unavailable"), { code: "08006" }),
+    );
+  await expect(
+    discoverApplications({ query }, "11111111-1111-4111-8111-111111111111"),
+  ).rejects.toThrow("read unavailable");
+});

@@ -126,8 +126,17 @@ export default async function Page({
           ready={data.ready}
         />
       ) : (
-        <p role="status">
-          Applications are temporarily unavailable. Please reload.
+        <p role="alert">
+          Applications are temporarily unavailable.{" "}
+          <a
+            href={
+              q
+                ? "/admin/applications?q=" + encodeURIComponent(q)
+                : "/admin/applications"
+            }
+          >
+            Try again
+          </a>
         </p>
       )}
     </main>

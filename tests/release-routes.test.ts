@@ -29,7 +29,7 @@ it.each([
 
 it.each([
   "/academy/courses/course-id",
-  "/academy/train",
+  "/academy/train/author",
   "/academy/trainers/trainer-id",
   "/api/v1/professional/live/start",
   "/api/v1/live/session/token",
@@ -65,4 +65,12 @@ it("delegates partnership information to its server browsing policy without bypa
   expect(academyBrowsingPath("/academies", "GET")).toBe(true);
   expect(academyBrowsingPath("/academies", "POST")).toBe(false);
   expect(academyBrowsingPath("/professional/applications", "GET")).toBe(false);
+});
+it("keeps only the professional intake redirect independent of Academy operational gates", () => {
+  for (const method of ["GET", "HEAD"]) {
+    expect(route("/academy/train/?source=catalogue", method)).toEqual([]);
+    expect(route("/academy/train/manage", method)).toEqual(["academy"]);
+  }
+  expect(route("/academy/train", "POST")).toEqual(["academy"]);
+  expect(academyBrowsingPath("/academy/train", "GET")).toBe(false);
 });

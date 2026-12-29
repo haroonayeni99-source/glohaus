@@ -49,7 +49,7 @@ export function OwnerReleaseControls({ enabled }: { enabled: boolean }) {
   }
   const [data, setData] = useState<Overview | null>(null),
     [notice, setNotice] = useState(""),
-    [busy, setBusy] = useState(false);
+    [busy, setBusy] = useState(true);
   const [feature, setFeature] = useState(releaseCatalogue[0].id),
     [mode, setMode] = useState<ReleaseMode>("hidden"),
     [reason, setReason] = useState(""),
@@ -94,13 +94,16 @@ export function OwnerReleaseControls({ enabled }: { enabled: boolean }) {
           setNotice(
             "Release settings unavailable. Existing production restrictions remain in force.",
           );
+      })
+      .finally(() => {
+        if (active) setBusy(false);
       });
     return () => {
       active = false;
     };
   }, []);
   async function save(invitation = false, revoke = false) {
-    if (busy) return;
+    if (busy || !enabled || !data) return;
     setBusy(true);
     setNotice("");
     try {
@@ -130,18 +133,32 @@ export function OwnerReleaseControls({ enabled }: { enabled: boolean }) {
             : "Save unavailable. Check release prerequisites and retry.",
         );
       }
+      const receipt = await r.json();
+      if (
+        invitation
+          ? receipt?.saved !== true
+          : !current || receipt?.revision !== current.revision + 1
+      ) {
+        throw Error();
+      }
       if (!(await load())) {
         setNotice("Saved. Reload to see the updated settings.");
         setData(null);
         return;
       }
       setReason("");
+      setUserId("");
+      setExpires("");
       setNotice("Saved and recorded in the Owner audit log.");
     } catch (e) {
+      // Do not keep editing potentially stale settings or report a save
+      // after a network failure, expired session or incomplete confirmation.
+      setData(null);
       setNotice(
-        e instanceof Error
+        e instanceof Error &&
+          e.message === "Settings changed elsewhere. Reload before saving."
           ? e.message
-          : "Could not save. Your entries are preserved.",
+          : "Save could not be confirmed. Reload and review settings and audit history before retrying.",
       );
     } finally {
       setBusy(false);
@@ -161,7 +178,7 @@ export function OwnerReleaseControls({ enabled }: { enabled: boolean }) {
         onClick={async () => {
           setBusy(true);
           try {
-            await load();
+            if (!(await load())) setData(null);
           } finally {
             setBusy(false);
           }

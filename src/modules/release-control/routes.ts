@@ -47,6 +47,11 @@ export function acquisitionFeatures(
     return ["marketplace-services", ...featureChain("business-waiting")];
   if (p === "/professional/referrals" || p === "/account/invite")
     return ["rewards"];
+  // The legacy alias only redirects to the authenticated professional intake.
+  // The destination enforces training eligibility, browsing, and workspace access;
+  // it must not inherit the unrelated operational enrolment/checkout switch.
+  if (path === "/academy/train" && (method === "GET" || method === "HEAD"))
+    return [];
   if (path === "/academies") return featureChain("academy-partnerships");
   if (
     path === "/academy" ||

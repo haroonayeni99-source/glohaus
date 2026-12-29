@@ -116,3 +116,33 @@ it("reports provider read failures without treating them as a successful check",
     /could not be checked/,
   );
 });
+
+it("keeps duplicate or truncated provider lookups inconclusive instead of accepting the first match", async () => {
+  const transfer = await mock.transfer(),
+    payout = await mock.payout();
+  for (const [hasMore, duplicate] of [
+    [true, false],
+    [false, true],
+  ]) {
+    mock.transfers.mockResolvedValue({
+      has_more: hasMore,
+      data: duplicate ? [transfer, transfer] : [transfer],
+    });
+    mock.payouts.mockResolvedValue({
+      has_more: hasMore,
+      data: duplicate ? [payout, payout] : [payout],
+    });
+    const result = await auditPayout({
+      ...row,
+      provider_transfer_id: null,
+      provider_payout_id: null,
+    });
+    expect(result.issues.join(" ")).toContain(
+      "Transfer lookup is incomplete or ambiguous",
+    );
+    expect(result.issues.join(" ")).toContain(
+      "Bank payout lookup is incomplete or ambiguous",
+    );
+    expect(result.stripeStatus).toBeNull();
+  }
+});

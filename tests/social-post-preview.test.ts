@@ -99,7 +99,7 @@ it("accepts playback evidence only from its own TikTok frame and reports provide
   await send("https://www.tiktok.com", frame.contentWindow, "onPlayerError", {
     errorType: "private provider description",
   });
-  expect(host.textContent).toContain("could not play");
+  expect(host.textContent).toContain("cannot embed this video here");
   expect(host.textContent).not.toContain("private provider description");
 });
 it("does not claim playback when the frame has not confirmed readiness", async () => {
@@ -131,4 +131,15 @@ it("keeps an unavailable source from loading but offers its original link", asyn
   );
   expect(host.querySelector("button")?.disabled).toBe(true);
   expect(host.querySelector("a")?.href).toBe(url);
+});
+
+it("keeps manual playback available after a trusted autoplay rejection", async () => {
+  const host = await render(React.createElement(TikTokPlayer, { url, title: "Fixture" }));
+  await act(async () => host.querySelector("button")!.click());
+  const frame = host.querySelector("iframe")!;
+  await act(async () => window.dispatchEvent(new MessageEvent("message", { origin: "https://www.tiktok.com", source: frame.contentWindow, data: { "x-tiktok-player": true, type: "onPlayerError", value: { errorCode: 3002 } } })));
+  expect(host.querySelector("iframe")).toBe(frame);
+  expect(host.textContent).toContain("Automatic playback was blocked");
+  expect(host.querySelector("a")?.getAttribute("href")).toBe(url);
+  expect(host.textContent).not.toContain("cannot embed");
 });

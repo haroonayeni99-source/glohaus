@@ -17,7 +17,7 @@ export function TikTokPlayer({
   const frame = useRef<HTMLIFrameElement>(null);
   const [loaded, setLoaded] = useState(false);
   const [phase, setPhase] = useState<
-    "loading" | "ready" | "playing" | "unconfirmed" | "error"
+    "loading" | "ready" | "playing" | "needs_play" | "unconfirmed" | "error"
   >("loading");
   let embed = "";
   try {
@@ -53,7 +53,11 @@ export function TikTokPlayer({
         event.data.type === "onPlayerError" ||
         event.data.type === "onError"
       )
-        setPhase("error");
+        setPhase(
+          event.data.value?.errorCode === 3002 || event.data.value === 3002
+            ? "needs_play"
+            : "error",
+        );
     }
     window.addEventListener("message", receive);
     return () => {
@@ -100,8 +104,10 @@ export function TikTokPlayer({
               ? "Playing on TikTok."
               : phase === "ready"
                 ? "Player ready. Press Play in the video."
+                : phase === "needs_play"
+                  ? "Automatic playback was blocked. Press Play in the video, or open the original on TikTok."
                 : phase === "error"
-                  ? "TikTok could not play this video. It may be unavailable or restricted; try the original link."
+                  ? "TikTok cannot embed this video here. It may still play on TikTok; use the original link."
                   : phase === "unconfirmed"
                     ? "Playback has not been confirmed. If the player is blank or blocked, open the original on TikTok."
                     : "Opening the TikTok player…"}

@@ -88,8 +88,8 @@ export function providerReady(provider: Provider, professionalId?: string) {
       .map((id) => id.trim())
       .filter(Boolean)
       .includes(professionalId!);
-  const calendarTestAccount =
-    ["google", "outlook"].includes(provider) &&
+  const providerTestAccount =
+    ["google", "outlook", "tiktok"].includes(provider) &&
     Boolean(professionalId) &&
     (process.env[`${names[provider]}_TEST_PROFESSIONAL_IDS`] || "")
       .split(",")
@@ -102,7 +102,7 @@ export function providerReady(provider: Provider, professionalId?: string) {
     config.secret &&
     (config.sandbox ||
       instagramTestAccount ||
-      calendarTestAccount ||
+      providerTestAccount ||
       process.env[`${names[provider]}_ENABLED`] === "true"),
   );
 }

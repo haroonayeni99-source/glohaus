@@ -1,5 +1,12 @@
 # GLOHAUS completion register
 
+## Current integration and unavoidable authentication — 29 December
+
+Explicit evidence-bound Owner service/product partial remedies now have isolated SQL, processor/controller and protected Resolution Centre UI. Separate webhook namespaces and pending reconciliation avoid cross-Academy dispatch; cumulative original capture guards block old full-cancellation adapters from double-refunding. Nine DB checks and19controller/processor checks passed; service release after resolved platform-funded partial remedy preserves immutable provider quote, pending/failed/held protection and no-double-release. Final native/hosted/provider acceptance remains required. The integrated production build passed163pages; this is source evidence, not deployment.
+
+OwnerMFA production reads were verified earlier in this session. Supabase dashboard access for the actual provider-managed recovery quote is now blocked by mandatory GitHub2FA enrolment, requiring personal completion. The existing GitHub connector remains usable; no new credentials or paid resources were created. This dependency does not authorize an upgrade or override media/configuration recovery verification.
+
+
 ## 29 December checkpoint
 
 Exact pushed head d9f061c680d1f514f681a4b6041cca263434b558 passed all ten workflows, including required reminder browser controls and native PostgreSQL safety. Reuse this evidence. Later product-adjudication cumulative guard recovery and service/UI integration remain active development. The acceptance worksheet counts explicit criteria, not overall project effort; developed100% for a subset does not mean full launch readiness. Portfolio uploaded-video source is now tested; production acceptance remains gated.

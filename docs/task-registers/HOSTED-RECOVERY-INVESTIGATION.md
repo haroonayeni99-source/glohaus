@@ -52,3 +52,7 @@ No subscription, clone, add-on or storage purchase was made. A paid plan alone m
 References: https://supabase.com/pricing ; https://supabase.com/docs/guides/platform/clone-project ; https://supabase.com/docs/guides/platform/backups
 
 Account-specific read-only cost check on29December: the connected cost tool returned `{type: project, recurrence: monthly, amount: 0}` for a new ordinary project in the existing Free organisation. This is not a paid-plan or physical-backup clone quote and does not supply archive capture, secure transport or recovery verification. No confirmation ID was requested and no project was created. The paid restore UI quote must still be reviewed separately before any spending approval.
+
+### Observed personal authentication dependency — 29 December
+
+The existing Supabase backup dashboard session expired. Following the dashboard's LAST USED GitHub sign-in method reached GitHub's mandatory enrolment page for haroonayeni99-source: "Two-factor authentication (2FA) is required" and "You may no longer delay this requirement". This blocks access to the account-specific managed backup/upgrade quote, not the existing GitHub connector used for source pushes. No new authenticator, recovery codes, password or paid plan was created by the agent. Personal completion of GitHub2FA enrolment is required; preserve recovery codes privately. Return through the existing Supabase sign-in flow afterward. Do not approve a subscription or new project as part of this authentication step.

@@ -48,9 +48,9 @@ A source percentage of 100% means only these named capabilities have implementat
 | F1 | £50 cumulative original-booking/order and £150 daily admin authority | S | U | Authority/reservation/native suites; caps do not establish refund eligibility policy |
 | F2 | Canonical refund processor request/result/replay paths | S | U | Booking/product/Academy processor suites; genuine provider acceptance absent |
 | F3 | Resolution Centre complaint holds and settlement restrictions | S | U | Marketplace hold/resolution suites; genuine production settlement acceptance pending |
-| F4 | Wallet/ledger/payout and reconciliation source | S | U | Current register source audit and finance suites; no new verified production financial movement claimed |
+| F4 | Wallet/ledger/payout and common source/bank reconciliation | P | U | Existing ledger/payout source and tests exist, but common cross-marketplace source allocation and bank reconciliation remain unfinished; no new verified financial movement claimed |
 | F5 | Private financial reports, exports and truthful retry behavior | S | U | PR301 retry release deployed; signed-in report acceptance remains pending |
-| F6 | Remaining partial/post-shipment product/service refund outcomes | P | U | Current register explicitly identifies unfinished integration and unspecified outcome policy; authority caps do not resolve these decisions |
+| F6 | Explicit Owner evidence-bound partial/post-shipment product/service remedy mechanics | S | U | Nine DB, eight controller and three processor checks passed; Owner interfaces, capture guards, namespaced provider callbacks and resolved-hold settlement are implemented. Automatic return eligibility still needs separately specified policy and is not inferred from authority caps. |
 | C1 | Google selected-calendar OAuth/refresh/sync controls | S | U | Final launch/readiness record; actual app consent/provider acceptance pending |
 | C2 | Outlook ownership/ETag/conditional export and sync safeguards | S | U | Final launch/readiness source record; actual Graph acceptance pending |
 | C3 | Read-only encrypted private ICS imports and stale-calendar handling | S | U | Calendar subscription checks; genuine authorised feed acceptance pending |

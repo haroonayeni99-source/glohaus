@@ -471,3 +471,93 @@ it("binds an Owner service remedy to the actual captured booking and preserves c
     ).rows,
   ).toHaveLength(1);
 });
+it("releases the unchanged provider quote once after a platform-funded partial remedy and Owner complaint resolution", async () => {
+  const service = crypto.randomUUID(),
+    booking = crypto.randomUUID();
+  await db.query(
+    "INSERT INTO beauty.services(id,professional_id,name,duration_minutes,price_pence,deposit_pence) VALUES($1,$2,'Owner remedy service',60,4000,1000)",
+    [service, profile],
+  );
+  await db.query(
+    "INSERT INTO beauty.bookings(id,professional_id,customer_id,service_id,service_name,customer_name,professional_name,starts_at,ends_at,duration_minutes,price_pence,deposit_pence,status,hold_expires_at,completed_at) VALUES($1,$2,$3,$4,'Owner remedy service','Buyer','Studio',now()-interval '5 days',now()-interval '5 days'+interval '60 minutes',60,4000,1000,'completed',now()-interval '5 days',now()-interval '4 days')",
+    [booking, profile, customer, service],
+  );
+  await db.query(
+    "INSERT INTO beauty.payments(booking_id,stripe_payment_intent_id,captured_pence,status) VALUES($1,$2,4000,'paid')",
+    [booking, "pi_" + booking],
+  );
+  await db.query(
+    "INSERT INTO beauty.financial_quotes(booking_id,service_value_pence,payable_now_pence,customer_total_pence,professional_proceeds_pence,platform_gross_revenue_pence,platform_net_revenue_pence) VALUES($1,4000,4000,4000,4000,0,0)",
+    [booking],
+  );
+  await db.query(
+    "SELECT beauty.record_financial_ledger($1,'payment','booking',$2,$3,'{}',$4)",
+    [
+      "booking-payment:" + booking,
+      booking,
+      profile,
+      JSON.stringify([
+        { accountCode: "provider_clearing", amountPence: 4000 },
+        { accountCode: "professional_pending", amountPence: -4000 },
+      ]),
+    ],
+  );
+  const evidence = (
+    (
+      await as(
+        "buyer",
+        "SELECT beauty.open_my_payment_complaint('booking',$1,'Appointment evidence requires a reviewed customer remedy') AS data",
+        [booking],
+      )
+    ).rows[0].data as { id: string }
+  ).id;
+  const key = crypto.randomUUID();
+  await as(
+    "owner",
+    "SELECT beauty.owner_adjudicate_service_refund($1,$2,$3,1000,'Reviewed appointment evidence and fund this partial customer remedy')",
+    [key, booking, evidence],
+  );
+  await db.query(
+    "SELECT beauty.record_owner_service_refund($1,'re_provider_quote',$2,1000,'succeeded')",
+    [key, "pi_" + booking],
+  );
+  await as("pro", "SELECT beauty.release_my_mature_booking_proceeds()");
+  await db.query("SELECT beauty.run_scheduled_maintenance()");
+  expect(
+    (
+      await db.query(
+        "SELECT * FROM beauty.financial_ledger_transactions WHERE event_reference=$1",
+        ["booking-release:" + booking],
+      )
+    ).rows,
+  ).toHaveLength(0);
+  await as(
+    "owner",
+    "SELECT beauty.owner_release_payment_hold($1,'Evidence resolved and legitimate provider proceeds remain owed in full')",
+    [evidence],
+  );
+  await as("pro", "SELECT beauty.release_my_mature_booking_proceeds()");
+  await db.query("SELECT beauty.run_scheduled_maintenance()");
+  await as("pro", "SELECT beauty.release_my_mature_booking_proceeds()");
+  const entries = (
+    await db.query<{ code: string; amount_pence: number }>(
+      "SELECT a.code,e.amount_pence FROM beauty.financial_ledger_transactions t JOIN beauty.financial_ledger_entries e ON e.transaction_id=t.id JOIN beauty.financial_ledger_accounts a ON a.id=e.account_id WHERE t.event_reference=$1",
+      ["booking-release:" + booking],
+    )
+  ).rows;
+  expect(entries).toHaveLength(2);
+  expect(
+    entries.find((e) => e.code === "professional_available")?.amount_pence,
+  ).toBe(-4000);
+  expect(
+    entries.find((e) => e.code === "professional_pending")?.amount_pence,
+  ).toBe(4000);
+  expect(
+    (
+      await db.query<{ refunded_pence: number }>(
+        "SELECT refunded_pence FROM beauty.payments WHERE booking_id=$1",
+        [booking],
+      )
+    ).rows[0].refunded_pence,
+  ).toBe(1000);
+});

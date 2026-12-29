@@ -1,5 +1,15 @@
 # GLOHAUS completion register
 
+## Verified independent production release — 29 December 2026
+
+PR303 passed all seven exact-head workflows at31becadb06bf99c9c9f77f9859f37dfe98bedc4a and merged as50364471a6d0205647759705da572b118d262675. Vercel dpl_2L8BAhseY9pZ9jJz2YmnMUf7NdNN is READY on www.glohaus.shop. Genuine signed-out browser acceptance confirmed https://www.glohaus.shop/academies displays the approved informational page and contact links without Owner controls, fictional listings or a sign-in requirement. Public partnership information is now independent of operational approval/payment activation. No commercial agreement, enrolment or training access is implied.
+
+The cart mutation/checkout overlap correction is deployed in the same release. The actual production /cart URL still redirects a signed-out visitor to /sign-in?returnTo=%2Fcart. The race/retry behavior is covered by an actual DOM test; no signed-in production cart mutation, charge or purchase was performed or claimed. Existing public Academy and application availability remain preserved.
+
+The acceptance worksheet now includes explicit Products and security-control criteria: Products6/6 source,1/6 accepted production; security controls5/5 source,2/5 accepted production. Academy6/6 and1/6, Owner6/6 and2/6, finance6/6 and0/6 remain scoped criterion counts. These are not effort estimates, complete full-site audit percentages, or proof of commercial readiness. Uploaded portfolio/provider, genuine role/payment journeys and recovery remain separately visible. A full website audit cannot be marked accepted from public-page checks or synthetic account fixtures.
+
+No production migration, new paid resource, genuine approval, live refund/payment activation or unapproved commission change occurred. Remaining work includes verified recovery and migration preflight, staged operational release, real approved individual/organisation/learner and delegated-role acceptance, private media delivery and provider/payment reconciliation. Calendar/social approval and legal/financial terms remain separate dependencies; the non-payment information release introduces none.
+
 ## Individual release-gate review — 29 December 2026
 
 Reviewed all38 directly named runtime ENABLED/APPROVED/READY predicates plus dynamic provider and persisted catalogue boundaries; see RELEASE-GATE-REVIEW.md. Read-only production pg_proc confirms new Academy, digital-delivery and release-control functions are absent, while existing shop/admin/finance functions remain installed. No data or schema changed. Most new operational gates are therefore real migration/acceptance dependencies, rather than additional owner approvals.
@@ -8,7 +18,7 @@ Found and removed one unnecessary restriction in source: public Academy Partners
 
 Products review identified a pre-render race between quantity updates, clear and checkout. PR303 reserves mutation state synchronously, preserves existing checkout idempotency and releases the guard on failure. A DOM race/retry test covers this. Fifty focused integration routing/browsing/cart checks passed; independent main-based patch passed14 focused checks, scoped lint and TypeScript. Required exact-head release CI and live deployment acceptance remain pending at this checkpoint. Do not call PR303 live before those finish.
 
-All five priority areas were checked for gating dependencies: Academy operational schema; Products existing physical paths versus new digital/refund schema; Owner scopes/MFA/new release/audit schema; finance existing reporting versus new ledger/hold/refund functions; security/provider/role acceptance. This is not a completed full-site penetration test or proof that every commercial journey works. Existing passing security/native/viewport evidence is reused. ACCEPTANCE-COUNT-WORKSHEET.md remains a counted subset, not a whole-site percentage. Products and a complete website-wide audit still lack a complete accepted scope denominator; do not invent percentages for them.
+All five priority areas were checked for gating dependencies: Academy operational schema; Products existing physical paths versus new digital/refund schema; Owner scopes/MFA/new release/audit schema; finance existing reporting versus new ledger/hold/refund functions; security/provider/role acceptance. This is not a completed full-site penetration test or proof that every commercial journey works. Existing passing security/native/viewport evidence is reused. ACCEPTANCE-COUNT-WORKSHEET.md remains a counted subset, not a whole-site percentage. Products and security-control criteria are now explicitly enumerated in the worksheet. Percentages describe those finite criteria, not the entire website or an independent penetration-test certification.
 
 ## Unblocked Academy continuation — 29 December 2026
 

@@ -55,7 +55,7 @@ Read-only production pg_proc inspection confirmed no Academy, digital-delivery o
 
 ## Five priority areas
 
-Academy and Owner/finance counted criteria remain in ACCEPTANCE-COUNT-WORKSHEET.md. Those percentages represent documented criterion coverage, not overall project effort. Products physical purchase/stock/order/delivery and a website-wide security audit are not fully captured by that denominator, so no invented whole-area percentage is assigned. Existing public rendering, security/native CI and unit evidence is reused. Genuine all-role production purchasing, provider effects and protected acceptance remain unverified.
+Academy and Owner/finance counted criteria remain in ACCEPTANCE-COUNT-WORKSHEET.md. Those percentages represent documented criterion coverage, not overall project effort. Products M1–M6 and security controls S1–S5 now have explicit scoped counts in the worksheet. These counts do not certify full commercial purchase journeys or a completed whole-site security audit. Existing public rendering, security/native CI and unit evidence is reused. Genuine all-role production purchasing, provider effects and protected acceptance remain unverified.
 
 ## Persisted release catalogue — individual boundaries
 
@@ -83,3 +83,7 @@ Academy and Owner/finance counted criteria remain in ACCEPTANCE-COUNT-WORKSHEET.
 | `academy-partnerships` | Information/contact page separated in PR303. Actual partner approval/instructors/courses require Academy schema and genuine organisation acceptance. |
 | `rewards` | New financial/reward obligations remain unapproved; no activation. |
 | `account-obligations` | Retain explicit Owner mode and feature-specific acceptance; no automatic financial or security expansion. |
+
+## Release outcome
+
+PR303 is merged as50364471a6d0205647759705da572b118d262675 after all seven exact-head workflows passed. Deployment dpl_2L8BAhseY9pZ9jJz2YmnMUf7NdNN is READY on www.glohaus.shop. The public /academies information page was verified in the genuine signed-out production browser. The /cart authentication redirect remains enforced. Remaining runtime flags and stored Owner restrictions were not indiscriminately changed.

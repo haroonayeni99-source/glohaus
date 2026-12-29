@@ -185,8 +185,19 @@ it("rejects precision loss and unexpected wallet confirmations while reusing the
 it("retries an unavailable Academy catalogue without offering a misleading filter reset", async () => {
   await act(async () => root.render(el(AcademyMarketplace, {})));
   expect(button("Clear filters")).toBeUndefined();
-  await click("Retry loading courses");
-  expect(navigation.refresh).toHaveBeenCalledOnce();
+  const reload = vi.fn();
+  const browser = window;
+  try {
+    vi.stubGlobal("window", { location: { reload } });
+    await click("Retry loading courses");
+    expect(reload).toHaveBeenCalledOnce();
+  } finally {
+    vi.stubGlobal("window", browser);
+  }
+  await fill("brows", 'input[type="search"]');
+  await click("Clear filters");
+  expect(button("Clear filters")).toBeUndefined();
+  expect(button("Retry loading courses")).toBeDefined();
 });
 it("does not discard a trainer's application or reply on an ambiguous success", async () => {
   for (const Form of [TrainerApplication, TrainerReply]) {

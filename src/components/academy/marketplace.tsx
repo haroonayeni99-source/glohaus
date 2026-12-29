@@ -1,6 +1,5 @@
 "use client";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import Image from "next/image";
 import {
   ArrowRight,
@@ -72,7 +71,6 @@ export function AcademyMarketplace({
   trainerId?: string | null;
 }) {
   const { data } = useAcademy();
-  const router = useRouter();
   const [query, setQuery] = useState(initialQuery),
     [location, setLocation] = useState(""),
     [date, setDate] = useState("");
@@ -297,11 +295,18 @@ export function AcademyMarketplace({
                   ? "Please try again shortly."
                   : "Try another category, location or date. New courses appear here once approved."}
               </p>
-              {data.catalogueUnavailable ? (
-                <button type="button" onClick={() => router.refresh()}>
+              {data.catalogueUnavailable && (
+                <button type="button" onClick={() => window.location.reload()}>
                   Retry loading courses
                 </button>
-              ) : (
+              )}
+              {(!data.catalogueUnavailable ||
+                query ||
+                location ||
+                date ||
+                category ||
+                format ||
+                level) && (
                 <button
                   type="button"
                   onClick={() => {

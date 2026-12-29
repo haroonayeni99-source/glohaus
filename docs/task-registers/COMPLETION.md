@@ -1,5 +1,16 @@
 # GLOHAUS completion register
 
+## Genuine TikTok QA connection and import —29December2026
+
+Owner completed sign-in to the existing cueace183 / GLOHAUS Test Studio QA account. This is professional ea635ae1-ac33-465e-9bdb-f2e4e226a878, already in the approved Google and Instagram test allowlists; it was absent from the TikTok sandbox allowlist. Added only this existing authorised QA profile alongside the retained original14183ddb profile. TIKTOK_ENABLED remains false; the existing sandbox, target TikTok user, scopes and credentials were not changed. No secret was read or extracted.
+
+Redeployed the exact accepted main a43a8acb306ae8b57ccb7e76338a06ae60c86164 as dpl_12xUgP2LVGVS2JoCeuXmZtfWoheo, READY on www.glohaus.shop. Reused the unchanged95-check/seven-workflow evidence rather than repeating it. The signed-in page now enables TikTok only for this private test profile.
+
+Genuine browser OAuth completed through the existing TikTok session without another login. New connection/import, repeat reconnection and explicit video refresh all succeeded. Read-only metadata confirms exactly1 connected TikTok connection,1 imported draft and0 public TikTok posts for this QA profile; last sync29December21:22:44UTC. The imported clip was not published, no profile links were newly made public, and the original profile14183ddb connection was not overwritten. These findings supersede the earlier sign-in/fresh-import blocker for cueace183 only.
+
+Remaining playback limitation is independently established: the imported21-second source video plays on TikTok itself, but TikTok's own Embed video preview and the GLOHAUS private player both return Video currently unavailable. The GLOHAUS unavailable/original-link fallback works. An already existing different public clip played successfully in the earlier GLOHAUS check. Do not certify playback of this imported clip, change creator privacy, rehost it, or enable public connections from this result. Final intended production-app connection and embeddable imported-video acceptance remain unverified. Instagram remains on hold for its required new screencast. No payment, paid resource, migration, public fixture or new external app was introduced.
+
+
 ## TikTok independent release verified —29December2026
 
 PR305 passed all seven exact-head workflows atb3632efb94cef23ab69635ffd7c134961a36c92c and merged asa43a8acb306ae8b57ccb7e76338a06ae60c86164. Production deployment dpl_Cs3HmJd5isbXxd7xDzZsHWxgjHtU is READY on www.glohaus.shop. A fresh unauthenticated TikTok callback request returned303 through the existing error redirect; no exchange, consent or successful reconnection is claimed. The callback eligibility correction is deployed. Public TikTok and Instagram connections remain off.

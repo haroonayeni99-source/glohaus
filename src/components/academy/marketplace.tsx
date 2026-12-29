@@ -295,18 +295,32 @@ export function AcademyMarketplace({
                   ? "Please try again shortly."
                   : "Try another category, location or date. New courses appear here once approved."}
               </p>
-              <button
-                onClick={() => {
-                  setQuery("");
-                  setLocation("");
-                  setDate("");
-                  setCategory("");
-                  setFormat("");
-                  setLevel("");
-                }}
-              >
-                Clear filters
-              </button>
+              {data.catalogueUnavailable && (
+                <button type="button" onClick={() => window.location.reload()}>
+                  Retry loading courses
+                </button>
+              )}
+              {(!data.catalogueUnavailable ||
+                query ||
+                location ||
+                date ||
+                category ||
+                format ||
+                level) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery("");
+                    setLocation("");
+                    setDate("");
+                    setCategory("");
+                    setFormat("");
+                    setLevel("");
+                  }}
+                >
+                  Clear filters
+                </button>
+              )}
             </div>
           )}
         </section>

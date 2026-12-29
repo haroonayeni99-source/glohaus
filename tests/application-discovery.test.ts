@@ -36,11 +36,9 @@ it("finds actual application name, email, evidence and reference within the disc
 });
 it("uses a parameterised exact-case lookup for references beyond the legacy window", async () => {
   const id = "11111111-1111-4111-8111-111111111111";
-  const query = vi
-    .fn()
-    .mockResolvedValue({
-      rows: [{ data: { id, status: "open", evidence: [], events: [] } }],
-    });
+  const query = vi.fn().mockResolvedValue({
+    rows: [{ data: { id, status: "open", evidence: [], events: [] } }],
+  });
   expect((await discoverApplications({ query }, id)).direct?.id).toBe(id);
   expect(query).toHaveBeenCalledWith(
     "SELECT beauty.support_case($1,NULL,true) AS data",
@@ -62,4 +60,14 @@ it("does not turn malformed identifiers into queries and handles a missing exact
       )
     ).direct,
   ).toBeNull();
+});
+it("propagates a failed exact lookup to the Owner retry view rather than reporting no case", async () => {
+  const query = vi
+    .fn()
+    .mockRejectedValueOnce(
+      Object.assign(new Error("read unavailable"), { code: "08006" }),
+    );
+  await expect(
+    discoverApplications({ query }, "11111111-1111-4111-8111-111111111111"),
+  ).rejects.toThrow("read unavailable");
 });

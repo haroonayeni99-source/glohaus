@@ -66,3 +66,9 @@ Read-only plan selection at https://vercel.com/glo-haus/~/integrations/supabase/
 A separate restored project will have an additional compute/disk quote; advertised additional Micro projects start at USD10/month, usage prorated by runtime, and the exact clone quote cannot be confirmed before the paid backup exists. Do not call USD35 an all-inclusive recovery bill or claim the clone/media/configuration verification is complete. No PITR or unrelated add-on is requested.
 
 Current personal dependency is financial approval and secure payment-method entry, rather than further GitHub2FA enrolment. Existing project backups remain unavailable on Free. Provider-managed backup/isolated clone is a candidate DB route; private media/configuration recovery and genuine verification remain agent work and still block migrations.
+
+## Supported alternatives recheck — final launch continuation29December
+
+The current Supabase documentation search again confirms Free native CLI exports rather than managed downloadable daily backups. Modern physical backups cannot be treated as an available logical export stream; legacy logical downloads are not a free-tier substitute. No new complete autonomous free route was established. Pausing or deleting existing projects to manipulate backup/billing behavior is not an acceptable recovery experiment; no such action occurred. A cheaper organisation layout would need separate account/resource and charge verification, and must not sacrifice the existing isolated validation environment. Existing secure runner credential/archive limitations remain unchanged.
+
+Reference checked: https://supabase.com/docs/guides/platform/backups . No local Mac work is reassigned.

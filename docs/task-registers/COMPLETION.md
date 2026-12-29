@@ -1,5 +1,15 @@
 # GLOHAUS completion register
 
+## Final-launch continuation — 29 December 2026
+
+Latest pushed checkpoint fcb002ca: Academy payment/release safety workflow52546070329 completed successfully, including native PostgreSQL payout-source allocation, digital delivery, reviewed portfolio video, approval/recognition/certificates/reviews, refund authority and settlement safeguards. Nine of ten workflows completed successfully; foundation was still running at this observation. Do not repeat those unchanged successful jobs. Genuine hosted roles/provider acceptance remains outstanding.
+
+Digital purchases now distinguish loading and query failure from an empty account, and provide retry without falsely claiming no purchases. A browser-DOM failure-to-success check, scoped lint and TypeScript pass. This component remains behind the existing digital delivery release gate; it is not a new live payment capability.
+
+Production Google Calendar client ID/secret metadata confirms the Owner's29December update in the correct glohaus1 production environment; values were not decrypted or displayed. Deployment dpl_6yWYZLaFFMZbHnWoGx45qLToRHQu, created after both updates, is READY on www.glohaus.shop at main51e151f9. This verifies configuration pickup, not Google app publication, consent, token exchange or calendar sync. Other providers retain their individually recorded restrictions.
+
+Supported recovery documentation was checked again: Free still relies on authenticated native logical export rather than a downloadable managed daily backup. Current provider-managed physical backups do not include Storage object bytes or custom-role passwords. No newly supported fully autonomous free capture/restore route was established. No billing, project deletion/pause, migration or payment activation occurred. The US$35/month quote plus separately quoted temporary restore compute remains an unapproved candidate, not proof of complete recovery.
+
 ## Resume checkpoint — 29 December 2026
 
 Billing remains Free with no configured payment method; "resume task" is not approval for the quoted subscription or restore compute. No purchase, project creation, production migration or live-payment activation occurred.

@@ -9,7 +9,9 @@ type Delivery = {
 };
 export function DigitalProductDownloads() {
   const [items, setItems] = useState<Delivery[]>([]),
-    [message, setMessage] = useState("");
+    [message, setMessage] = useState(""),
+    [loading, setLoading] = useState(true),
+    [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let active = true;
     void fetch("/api/v1/account/digital-products")
@@ -20,11 +22,14 @@ export function DigitalProductDownloads() {
       })
       .catch(() => {
         if (active) setMessage("Digital purchases are currently unavailable.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
       });
     return () => {
       active = false;
     };
-  }, []);
+  }, [attempt]);
   return (
     <section>
       <h2>Your digital purchases</h2>
@@ -33,7 +38,16 @@ export function DigitalProductDownloads() {
         file access records delivery. A refunded or pending-refund purchase
         cannot be downloaded.
       </p>
-      <p role="status">{message}</p>
+      <p role="status">{loading ? "Loading digital purchases…" : message}</p>
+      {message && (
+        <button type="button" onClick={() => {
+          setLoading(true);
+          setMessage("");
+          setAttempt((value) => value + 1);
+        }}>
+          Try again
+        </button>
+      )}
       {items.length ? (
         <ul>
           {items.map((item) => (
@@ -47,9 +61,9 @@ export function DigitalProductDownloads() {
             </li>
           ))}
         </ul>
-      ) : (
+      ) : !loading && !message ? (
         <p>No downloadable digital purchases.</p>
-      )}
+      ) : null}
     </section>
   );
 }

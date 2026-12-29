@@ -11,6 +11,8 @@ type Row = {
   kind: string;
   payout_id: string;
   requested_pence: number;
+  bank_amount_pence: number;
+  withdrawal_fee_pence: number;
   attributed_pence: number;
   attribution: string;
   provider_transfer_id: string | null;
@@ -49,7 +51,8 @@ export default async function Page() {
       <h1>Payout source reconciliation</h1>
       <p>
         Showing up to 200 withdrawals across service, product and Academy
-        marketplaces. Source attribution and bank receipt are separate checks.
+        marketplaces. Source attribution and provider payout status are separate
+        checks. Provider status is not independent bank-statement confirmation.
         Legacy mixed pools and missing exact provider membership remain
         unconfirmed. Allocation records create no balances, fees, transfers or
         recovery rights.
@@ -61,7 +64,7 @@ export default async function Page() {
             <tr>
               <th>Withdrawal</th>
               <th>Source attribution</th>
-              <th>Bank evidence</th>
+              <th>Provider payout evidence</th>
               <th>Original sources</th>
             </tr>
           </thead>
@@ -73,7 +76,11 @@ export default async function Page() {
                   <br />
                   {row.payout_id}
                   <br />
-                  {money(row.requested_pence)}
+                  {money(row.requested_pence)} reserved
+                  <br />
+                  {money(row.bank_amount_pence)} bank payout
+                  <br />
+                  {money(row.withdrawal_fee_pence)} existing withdrawal fee
                 </td>
                 <td>
                   {row.attribution}

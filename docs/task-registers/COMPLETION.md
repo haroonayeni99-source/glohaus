@@ -1,5 +1,14 @@
 # GLOHAUS completion register
 
+## Resume checkpoint — 29 December 2026
+
+Billing remains Free with no configured payment method; "resume task" is not approval for the quoted subscription or restore compute. No purchase, project creation, production migration or live-payment activation occurred.
+
+The failing native Resolution Centre fixture inserted a positive service refund without a captured payment. Added its explicit captured fixture rather than weakening capture protection; four focused checks pass. A broad regression run passed2451tests but two suites stopped because their migration file was renamed concurrently; rerunning only those two against the stable filename passed5tests. This is combined local evidence, not an uninterrupted exact-head full-suite pass.
+
+Read-only payout audits now reject duplicate or truncated provider lookups rather than trusting the first match. Six tests, scoped lint and main-based TypeScript pass; migration-independent PR302 is awaiting final CI before eligible deployment. Prospective cross-marketplace payout source allocation and protected Owner report source is complete through61f41380, with7SQL+3API checks, TypeScript and scoped lint. Historical ambiguous pool withdrawals are not backfilled or inferred by amount. New allocation/report flags remainOFF and genuine bank/provider/role acceptance remains unverified.
+
+
 ## Current integration and unavoidable authentication — 29 December
 
 Explicit evidence-bound Owner service/product partial remedies now have isolated SQL, processor/controller and protected Resolution Centre UI. Separate webhook namespaces and pending reconciliation avoid cross-Academy dispatch; cumulative original capture guards block old full-cancellation adapters from double-refunding. Nine DB checks and19controller/processor checks passed; service release after resolved platform-funded partial remedy preserves immutable provider quote, pending/failed/held protection and no-double-release. Final native/hosted/provider acceptance remains required. The integrated production build passed163pages; this is source evidence, not deployment.

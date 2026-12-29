@@ -11,7 +11,7 @@ This is an auditable count of the explicitly enumerated slices below, not an est
 | Private digital delivery | 3/3 = 100% | 0 / 0 | 0/3 = 0% accepted | 3 |
 | Portfolio/public media | 3/4 = 75% | 0 / 1 | 0/4 = 0% accepted | 4 |
 | Optional reminders | 5/5 = 100% | 0 / 0 | 0/5 = 0% accepted | 5 |
-| Refunds/wallets/finance | 5/6 = 83% | 1 / 0 | 0/6 = 0% accepted | 6 |
+| Refunds/wallets/finance | 6/6 = 100% | 0 / 0 | 0/6 = 0% accepted | 6 |
 | Calendar/provider integrations | 5/5 = 100% | 0 / 0 | 0/5 = 0% accepted | 5 |
 | Production recovery | Not a source-code percentage | Four external/verification milestones | 0/4 = 0% evidenced | 4 |
 
@@ -48,7 +48,7 @@ A source percentage of 100% means only these named capabilities have implementat
 | F1 | £50 cumulative original-booking/order and £150 daily admin authority | S | U | Authority/reservation/native suites; caps do not establish refund eligibility policy |
 | F2 | Canonical refund processor request/result/replay paths | S | U | Booking/product/Academy processor suites; genuine provider acceptance absent |
 | F3 | Resolution Centre complaint holds and settlement restrictions | S | U | Marketplace hold/resolution suites; genuine production settlement acceptance pending |
-| F4 | Wallet/ledger/payout and common source/bank reconciliation | P | U | Existing ledger/payout source and tests exist, but common cross-marketplace source allocation and bank reconciliation remain unfinished; no new verified financial movement claimed |
+| F4 | Wallet/ledger/payout and common source/bank reconciliation | S | U | Prospective immutable service/product/Academy allocation, exact bank evidence report, Owner/API UI and cancellation restoration implemented. Seven SQL and three API checks pass. Ambiguous historical sources stay unconfirmed; native and genuine provider/production acceptance pending. |
 | F5 | Private financial reports, exports and truthful retry behavior | S | U | PR301 retry release deployed; signed-in report acceptance remains pending |
 | F6 | Explicit Owner evidence-bound partial/post-shipment product/service remedy mechanics | S | U | Nine DB, eight controller and three processor checks passed; Owner interfaces, capture guards, namespaced provider callbacks and resolved-hold settlement are implemented. Automatic return eligibility still needs separately specified policy and is not inferred from authority caps. |
 | C1 | Google selected-calendar OAuth/refresh/sync controls | S | U | Final launch/readiness record; actual app consent/provider acceptance pending |

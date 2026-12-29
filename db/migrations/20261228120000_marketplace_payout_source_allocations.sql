@@ -75,13 +75,13 @@ CREATE FUNCTION beauty.owner_payout_source_reconciliation() RETURNS jsonb LANGUA
 BEGIN
  PERFORM beauty.require_owner();
  RETURN coalesce((SELECT jsonb_agg(to_jsonb(entry)) FROM(
- SELECT 'financial'::text AS kind,p.id AS payout_id,p.requested_pence,coalesce(m.attributed_pence,0) AS attributed_pence,
+ SELECT 'financial'::text AS kind,p.id AS payout_id,p.requested_pence,p.bank_amount_pence,p.withdrawal_fee_pence,coalesce(m.attributed_pence,0) AS attributed_pence,
  CASE WHEN m.attributed_pence=p.requested_pence THEN 'confirmed' ELSE 'unconfirmed' END AS attribution,
  p.created_at,p.provider_transfer_id,p.provider_payout_id,CASE WHEN p.provider_payout_id IS NULL THEN 'unconfirmed' ELSE p.status END AS bank_status,
  coalesce((SELECT jsonb_agg(jsonb_build_object('marketplace',a.marketplace,'originalId',a.original_id,'releaseTransactionId',a.release_transaction_id,'amountPence',a.amount_pence)) FROM beauty.marketplace_payout_allocations a WHERE a.payout_kind='financial' AND a.payout_id=p.id),'[]'::jsonb) AS sources
  FROM beauty.financial_payouts p LEFT JOIN beauty.financial_payout_allocation_manifests m ON m.payout_id=p.id
  UNION ALL
- SELECT 'academy',f.booking_id,coalesce(f.transfer_amount_pence,0),coalesce(a.amount_pence,0),CASE WHEN a.amount_pence=f.transfer_amount_pence THEN 'confirmed' ELSE 'unconfirmed' END,
+ SELECT 'academy',f.booking_id,coalesce(f.transfer_amount_pence,0),coalesce(f.transfer_amount_pence,0),0,coalesce(a.amount_pence,0),CASE WHEN a.amount_pence=f.transfer_amount_pence THEN 'confirmed' ELSE 'unconfirmed' END,
  f.approved_at,f.transfer_id,b.payout_id,coalesce(b.status,'unconfirmed'),CASE WHEN a.payout_id IS NULL THEN '[]'::jsonb ELSE jsonb_build_array(jsonb_build_object('marketplace','academy','originalId',f.booking_id,'amountPence',a.amount_pence,'evidence',b.evidence_kind)) END
  FROM beauty.academy_finance f LEFT JOIN beauty.academy_bank_attribution b ON b.booking_id=f.booking_id LEFT JOIN beauty.marketplace_payout_allocations a ON a.payout_kind='academy' AND a.payout_id=f.booking_id
  ORDER BY created_at DESC NULLS LAST,payout_id LIMIT 200)entry),'[]'::jsonb);

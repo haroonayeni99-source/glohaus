@@ -329,7 +329,7 @@ export async function POST(request: Request) {
           await db.query(
             "SELECT beauty.record_owner_product_refund($1,$2,$3,$4,$5)",
             [
-              refund.metadata.owner_product_refund_id,
+              refund.metadata!.owner_product_refund_id,
               refund.id,
               intentId,
               refund.amount,

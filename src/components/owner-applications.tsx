@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { SupportCase } from "@/modules/support/cases";
 import type { SupportRequest } from "@/modules/support/domain";
@@ -32,6 +32,7 @@ export function OwnerApplications({
     [busy, setBusy] = useState(false),
     [message, setMessage] = useState("");
   const router = useRouter();
+  const posting = useRef(false);
   const apps = requests.filter(isApplication);
   async function decide(
     event: React.FormEvent<HTMLFormElement>,
@@ -39,11 +40,19 @@ export function OwnerApplications({
     d?: Decision,
   ) {
     event.preventDefault();
-    if (busy || !ready) return;
+    if (posting.current || !ready) return;
     const form = new FormData(
       event.currentTarget,
       (event.nativeEvent as SubmitEvent).submitter,
     );
+    if (
+      form.get("decision") === "awaiting_information" &&
+      String(form.get("reason") || "").trim().length < 5
+    ) {
+      setMessage("Describe the information the applicant needs to supply.");
+      return;
+    }
+    posting.current = true;
     setBusy(true);
     setMessage("");
     try {
@@ -57,9 +66,10 @@ export function OwnerApplications({
           revision: d?.revision ?? 0,
         }),
       });
-      if (!response.ok) throw Error();
+      if (!response.ok || (await response.json())?.saved !== true)
+        throw Error();
       setMessage(
-        "Decision recorded. Academy access remains subject to its release requirements.",
+        "Decision recorded. Access remains subject to the applicable release requirements.",
       );
       router.refresh();
     } catch {
@@ -67,6 +77,7 @@ export function OwnerApplications({
         "Decision could not be confirmed. Reload before trying again.",
       );
     } finally {
+      posting.current = false;
       setBusy(false);
     }
   }
@@ -130,8 +141,11 @@ export function OwnerApplications({
             >
               <h2>{r.name}</h2>
               <p>
-                {r.reference.replace("Academy application: ", "")} ·{" "}
-                {applicationStatus(r, d).replaceAll("_", " ")}
+                {r.reference.replace(
+                  /^(Academy|Professional) application: /,
+                  "",
+                )}{" "}
+                · {applicationStatus(r, d).replaceAll("_", " ")}
               </p>
               <p>
                 {r.email} · Reference: {r.id}
@@ -189,9 +203,7 @@ export function OwnerApplications({
             </article>
           );
         })}
-      {!apps.length && (
-        <p>No Academy applications found in the current support inbox.</p>
-      )}
+      {!apps.length && <p>No applications found.</p>}
     </>
   );
 }

@@ -177,6 +177,8 @@ async function runWithIdentity<T>(
     await db.query("SET LOCAL ROLE beauty_app");
     await db.query("SET LOCAL statement_timeout = '5s'");
     await db.query("SELECT set_config('app.auth_id', $1, true)", [authId]);
+    if (process.env.REGULATED_SPECIALTIES_APPROVED === "true")
+      await db.query("SET LOCAL app.regulated_specialties_approved = 'true'");
 
     const result = await work(sql);
     await sql.drain();

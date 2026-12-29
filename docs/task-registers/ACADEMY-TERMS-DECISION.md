@@ -19,5 +19,10 @@ Submitting an application does not create a paid course, accept a commission rat
 
 This wording is prepared for Owner review, not presented as a legal agreement or accepted on an account's behalf. The live application provides informational guidance and requests no financial acceptance. Formal trainer onboarding remains gated.
 
-## Release requirements
-Production recovery must be verified first. Course outcome fields, recognition evidence and material-change review need schema/API/UI integration. Course reviews require attended-booking eligibility enforced in SQL, one record per eligible booking, the three ratings, overall average/count, response and reporting functions with independent moderation. Existing single-rating review code does not fulfil this new brief.
+## Current implementation and release requirements — 27 December 2026
+
+PR #299 implements the four course outcome labels, course-specific recognition evidence/decisions, material-change invalidation and private attendance/completion records with Owner revocation. These source implementations are not production acceptance.
+
+Review source includes completed attended-booking SQL eligibility, one record per booking, overall/teaching/value ratings, edits, trainer-response API and independent Owner moderation. Reachable trainer-response controls, public average/count with separate optional-rating denominators and account-bound reporting into the existing support queue are now implemented in source. Distinct random public references expose no booking or learner identity; hidden/nonpublic feedback cannot be reported through this route. Gated migration deployment and genuine hosted role acceptance are still required.
+
+Verify secure production capture and genuine isolated restoration before migrations. Obtain explicit financial decisions and genuine provider/reconciliation/role acceptance before restricted payment activation. None of the draft 25%/15% scenarios or other new financial obligations is approved by this implementation.

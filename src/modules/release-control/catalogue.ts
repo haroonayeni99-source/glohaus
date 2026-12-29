@@ -152,9 +152,9 @@ export const releaseCatalogue: ReleaseFeature[] = [
   {
     id: "live",
     name: "GLOHAUS LIVE",
-    recommended: "hidden",
+    recommended: "public",
     readiness:
-      "Eligibility, moderation, legal and provider requirements must be evidenced before launch.",
+      "Preserve current availability and existing eligibility, moderation and provider checks. The Owner can independently hide or pause new broadcasts.",
     boundaries: ["discovery", "room tokens", "broadcast creation", "workers"],
   },
   {

@@ -56,6 +56,7 @@ export function publicAcademyProjection(
   raw: {
     courses?: Record<string, unknown>[];
     trainers?: Record<string, unknown>[];
+    reviews?: Record<string, unknown>[];
   },
   consentReady = false,
 ): Overview {
@@ -97,12 +98,68 @@ export function publicAcademyProjection(
           }
         : {}),
     }));
+  const photoUrl = (value: unknown) =>
+    typeof value === "string" &&
+    /^\/api\/academy\/photos\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+      value,
+    )
+      ? value
+      : null;
   const trainers = (raw.trainers ?? [])
     .filter((t) => t.status === "verified")
-    .map((t) => pick(t, trainerKeys));
+    .map((t) => ({
+      ...pick(t, trainerKeys),
+      ...(consentReady
+        ? {
+            profile_image_url: photoUrl(t.profile_image_url),
+            cover_image_url: photoUrl(t.cover_image_url),
+            portfolio: Array.isArray(t.portfolio)
+              ? t.portfolio
+                  .filter(
+                    (item): item is Record<string, unknown> =>
+                      !!item && typeof item === "object",
+                  )
+                  .filter(
+                    (item) =>
+                      ["image", "video"].includes(String(item.type)) &&
+                      !!photoUrl(item.url),
+                  )
+                  .slice(0, 20)
+                  .map((item) => ({
+                    type: item.type as "image" | "video",
+                    url: photoUrl(item.url),
+                    caption:
+                      typeof item.caption === "string"
+                        ? item.caption.slice(0, 300)
+                        : "",
+                  }))
+              : [],
+          }
+        : {}),
+    }));
   return {
     ...emptyPublicAcademy(),
     courses: courses as Overview["courses"],
+    reviews: (raw.reviews ?? [])
+      .filter((r) =>
+        (raw.courses ?? []).some(
+          (c) => c.status === "published" && c.trainer_id === r.trainer_id,
+        ),
+      )
+      .map((r) =>
+        pick(r, [
+          "id",
+          "course_id",
+          "trainer_id",
+          "course_title",
+          "rating",
+          "body",
+          "teaching_rating",
+          "value_rating",
+          "created_at",
+          "response_body",
+        ]),
+      ) as Overview["reviews"],
     trainers: trainers as Overview["trainers"],
   };
 }

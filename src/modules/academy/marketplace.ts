@@ -16,7 +16,12 @@ export function courseMatches(
     level: string;
   },
 ) {
-  const search = [course.title, course.description, course.trainer_name]
+  const search = [
+    course.title,
+    course.description,
+    course.trainer_name,
+    course.instructor?.name,
+  ]
     .join(" ")
     .toLowerCase();
   const sessions = course.sessions?.length

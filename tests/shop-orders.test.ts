@@ -311,7 +311,7 @@ describe.sequential("Shop orders and fulfilment", () => {
 
   it("releases product proceeds only after the 48 hour protection window", async () => {
     await db.query(
-      "UPDATE beauty.product_orders SET professional_proceeds_pence=3600, delivered_at=now()-interval '49 hours' WHERE id=$1",
+      "UPDATE beauty.product_orders SET professional_proceeds_pence=3600, shipped_at=now()-interval '72 hours', delivered_at=now()-interval '49 hours' WHERE id=$1",
       [orderId],
     );
 

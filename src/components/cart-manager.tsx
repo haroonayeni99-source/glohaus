@@ -18,10 +18,13 @@ function money(pence: number) {
 export function CartManager({ initialCart }: { initialCart: CartOverview }) {
   const [cart, setCart] = useState(initialCart);
   const checkoutInFlight = useRef(false);
+  const mutationInFlight = useRef(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
 
   async function change(productId: string, quantity: number) {
+    if (mutationInFlight.current || checkoutInFlight.current) return;
+    mutationInFlight.current = true;
     setBusyId(productId);
     setNotice("");
     try {
@@ -44,12 +47,13 @@ export function CartManager({ initialCart }: { initialCart: CartOverview }) {
     } catch {
       setNotice("Your cart could not be updated.");
     } finally {
+      mutationInFlight.current = false;
       setBusyId(null);
     }
   }
 
   async function checkout() {
-    if (checkoutInFlight.current || busyId !== null || hasUnavailable) return;
+    if (checkoutInFlight.current || mutationInFlight.current || busyId !== null || hasUnavailable) return;
     checkoutInFlight.current = true;
     let redirecting = false;
     setBusyId("checkout");
@@ -82,6 +86,8 @@ export function CartManager({ initialCart }: { initialCart: CartOverview }) {
   }
 
   async function clear() {
+    if (mutationInFlight.current || checkoutInFlight.current) return;
+    mutationInFlight.current = true;
     setBusyId("all");
     setNotice("");
     try {
@@ -99,6 +105,7 @@ export function CartManager({ initialCart }: { initialCart: CartOverview }) {
     } catch {
       setNotice("Your cart could not be cleared.");
     } finally {
+      mutationInFlight.current = false;
       setBusyId(null);
     }
   }

@@ -24,6 +24,7 @@ export const applicationSchema = z
   );
 
 export const applicationStates = {
+  pending: "Under review",
   approved: "Approved",
   declined: "Declined",
   suspended: "Approval suspended",
@@ -116,7 +117,7 @@ export async function readIntake(
         item: {
           id: string;
           status: string;
-          applicationDecision?: { decision: string };
+          applicationDecision?: { decision: string; current_state?: string };
           events: {
             public: boolean;
             fromStaff: boolean;
@@ -127,7 +128,10 @@ export async function readIntake(
       }>("SELECT beauty.my_application_case() AS item")
     ).rows[0]?.item;
     if (!found) return null;
-    const status = found.applicationDecision?.decision ?? found.status;
+    const status =
+      found.applicationDecision?.current_state ??
+      found.applicationDecision?.decision ??
+      found.status;
     if (!Object.hasOwn(applicationStates, status))
       throw new AccessError("UNAVAILABLE", 503);
     return {
@@ -149,7 +153,7 @@ export async function readIntake(
   const row = (
     await db.query<{ status: string; reply: string | null }>(
       `WITH ticket AS MATERIALIZED (SELECT beauty.support_case($1::uuid,$2,false) AS item)
- SELECT coalesce(item->'applicationDecision'->>'decision',item->>'status') AS status,
+ SELECT coalesce(item->'applicationDecision'->>'current_state',item->'applicationDecision'->>'decision',item->>'status') AS status,
  (SELECT e->>'body' FROM jsonb_array_elements(item->'events') e
  WHERE e->>'public'='true' AND e->>'fromStaff'='true' AND length(trim(e->>'body'))>0
  ORDER BY e->>'created_at' DESC LIMIT 1) AS reply FROM ticket`,
@@ -179,10 +183,17 @@ export async function replyToReview(
   const application = await readIntake(db, account, receipt);
   if (
     !application ||
-    !receipt ||
     ["resolved", "declined", "revoked"].includes(application.status)
   )
     throw new AccessError("FORBIDDEN", 403);
+  if (process.env.ACADEMY_ACCOUNT_LINKING_ENABLED === "true") {
+    await db.query("SELECT beauty.reply_my_application($1::uuid,$2)", [
+      application.id,
+      body,
+    ]);
+    return;
+  }
+  if (!receipt) throw new AccessError("FORBIDDEN", 403);
   const nonce = receipt.split(".")[1];
   await db.query("SELECT beauty.reply_support_case($1::uuid,$2,$3,false)", [
     application.id,

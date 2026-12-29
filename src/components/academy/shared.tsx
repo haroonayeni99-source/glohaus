@@ -7,23 +7,28 @@ import {
 } from "react";
 import type { z } from "zod";
 import type { academyAction } from "@/modules/academy/contract";
+import { certificateLabel } from "@/modules/academy/certificate-label";
 import { ActionLoading } from "@/components/action-loading";
 import styles from "./academy.module.css";
 
 export type Course = {
   photos?: { id: string; url: string; kind: string; alt_text: string }[];
+  instructor?: {
+    name: string;
+    biography: string;
+    verified_qualifications: string;
+  } | null;
   image_url?: string | null;
-  format?: string;
-  level?: string;
-  sessions?: { starts_at: string; ends_at: string }[] | null;
+  demonstration_url?: string | null;
   id: string;
   trainer_id: string;
   trainer_name: string;
   title: string;
   description: string;
   category: string;
-  qualification: "attendance" | "accredited";
+  qualification: "attendance" | "completion" | "none" | "accredited";
   accreditation: string | null;
+  sessions?: { starts_at: string; ends_at: string }[] | null;
   starts_at: string;
   ends_at: string;
   venue: string;
@@ -34,6 +39,15 @@ export type Course = {
   status: string;
   revision: number;
   share_code?: string;
+  level?: string;
+  format?: string;
+  learning_outcomes?: string;
+  requirements?: string;
+  cancellation_terms?: string;
+  instructor_id?: string | null;
+  rescheduled_at?: string | null;
+  previous_starts_at?: string | null;
+  schedule_change_reason?: string | null;
 };
 export type Booking = {
   id: string;
@@ -43,6 +57,11 @@ export type Booking = {
   status: string;
   payment_option: string;
   attendance: string | null;
+  check_in_code?: string | null;
+  checked_in_at?: string | null;
+  learner_confirmed_at?: string | null;
+  completion_evidence?: string | null;
+  completion_recorded_at?: string | null;
   payment?: {
     pricePence: number;
     paidPence: number;
@@ -50,20 +69,44 @@ export type Booking = {
     balanceDueAt: string | null;
     settlement: string;
     feePence: number;
+    refundedPence?: number;
+    providerPence?: number | null;
+    expectedReleaseAt?: string;
+    stripeTransferStatus?: string;
+    stripeSettlementStatus?: string;
+    processingFeePence?: number | null;
+    bankPayoutStatus?: string;
+    refunds?: {
+      amountPence: number;
+      status: string;
+      initiatedAt: string | null;
+      recoveryStatus?: string | null;
+    }[];
   } | null;
 };
 export type Overview = {
   catalogueUnavailable?: boolean;
   publicCourseIds?: string[];
+  instructors?: {
+    id: string;
+    organisation_id: string;
+    biography?: string;
+    verified_qualifications?: string;
+    name: string;
+    evidence: string;
+    status: string;
+    verified_until: string | null;
+  }[];
   userId: string;
   partnersEnabled: boolean;
   klarnaEnabled: boolean;
+  paymentsEnabled?: boolean;
   trainers: {
+    verified_qualifications?: string;
     profile_image_url?: string | null;
     cover_image_url?: string | null;
     description?: string;
     biography?: string;
-    verified_qualifications?: string;
     portfolio?: { type: "image" | "video"; url: string; caption: string }[];
     user_id: string;
     kind: string;
@@ -75,8 +118,15 @@ export type Overview = {
   courses: Course[];
   bookings: Booking[];
   reviews: {
+    id?: string;
     course_id: string;
-    booking_id: string;
+    booking_id?: string;
+    trainer_id?: string;
+    course_title?: string;
+    teaching_rating?: number | null;
+    value_rating?: number | null;
+    created_at?: string;
+    response_body?: string | null;
     rating: number;
     body: string;
   }[];
@@ -86,6 +136,9 @@ export type Overview = {
     kind: string;
     reason: string;
     status: string;
+    review_due_at?: string;
+    decision_due_at?: string;
+    messages?: { id: string; body: string; kind: string; created_at: string }[];
   }[];
 };
 type Action =
@@ -154,13 +207,19 @@ export function Submit({
     </form>
   );
 }
-export function CourseFacts({ course: c }: { course: Course }) {
+export function CourseFacts({
+  course: c,
+  hideTitle = false,
+}: {
+  course: Course;
+  hideTitle?: boolean;
+}) {
   return (
     <>
       <div className={styles.badge}>
         {c.category} · {c.trainer_name}
       </div>
-      <h3>{c.title}</h3>
+      {!hideTitle && <h3>{c.title}</h3>}
       <p>{c.description}</p>
       <p>
         {c.venue}
@@ -168,11 +227,7 @@ export function CourseFacts({ course: c }: { course: Course }) {
         <time dateTime={c.starts_at}>{dateLabel(c.starts_at)}</time> –{" "}
         <time dateTime={c.ends_at}>{dateLabel(c.ends_at)}</time> (UK)
       </p>
-      <p>
-        {c.qualification === "accredited"
-          ? "Accredited · " + c.accreditation
-          : "Attendance only · No accredited qualification"}
-      </p>
+      <p>{certificateLabel(c.qualification, c.accreditation)}</p>
       <strong>
         {cash(c.price_pence)} · {c.available} of {c.capacity} places available
       </strong>

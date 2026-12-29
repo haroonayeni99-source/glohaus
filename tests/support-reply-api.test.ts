@@ -1,6 +1,14 @@
 import { beforeEach, it, expect, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ query: vi.fn(), admin: vi.fn() }));
-vi.mock("@/modules/admin/repository", () => ({ withAdmin: mocks.admin }));
+vi.mock("@/modules/admin/repository", () => ({
+  withAdmin: mocks.admin,
+  withAdminCapability: (
+    _capability: string,
+    _reason: string | undefined,
+    _material: boolean,
+    work: (db: object) => unknown,
+  ) => mocks.admin(work),
+}));
 import { PATCH } from "@/app/api/v1/admin/support/[id]/route";
 const id = "11111111-1111-4111-8111-111111111111";
 beforeEach(() => {

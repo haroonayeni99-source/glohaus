@@ -68,7 +68,8 @@ it("places authorised content in vertical feed slides with attribution, original
   ).toContain("View original post");
   expect(root.querySelector('a[href="/p/studio#services"]')).not.toBeNull();
   expect(root.querySelector("iframe")).toBeNull();
-  expect(root.textContent).toContain("cookies");
+  expect(root.querySelector("dialog iframe")).toBeNull();
+  expect(root.querySelector("button")?.textContent).toBe("Preview");
 });
 it("reuses TikTok's existing opt-in player without making automatic provider requests", () => {
   const p = {
@@ -81,7 +82,7 @@ it("reuses TikTok's existing opt-in player without making automatic provider req
     React.createElement(DiscoverySocialSlides, { posts: [p] }),
   );
   expect(root.querySelector("iframe")).toBeNull();
-  expect(root.textContent).toContain("Load TikTok player");
+  expect(root.querySelector("button")?.textContent).toBe("Preview");
   expect(root.querySelector(`a[href="${p.original_url}"]`)).not.toBeNull();
 });
 
@@ -98,4 +99,14 @@ it("preserves the existing compact portfolio's professional and per-professional
   expect(new Set(visible.map((p) => p.professional_id)).size).toBe(24);
   for (const id of new Set(visible.map((p) => p.professional_id)))
     expect(visible.filter((p) => p.professional_id === id)).toHaveLength(3);
+});
+
+
+it("uses the live service route and preserves pence in the displayed starting price", () => {
+  const root = document.createElement("div");
+  root.innerHTML = renderToStaticMarkup(React.createElement(DiscoverySocialSlides, {
+    posts: [{ ...post, service_id: "service-1", service_name: "Braid styling", price_pence: 4250 }],
+  }));
+  const booking = root.querySelector('a[href="/p/studio?bookService=service-1#booking"]');
+  expect(booking?.textContent).toBe("Book Braid styling · from £42.50");
 });

@@ -11,7 +11,7 @@ import {
   publicPost,
   publicPostPage,
 } from "@/modules/posts/repository";
-import { savedPosts, viewerEngagement } from "@/modules/engagement/repository";
+import { savedPosts, viewerEngagement, viewerSocialEngagement } from "@/modules/engagement/repository";
 import {
   followStates,
   type FollowStateMap,
@@ -38,6 +38,8 @@ type FeedData = {
   next: string | null;
   stories: PublicStory[];
   lastMinute: LastMinuteSlot[];
+  initialSocialEngagement: EngagementMap;
+  socialPosts: Awaited<ReturnType<typeof publicSocialPosts>>;
 };
 
 const emptyFeedData: FeedData = {
@@ -54,6 +56,8 @@ const emptyFeedData: FeedData = {
   next: null,
   stories: [],
   lastMinute: [],
+  socialPosts: [],
+  initialSocialEngagement: {},
 };
 
 export async function FeedPage({
@@ -67,6 +71,7 @@ export async function FeedPage({
     feed?: string;
     page?: string;
     post?: string;
+    social?: string;
   }>;
 }) {
   const query = await searchParams;
@@ -76,6 +81,7 @@ export async function FeedPage({
   const savedView = query.view === "saved";
   const followingView = query.feed === "following";
   const page = Math.floor(Math.min(250, Math.max(1, Number(query.page) || 1)));
+  const socialId = z.uuid().safeParse(query.social);
   const postId = z.uuid().safeParse(query.post);
 
   let data = emptyFeedData;
@@ -97,7 +103,7 @@ export async function FeedPage({
             : null;
 
         const pageData =
-          !postId.success && !savedView && !followingView
+          !socialId.success && !postId.success && !savedView && !followingView
             ? await publicPostPage(db,undefined,taxonomy)
             : followingView && customerId
               ? await followedPostPage(db, customerId,undefined,taxonomy)
@@ -125,7 +131,19 @@ export async function FeedPage({
               ).rows
             : [];
 
+        const socialPosts = !postId.success && !taxonomy.specialityId && !taxonomy.templateId
+          && (!savedView || accountMode) && (!followingView || customerId)
+          ? await publicSocialPosts(db, undefined, taxonomy.categoryId, {
+              postId: socialId.success ? socialId.data : undefined,
+              saved: savedView,
+              followedBy: followingView ? customerId : undefined,
+              page,
+            })
+          : [];
+
         return {
+          socialPosts,
+          initialSocialEngagement: accountMode ? await viewerSocialEngagement(db, socialPosts.map(post => post.id)) : {},
           catalog,
           posts,
           initialEngagement: accountMode
@@ -137,7 +155,7 @@ export async function FeedPage({
           initialFollows: await followStates(
             db,
             customerId,
-            posts.map((post) => post.professional_id),
+            [...new Set([...posts, ...socialPosts].map((post) => post.professional_id))],
           ),
           accountMode,
           viewerSignedIn: Boolean(accountMode),
@@ -164,13 +182,12 @@ export async function FeedPage({
     }
   }
 
-  const socialPosts = process.env.DATABASE_URL && !savedView && !followingView && !postId.success && !taxonomy.specialityId && !taxonomy.templateId
-    ? await withIdentity("", db => publicSocialPosts(db,undefined,taxonomy.categoryId)).catch(() => []) : [];
   return (
     <DiscoveryFeed
-      socialPosts={socialPosts}
+      socialPosts={data.socialPosts}
+      initialSocialEngagement={data.initialSocialEngagement}
       taxonomy={data.catalog} taxonomySelection={taxonomy}
-      key={`${JSON.stringify(taxonomy)}:${data.posts[0]?.id || ""}:${data.next || ""}:${data.viewer}:${savedView}:${followingView}:${page}:${postId.success ? postId.data : ""}:${mode}`}
+      key={`${JSON.stringify(taxonomy)}:${data.posts[0]?.id || ""}:${data.next || ""}:${data.viewer}:${savedView}:${followingView}:${page}:${query.social || ""}:${postId.success ? postId.data : ""}:${mode}`}
       publishedPosts={data.posts}
       initialNext={data.next}
       initialEngagement={data.initialEngagement}
@@ -182,8 +199,8 @@ export async function FeedPage({
       savedView={savedView}
       followingView={followingView}
       savedPage={page}
-      hasMoreSaved={savedView && data.hasMore}
-      hideEditorial={filtered || mode === "share" || postId.success}
+      hasMoreSaved={savedView && (data.hasMore || data.socialPosts.length > 40)}
+      hideEditorial={socialId.success || filtered || mode === "share" || postId.success}
       routeBase={mode === "share" ? "/share" : "/discover"}
       stories={filtered?[]:data.stories}
       lastMinute={filtered?[]:data.lastMinute}
@@ -198,6 +215,7 @@ export default async function DiscoverPage(props: {
     feed?: string;
     page?: string;
     post?: string;
+    social?: string;
   }>;
 }) {
   return FeedPage({ ...props, mode: "discover" });

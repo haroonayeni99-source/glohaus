@@ -20,6 +20,13 @@ export async function POST(request: Request) {
       typeof e === "object" &&
       e !== null &&
       "code" in e &&
+      e.code === "40001"
+    )
+      return json({ error: { code: "REVISION_CONFLICT" } }, 409);
+    if (
+      typeof e === "object" &&
+      e !== null &&
+      "code" in e &&
       ["22023", "23514", "23503", "23505", "42501"].includes(String(e.code))
     )
       return json(

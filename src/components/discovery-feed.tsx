@@ -68,6 +68,7 @@ const serverDeviceSnapshot = () => null;
 export function DiscoveryFeed({
   publishedPosts = [],
   socialPosts = [],
+  initialSocialEngagement = emptyEngagement,
   initialNext = null,
   initialEngagement = emptyEngagement,
   initialFollows = emptyFollows,
@@ -87,6 +88,7 @@ export function DiscoveryFeed({
   taxonomy?:TaxonomyCatalog;taxonomySelection?:{categoryId?:string;specialityId?:string;templateId?:string};
   publishedPosts?: PublicPost[];
   socialPosts?: PublicSocialPost[];
+  initialSocialEngagement?: EngagementMap;
   initialNext?: string | null;
   initialEngagement?: EngagementMap;
   initialFollows?: FollowStateMap;
@@ -159,6 +161,7 @@ export function DiscoveryFeed({
   const router = useRouter();
   const protectedHref = (path: string) =>
     viewerSignedIn ? path : `/sign-in?returnTo=${encodeURIComponent(path)}`;
+  const [socialEngagement, setSocialEngagement] = useState(initialSocialEngagement);
   const [accountEngagement, setAccountEngagement] = useState(initialEngagement);
   const [followMap, setFollowMap] = useState<FollowStateMap>(initialFollows);
   const deviceRaw = useSyncExternalStore(
@@ -182,9 +185,25 @@ export function DiscoveryFeed({
   const saved = Object.keys(engagement).filter((id) => engagement[id].saved);
   useEffect(() => {
     const hash = window.location.hash.slice(1);
-    if (hash.startsWith("post-"))
-      document.getElementById(hash)?.scrollIntoView();
+    const feed = scroll.current;
+    const target = document.getElementById(hash);
+    if (feed && target && feed.contains(target) &&
+        (hash.startsWith("post-") || hash.startsWith("social-post-"))) {
+      feed.scrollTo({
+        top: target.getBoundingClientRect().top - feed.getBoundingClientRect().top + feed.scrollTop,
+      });
+      window.scrollTo({ top: 0 });
+    }
   }, []);
+  async function changeSocialEngagement(id: string, value: Engagement) {
+    const response = await fetch(`/api/v1/social-posts/${id}/engagement`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(value),
+    });
+    if (!response.ok) throw new Error("Could not save");
+    setSocialEngagement((current) => ({ ...current, [id]: value }));
+  }
   async function changeEngagement(id: string, value: Engagement) {
     const editorial = inspiration.some((p) => p.id === id);
     if (accountMode && !editorial) {
@@ -286,8 +305,11 @@ export function DiscoveryFeed({
         ? saved.includes(post.id)
         : post.category === category),
   );
-  const visibleSocialPosts = category === "For you" && !savedView && !followingView
-    ? discoverySocialPosts(socialPosts) : [];
+  const visibleSocialPosts = discoverySocialPosts(socialPosts.filter(post => {
+    if (category === "Saved") return socialEngagement[post.id]?.saved;
+    if (category === "For you" || category === "Following") return true;
+    return post.category === category;
+  })).slice(0, category === "Saved" ? 40 : undefined);
   function move(direction: number) {
     const feed = scroll.current;
     if (!feed) return;
@@ -580,7 +602,7 @@ export function DiscoveryFeed({
                         }
                       >
                         {post.service_name
-                          ? `Book this look · ${post.service_name}${post.price_pence ? ` · £${(post.price_pence / 100).toFixed(0)}` : ""}`
+                          ? `Book this look · ${post.service_name}${post.price_pence != null ? ` · ${new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" }).format(post.price_pence / 100)}` : ""}`
                           : `Meet the ${labels.Professional.toLowerCase()}`}
                         <ArrowUpRight size={18} />
                       </Link>
@@ -600,7 +622,33 @@ export function DiscoveryFeed({
                     />
                   </article>
                 ))}
-                <DiscoverySocialSlides posts={visibleSocialPosts} />
+                <DiscoverySocialSlides
+                  posts={visibleSocialPosts}
+                  renderActions={(post) => (
+                    <PostActions
+                      id={post.id}
+                      title={`${post.platform === "instagram" ? "Instagram" : "TikTok"} work by ${post.business_name}`}
+                      value={socialEngagement[post.id] || { liked: false, saved: false }}
+                      onChange={changeSocialEngagement}
+                      onNotice={setNotice}
+                      hideReport
+                      sharePath={`${routeBase}?social=${post.id}#social-post-${post.id}`}
+                      requireAuth={accountMode ? undefined : () => router.push(
+                        `/sign-in?returnTo=${encodeURIComponent(`${routeBase}?social=${post.id}#social-post-${post.id}`)}`,
+                      )}
+                    />
+                  )}
+                  renderFollow={(post) => (
+                    <DiscoverFollowButton
+                      professionalId={post.professional_id}
+                      state={followMap[post.professional_id] || { following: false, followerCount: 0 }}
+                      signedIn={viewerSignedIn}
+                      canFollow={canFollow}
+                      returnTo={`${routeBase}#social-post-${post.id}`}
+                      onChange={changeFollow}
+                    />
+                  )}
+                />
                 {posts.map((post, index) => (
                   <article
                     className="feed-slide"

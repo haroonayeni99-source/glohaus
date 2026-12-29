@@ -1,6 +1,6 @@
 import Link from "@/components/branded-link";
 import { redirect } from "next/navigation";
-import { productionAuthUrl } from "@/lib/preview-auth";
+import { productionAuthUrl, isolatedValidationPreview } from "@/lib/preview-auth";
 import { authConfigured } from "@/lib/config";
 import { AuthFrame } from "@/components/auth-frame";
 import { AccessMessage } from "@/components/access-message";
@@ -54,7 +54,7 @@ export default async function Page({
             <strong>{ownerEntry ? "Owner / Admin sign in" : "Customer sign in"}</strong>{" "}
             <Link href="/professional/sign-in">Beauty professional? Sign in to GLOHAUS PRO</Link>
           </nav>
-          <EmailAuthForm
+          <EmailAuthForm isolatedPreview={isolatedValidationPreview()}
             mode="sign-in"
             redirectTo={destination}
             audience="customer"

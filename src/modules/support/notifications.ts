@@ -24,7 +24,11 @@ export async function deliverSupportNotifications(
               async (db) =>
                 (
                   await db.query<{
-                    data: { email: string; decision: string } | null;
+                    data: {
+                      email: string;
+                      decision: string;
+                      reference?: string;
+                    } | null;
                   }>("SELECT beauty.application_notification($1) AS data", [
                     job.id,
                   ])
@@ -41,7 +45,7 @@ export async function deliverSupportNotifications(
             ? "GLOHAUS application update"
             : `GLOHAUS support: ${job.kind} · ${job.request_id}`,
           text: applicant
-            ? `Your application status is now: ${applicant.decision.replaceAll("_", " ")}. Sign in to review the decision and any information requested: https://www.glohaus.shop/professional/academy
+            ? `Your application status is now: ${applicant.decision.replaceAll("_", " ")}. Sign in to review the decision and any information requested: https://www.glohaus.shop/professional/${applicant.reference === "Professional application: verification" || applicant.reference === "Academy application: partnership" ? "applications" : "academy"}
 
 Reference: ${job.request_id}
 Platform approval does not confer external accreditation or activate payments.`

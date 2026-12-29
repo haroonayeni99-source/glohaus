@@ -12,6 +12,8 @@ export function PostActions({
   onNotice,
   requireAuth,
   editorial = false,
+  sharePath,
+  hideReport = false,
   editorialBase = "/",
 }: {
   id: string;
@@ -21,6 +23,8 @@ export function PostActions({
   onNotice: (message: string) => void;
   requireAuth?: (id: string, value: Engagement) => void;
   editorial?: boolean;
+  sharePath?: string;
+  hideReport?: boolean;
   editorialBase?: "/" | "/discover" | "/share";
 }) {
   const [busy, setBusy] = useState(false);
@@ -43,7 +47,7 @@ export function PostActions({
   function openShare() {
     setShareUrl(
       new URL(
-        editorial ? `${editorialBase}#post-${id}` : `/posts/${id}`,
+        sharePath ?? (editorial ? `${editorialBase}#post-${id}` : `/posts/${id}`),
         window.location.origin,
       ).href,
     );
@@ -90,7 +94,7 @@ export function PostActions({
         <Share2 />
         <span>Share</span>
       </button>
-      {!editorial && <ContentReportButton targetType="post" targetId={id} />}
+      {!editorial && !hideReport && <ContentReportButton targetType="post" targetId={id} />}
       {shareUrl && (
         <div
           className="post-share-panel"

@@ -113,6 +113,7 @@ export type ProductOrderItem = {
 };
 
 export type ProductOrder = {
+  fulfilmentKind?: "physical" | "digital";
   id: string;
   professionalId: string;
   professionalName: string;
@@ -173,6 +174,7 @@ export type ShopCheckoutItem = {
 };
 
 export type ShopCheckout = {
+  fulfilmentKind?: "physical" | "digital";
   id: string;
   stripeSessionId: string | null;
   integrationIdentifier: string;

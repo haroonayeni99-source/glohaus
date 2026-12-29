@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "@/components/branded-link";
 import { PackageCheck, Truck } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { ProductOrder } from "@/modules/shop/domain";
 import { ProductOrderReplyHelper } from "./product-order-reply-helper";
 
@@ -22,14 +22,19 @@ function trackingUrl(carrier: string | null, trackingNumber: string | null) {
   if (!carrier || !trackingNumber) return null;
   const code = encodeURIComponent(trackingNumber.trim());
   const name = carrier.trim().toLowerCase();
-  if (name.includes("royal mail")) return `https://www.royalmail.com/track-your-item#/tracking-results/${code}`;
-  if (name.includes("parcelforce")) return `https://www.parcelforce.com/track-trace?trackNumber=${code}`;
+  if (name.includes("royal mail"))
+    return `https://www.royalmail.com/track-your-item#/tracking-results/${code}`;
+  if (name.includes("parcelforce"))
+    return `https://www.parcelforce.com/track-trace?trackNumber=${code}`;
   if (name.includes("dpd")) return `https://track.dpd.co.uk/parcels/${code}`;
-  if (name.includes("evri") || name.includes("hermes")) return `https://www.evri.com/track/parcel/${code}`;
+  if (name.includes("evri") || name.includes("hermes"))
+    return `https://www.evri.com/track/parcel/${code}`;
   if (name.includes("yodel")) return `https://www.yodel.co.uk/track/${code}`;
   if (name.includes("ups")) return `https://www.ups.com/track?tracknum=${code}`;
-  if (name.includes("fedex")) return `https://www.fedex.com/fedextrack/?trknbr=${code}`;
-  if (name.includes("dhl")) return `https://www.dhl.com/gb-en/home/tracking.html?tracking-id=${code}`;
+  if (name.includes("fedex"))
+    return `https://www.fedex.com/fedextrack/?trknbr=${code}`;
+  if (name.includes("dhl"))
+    return `https://www.dhl.com/gb-en/home/tracking.html?tracking-id=${code}`;
   return null;
 }
 
@@ -41,6 +46,14 @@ export function ProductOrderList({
   mode: "customer" | "professional";
 }) {
   const [orders, setOrders] = useState(initialOrders);
+  const submitting = useRef(false);
+  function start(id: string) {
+    if (submitting.current) return false;
+    submitting.current = true;
+    setBusyId(id);
+    setNotice("");
+    return true;
+  }
   const [busyId, setBusyId] = useState<string | null>(null);
   const [shippingOrder, setShippingOrder] = useState<string | null>(null);
   const [carrier, setCarrier] = useState("");
@@ -50,8 +63,7 @@ export function ProductOrderList({
   const [notice, setNotice] = useState("");
 
   async function confirmDelivery(id: string) {
-    setBusyId(id);
-    setNotice("");
+    if (!start(id)) return;
     try {
       const response = await fetch(`/api/v1/account/orders/${id}/delivery`, {
         method: "POST",
@@ -59,11 +71,22 @@ export function ProductOrderList({
         body: "{}",
       });
       const data = await response.json();
-      if (!response.ok)
-        throw new Error(
-          data.error?.code === "INVALID_REQUEST"
+      if (!response.ok) {
+        setNotice(
+          data?.error?.code === "INVALID_REQUEST"
             ? "This order cannot be confirmed as delivered yet."
             : "Delivery could not be confirmed.",
+        );
+        return;
+      }
+      if (
+        data?.order?.id !== id ||
+        data.order.status !== "delivered" ||
+        !data.order.deliveredAt ||
+        !Number.isFinite(Date.parse(data.order.deliveredAt))
+      )
+        throw new Error(
+          "Check your order history before confirming delivery again.",
         );
       setOrders((current) =>
         current.map((order) =>
@@ -76,10 +99,15 @@ export function ProductOrderList({
             : order,
         ),
       );
-      setNotice("Delivery confirmed. Professional proceeds remain protected for 48 hours before becoming available.");
-    } catch (error) {
-      setNotice(error instanceof Error ? error.message : "Delivery could not be confirmed.");
+      setNotice(
+        "Delivery confirmed. Professional proceeds remain protected for 48 hours before becoming available.",
+      );
+    } catch {
+      setNotice(
+        "Delivery could not be confirmed. Check your order history before retrying.",
+      );
     } finally {
+      submitting.current = false;
       setBusyId(null);
     }
   }
@@ -87,8 +115,7 @@ export function ProductOrderList({
   async function refundUnshippedOrder(id: string) {
     const reason = refundReason.trim();
     if (reason.length < 5 || busyId) return;
-    setBusyId(id);
-    setNotice("");
+    if (!start(id)) return;
     try {
       const response = await fetch("/api/v1/professional/orders/refunds", {
         method: "POST",
@@ -96,16 +123,24 @@ export function ProductOrderList({
         body: JSON.stringify({ orderId: id, reason }),
       });
       const data = await response.json();
-      if (!response.ok)
-        throw new Error(
-          data.error?.code === "INVALID_REQUEST"
+      if (!response.ok) {
+        setNotice(
+          data?.error?.code === "INVALID_REQUEST"
             ? "This order can no longer be refunded from this screen."
-            : "The refund could not be started. Please try again.",
+            : "The refund could not be confirmed. Check the order before retrying.",
         );
+        return;
+      }
 
+      if (data?.saved !== true)
+        throw new Error(
+          "We couldn’t confirm the refund. Check the order before retrying.",
+        );
       setOrders((current) =>
         current.map((order) =>
-          order.id === id ? { ...order, status: "refund_pending" } : order,
+          order.id === id
+            ? { ...order, status: "refund_pending", refundReason: reason }
+            : order,
         ),
       );
       setRefundOrder(null);
@@ -113,21 +148,18 @@ export function ProductOrderList({
       setNotice(
         "Refund started. The customer payment status will update after Stripe confirms the refund.",
       );
-    } catch (error) {
+    } catch {
       setNotice(
-        error instanceof Error ? error.message : "The refund could not be started.",
+        "We couldn’t confirm the refund. Check the order before retrying.",
       );
     } finally {
+      submitting.current = false;
       setBusyId(null);
     }
   }
 
-  async function advance(
-    id: string,
-    status: "processing" | "shipped",
-  ) {
-    setBusyId(id);
-    setNotice("");
+  async function advance(id: string, status: "processing" | "shipped") {
+    if (!start(id)) return;
     try {
       const response = await fetch(`/api/v1/professional/orders/${id}`, {
         method: "PUT",
@@ -139,13 +171,27 @@ export function ProductOrderList({
         }),
       });
       const data = await response.json();
-      if (!response.ok)
-        throw new Error(
-          data.error?.code === "INVALID_REQUEST"
+      if (!response.ok) {
+        setNotice(
+          data?.error?.code === "INVALID_REQUEST"
             ? "Check the fulfilment details and try again."
             : "This order could not be updated.",
         );
+        return;
+      }
 
+      if (
+        data?.order?.id !== id ||
+        data.order.status !== status ||
+        (status === "shipped" &&
+          (data.order.trackingCarrier !== carrier.trim() ||
+            data.order.trackingNumber !== tracking.trim() ||
+            !data.order.shippedAt ||
+            !Number.isFinite(Date.parse(data.order.shippedAt))))
+      )
+        throw new Error(
+          "We couldn’t confirm this update. Check the order before retrying.",
+        );
       setOrders((current) =>
         current.map((order) =>
           order.id === id
@@ -162,11 +208,12 @@ export function ProductOrderList({
       setShippingOrder(null);
       setCarrier("");
       setTracking("");
-    } catch (error) {
+    } catch {
       setNotice(
-        error instanceof Error ? error.message : "This order could not be updated.",
+        "We couldn’t confirm this update. Check the order before retrying.",
       );
     } finally {
+      submitting.current = false;
       setBusyId(null);
     }
   }
@@ -235,20 +282,30 @@ export function ProductOrderList({
             ))}
           </div>
 
-          <div className="product-order-address">
-            <strong>Delivery</strong>
-            <span>{order.recipientName}</span>
-            <span>{order.addressLine1}</span>
-            {order.addressLine2 && <span>{order.addressLine2}</span>}
-            <span>
-              {order.city} · {order.postcode} · {order.countryCode}
-            </span>
-          </div>
+          {order.fulfilmentKind === "digital" ? (
+            <p>
+              Private digital PDF purchase. Download through Your digital
+              purchases.
+            </p>
+          ) : (
+            <div className="product-order-address">
+              <strong>Delivery</strong>
+              <span>{order.recipientName}</span>
+              <span>{order.addressLine1}</span>
+              {order.addressLine2 && <span>{order.addressLine2}</span>}
+              <span>
+                {order.city} · {order.postcode} · {order.countryCode}
+              </span>
+            </div>
+          )}
 
-          {(order.refundStatus || order.status === "refund_pending" || order.status === "refunded") && (
+          {(order.refundStatus ||
+            order.status === "refund_pending" ||
+            order.status === "refunded") && (
             <div className="product-order-refund">
               <strong>
-                {order.status === "refunded" || order.refundStatus === "succeeded"
+                {order.status === "refunded" ||
+                order.refundStatus === "succeeded"
                   ? "Refund completed"
                   : order.refundStatus === "failed"
                     ? "Refund needs attention"
@@ -278,7 +335,8 @@ export function ProductOrderList({
                 <small>{order.trackingNumber}</small>
                 {order.shippedAt && (
                   <small>
-                    Shipped {new Intl.DateTimeFormat("en-GB", {
+                    Shipped{" "}
+                    {new Intl.DateTimeFormat("en-GB", {
                       dateStyle: "medium",
                       timeZone: "Europe/London",
                     }).format(new Date(order.shippedAt))}
@@ -287,7 +345,10 @@ export function ProductOrderList({
               </span>
               {trackingUrl(order.trackingCarrier, order.trackingNumber) && (
                 <a
-                  href={trackingUrl(order.trackingCarrier, order.trackingNumber)!}
+                  href={trackingUrl(
+                    order.trackingCarrier,
+                    order.trackingNumber,
+                  )!}
                   target="_blank"
                   rel="noreferrer"
                 >
@@ -297,7 +358,9 @@ export function ProductOrderList({
             </div>
           )}
 
-          {mode === "professional" && <ProductOrderReplyHelper order={order} />}
+          {mode === "professional" && order.fulfilmentKind !== "digital" && (
+            <ProductOrderReplyHelper order={order} />
+          )}
           <footer>
             <div>
               <span>Products</span>
@@ -321,6 +384,7 @@ export function ProductOrderList({
             )}
 
             {mode === "professional" &&
+              order.fulfilmentKind !== "digital" &&
               (order.status === "paid" || order.status === "processing") && (
                 <div className="product-order-actions">
                   {order.status === "paid" && (
@@ -339,11 +403,15 @@ export function ProductOrderList({
                         placeholder="Reason for cancelling and refunding"
                         value={refundReason}
                         maxLength={500}
-                        onChange={(event) => setRefundReason(event.target.value)}
+                        onChange={(event) =>
+                          setRefundReason(event.target.value)
+                        }
                       />
                       <button
                         type="button"
-                        disabled={busyId !== null || refundReason.trim().length < 5}
+                        disabled={
+                          busyId !== null || refundReason.trim().length < 5
+                        }
                         onClick={() => void refundUnshippedOrder(order.id)}
                       >
                         Confirm full refund
@@ -362,9 +430,12 @@ export function ProductOrderList({
                   ) : shippingOrder === order.id ? (
                     <div className="shipping-fields">
                       <p className="form-help">
-                        Tracking is required before an order can be marked as shipped.
+                        Tracking is required before an order can be marked as
+                        shipped.
                       </p>
                       <input
+                        disabled={busyId !== null}
+                        maxLength={80}
                         aria-label="Shipping carrier"
                         placeholder="Carrier (required)"
                         value={carrier}
@@ -382,6 +453,8 @@ export function ProductOrderList({
                         <option value="DHL" />
                       </datalist>
                       <input
+                        disabled={busyId !== null}
+                        maxLength={120}
                         aria-label="Tracking number"
                         placeholder="Tracking number (required)"
                         value={tracking}
@@ -404,7 +477,13 @@ export function ProductOrderList({
                       <button
                         type="button"
                         disabled={busyId !== null}
-                        onClick={() => setShippingOrder(order.id)}
+                        onClick={() => {
+                          setRefundOrder(null);
+                          setRefundReason("");
+                          setCarrier("");
+                          setTracking("");
+                          setShippingOrder(order.id);
+                        }}
                       >
                         Add tracking & ship
                       </button>
@@ -412,6 +491,9 @@ export function ProductOrderList({
                         type="button"
                         disabled={busyId !== null}
                         onClick={() => {
+                          setShippingOrder(null);
+                          setCarrier("");
+                          setTracking("");
                           setRefundOrder(order.id);
                           setRefundReason("");
                         }}
@@ -425,7 +507,11 @@ export function ProductOrderList({
           </footer>
         </article>
       ))}
-      {notice && <p className="form-notice" role="status">{notice}</p>}
+      {notice && (
+        <p className="form-notice" role="status">
+          {notice}
+        </p>
+      )}
     </div>
   );
 }

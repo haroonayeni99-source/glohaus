@@ -1,12 +1,14 @@
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { createTestDatabase, applyTestMigrations } from "./test-database";
-const db = await createTestDatabase();
+const database = await createTestDatabase();
+let db: Pick<typeof database, "exec" | "query"> = database;
 let professional: string;
 let teeth: string;
 let tattoos: string;
+let piercing: string;
 let normalService: string;
 beforeAll(async () => {
-  await applyTestMigrations(db);
+  await applyTestMigrations(database);
   for (const [auth, role] of [
     ["regulated-owner", "owner"],
     ["regulated-admin", "admin"],
@@ -49,6 +51,11 @@ beforeAll(async () => {
       "SELECT id FROM beauty.platform_categories WHERE slug='tattoos'",
     )
   ).rows[0].id;
+  piercing = (
+    await db.query<{ id: string }>(
+      "SELECT category_id AS id FROM beauty.regulatory_categories WHERE kind='piercing'",
+    )
+  ).rows[0].id;
   normalService = (
     await db.query<{ id: string }>(
       "INSERT INTO beauty.services(professional_id,name,duration_minutes,price_pence,deposit_pence,category) VALUES($1,'Existing Hair',60,5000,1500,'Hair') RETURNING id",
@@ -56,13 +63,21 @@ beforeAll(async () => {
     )
   ).rows[0].id;
 });
-afterAll(() => db.close());
+afterAll(() => database.close());
 async function isolated(work: () => Promise<void>) {
-  await db.exec("BEGIN");
+  // Pool queries may use different backends. Pin all actor savepoints
+  // to one transaction and discard even a successful fixture.
+  const rollback = new Error("rollback fixture");
   try {
-    await work();
+    await database.transaction(async (tx) => {
+      db = tx;
+      await work();
+      throw rollback;
+    });
+  } catch (error) {
+    if (error !== rollback) throw error;
   } finally {
-    await db.exec("ROLLBACK");
+    db = database;
   }
 }
 async function as<T>(auth: string, work: () => Promise<T>, verified = true) {
@@ -137,15 +152,15 @@ async function permitted(category = teeth) {
   ).rows[0].allowed;
 }
 
-it("prepares both categories hidden, keeps Makeup active and adds Editorial without removing existing templates", () =>
+it("prepares all three categories hidden, keeps Makeup active and adds Editorial without removing existing templates", () =>
   isolated(async () => {
     expect(
       (
         await db.query(
-          "SELECT slug FROM beauty.platform_categories WHERE slug IN('teeth-whitening','tattoos') AND NOT active",
+          "SELECT slug FROM beauty.platform_categories WHERE slug IN('teeth-whitening','tattoos','body-piercing') AND NOT active",
         )
       ).rows,
-    ).toHaveLength(2);
+    ).toHaveLength(3);
     expect(
       (
         await db.query(
@@ -166,7 +181,7 @@ it("prepares both categories hidden, keeps Makeup active and adds Editorial with
       )
     ).rows[0].data;
     expect(
-      catalog.categories.some((c) => [teeth, tattoos].includes(c.id)),
+      catalog.categories.some((c) => [teeth, tattoos, piercing].includes(c.id)),
     ).toBe(false);
   }));
 it("keeps private evidence inaccessible and requires Owner plus verified admin challenge", () =>
@@ -255,7 +270,20 @@ it("rejects incomplete checks, non-dentists, invalid registration, expired appro
   }));
 it("enforces tattoo approval independently and keeps other categories, quotes and prices unchanged", () =>
   isolated(async () => {
+    await expect(open(tattoos)).rejects.toThrow("VERIFICATION_REQUIRED");
+    await db.exec(
+      "INSERT INTO beauty.feature_release_settings(feature,mode) VALUES ('tattoo-artistry','public') ON CONFLICT(feature) DO UPDATE SET mode='public'",
+    );
+    await expect(open(tattoos)).rejects.toThrow("VERIFICATION_REQUIRED");
+    await db.exec("SET LOCAL app.regulated_specialties_approved='true'");
     await open(tattoos);
+    await expect(approve(payload(tattoos))).rejects.toThrow(
+      "VERIFICATION_REQUIRED",
+    );
+    await db.query(
+      "UPDATE beauty.professional_profiles SET location_details='Fictional studio' WHERE id=$1",
+      [professional],
+    );
     expect(await permitted(tattoos)).toBe(false);
     await approve({
       ...payload(tattoos),
@@ -358,4 +386,126 @@ it("blocks an appointment extending beyond the recorded evidence expiry", () =>
         [service, professional],
       ),
     ).rejects.toThrow("UNAVAILABLE_SERVICE");
+  }));
+
+it("rejects relabelled body art and add-ons in unregulated categories", () =>
+  isolated(async () => {
+    await expect(
+      as("regulated-pro", () =>
+        db.query("UPDATE beauty.services SET name='Ear piercing' WHERE id=$1", [
+          normalService,
+        ]),
+      ),
+    ).rejects.toThrow("VERIFICATION_REQUIRED");
+    await expect(
+      as("regulated-pro", () =>
+        db.query(
+          "INSERT INTO beauty.service_options(service_id,name,price_pence,duration_minutes,kind) VALUES($1,'Tattoo',5000,30,'extra')",
+          [normalService],
+        ),
+      ),
+    ).rejects.toThrow("VERIFICATION_REQUIRED");
+  }));
+
+it("checks customer photo-ID review at booking and reschedule, preserves cancellation, and closes access after a pause or premises change", () =>
+  isolated(async () => {
+    const customer = (
+      await db.query<{ id: string }>(
+        "INSERT INTO beauty.users(auth_id,email,display_name) VALUES('body-art-customer','client@example.test','Fixture') RETURNING id",
+      )
+    ).rows[0].id;
+    await db.query(
+      "INSERT INTO beauty.user_roles(user_id,role) VALUES($1,'customer')",
+      [customer],
+    );
+    await db.exec("SET LOCAL app.regulated_specialties_approved='true'");
+    await expect(open(piercing)).rejects.toThrow("VERIFICATION_REQUIRED");
+    await db.exec(
+      "INSERT INTO beauty.feature_release_settings(feature,mode) VALUES ('body-piercing','public') ON CONFLICT(feature) DO UPDATE SET mode='public'",
+    );
+    await open(piercing);
+    await db.query(
+      "UPDATE beauty.professional_profiles SET location_details='Fictional studio' WHERE id=$1",
+      [professional],
+    );
+    await approve({
+      ...payload(piercing),
+      dentistConfirmed: false,
+      registrationReference: "Council registration and premises",
+    });
+    expect(await permitted(piercing)).toBe(true);
+    expect(await permitted(tattoos)).toBe(false);
+    const service = (
+      await db.query<{ id: string }>(
+        "INSERT INTO beauty.services(professional_id,name,duration_minutes,price_pence,deposit_pence,category_id) VALUES($1,'Body piercing',30,5000,1500,$2) RETURNING id",
+        [professional, piercing],
+      )
+    ).rows[0].id;
+    const book = () =>
+      db.query<{ id: string }>(
+        `INSERT INTO beauty.bookings(professional_id,customer_id,service_id,service_name,customer_name,professional_name,starts_at,ends_at,duration_minutes,price_pence,deposit_pence,status,hold_expires_at)
+   VALUES($1,$2,$3,'Body piercing','Client','Studio',now()+interval '1 day',now()+interval '1 day 30 minutes',30,5000,1500,'payment_pending',now()+interval '15 minutes') RETURNING id`,
+        [professional, customer, service],
+      );
+    const review = (
+      approved: boolean,
+      actor = "regulated-owner",
+      verified = true,
+    ) =>
+      as(
+        actor,
+        () =>
+          db.query("SELECT beauty.owner_review_body_art_age($1,$2)", [
+            customer,
+            approved,
+          ]),
+        verified,
+      );
+    await expect(review(true, "regulated-admin")).rejects.toThrow();
+    await expect(review(true, "regulated-owner", false)).rejects.toThrow();
+    await db.exec("SAVEPOINT age_check");
+    await expect(book()).rejects.toThrow("VERIFICATION_REQUIRED");
+    await db.exec("ROLLBACK TO SAVEPOINT age_check");
+    await review(true);
+    const booking = (await book()).rows[0].id;
+    await review(false);
+    expect(
+      (
+        await db.query(
+          "SELECT 1 FROM beauty.admin_audit_logs WHERE action='regulatory.age'",
+        )
+      ).rows,
+    ).toHaveLength(2);
+    await db.exec("SAVEPOINT reschedule");
+    await expect(
+      db.query(
+        "UPDATE beauty.bookings SET starts_at=starts_at+interval '1 day',ends_at=ends_at+interval '1 day' WHERE id=$1",
+        [booking],
+      ),
+    ).rejects.toThrow("VERIFICATION_REQUIRED");
+    await db.exec("ROLLBACK TO SAVEPOINT reschedule");
+    await db.exec(
+      "UPDATE beauty.feature_release_settings SET mode='paused' WHERE feature='body-piercing'",
+    );
+    expect(await permitted(piercing)).toBe(false);
+    await db.query(
+      "UPDATE beauty.bookings SET status='cancelled' WHERE id=$1",
+      [booking],
+    );
+    expect(
+      (
+        await db.query("SELECT id FROM beauty.public_services WHERE id=$1", [
+          service,
+        ])
+      ).rows,
+    ).toHaveLength(0);
+    await db.exec(
+      "UPDATE beauty.feature_release_settings SET mode='public' WHERE feature='body-piercing'",
+    );
+    expect(await permitted(piercing)).toBe(true);
+    await db.query(
+      "UPDATE beauty.professional_profiles SET location_details='Different studio' WHERE id=$1",
+      [professional],
+    );
+    expect(await permitted(piercing)).toBe(false);
   }));

@@ -1,3 +1,4 @@
+import { releaseAvailable } from "@/modules/release-control/server";
 import { publicMetadata, publicPages } from "@/lib/public-seo";
 import { DesktopCustomerHome } from "@/components/desktop-customer-home";
 import { MobileCustomerHome } from "@/components/mobile-customer-home";
@@ -93,7 +94,7 @@ export default async function Home({
     }
 
     try {
-      professionals = (await withIdentity("", (db) => discoveryPage(db, "")))
+      if(await releaseAvailable("marketplace-services")) professionals = (await withIdentity("", (db) => discoveryPage(db, "")))
         .professionals;
     } catch (error) {
       const code =

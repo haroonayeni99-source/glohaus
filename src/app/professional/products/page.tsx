@@ -43,9 +43,15 @@ export default async function ProfessionalProductsPage() {
         professionalId={account.professionalId}
       />
       <main id="main" className="pro-main pro-management-page">
-
         <h1>Products & stock</h1>
-        <p className="pro-page-lead">Keep prices and stock accurate. Stock and SKU stay private.</p>
+        {process.env.DIGITAL_PRODUCT_DELIVERY_ENABLED === "true" && (
+          <a href="/professional/products/digital">
+            Manage digital PDF products
+          </a>
+        )}
+        <p className="pro-page-lead">
+          Keep prices and stock accurate. Stock and SKU stay private.
+        </p>
         <ProfessionalProductsManager
           initialProducts={data.products}
           assets={data.assets}

@@ -3,6 +3,7 @@ import sharp from "sharp";
 import { readFile, writeFile } from "node:fs/promises";
 process.env.GLOHAUS_UI_AUDIT_ENTRY = "tests/fixtures/discover-story-media-entry.tsx";
 process.env.GLOHAUS_UI_AUDIT_MOCK_BLOB = "1";
+process.env.GLOHAUS_UI_AUDIT_DISCOVER = "1";
 const { server } = await import("./ui-audit.mjs");
 // Small playable local clip; the upload's size is simulated for the multipart check.
 const video = await readFile(new URL("../tests/fixtures/media/portfolio.mp4", import.meta.url));
@@ -10,7 +11,7 @@ await writeFile("reports/media-fixture.mp4",video);
 const image = await sharp({ create: { width: 2000, height: 1600, channels: 3, background: "#cb728e" } }).png({ compressionLevel: 0 }).toBuffer();
 const browser = await chromium.launch({ executablePath: process.env.GLOHAUS_TEST_BROWSER || undefined, args: ["--no-sandbox"] }); const results = [];
 try {
-  for (const theme of ["light", "night"]) for (const width of [390, 1440]) {
+  for (const theme of ["light", "night"]) for (const width of [390, 768, 1440]) {
     const page = await browser.newPage({ viewport: { width, height: 1000 } }); const errors = [];
     const providerRequests = [];
     page.on("request", request => { if (/^https:\/\/(?:www\.)?(?:instagram\.com|tiktok\.com)/.test(request.url())) providerRequests.push(request.url()); });
@@ -63,6 +64,13 @@ try {
     await expect(page.locator(".community-slide video")).toHaveCount(1);
     await expect(page.locator(".community-slide img")).toHaveCount(1);
     await expect(page.locator(".story-bubble")).toHaveCount(2);
+    if (width <= 600) {
+      const height = await page.locator(".feed-scroll").evaluate(el => ({
+        feed: el.getBoundingClientRect().height,
+        viewport: innerHeight,
+      }));
+      expect(Math.abs(height.feed - height.viewport)).toBeLessThanOrEqual(4);
+    }
     await page.locator(".story-bubble").last().click();
     const player = page.getByRole("dialog").locator("video");
     await expect(player).toBeVisible(); await expect.poll(() => player.evaluate(el => el.readyState)).toBeGreaterThanOrEqual(1);
@@ -75,14 +83,41 @@ try {
     await expect(page.locator(".feed-social-slide").first().getByRole("link", { name: "View original post" })).toHaveAttribute("href", "https://www.instagram.com/reel/EXAMPLE/");
     await expect(page.locator(".feed-social-slide").last().getByRole("link", { name: "View original post" })).toHaveAttribute("href", "https://www.tiktok.com/@fixture/video/1234567890123456789");
     for (const slide of await page.locator(".feed-social-slide").all()) {
-      expect(await slide.evaluate(el => el.scrollHeight <= el.clientHeight + 2)).toBe(true);
+      const dimensions = await slide.evaluate(el => {
+        const feed = el.parentElement;
+        const caption = el.querySelector(".feed-caption").getBoundingClientRect();
+        const rail = el.querySelector(".post-actions").getBoundingClientRect();
+        return { heightDifference: el.clientHeight - feed.clientHeight, horizontalOverlap: caption.right - rail.left, verticalOverlap: caption.bottom - rail.top };
+      });
+      expect(Math.abs(dimensions.heightDifference), JSON.stringify({theme, width, ...dimensions})).toBeLessThanOrEqual(2);
+      expect(Math.min(dimensions.horizontalOverlap, dimensions.verticalOverlap), JSON.stringify({theme, width, ...dimensions})).toBeLessThanOrEqual(2);
     }
-    await page.locator(".feed-social-slide").first().scrollIntoViewIfNeeded();
+    const firstSocial = page.locator(".feed-social-slide").first();
+    await firstSocial.getByRole("button", { name: "Preview", exact: true }).click();
+    await expect(firstSocial.getByRole("dialog")).toBeVisible();
+    await expect(firstSocial.getByRole("button", { name: "Load Instagram post" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(firstSocial.getByRole("dialog")).toBeHidden();
+    await firstSocial.getByRole("button", { name: "Like Instagram work by Fixture Studio" }).click();
+    await expect(firstSocial.getByRole("button", { name: "Unlike Instagram work by Fixture Studio" })).toHaveAttribute("aria-pressed", "true");
+    await firstSocial.getByRole("button", { name: "Save Instagram work by Fixture Studio" }).click();
+    await expect(firstSocial.getByRole("button", { name: "Unsave Instagram work by Fixture Studio" })).toHaveAttribute("aria-pressed", "true");
+    await firstSocial.getByRole("button", { name: "Follow", exact: true }).click();
+    await expect(firstSocial.getByRole("button", { name: "Following", exact: true })).toHaveAttribute("aria-pressed", "true");
+    await firstSocial.getByRole("button", { name: "Share Instagram work by Fixture Studio" }).click();
+    await expect(firstSocial.getByRole("textbox", { name: "Post link" })).toHaveValue(/social=social-0/);
+    await firstSocial.getByRole("button", { name: "Close", exact: true }).click();
+    await firstSocial.evaluate(el => {
+      const feed = el.parentElement;
+      feed.scrollTop += el.getBoundingClientRect().top - feed.getBoundingClientRect().top;
+      window.scrollTo({ top: 0 });
+    });
+    await expect(page.locator(".discovery-top")).toBeInViewport();
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     expect(providerRequests).toEqual([]);
     await page.screenshot({ path: `reports/discovery-existing-social-${theme}-${width}.png`, fullPage: true });
-    expect(errors).toEqual([]); results.push({ theme, width, directPhotoAndVideoPosts: true, directPhotoAndVideoStories: true, multipart: true, retry: true, discoverStoryPlayback: true, existingSocialInVerticalFeed: true, sourceAttribution: true, noProviderRequestsBeforeOptIn: true });
+    expect(errors).toEqual([]); results.push({ theme, width, directPhotoAndVideoPosts: true, directPhotoAndVideoStories: true, multipart: true, retry: true, discoverStoryPlayback: true, existingSocialInVerticalFeed: true, sourceAttribution: true, noProviderRequestsBeforeOptIn: true, fullHeightAndNoOverlap: true, importedReactionControls: true, headerInViewport: true });
     await page.close();
   }
   await writeFile("reports/discover-story-media-results.json", JSON.stringify(results, null, 2)); console.log(JSON.stringify(results));

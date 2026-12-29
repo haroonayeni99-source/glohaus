@@ -1,4 +1,8 @@
 import "server-only";
+import {
+  rebookingAutomationEnabled,
+  setRebookingDeliveryGate,
+} from "@/modules/notifications/rebooking";
 import { withPaymentWorker } from "@/modules/payments/worker";
 import { z } from "zod";
 export async function prepareWaitingList() {
@@ -19,14 +23,16 @@ export async function prepareWaitingList() {
         )
       ).rows[0].offered,
   );
-  const rebooking = await withPaymentWorker(
-    async (db) =>
-      (
-        await db.query<{ n: number }>(
-          "SELECT beauty.prepare_rebooking_reminders($1,$2::uuid[]) AS n",
-          [20, all ? null : ids],
-        )
-      ).rows[0].n,
-  );
+  const rebooking = rebookingAutomationEnabled()
+    ? await withPaymentWorker(async (db) => {
+        await setRebookingDeliveryGate(db);
+        return (
+          await db.query<{ n: number }>(
+            "SELECT beauty.prepare_rebooking_reminders($1,$2::uuid[]) AS n",
+            [20, all ? null : ids],
+          )
+        ).rows[0].n;
+      })
+    : 0;
   return { enabled: true, offered, rebooking };
 }

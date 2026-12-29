@@ -1,3 +1,4 @@
+import { academyVideoPath } from "@/modules/academy/videos";
 import { z } from "zod";
 import { get } from "@vercel/blob";
 import { withIdentity } from "@/lib/db";
@@ -28,8 +29,11 @@ export async function GET(
     });
     if (
       !photo ||
-      photo.mime_type !== "image/webp" ||
-      !/^academy\/photos\/[a-zA-Z0-9/_-]+\.webp$/.test(photo.blob_path)
+      (!(
+        photo.mime_type === "image/webp" &&
+        /^academy\/photos\/[a-zA-Z0-9/_-]+\.webp$/.test(photo.blob_path)
+      ) &&
+        !academyVideoPath(photo.blob_path, photo.mime_type))
     )
       return new Response("Not found", { status: 404 });
     const result = await get(photo.blob_path, {
@@ -43,7 +47,7 @@ export async function GET(
       return new Response("Not found", { status: 404 });
     return new Response(result.stream, {
       headers: {
-        "Content-Type": "image/webp",
+        "Content-Type": photo.mime_type,
         "Cache-Control": "private, no-store",
         "X-Content-Type-Options": "nosniff",
       },

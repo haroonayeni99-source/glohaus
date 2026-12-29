@@ -46,7 +46,12 @@ export default async function ProfessionalWalletPage() {
     openDisputes.some((dispute) => dispute.reserveShortfallPence > 0);
   const withdrawablePence = tieredFullFreeze
     ? 0
-    : Math.max(0, wallet.availablePence - disputeSafetyBufferPence);
+    : Math.max(
+        0,
+        wallet.availablePence -
+          disputeSafetyBufferPence -
+          (wallet.reviewHoldPence ?? 0),
+      );
   const restricted = tieredFullFreeze || wallet.instantPayoutBlocked;
   return (
     <div className="pro-app">
@@ -57,6 +62,13 @@ export default async function ProfessionalWalletPage() {
       />
       <main id="main" className="pro-main pro-list-page">
         <h1>Finances</h1>
+        {process.env.RESOLUTION_CENTRE_ENABLED === "true" && (
+          <p>
+            <Link href="/resolution-centre">
+              Refunds, appeals and payment disputes
+            </Link>
+          </p>
+        )}
         <Link className="button button-light" href="/professional/commission">
           Your commission and founding rewards
         </Link>
@@ -82,6 +94,14 @@ export default async function ProfessionalWalletPage() {
           </article>
           <article>
             <strong>{money(wallet.reservedPence)}</strong>
+            {(wallet.reviewHoldPence ?? 0) > 0 && (
+              <p>
+                {money(
+                  Math.min(wallet.availablePence, wallet.reviewHoldPence ?? 0),
+                )}{" "}
+                of available funds is under complaint review.
+              </p>
+            )}
             <span>Reserved</span>
           </article>
           <article>

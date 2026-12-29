@@ -26,13 +26,19 @@ export function WithdrawalForm({
   const [message, setMessage] = useState("");
   const submitting = useRef(false);
   const attempt = useRef<{ signature: string; key: string } | null>(null);
-  const pence = useMemo(() => Math.round(Number(amount || 0) * 100), [amount]);
+  const pence = useMemo(() => {
+    const match = /^(\d+)(?:\.(\d{0,2}))?$/.exec(amount.trim());
+    if (!match) return 0;
+    const value = Number(match[1]) * 100 + Number((match[2] || "").padEnd(2, "0"));
+    return Number.isSafeInteger(value) && value <= 2147483647 ? value : 0;
+  }, [amount]);
   const instantFee = Math.round(pence * 0.04);
   const instantBank = Math.max(0, pence - instantFee);
   const valid = pence >= 100 && pence <= availablePence;
 
   async function withdraw(kind: "standard" | "instant") {
-    if (submitting.current) return;
+    if (submitting.current || !valid || withdrawalsBlocked ||
+        (kind === "instant" && (instantBlocked || !instantConfigured || instantBank < 40))) return;
     submitting.current = true;
     const signature = `${kind}:${pence}`;
     if (attempt.current?.signature !== signature) {
@@ -43,7 +49,8 @@ export function WithdrawalForm({
         );
       } catch {}
       attempt.current =
-        saved?.signature === signature
+        saved?.signature === signature && typeof saved.key === "string" &&
+          /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(saved.key)
           ? saved
           : { signature, key: crypto.randomUUID() };
       try {
@@ -68,7 +75,7 @@ export function WithdrawalForm({
       const data = await response.json();
       if (!response.ok) {
         const code = data.error?.code;
-        throw new Error(
+        setMessage(
           code === "PAYOUT_REVIEW_REQUIRED"
             ? "Stripe has not confirmed the final outcome yet. Your withdrawal is reserved for checking. Check your Wallet history before trying again; retrying this request will not create another withdrawal."
             : code === "ONBOARDING_REQUIRED"
@@ -85,10 +92,22 @@ export function WithdrawalForm({
                         ? "The withdrawal amount is too small after applicable fees."
                         : code === "UNAVAILABLE"
                           ? "Payout processing is unavailable right now. Check your Wallet history before retrying."
-                          : "We could not start this withdrawal. Your available balance has not been lost.",
+                          : "We couldn’t confirm the withdrawal. Check Wallet history before retrying.",
         );
+        return;
       }
-      if (data.payout.status === "requested") {
+      const payout = data?.payout;
+      if (typeof payout?.id !== "string" || !payout.id.trim() || payout.kind !== kind || payout.requestedPence !== pence ||
+          !["requested", "processing", "paid", "failed", "cancelled"].includes(payout.status) ||
+          !Number.isSafeInteger(payout.bankAmountPence) ||
+          !Number.isSafeInteger(payout.withdrawalFeePence) ||
+          payout.withdrawalFeePence !== (kind === "instant" ? instantFee : 0) || payout.bankAmountPence <= 0 ||
+          payout.bankAmountPence + payout.withdrawalFeePence !== pence ||
+          (response.status === 202 && payout.status !== "requested")) {
+        setMessage("We couldn’t confirm the withdrawal. Check Wallet history before retrying. The same request reference has been kept.");
+        return;
+      }
+      if (payout.status === "requested") {
         setMessage(
           "This withdrawal is already being checked. Keep this page open or check your Wallet history. Do not start another request for the same withdrawal.",
         );
@@ -109,15 +128,17 @@ export function WithdrawalForm({
         sessionStorage.removeItem("glohaus-withdrawal-attempt");
       } catch {}
       setMessage(
-        kind === "instant"
+        payout.status === "paid"
+          ? `This withdrawal is already marked paid in your Wallet (${money(payout.bankAmountPence)}). No new withdrawal was started.`
+          : kind === "instant"
           ? `Instant withdrawal started. ${money(data.payout.bankAmountPence)} is being sent after the 4% fee.`
           : `Standard withdrawal started for ${money(data.payout.bankAmountPence)} with no GLOHAUS withdrawal fee.`,
       );
       setAmount("");
       window.setTimeout(() => window.location.reload(), 1200);
-    } catch (error) {
+    } catch {
       setMessage(
-        error instanceof Error ? error.message : "Could not start withdrawal.",
+        "We couldn’t confirm the withdrawal. Check Wallet history before retrying.",
       );
     } finally {
       submitting.current = false;
@@ -132,6 +153,7 @@ export function WithdrawalForm({
         <div className="money-input">
           <span>£</span>
           <input
+            disabled={busy !== null}
             inputMode="decimal"
             min="1"
             max={(availablePence / 100).toFixed(2)}

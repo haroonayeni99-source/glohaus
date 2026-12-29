@@ -2,6 +2,7 @@
 import {
   createContext,
   useContext,
+  useState,
   type FormEvent,
   type ReactNode,
 } from "react";
@@ -22,7 +23,7 @@ export type Course = {
   title: string;
   description: string;
   category: string;
-  qualification: "attendance" | "accredited";
+  qualification: "attendance" | "completion" | "none" | "accredited";
   accreditation: string | null;
   sessions?: { starts_at: string; ends_at: string }[] | null;
   starts_at: string;
@@ -104,9 +105,11 @@ export function Submit({
   children?: ReactNode;
 }) {
   const { busy, save } = useAcademy();
+  const [message, setMessage] = useState("");
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
+    setMessage("");
     const form = event.currentTarget;
     const fields = Object.fromEntries(new FormData(form)) as Record<
       string,
@@ -115,6 +118,7 @@ export function Submit({
     try {
       await save(build(fields));
     } catch {
+      setMessage("Check the form details and session dates, then try again.");
       form.reportValidity();
     }
   }
@@ -126,6 +130,7 @@ export function Submit({
           <ActionLoading busy={busy}>{label}</ActionLoading>
         </button>
       </fieldset>
+      <p role="status">{message}</p>
     </form>
   );
 }

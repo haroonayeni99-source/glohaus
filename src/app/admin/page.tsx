@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+import { adminDelegationReady } from "@/modules/admin-permissions/management";
 import Link from "@/components/branded-link";
 import { AdminToolHelp } from "@/components/admin-tool-guide";
 import { FoundingProgrammeControls } from "@/components/founding-programme-controls";
@@ -72,10 +74,16 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Administration" };
 export default async function Page() {
   const result = await pageAccount("admin", "/admin");
+  if (
+    result.account &&
+    adminDelegationReady() &&
+    !result.account.roles.includes("owner")
+  )
+    redirect("/admin/workspace");
   if (!result.account)
     return (
       <AuthFrame>
-        <AccessMessage code={result.error ?? undefined} />
+        <AccessMessage code={result.error ?? undefined} returnTo="/admin" />
       </AuthFrame>
     );
   const isOwner = result.account.roles.includes("owner");
@@ -106,10 +114,33 @@ export default async function Page() {
       ).rows[0].data,
   ).catch(() => null);
   const labels = await publicLabels();
-  const integrationHealth = await withAdmin(async db =>
-    (await db.query<{data:{connections:{provider:string;status:string;accounts:number;successes:number;failures:number;oldest_success:string|null}[]}}>("SELECT beauty.admin_business_tools_health() AS data")).rows[0]?.data,
+  const integrationHealth = await withAdmin(
+    async (db) =>
+      (
+        await db.query<{
+          data: {
+            connections: {
+              provider: string;
+              status: string;
+              accounts: number;
+              successes: number;
+              failures: number;
+              oldest_success: string | null;
+            }[];
+          };
+        }>("SELECT beauty.admin_business_tools_health() AS data")
+      ).rows[0]?.data,
   ).catch(() => null);
-  const socialOverview=isOwner?await withOwner(async db=>(await db.query<{data:OwnerSocialOverview}>("SELECT beauty.owner_social_sync_overview() AS data")).rows[0].data).catch(()=>null):null;
+  const socialOverview = isOwner
+    ? await withOwner(
+        async (db) =>
+          (
+            await db.query<{ data: OwnerSocialOverview }>(
+              "SELECT beauty.owner_social_sync_overview() AS data",
+            )
+          ).rows[0].data,
+      ).catch(() => null)
+    : null;
   const shopCategories = await withAdmin((db) =>
     productCategories(db, true),
   ).catch(() => null);
@@ -168,7 +199,29 @@ export default async function Page() {
     <main id="main" className="admin-workspace">
       <AdminNavigation account={result.account} />
       <AdminWorkspaceView>
-      {isOwner && <div style={{padding:"12px 18px",background:"#fce8f1",color:"#572643",borderRadius:14,marginBottom:16}}><strong>Quality Control</strong> · Review every feature, log bugs and prepare safe releases. <Link href="/admin/quality-control" style={{fontWeight:700,textDecoration:"underline"}}>Open Quality Control →</Link> · <Link href="/academy">Academy</Link> · <Link href="/admin/academy">Academy management</Link> · <Link href="/admin/releases">Feature &amp; Release Control</Link></div>}
+        {isOwner && (
+          <div
+            style={{
+              padding: "12px 18px",
+              background: "#fce8f1",
+              color: "#572643",
+              borderRadius: 14,
+              marginBottom: 16,
+            }}
+          >
+            <strong>Quality Control</strong> · Review every feature, log bugs
+            and prepare safe releases.{" "}
+            <Link
+              href="/admin/quality-control"
+              style={{ fontWeight: 700, textDecoration: "underline" }}
+            >
+              Open Quality Control →
+            </Link>{" "}
+            · <Link href="/academy">Academy</Link> ·{" "}
+            <Link href="/admin/academy">Academy management</Link> ·{" "}
+            <Link href="/admin/releases">Feature &amp; Release Control</Link>
+          </div>
+        )}
         <OwnerDashboardOverview
           account={result.account}
           data={data}
@@ -509,8 +562,43 @@ export default async function Page() {
               payment={paymentReadiness}
             />
             <h3>Calendar &amp; social connections</h3>
-            {socialOverview&&<OwnerSocialSync initial={JSON.parse(JSON.stringify(socialOverview))}/>}
-            {integrationHealth ? integrationHealth.connections.length ? <div className="admin-table-scroll"><table><thead><tr><th>Provider</th><th>Status</th><th>Accounts</th><th>Successful syncs</th><th>Failed syncs</th></tr></thead><tbody>{integrationHealth.connections.map(c=><tr key={`${c.provider}:${c.status}`}><td>{c.provider}</td><td>{c.status}</td><td>{c.accounts}</td><td>{c.successes}</td><td>{c.failures}</td></tr>)}</tbody></table></div> : <p>No external calendar or social accounts connected yet.</p> : <p>Connection health is temporarily unavailable.</p>}
+            {socialOverview && (
+              <OwnerSocialSync
+                initial={JSON.parse(JSON.stringify(socialOverview))}
+              />
+            )}
+            {integrationHealth ? (
+              integrationHealth.connections.length ? (
+                <div className="admin-table-scroll">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Provider</th>
+                        <th>Status</th>
+                        <th>Accounts</th>
+                        <th>Successful syncs</th>
+                        <th>Failed syncs</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {integrationHealth.connections.map((c) => (
+                        <tr key={`${c.provider}:${c.status}`}>
+                          <td>{c.provider}</td>
+                          <td>{c.status}</td>
+                          <td>{c.accounts}</td>
+                          <td>{c.successes}</td>
+                          <td>{c.failures}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <p>No external calendar or social accounts connected yet.</p>
+              )
+            ) : (
+              <p>Connection health is temporarily unavailable.</p>
+            )}
           </section>
         )}
         {isOwner && paymentReadiness && (
@@ -709,7 +797,16 @@ export default async function Page() {
               </section>
             ))}
         <AdminSection id="support" title="Support & Disputes">
-          {isOwner && <p><a href="/admin/management">Admin Management</a>{" · "}<a href="/admin/applications">Applications — trainer and organisation review</a></p>}
+          {isOwner && (
+            <p>
+              <a href="/admin/management">Admin Management</a>
+              {process.env.REBOOKING_CONTROLS_ENABLED === "true" && <>{" · "}<a href="/admin/rebooking-automation">Rebooking reminder controls</a></>}
+              {" · "}
+              <a href="/admin/applications">
+                Applications — trainer and organisation review
+              </a>
+            </p>
+          )}
           <AdminSupportInbox initial={support} owner={isOwner} />
         </AdminSection>
         <AdminFinancePanel data={finance} />
@@ -723,7 +820,11 @@ export default async function Page() {
         />
         {owner && (
           <AdminSection id="audit" title="Owner audit log">
-            <p><a href="/admin/activity">Activity &amp; Audit History</a>{" · "}<a href="/admin/performance">Admin activity overview</a></p>
+            <p>
+              <a href="/admin/activity">Activity &amp; Audit History</a>
+              {" · "}
+              <a href="/admin/performance">Admin activity overview</a>
+            </p>
             <div className="service-edit-list">
               {owner.audit.map((entry) => (
                 <article className="service-edit-row" key={entry.id}>

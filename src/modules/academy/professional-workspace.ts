@@ -31,6 +31,7 @@ export type WorkspaceData = {
   instructors: NonNullable<Overview["instructors"]>;
   partnersEnabled: boolean;
   canApply: boolean;
+  canPublish?: boolean;
 };
 type Raw = Pick<Overview, "trainers" | "instructors" | "courses" | "userId">;
 const forbidden = (): never => {
@@ -42,8 +43,7 @@ export function verified(
 ) {
   return (
     t.status === "verified" &&
-    !!t.verified_until &&
-    Date.parse(t.verified_until) > until
+    (t.verified_until === null || Date.parse(t.verified_until) > until)
   );
 }
 export function trainingStatus(t: TrainerRecord) {
@@ -194,7 +194,12 @@ export async function loadWorkspace(
     "SELECT beauty.academy_overview(false,false,$1) AS data",
     [partnersEnabled],
   );
-  return scopedWorkspace(result.rows[0].data, account, partnersEnabled);
+  return {
+    ...scopedWorkspace(result.rows[0].data, account, partnersEnabled),
+    canPublish:
+      process.env.ACADEMY_COURSE_PUBLICATION_ENABLED === "true" &&
+      process.env.ACADEMY_PUBLIC_ACTIVATION_APPROVED === "true",
+  };
 }
 
 export async function changeWorkspace(
@@ -214,6 +219,16 @@ export async function changeWorkspace(
       return forbidden();
   } else {
     if (!trainer || !canManage(data)) return forbidden();
+    if (v.action === "publishCourse") {
+      if (
+        !data.canPublish ||
+        !courses.some(
+          (c) =>
+            c.id === v.id && c.status === "draft" && c.revision === v.revision,
+        )
+      )
+        return forbidden();
+    }
     if (v.action === "saveInstructor") {
       if (
         trainer.kind !== "partner" ||
@@ -235,8 +250,8 @@ export async function changeWorkspace(
       } else if (v.instructor_id) return forbidden();
     }
   }
-  // Independent DB verification remains mandatory. No Owner override, publishing,
-  // learner actions or payment capability in this boundary.
+  // Independent SQL ownership, safety and publication checks remain mandatory.
+  // This boundary grants no Owner, learner or payment capability.
   const saved = await db.query<{ id: string }>(
     "SELECT beauty.academy_manage($1::jsonb,$2,false) AS id",
     [JSON.stringify(v), partnersEnabled],

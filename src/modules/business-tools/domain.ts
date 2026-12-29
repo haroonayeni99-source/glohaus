@@ -198,6 +198,7 @@ export type OwnerSocialOverview = {
   }[];
 };
 export type PublicSocialPost = SocialPost & {
+  category?: string;
   professional_id: string;
   slug: string;
   business_name: string;

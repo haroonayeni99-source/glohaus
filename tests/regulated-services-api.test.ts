@@ -7,7 +7,7 @@ const m = vi.hoisted(() => ({
 }));
 vi.mock("@/modules/admin/repository", () => ({ withOwner: m.owner }));
 vi.mock("next/cache", () => ({ revalidatePath: m.revalidate }));
-import { GET, POST } from "@/app/api/v1/admin/service-safeguards/route";
+import { GET, POST, PATCH } from "@/app/api/v1/admin/service-safeguards/route";
 const ids = {
   professionalId: "11111111-1111-4111-8111-111111111111",
   categoryId: "22222222-2222-4222-8222-222222222222",
@@ -97,4 +97,25 @@ it("reports a saved decision accurately when cache refresh fails", async () => {
   expect(response.status).toBe(200);
   expect(await response.json()).toEqual({ saved: true, refreshPending: true });
   expect(m.query).toHaveBeenCalledOnce();
+});
+
+it("restricts age checks to Owner decisions and rejects document or date of birth data", async () => {
+  const body = {
+    customerId: ids.professionalId,
+    decision: "photo_id_checked_18_plus",
+  };
+  expect(
+    (await PATCH(request({ ...body, dateOfBirth: "1990-01-01" }))).status,
+  ).toBe(400);
+  expect((await PATCH(request(body, "https://evil.test"))).status).toBe(403);
+  expect(m.owner).not.toHaveBeenCalled();
+  expect((await PATCH(request(body))).status).toBe(200);
+  expect(m.query).toHaveBeenCalledWith(
+    "SELECT beauty.owner_review_body_art_age($1,$2)",
+    [body.customerId, true],
+  );
+  m.owner.mockRejectedValue(new AccessError("FORBIDDEN", 403));
+  expect((await PATCH(request({ ...body, decision: "revoke" }))).status).toBe(
+    403,
+  );
 });

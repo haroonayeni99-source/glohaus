@@ -97,6 +97,7 @@ window.fetch = async (url, init) => {
     ]);
     return Response.json({ saved: true });
   }
+  if (path === "/api/v1/follows") return Response.json({ following: body.following, followerCount: 1 });
   return Response.json({});
 };
 createRoot(document.getElementById("root")!).render(
@@ -115,6 +116,7 @@ createRoot(document.getElementById("root")!).render(
       hideEditorial
       accountMode
       viewerSignedIn
+      canFollow
       canPublish
     />
   ) : (

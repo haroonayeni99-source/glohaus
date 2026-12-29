@@ -32,3 +32,43 @@ Official sources checked:
 - https://docs.github.com/en/billing/concepts/product-billing/github-actions
 
 No complete production capture or isolated restoration has occurred in this investigation.
+
+## Additional existing-runner preflight — 27 December 2026
+
+A genuinely different route was checked: using the already available hosted coding executor as a capture runner, without provisioning a paid sandbox or involving the Mac. The production provider reports `ACTIVE_HEALTHY`, PostgreSQL 17, London region. In this executor, both the actual direct database hostname and the London session-pooler hostnames failed DNS resolution (`Temporary failure in name resolution`) before authentication; native PostgreSQL client tools are absent. No production credential, temporary database role, export or archive was created. Installing a free client would not resolve the demonstrated network/access limitation.
+
+This does not prove every hosted runner is impossible. It does establish that this existing executor has not supplied the missing native database transport. A usable authorised runner/network, secure credential binding and verified private encrypted destination/key custody are still needed before genuine isolated recovery can run. No new local setup request or financial commitment was introduced.
+
+## Provider-managed decision package — 29 December 2026
+
+Official provider documentation was rechecked specifically to prepare a concrete financial option, not to repeat the failed local route. Supabase Pro starts at USD25/month with the first project included; additional projects start at USD10/month, with usage/resource charges possible. Upgrading applies at organisation level, so the existing QA project and a new recovery clone can affect the total. This is not a fixed quote or approved expenditure. Keep spend caps; do not enable PITR (separate paid add-on) by default.
+
+The documented managed route is: organisation Billing/Subscription → review Pro upgrade quote; after explicit financial approval/payment completion, production project Database → Backups → wait for an actual physical daily backup → Restore to a New Project → inspect the exact mirrored-resource cost quote before creating anything. Never select an in-place production restore. Current Postgres17 is newer than the documented physical-backup version floor, but actual backup availability must be verified in the account.
+
+The clone includes database schema/data/roles and Auth user data. It does NOT clone object bytes, Auth provider/API settings, Edge Functions or all integration/configuration settings. It is a candidate database recovery route, not complete GLOHAUS disaster recovery. Separate private media capture, recoverable encryption-key custody, isolated safe runtime configuration and restored access/media checks remain required. The clone must have outbound mail, payment, OAuth callback and scheduled-job effects disabled before any application acceptance. Provider-managed restoration does not require the Owner to install tools or administer a local database; specialist assistance is not intrinsically required for the dashboard clone, but unresolved account-specific configuration may require provider support. The agent still owns the integration/verification work.
+
+No subscription, clone, add-on or storage purchase was made. A paid plan alone must not be described as resolving the whole release gate.
+
+References: https://supabase.com/pricing ; https://supabase.com/docs/guides/platform/clone-project ; https://supabase.com/docs/guides/platform/backups
+
+Account-specific read-only cost check on29December: the connected cost tool returned `{type: project, recurrence: monthly, amount: 0}` for a new ordinary project in the existing Free organisation. This is not a paid-plan or physical-backup clone quote and does not supply archive capture, secure transport or recovery verification. No confirmation ID was requested and no project was created. The paid restore UI quote must still be reviewed separately before any spending approval.
+
+### Observed personal authentication dependency — 29 December
+
+The existing Supabase backup dashboard session expired. Following the dashboard's LAST USED GitHub sign-in method reached GitHub's mandatory enrolment page for haroonayeni99-source: "Two-factor authentication (2FA) is required" and "You may no longer delay this requirement". This blocks access to the account-specific managed backup/upgrade quote, not the existing GitHub connector used for source pushes. No new authenticator, recovery codes, password or paid plan was created by the agent. Personal completion of GitHub2FA enrolment is required; preserve recovery codes privately. Return through the existing Supabase sign-in flow afterward. Do not approve a subscription or new project as part of this authentication step.
+
+## Actual Marketplace quote inspected — 29 December
+
+The GitHub security step is complete and Supabase dashboard access works again. The production organisation is confirmed Free and managed through Vercel Marketplace in team glo-haus (Hobby), distinct from the existing haroon-glohaus production-hosting team. Billing changes must use the existing integration settings, not a guessed Supabase self-serve checkout.
+
+Read-only plan selection at https://vercel.com/glo-haus/~/integrations/supabase/icfg_loAHTafC1SFwfGe0srESS2ej/settings produced the unsubmitted quote: Total Costs (excluding overages) USD35/month = Pro25 + isolated-validation Micro10 + production Micro10 - compute credits10. There is no payment method configured for this integration. Pro selection applies to both connected databases. The Continue button was NOT pressed, no billing plan changed, and no payment method was added. Spend cap remains enabled according to Supabase billing.
+
+A separate restored project will have an additional compute/disk quote; advertised additional Micro projects start at USD10/month, usage prorated by runtime, and the exact clone quote cannot be confirmed before the paid backup exists. Do not call USD35 an all-inclusive recovery bill or claim the clone/media/configuration verification is complete. No PITR or unrelated add-on is requested.
+
+Current personal dependency is financial approval and secure payment-method entry, rather than further GitHub2FA enrolment. Existing project backups remain unavailable on Free. Provider-managed backup/isolated clone is a candidate DB route; private media/configuration recovery and genuine verification remain agent work and still block migrations.
+
+## Supported alternatives recheck — final launch continuation29December
+
+The current Supabase documentation search again confirms Free native CLI exports rather than managed downloadable daily backups. Modern physical backups cannot be treated as an available logical export stream; legacy logical downloads are not a free-tier substitute. No new complete autonomous free route was established. Pausing or deleting existing projects to manipulate backup/billing behavior is not an acceptable recovery experiment; no such action occurred. A cheaper organisation layout would need separate account/resource and charge verification, and must not sacrifice the existing isolated validation environment. Existing secure runner credential/archive limitations remain unchanged.
+
+Reference checked: https://supabase.com/docs/guides/platform/backups . No local Mac work is reassigned.

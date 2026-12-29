@@ -92,14 +92,23 @@ const ownerSections = [
 
 const adminGroups = adminTaskGroups;
 
-export function AdminNavigation({ account }: { account: Account }) {
+export function AdminNavigation({ account, resolutionEnabled = false, delegated = false }: { account: Account; resolutionEnabled?: boolean; delegated?: boolean }) {
   return (
     <PageNavigation>
-      <AdminNavigationContent account={account} />
+      {delegated ? (
+        <aside className="admin-navigation" aria-label="Administration navigation">
+          <Link href="/admin/workspace">GLOHAUS ADMIN · My workbench</Link>
+          <p>{account.displayName}</p>
+          <p>Your workbench shows the tools assigned by the Owner.</p>
+          <Link href="/security">Account security</Link>
+          <Link href="/">Return to GLOHAUS</Link>
+          <AccountControls />
+        </aside>
+      ) : <AdminNavigationContent account={account} resolutionEnabled={resolutionEnabled} />}
     </PageNavigation>
   );
 }
-function AdminNavigationContent({ account }: { account: Account }) {
+function AdminNavigationContent({ account, resolutionEnabled }: { account: Account; resolutionEnabled: boolean }) {
   const router = useRouter();
   const pathname = usePathname();
   const owner = account.roles.includes("owner");
@@ -309,6 +318,7 @@ function AdminNavigationContent({ account }: { account: Account }) {
           placeholder="Try fees, complaints or photos"
         />
       </label>
+      {owner && resolutionEnabled && <Link href="/admin/resolution-centre">Resolution Centre</Link>}
       <nav id="admin-section-menu" aria-label="Management tools">
         {adminGroups.map((group, index) => {
           const tools = visibleSections.filter(([, id]) =>

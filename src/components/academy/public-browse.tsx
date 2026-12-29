@@ -1,4 +1,7 @@
 "use client";
+import { CourseInformation } from "./course-information";
+import { PublicReviews } from "./public-reviews";
+import { certificateLabel } from "@/modules/academy/certificate-label";
 import Link from "@/components/branded-link";
 import Image from "next/image";
 import { AcademyMarketplace } from "./marketplace";
@@ -80,17 +83,28 @@ export function PublicAcademyBrowse({
             </p>
             <strong>{cash(course.price_pence)}</strong>
             <p>
-              {course.qualification === "accredited"
-                ? `Accredited · ${course.accreditation}`
-                : "Attendance only · No accredited qualification"}
+              {certificateLabel(course.qualification, course.accreditation)}
             </p>
             <Link href={`/academy/trainers/${course.trainer_id}`}>
               Meet {course.trainer_name}
             </Link>
+            <CourseInformation course={course} />
+            <PublicReviews
+              reviews={data.reviews.filter(
+                (r) => r.trainer_id === course.trainer_id,
+              )}
+            />
             <p>Enrolment is not currently open.</p>
           </section>
         ) : (
-          <AcademyMarketplace trainerId={trainerId} />
+          <>
+            <AcademyMarketplace trainerId={trainerId} />
+            {trainerId && (
+              <PublicReviews
+                reviews={data.reviews.filter((r) => r.trainer_id === trainerId)}
+              />
+            )}
+          </>
         )}
       </Workspace.Provider>
     </main>

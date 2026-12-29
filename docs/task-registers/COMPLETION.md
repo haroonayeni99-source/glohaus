@@ -1,5 +1,10 @@
 # GLOHAUS completion register
 
+## 29 December checkpoint
+
+Exact pushed head d9f061c680d1f514f681a4b6041cca263434b558 passed all ten workflows, including required reminder browser controls and native PostgreSQL safety. Reuse this evidence. Later product-adjudication cumulative guard recovery and service/UI integration remain active development. The acceptance worksheet counts explicit criteria, not overall project effort; developed100% for a subset does not mean full launch readiness. Portfolio uploaded-video source is now tested; production acceptance remains gated.
+
+
 ## Frozen launch scope — 31 January 2027 deadline
 
 Owner confirmed the existing approved scope is frozen, with commercial launch readiness required by31January2027, preferably sooner. Do not introduce redesigns or optional scope. Track implementation separately from deployed and genuine role acceptance; unverified checkpoints do not count as operational.

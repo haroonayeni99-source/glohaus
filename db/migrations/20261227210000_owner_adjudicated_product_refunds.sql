@@ -55,3 +55,22 @@ GRANT EXECUTE ON FUNCTION beauty.owner_adjudicate_product_refund(uuid,uuid,uuid,
 GRANT EXECUTE ON FUNCTION beauty.record_owner_product_refund(uuid,text,text,integer,text) TO beauty_payment_worker;
 GRANT SELECT ON beauty.marketplace_payment_holds TO beauty_admin_ops;
 CREATE POLICY adjudication_evidence ON beauty.marketplace_payment_holds FOR SELECT TO beauty_admin_ops USING(true);
+-- Every cancellation/adjudication shares the original captured remainder.
+CREATE FUNCTION beauty.guard_product_refund_capture() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
+DECLARE captured integer;reserved bigint;
+BEGIN
+ PERFORM pg_advisory_xact_lock(hashtextextended('refund-authority',0));
+ SELECT total_pence INTO captured FROM beauty.product_orders WHERE id=NEW.order_id FOR UPDATE;
+ SELECT coalesce(sum(amount_pence),0) INTO reserved FROM beauty.owner_product_refunds WHERE order_id=NEW.order_id;
+ reserved:=reserved+coalesce((SELECT sum(amount_pence) FROM beauty.product_order_refund_decisions WHERE order_id=NEW.order_id AND status IN('queued','pending','succeeded')),0);
+ IF captured IS NULL OR NEW.amount_pence>captured-reserved THEN RAISE EXCEPTION 'REFUND_EXCEEDS_CAPTURE' USING ERRCODE='22023'; END IF;
+ RETURN NEW;
+END $$;
+REVOKE ALL ON FUNCTION beauty.guard_product_refund_capture() FROM PUBLIC,anon,authenticated,beauty_app;
+CREATE TRIGGER adjudicated_capture_guard BEFORE INSERT ON beauty.owner_product_refunds FOR EACH ROW EXECUTE FUNCTION beauty.guard_product_refund_capture();
+CREATE TRIGGER ordinary_capture_guard BEFORE INSERT ON beauty.product_order_refund_decisions FOR EACH ROW EXECUTE FUNCTION beauty.guard_product_refund_capture();
+GRANT SELECT,UPDATE(id) ON beauty.product_orders TO beauty_admin_ops;
+CREATE POLICY adjudication_original_read ON beauty.product_orders FOR SELECT TO beauty_admin_ops USING(true);
+CREATE POLICY adjudication_original_lock ON beauty.product_orders FOR UPDATE TO beauty_admin_ops USING(true) WITH CHECK(false);
+GRANT SELECT ON beauty.product_order_refund_decisions TO beauty_admin_ops;
+CREATE POLICY adjudication_existing_refunds ON beauty.product_order_refund_decisions FOR SELECT TO beauty_admin_ops USING(true);

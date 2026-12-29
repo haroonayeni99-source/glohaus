@@ -357,3 +357,18 @@ it("does not invent recovery rights against future earnings after an unattribute
     as("buyer", "SELECT beauty.professional_review_hold($1)", [profile]),
   ).rejects.toThrow(/permission denied/);
 });
+it('adjudicates partial shipped refunds only through MFA Owner bound evidence and caps replay/remaining capture',async()=>{
+ const id=await order(),otherId=await order();const evidence=((await open('buyer',id)).rows[0].data as {id:string}).id;const key=crypto.randomUUID();
+ const sql="SELECT beauty.owner_adjudicate_product_refund($1,$2,$3,$4,'Reviewed returned goods evidence and authorised this customer remedy') AS data";
+ await expect(as('buyer',sql,[key,id,evidence,1000])).rejects.toThrow('FORBIDDEN');
+ await expect(as('owner',sql,[key,otherId,evidence,1000])).rejects.toThrow('FORBIDDEN');
+ await as('owner',sql,[key,id,evidence,1000]);await as('owner',sql,[key,id,evidence,1000]);
+ expect((await db.query('SELECT * FROM beauty.owner_product_refunds WHERE order_id=$1',[id])).rows).toHaveLength(1);
+ await expect(as('owner',sql,[key,id,evidence,2000])).rejects.toThrow('REQUEST_CONFLICT');
+ await expect(as('owner',sql,[crypto.randomUUID(),id,evidence,3001])).rejects.toThrow('REFUND_EXCEEDS_CAPTURE');
+ await expect(db.query("INSERT INTO beauty.product_order_refund_decisions(order_id,actor_id,previous_status,amount_pence,reason) VALUES($1,$2,'paid',4000,'Original full cancellation cannot duplicate partial remedy')",[id,owner])).rejects.toThrow('REFUND_EXCEEDS_CAPTURE');
+ await db.query("SELECT beauty.record_owner_product_refund($1,'re_owner_partial',$2,1000,'succeeded')",[key,'pi_'+id]);
+ await db.query("SELECT beauty.record_owner_product_refund($1,'re_owner_partial',$2,1000,'succeeded')",[key,'pi_'+id]);
+ const entries=(await db.query<{code:string,amount_pence:number}>("SELECT a.code,e.amount_pence FROM beauty.financial_ledger_transactions t JOIN beauty.financial_ledger_entries e ON e.transaction_id=t.id JOIN beauty.financial_ledger_accounts a ON a.id=e.account_id WHERE t.event_reference=$1",['owner-product-refund:'+key])).rows;
+ expect(entries).toHaveLength(2);expect(entries.map(e=>e.code).sort()).toEqual(['platform_adjustment','provider_clearing']);
+});

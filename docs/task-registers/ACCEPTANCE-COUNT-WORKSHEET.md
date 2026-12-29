@@ -9,7 +9,7 @@ This is an auditable count of the explicitly enumerated slices below, not an est
 | Academy | 6/6 = 100% | 0 / 0 | 1/6 = 17% | 5 |
 | Owner/Admin | 6/6 = 100% | 0 / 0 | 2/6 = 33% | 4 |
 | Private digital delivery | 3/3 = 100% | 0 / 0 | 0/3 = 0% accepted | 3 |
-| Portfolio/public media | 2/4 = 50% | 0 / 2 | 0/4 = 0% accepted | 4 |
+| Portfolio/public media | 3/4 = 75% | 0 / 1 | 0/4 = 0% accepted | 4 |
 | Optional reminders | 5/5 = 100% | 0 / 0 | 0/5 = 0% accepted | 5 |
 | Refunds/wallets/finance | 5/6 = 83% | 1 / 0 | 0/6 = 0% accepted | 6 |
 | Calendar/provider integrations | 5/5 = 100% | 0 / 0 | 0/5 = 0% accepted | 5 |
@@ -38,7 +38,7 @@ A source percentage of 100% means only these named capabilities have implementat
 | D3 | Delivery replay and refund/ownership restrictions | S | U | Digital delivery SQL/controller tests; real provider/reconciliation acceptance pending |
 | P1 | Reviewed profile/cover/portfolio still-image publication | S | U | Profile-media SQL/controller suites; recovery/role acceptance pending |
 | P2 | Consent withdrawal and immediate byte/publication denial | S | U | Profile-media/photo suites; genuine withdrawal journey pending |
-| P3 | Approved remote/uploaded Academy portfolio video publication | ? | U | Currently changing source; do not count a work-in-progress or old public viewer as acceptance of this capability |
+| P3 | Consent-reviewed uploaded Academy portfolio video publication | S | U | Four focused video checks and eight affected media checks passed; private intake, Owner review, playback, callback replay and withdrawal implemented. Remote URLs remain private. Hosted upload/webhook/playback acceptance pending. |
 | P4 | Public Instagram/TikTok portfolio operation after provider approval | ? | U | Existing imports/demo evidence is separate; public provider approval and current source acceptance not certified here |
 | R1 | Named customer consent and customer intervals | S | U | Current business/reminder suites; existing customer interface preserved |
 | R2 | Owner/professional controls and owned service interval overrides | S | U | Control API and service-ownership tests; OFF flags; browser fixture script not yet accepted locally |

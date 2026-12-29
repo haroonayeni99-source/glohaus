@@ -130,6 +130,8 @@ export async function POST(request: Request) {
         )
       ).rows[0].data;
 
+      if(process.env.PAYOUT_SOURCE_ALLOCATION_ENABLED === "true") await db.query("SELECT beauty.allocate_my_payout_sources($1)",[requestRecord.id]);
+
       return {
         stripeAccountId: requestRecord.stripeAccountId,
         payout: requestRecord,

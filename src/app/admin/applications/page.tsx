@@ -96,7 +96,18 @@ export default async function Page({
           )}
         </>
       ) : (
-        <p role="status">Application records are temporarily unavailable.</p>
+        <p role="alert">
+          Application records are temporarily unavailable.{" "}
+          <a
+            href={
+              q
+                ? "/admin/applications?q=" + encodeURIComponent(q)
+                : "/admin/applications"
+            }
+          >
+            Try again
+          </a>
+        </p>
       )}
     </main>
   );

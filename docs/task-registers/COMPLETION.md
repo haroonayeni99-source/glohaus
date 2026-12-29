@@ -1,5 +1,12 @@
 # GLOHAUS completion register
 
+## Independent marketplace and Owner reliability release · 29 December 2026
+
+- Current-schema release candidate based on PR #302. No migrations, feature switches, policy, account privileges or live payment configuration changes. Do not deploy the migration-dependent integration branch with it.
+- Academy: retry a catalogue outage without clearing filters. Require a non-empty application reference or explicit reply receipt before confirming; retain unconfirmed input and suppress duplicate submits.
+- Products: prevent cross-order tracking reuse, reject mismatched shipping and delivery responses, and distinguish a saved refund request from a completed refund. Wallet: check the exact requested amount, kind, status and fee breakdown; preserve the original request key when results are uncertain. Owner: distinguish exact application read outages from missing/inaccessible cases and allow a scoped search retry. Existing MFA, server-side scope, fulfilment and payment rules remain in force.
+- Evidence: 70 checks in 11 affected suites, including six new browser-DOM recovery checks, scoped lint, TypeScript and diff hygiene passed. Not evidence of live money movement, a real approval or a production order. Require exact-head release checks, deployment and production verification before describing this change as live.
+
 ## Experience-led applications and requested activation · 26 December 2026
 
 - **Deployed and manually verified:** b016b77d84e451ca68d1f91c20284ff5569e23bd, /professional/academy. The existing non-Owner professional session rendered the new application on production. Qualification claims are optional; the live input has no required attribute. Both individual and organisation selections work, and organisations have an instructor-roles field. The form requests portfolio/demonstration references, course outline and certificate intention, teaching approach and safety arrangements. The UI distinguishes GLOHAUS approval from accreditation. No real application, contract acceptance, test course or review was submitted.

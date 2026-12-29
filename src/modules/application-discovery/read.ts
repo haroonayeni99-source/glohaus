@@ -27,7 +27,17 @@ export async function discoverApplications(db: SqlClient, q: string) {
         [query],
       )
       .then((r) => r.rows[0]?.data ?? null)
-      .catch(() => null);
+      .catch((error: unknown) => {
+        // The scoped case reader uses 42501/FORBIDDEN for a missing or
+        // inaccessible ticket. Keep other lookup failures visible as outages.
+        if (
+          error instanceof Error &&
+          error.message === "FORBIDDEN" &&
+          (!("code" in error) || error.code === "42501")
+        )
+          return null;
+        throw error;
+      });
   return { matches, direct, limited: true as const };
 }
 export type Discovery = {

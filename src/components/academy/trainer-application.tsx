@@ -1,5 +1,5 @@
 "use client";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 export function TrainerApplication() {
   const [org, setOrg] = useState(false);
@@ -7,9 +7,11 @@ export function TrainerApplication() {
   const [saved, setSaved] = useState("");
   const [error, setError] = useState("");
   const router = useRouter();
+  const pending = useRef(false);
   async function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy) return;
+    if (pending.current) return;
+    pending.current = true;
     setBusy(true);
     setError("");
     try {
@@ -34,6 +36,7 @@ export function TrainerApplication() {
       }
       if (!response.ok) throw Error();
       const { reference } = await response.json();
+      if (typeof reference !== "string" || !reference.trim()) throw Error();
       setSaved(reference);
       router.refresh();
     } catch {
@@ -41,6 +44,7 @@ export function TrainerApplication() {
         "We couldn’t confirm receipt. Check your application status before trying again.",
       );
     } finally {
+      pending.current = false;
       setBusy(false);
     }
   }
@@ -158,9 +162,11 @@ export function TrainerReply() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const router = useRouter();
+  const pending = useRef(false);
   async function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy) return;
+    if (pending.current) return;
+    pending.current = true;
     const form = event.currentTarget;
     setBusy(true);
     setNotice("");
@@ -170,7 +176,7 @@ export function TrainerReply() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: new FormData(form).get("message") }),
       });
-      if (!result.ok) throw Error();
+      if (!result.ok || (await result.json())?.saved !== true) throw Error();
       form.reset();
       setNotice("Your reply has been sent to the review team.");
       router.refresh();
@@ -179,6 +185,7 @@ export function TrainerReply() {
         "We couldn’t confirm your reply. Check with the review team before resending.",
       );
     } finally {
+      pending.current = false;
       setBusy(false);
     }
   }

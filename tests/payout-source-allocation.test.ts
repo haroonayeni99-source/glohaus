@@ -227,7 +227,11 @@ it("allocates product and service release identities together without inventing 
     )
   ).rows;
   expect(sources).toHaveLength(2);
-  expect(sources.find((s) => s.marketplace === "product")).toMatchObject({
+  expect(
+    sources.find(
+      (s) => (s as { marketplace: string }).marketplace === "product",
+    ),
+  ).toMatchObject({
     original_id: product.original,
     release_transaction_id: product.journal,
     amount_pence: 1000,
@@ -296,4 +300,39 @@ it("binds Academy allocation to the exact approved transfer and verified canonic
       [booking],
     ),
   ).rejects.toThrow("BANK_ATTRIBUTION_REVIEW");
+});
+it("reuses a source only after the actual cancellation journal restores the full requested funds", async () => {
+  const fresh = await release("booking", 1000);
+  const first = await payout(1000);
+  await as(
+    "allocation-pro",
+    "SELECT beauty.allocate_my_payout_sources($1) AS data",
+    [first],
+  );
+  await db.transaction(async (tx) => {
+    await tx.exec("SET LOCAL ROLE beauty_payment_worker");
+    await tx.query("SELECT beauty.cancel_requested_payout($1)", [first]);
+  });
+  const next = await payout(1000);
+  await as(
+    "allocation-pro",
+    "SELECT beauty.allocate_my_payout_sources($1) AS data",
+    [next],
+  );
+  expect(
+    (
+      await db.query(
+        "SELECT * FROM beauty.marketplace_payout_allocations WHERE payout_id=$1",
+        [next],
+      )
+    ).rows,
+  ).toHaveLength(1);
+  expect(
+    (
+      await db.query(
+        "SELECT * FROM beauty.marketplace_payout_allocations WHERE payout_id=$1",
+        [next],
+      )
+    ).rows[0],
+  ).toMatchObject({ original_id: fresh.original, amount_pence: 1000 });
 });

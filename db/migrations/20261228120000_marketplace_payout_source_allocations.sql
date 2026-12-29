@@ -47,7 +47,7 @@ BEGIN
  AND NOT EXISTS(SELECT 1 FROM beauty.financial_payout_allocation_manifests m WHERE debit.reference_type='payout' AND m.payout_id=debit.reference_id AND m.attributed_pence=m.requested_pence))
  GROUP BY t.id ORDER BY t.posted_at,t.id
  LOOP
- SELECT source.released-coalesce((SELECT sum(x.amount_pence) FROM beauty.marketplace_payout_allocations x WHERE x.release_transaction_id=source.id),0)
+ SELECT source.released-coalesce((SELECT sum(x.amount_pence) FROM beauty.marketplace_payout_allocations x WHERE x.release_transaction_id=source.id AND NOT EXISTS(SELECT 1 FROM beauty.financial_payouts reversed WHERE reversed.id=x.payout_id AND x.payout_kind='financial' AND reversed.status IN('failed','cancelled') AND (SELECT coalesce(-sum(re.amount_pence),0) FROM beauty.financial_ledger_transactions rt JOIN beauty.financial_ledger_entries re ON re.transaction_id=rt.id JOIN beauty.financial_ledger_accounts ra ON ra.id=re.account_id WHERE rt.reference_type='payout' AND rt.reference_id=reversed.id AND ra.code='professional_available' AND re.amount_pence<0)>=reversed.requested_pence)),0)
  -coalesce((SELECT sum(e.amount_pence) FROM beauty.financial_ledger_transactions t JOIN beauty.financial_ledger_entries e ON e.transaction_id=t.id JOIN beauty.financial_ledger_accounts a ON a.id=e.account_id WHERE t.reference_type=source.reference_type AND t.reference_id=source.reference_id AND t.posted_at>=source.posted_at AND a.code='professional_available' AND e.amount_pence>0),0) INTO available;
  take:=least(remaining,greatest(0,available))::integer;
  IF take>0 THEN INSERT INTO beauty.marketplace_payout_allocations(payout_kind,payout_id,marketplace,original_id,release_transaction_id,amount_pence) VALUES('financial',target,CASE WHEN source.reference_type='booking' THEN 'service' ELSE 'product' END,source.reference_id,source.id,take);remaining:=remaining-take; END IF;
@@ -77,14 +77,14 @@ BEGIN
  RETURN coalesce((SELECT jsonb_agg(to_jsonb(entry)) FROM(
  SELECT 'financial'::text AS kind,p.id AS payout_id,p.requested_pence,coalesce(m.attributed_pence,0) AS attributed_pence,
  CASE WHEN m.attributed_pence=p.requested_pence THEN 'confirmed' ELSE 'unconfirmed' END AS attribution,
- p.provider_transfer_id,p.provider_payout_id,CASE WHEN p.provider_payout_id IS NULL THEN 'unconfirmed' ELSE p.status END AS bank_status,
+ p.created_at,p.provider_transfer_id,p.provider_payout_id,CASE WHEN p.provider_payout_id IS NULL THEN 'unconfirmed' ELSE p.status END AS bank_status,
  coalesce((SELECT jsonb_agg(jsonb_build_object('marketplace',a.marketplace,'originalId',a.original_id,'releaseTransactionId',a.release_transaction_id,'amountPence',a.amount_pence)) FROM beauty.marketplace_payout_allocations a WHERE a.payout_kind='financial' AND a.payout_id=p.id),'[]'::jsonb) AS sources
  FROM beauty.financial_payouts p LEFT JOIN beauty.financial_payout_allocation_manifests m ON m.payout_id=p.id
  UNION ALL
  SELECT 'academy',f.booking_id,coalesce(f.transfer_amount_pence,0),coalesce(a.amount_pence,0),CASE WHEN a.amount_pence=f.transfer_amount_pence THEN 'confirmed' ELSE 'unconfirmed' END,
- f.transfer_id,b.payout_id,coalesce(b.status,'unconfirmed'),CASE WHEN a.payout_id IS NULL THEN '[]'::jsonb ELSE jsonb_build_array(jsonb_build_object('marketplace','academy','originalId',f.booking_id,'amountPence',a.amount_pence,'evidence',b.evidence_kind)) END
+ f.approved_at,f.transfer_id,b.payout_id,coalesce(b.status,'unconfirmed'),CASE WHEN a.payout_id IS NULL THEN '[]'::jsonb ELSE jsonb_build_array(jsonb_build_object('marketplace','academy','originalId',f.booking_id,'amountPence',a.amount_pence,'evidence',b.evidence_kind)) END
  FROM beauty.academy_finance f LEFT JOIN beauty.academy_bank_attribution b ON b.booking_id=f.booking_id LEFT JOIN beauty.marketplace_payout_allocations a ON a.payout_kind='academy' AND a.payout_id=f.booking_id
- ORDER BY payout_id LIMIT 200)entry),'[]'::jsonb);
+ ORDER BY created_at DESC NULLS LAST,payout_id LIMIT 200)entry),'[]'::jsonb);
 END $$;
 REVOKE ALL ON FUNCTION beauty.owner_payout_source_reconciliation() FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION beauty.owner_payout_source_reconciliation() TO beauty_app;

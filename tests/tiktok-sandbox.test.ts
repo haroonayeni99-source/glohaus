@@ -25,3 +25,17 @@ it('keeps TikTok profile links separate from video links and strips share tracki
  expect(socialPostLink('https://www.tiktok.com/@studio/video/123456?tracking=private').url).toBe('https://www.tiktok.com/@studio/video/123456');
  for(const url of ['https://tiktok.com.evil.test/@studio','https://evil@www.tiktok.com/@studio','http://www.tiktok.com/@studio']) expect(()=>socialProfileLink(url,'tiktok')).toThrow();
 });
+
+it('allows exact private production testers without opening public TikTok access',()=>{
+ vi.stubEnv('TIKTOK_SANDBOX_PROFESSIONAL_IDS','');vi.stubEnv('TIKTOK_TEST_PROFESSIONAL_IDS',pro);
+ vi.stubEnv('TIKTOK_CLIENT_ID','fixture-production');vi.stubEnv('TIKTOK_CLIENT_SECRET','fixture-production-secret');
+ expect(providerReady('tiktok',pro)).toBe(true);expect(configuration('tiktok',pro).sandbox).toBe(false);
+ for(const id of [undefined,'other',pro+'x']) expect(providerReady('tiktok',id)).toBe(false);
+ const url=new URL(beginOAuth('tiktok','fixture-owner',pro,false).url);expect(url.searchParams.get('client_key')).toBe('fixture-production');expect(url.searchParams.get('scope')).toBe('user.info.basic,video.list');
+ vi.stubEnv('TIKTOK_CLIENT_SECRET','');expect(providerReady('tiktok',pro)).toBe(false);
+});
+it('preserves sandbox selection until a tester is explicitly moved to production',()=>{
+ vi.stubEnv('TIKTOK_TEST_PROFESSIONAL_IDS',pro);vi.stubEnv('TIKTOK_CLIENT_ID','fixture-production');vi.stubEnv('TIKTOK_CLIENT_SECRET','fixture-production-secret');
+ expect(configuration('tiktok',pro).sandbox).toBe(true);
+ expect(new URL(beginOAuth('tiktok','fixture-owner',pro,false).url).searchParams.get('client_key')).toBe('fixture-sandbox');
+});

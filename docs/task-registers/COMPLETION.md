@@ -1,5 +1,32 @@
 # GLOHAUS completion register
 
+## TikTok production acceptance continuation — 29 December 2026
+
+- Resumed checkpoint d9d6fc19; retained its genuine sandbox OAuth/import evidence below. In the signed-in connected QA professional session, the alternate existing public clip 7701881991129566494 played in GLOHAUS, progressed to 70%, paused through the GLOHAUS control and unloaded cleanly. It belongs to another creator and was not imported, relabelled or published as this professional's work. The connected TikTok profile contains only the previously tested video, so a second owned API import cannot be claimed.
+- Imported clip 7704750717797551393 remains unavailable in TikTok's own embed preview while direct playback works. TikTok supplies no verified specific reason. No privacy/age/rights setting was changed and no media was downloaded or rehosted. The official Embed Player API documents autoplay error 3002 separately from playback failures; private previews now preserve manual playback and explain that distinction, retaining the direct original link.
+- Added exact-account TIKTOK_TEST_PROFESSIONAL_IDS eligibility for private production-app acceptance while TIKTOK_ENABLED is false. Missing credentials and non-listed accounts fail closed; explicit sandbox membership still takes precedence. Deploying this code alone does not switch any account or open public connections.
+- Changed-code validation: 31 tests in four affected suites passed; scoped lint and TypeScript passed. Existing 95-check/seven-workflow PR305 evidence is retained. This continuation still requires exact-head release CI, deployment and live changed-path verification.
+- Precise production-mode dependency: the existing Vercel production environment has only the sandbox client ID/secret, sandbox allowlist and false public switch. Authenticated dashboard search confirms TIKTOK_CLIENT_ID and TIKTOK_CLIENT_SECRET are absent. The approved production app has an existing enabled masked secret. No secret was revealed or copied. Securely storing that existing production credential in the existing Vercel project requires action-time consent under browser security rules; no new app, scope, paid service or production migration is needed. After consent, configure production-only sensitive credentials, move only the EA QA profile from sandbox to the production test allowlist, retain the original sandbox tester, redeploy with public false, reconnect and verify real production-app import/refresh/playback and account isolation before considering public activation. Never reuse a sandbox token as a production token.
+- Public connections remain off; Instagram remains on hold. Production-mode E2E and a playable owned import are not accepted. No database recovery dependency is asserted for this integration.
+
+
+## Genuine TikTok QA connection and import —29December2026
+
+Owner completed sign-in to the existing cueace183 / GLOHAUS Test Studio QA account. This is professional ea635ae1-ac33-465e-9bdb-f2e4e226a878, already in the approved Google and Instagram test allowlists; it was absent from the TikTok sandbox allowlist. Added only this existing authorised QA profile alongside the retained original14183ddb profile. TIKTOK_ENABLED remains false; the existing sandbox, target TikTok user, scopes and credentials were not changed. No secret was read or extracted.
+
+Redeployed the exact accepted main a43a8acb306ae8b57ccb7e76338a06ae60c86164 as dpl_12xUgP2LVGVS2JoCeuXmZtfWoheo, READY on www.glohaus.shop. Reused the unchanged95-check/seven-workflow evidence rather than repeating it. The signed-in page now enables TikTok only for this private test profile.
+
+Genuine browser OAuth completed through the existing TikTok session without another login. New connection/import, repeat reconnection and explicit video refresh all succeeded. Read-only metadata confirms exactly1 connected TikTok connection,1 imported draft and0 public TikTok posts for this QA profile; last sync29December21:22:44UTC. The imported clip was not published, no profile links were newly made public, and the original profile14183ddb connection was not overwritten. These findings supersede the earlier sign-in/fresh-import blocker for cueace183 only.
+
+Remaining playback limitation is independently established: the imported21-second source video plays on TikTok itself, but TikTok's own Embed video preview and the GLOHAUS private player both return Video currently unavailable. The GLOHAUS unavailable/original-link fallback works. An already existing different public clip played successfully in the earlier GLOHAUS check. Do not certify playback of this imported clip, change creator privacy, rehost it, or enable public connections from this result. Final intended production-app connection and embeddable imported-video acceptance remain unverified. Instagram remains on hold for its required new screencast. No payment, paid resource, migration, public fixture or new external app was introduced.
+
+
+## TikTok independent release verified —29December2026
+
+PR305 passed all seven exact-head workflows atb3632efb94cef23ab69635ffd7c134961a36c92c and merged asa43a8acb306ae8b57ccb7e76338a06ae60c86164. Production deployment dpl_Cs3HmJd5isbXxd7xDzZsHWxgjHtU is READY on www.glohaus.shop. A fresh unauthenticated TikTok callback request returned303 through the existing error redirect; no exchange, consent or successful reconnection is claimed. The callback eligibility correction is deployed. Public TikTok and Instagram connections remain off.
+
+Existing sandbox7704605851088259093 retains the matching existing target account, minimum scopes and exact callback URI; no settings or target users changed. Fresh end-to-end import remains blocked by the existing professional account sign-in and TikTok reconnection/consent. Instagram is explicitly on hold for the required new screencast. No production migration, financial change, new app or secret extraction occurred.
+
 ## TikTok priority verification — 29 December 2026
 
 Existing TikTok app7704607254674278420 is Live in production since22December13:28 according to the authenticated developer dashboard. Approved scopes are user.info.basic and video.list; the existing app and sandbox are retained. Production TIKTOK_ENABLED and INSTAGRAM_ENABLED were confirmed false without decrypting secrets.

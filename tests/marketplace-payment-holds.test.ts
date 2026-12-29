@@ -413,3 +413,61 @@ it("adjudicates partial shipped refunds only through MFA Owner bound evidence an
     "provider_clearing",
   ]);
 });
+it("binds an Owner service remedy to the actual captured booking and preserves cumulative remaining capture", async () => {
+  const booking = (
+    await db.query<{ id: string }>(
+      "SELECT id FROM beauty.bookings WHERE service_name='Complaint service' LIMIT 1",
+    )
+  ).rows[0].id;
+  const evidence = (
+    await db.query<{ id: string }>(
+      "SELECT id FROM beauty.marketplace_payment_holds WHERE original_kind='booking' AND original_id=$1",
+      [booking],
+    )
+  ).rows[0].id;
+  const key = crypto.randomUUID(),
+    sql =
+      "SELECT beauty.owner_adjudicate_service_refund($1,$2,$3,$4,'Reviewed actual appointment evidence and authorised this service remedy') AS data";
+  await expect(
+    as("buyer", sql, [key, booking, evidence, 1000]),
+  ).rejects.toThrow("FORBIDDEN");
+  await expect(
+    as("owner", sql, [key, booking, crypto.randomUUID(), 1000]),
+  ).rejects.toThrow("FORBIDDEN");
+  await as("owner", sql, [key, booking, evidence, 1000]);
+  await as("owner", sql, [key, booking, evidence, 1000]);
+  await db.query(
+    "SELECT beauty.record_owner_service_refund($1,'re_service_adjudicated',$2,1000,'succeeded')",
+    [key, "pi_" + booking],
+  );
+  await db.query(
+    "SELECT beauty.record_owner_service_refund($1,'re_service_adjudicated',$2,1000,'succeeded')",
+    [key, "pi_" + booking],
+  );
+  expect(
+    (
+      await db.query<{ amount: number }>(
+        "SELECT refunded_pence AS amount FROM beauty.payments WHERE booking_id=$1",
+        [booking],
+      )
+    ).rows[0].amount,
+  ).toBe(1000);
+  await expect(
+    as("owner", sql, [crypto.randomUUID(), booking, evidence, 3001]),
+  ).rejects.toThrow("REFUND_EXCEEDS_CAPTURE");
+  await as("owner", sql, [crypto.randomUUID(), booking, evidence, 3000]);
+  await expect(
+    db.query(
+      "INSERT INTO beauty.refund_decisions(booking_id,actor_id,reasonable_cause_accepted,refund_percent,amount_pence,reason) VALUES($1,$2,true,100,4000,'Original cancellation must not duplicate adjudicated remedy')",
+      [booking, owner],
+    ),
+  ).rejects.toThrow("REFUND_EXCEEDS_CAPTURE");
+  expect(
+    (
+      await db.query(
+        "SELECT * FROM beauty.financial_ledger_transactions WHERE event_reference=$1",
+        ["owner-service-refund:" + key],
+      )
+    ).rows,
+  ).toHaveLength(1);
+});

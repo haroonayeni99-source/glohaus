@@ -323,7 +323,21 @@ export async function POST(request: Request) {
           ? refund.payment_intent
           : refund.payment_intent?.id;
 
-      if (refund.metadata?.owner_product_refund_id) {
+      if (refund.metadata?.owner_service_refund_id) {
+        if (refund.currency !== "gbp") throw Error("REFUND_MISMATCH");
+        await withPaymentWorker(async (db) => {
+          await db.query(
+            "SELECT beauty.record_owner_service_refund($1,$2,$3,$4,$5)",
+            [
+              refund.metadata!.owner_service_refund_id,
+              refund.id,
+              intentId,
+              refund.amount,
+              refund.status,
+            ],
+          );
+        });
+      } else if (refund.metadata?.owner_product_refund_id) {
         if (refund.currency !== "gbp") throw Error("REFUND_MISMATCH");
         await withPaymentWorker(async (db) => {
           await db.query(

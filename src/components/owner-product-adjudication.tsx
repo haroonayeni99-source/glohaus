@@ -52,7 +52,14 @@ export function OwnerProductAdjudication() {
         },
       );
       if (!response.ok) throw Error();
+      const outcome = (await response.json()) as { status: string };
       setSaved(true);
+      if (outcome.status === "failed") {
+        setMessage(
+          "The provider reports this refund failed. This request remains reserved for reconciliation; do not create a replacement until the outcome is resolved.",
+        );
+        return;
+      }
       setMessage(
         "The adjudication request was processed. Provider confirmation may still be pending. Repeating this request reconciles the same refund.",
       );

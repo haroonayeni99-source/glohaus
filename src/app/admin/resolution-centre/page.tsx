@@ -1,3 +1,4 @@
+import { OwnerServiceAdjudication } from "@/components/owner-service-adjudication";
 import { OwnerProductAdjudication } from "@/components/owner-product-adjudication";
 import { notFound } from "next/navigation";
 import { pageAccount } from "@/lib/page-access";
@@ -29,6 +30,10 @@ export default async function Page() {
         )}
       </nav>
       <ResolutionCentre owner />
+      {process.env.OWNER_ADJUDICATED_SERVICE_REFUNDS_ENABLED === "true" &&
+        process.env.MARKETPLACE_COMPLAINT_HOLDS_ENABLED === "true" && (
+          <OwnerServiceAdjudication />
+        )}
       {process.env.OWNER_ADJUDICATED_PRODUCT_REFUNDS_ENABLED === "true" &&
         process.env.MARKETPLACE_COMPLAINT_HOLDS_ENABLED === "true" && (
           <OwnerProductAdjudication />

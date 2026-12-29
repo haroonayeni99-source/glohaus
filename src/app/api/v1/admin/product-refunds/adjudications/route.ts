@@ -53,7 +53,7 @@ export async function POST(request: Request) {
           ],
         );
       });
-    return json({ saved: true });
+    return json({ saved: true, status: refund?.status ?? plan.status });
   } catch (e) {
     return apiError(e);
   }

@@ -50,3 +50,5 @@ The clone includes database schema/data/roles and Auth user data. It does NOT cl
 No subscription, clone, add-on or storage purchase was made. A paid plan alone must not be described as resolving the whole release gate.
 
 References: https://supabase.com/pricing ; https://supabase.com/docs/guides/platform/clone-project ; https://supabase.com/docs/guides/platform/backups
+
+Account-specific read-only cost check on29December: the connected cost tool returned `{type: project, recurrence: monthly, amount: 0}` for a new ordinary project in the existing Free organisation. This is not a paid-plan or physical-backup clone quote and does not supply archive capture, secure transport or recovery verification. No confirmation ID was requested and no project was created. The paid restore UI quote must still be reviewed separately before any spending approval.

@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import {
   adminTaskGroups,
+  adminStandaloneToolRoutes,
   adminToolGuide,
   matchesAdminTool,
 } from "@/components/admin-tool-guide";
@@ -72,6 +73,9 @@ const coreSections = [
 ] as const;
 
 const ownerSections = [
+  ["Applications / trainer approvals", "applications", BadgeCheck],
+  ["Academy management", "academy-management", BookOpenCheck],
+  ["Feature & Release Control", "release-controls", ShieldCheck],
   ["Website ON / OFF", "website-status", Globe2],
   ["Marketing", "marketing", MessageSquareWarning],
   ["Homepage Images", "homepage-media", Settings],
@@ -220,6 +224,11 @@ function AdminNavigationContent({ account }: { account: Account }) {
   );
 
   function activate(id: string) {
+    const standaloneRoute = adminStandaloneToolRoutes[id];
+    if (standaloneRoute) {
+      router.push(standaloneRoute);
+      return;
+    }
     openAdminSection(id);
     const target = document.getElementById(id);
     if (!target) {
@@ -347,7 +356,7 @@ function AdminNavigationContent({ account }: { account: Account }) {
                     key={id}
                     title={`${label}: ${adminToolGuide[id]?.purpose ?? ""}`}
                     aria-label={label}
-                    href={pathname === "/admin" ? `#${id}` : `/admin#${id}`}
+                    href={adminStandaloneToolRoutes[id] ?? (pathname === "/admin" ? `#${id}` : `/admin#${id}`)}
                     className={id === activeId ? "is-active" : undefined}
                     aria-current={id === activeId ? "location" : undefined}
                     onClick={(event) => {

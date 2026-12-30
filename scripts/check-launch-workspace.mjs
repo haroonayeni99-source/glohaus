@@ -71,7 +71,24 @@ try {
             page.locator('.admin-navigation nav a[href="#users"]'),
           ).not.toBeVisible();
         }
-        for (const id of sections) {
+        const standaloneRoutes = {
+          applications: "/admin/applications",
+          "academy-management": "/admin/academy",
+          "release-controls": "/admin/releases",
+        };
+        for (const [id, href] of Object.entries(standaloneRoutes)) {
+          const link = page.locator(`.admin-navigation nav a[href="${href}"]`);
+          if (role === "owner") {
+            expect(sections).toContain(id);
+            await expect(link).toHaveCount(1);
+            await expect(link).toHaveAttribute("href", href);
+          } else {
+            expect(sections).not.toContain(id);
+            await expect(link).toHaveCount(0);
+          }
+        }
+        // Standalone protected pages are not inline sections in this fixture.
+        for (const id of sections.filter((id) => !standaloneRoutes[id])) {
           await goToSection(id);
           await expect(page.locator(`#${id}`)).toBeVisible();
           expect(

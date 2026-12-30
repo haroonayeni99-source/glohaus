@@ -1,0 +1,62 @@
+name: Hosted recovery credential preflight
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: production-recovery
+  cancel-in-progress: false
+jobs:
+  authenticate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    environment: production-recovery
+    steps:
+      - name: Verify hosted database authentication without exporting records
+        env:
+          PGPASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          PGHOST: aws-0-eu-west-2.pooler.supabase.com
+          PGPORT: '5432'
+          PGUSER: postgres.tyycrmmczsgnowditnii
+          PGDATABASE: postgres
+          PGSSLMODE: verify-full
+          PGSSLROOTCERT: /etc/ssl/certs/ca-certificates.crt
+          PGCONNECT_TIMEOUT: '15'
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          scratch=$(mktemp -d "$RUNNER_TEMP/recovery-preflight.XXXXXX")
+          trap 'rm -rf "$scratch"' EXIT
+          if [ -z "$PGPASSWORD" ]; then
+            echo 'Recovery credential is missing; no connection attempted.'
+            exit 1
+          fi
+          docker pull postgres:17 >"$scratch/pull.log" 2>&1 || {
+            echo 'Official PostgreSQL client image unavailable; no connection attempted.'
+            exit 1
+          }
+          if ! docker run --rm -i \
+            -e PGPASSWORD -e PGHOST -e PGPORT -e PGUSER -e PGDATABASE \
+            -e PGSSLMODE -e PGSSLROOTCERT -e PGCONNECT_TIMEOUT \
+            postgres:17 psql -X -A -t --set=ON_ERROR_STOP=1 \
+            >"$scratch/result" 2>"$scratch/private-error" <<'SQL'
+          BEGIN READ ONLY;
+          SET LOCAL statement_timeout='15s';
+          SELECT CASE WHEN current_setting('server_version_num')::integer / 10000 = 17
+            AND has_table_privilege(current_user,'auth.users','SELECT')
+            AND has_table_privilege(current_user,'beauty.support_requests','SELECT')
+            THEN 'AUTHENTICATED_BACKUP_PREFLIGHT_ONLY' ELSE 'INSUFFICIENT_BACKUP_ACCESS' END;
+          ROLLBACK;
+          SQL
+          then
+            echo 'Recovery authentication/TLS preflight failed. Private provider errors were not published.'
+            exit 1
+          fi
+          if ! grep -qx 'AUTHENTICATED_BACKUP_PREFLIGHT_ONLY' "$scratch/result"; then
+            echo 'Connected account does not meet the initial backup access requirements.'
+            exit 1
+          fi
+          echo 'Hosted TLS and authentication preflight passed. No production records exported.'
+          echo 'This is NOT a backup, isolated restoration, or migration release approval.'

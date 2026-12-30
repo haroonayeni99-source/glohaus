@@ -21,7 +21,7 @@ jobs:
           PGUSER: postgres.tyycrmmczsgnowditnii
           PGDATABASE: postgres
           PGSSLMODE: verify-full
-          PGSSLROOTCERT: /etc/ssl/certs/ca-certificates.crt
+          PGSSLROOTCERT: /run/recovery/ca.pem
           PGCONNECT_TIMEOUT: '15'
         shell: bash
         run: |
@@ -33,11 +33,16 @@ jobs:
             echo 'Recovery credential is missing; no connection attempted.'
             exit 1
           fi
+          if [ ! -s /etc/ssl/certs/ca-certificates.crt ]; then
+            echo 'Trusted runner CA bundle unavailable; no connection attempted.'
+            exit 1
+          fi
           docker pull postgres:17 >"$scratch/pull.log" 2>&1 || {
             echo 'Official PostgreSQL client image unavailable; no connection attempted.'
             exit 1
           }
           if ! docker run --rm -i \
+            --mount type=bind,src=/etc/ssl/certs/ca-certificates.crt,dst=/run/recovery/ca.pem,readonly \
             -e PGPASSWORD -e PGHOST -e PGPORT -e PGUSER -e PGDATABASE \
             -e PGSSLMODE -e PGSSLROOTCERT -e PGCONNECT_TIMEOUT \
             postgres:17 psql -X -A -t --set=ON_ERROR_STOP=1 \

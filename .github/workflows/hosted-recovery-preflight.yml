@@ -51,7 +51,21 @@ jobs:
           ROLLBACK;
           SQL
           then
-            echo 'Recovery authentication/TLS preflight failed. Private provider errors were not published.'
+            category=UNCLASSIFIED_CONNECTION_FAILURE
+            if grep -Eqi 'password authentication failed|SASL authentication failed|Wrong password' "$scratch/private-error"; then
+              category=CREDENTIAL_REJECTED
+            elif grep -Eqi 'certificate|SSL error|SSL connection' "$scratch/private-error"; then
+              category=TLS_VERIFICATION_FAILED
+            elif grep -Eqi 'could not translate host name|Name or service not known' "$scratch/private-error"; then
+              category=DNS_LOOKUP_FAILED
+            elif grep -Eqi 'Tenant or user not found' "$scratch/private-error"; then
+              category=POOLER_IDENTITY_REJECTED
+            elif grep -Eqi 'timeout expired|Connection refused|Network is unreachable|connection timed out' "$scratch/private-error"; then
+              category=NETWORK_CONNECTION_FAILED
+            elif grep -Eqi 'permission denied|does not exist' "$scratch/private-error"; then
+              category=READ_ACCESS_CHECK_FAILED
+            fi
+            echo "Recovery preflight failed: $category. No private provider text was published."
             exit 1
           fi
           if ! grep -qx 'AUTHENTICATED_BACKUP_PREFLIGHT_ONLY' "$scratch/result"; then

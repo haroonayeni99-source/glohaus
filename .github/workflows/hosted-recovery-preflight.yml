@@ -37,12 +37,27 @@ jobs:
             echo 'Trusted runner CA bundle unavailable; no connection attempted.'
             exit 1
           fi
+          # Public root downloaded from the authenticated project's SSL settings.
+          # Pin the DER fingerprint; never trust an arbitrary fetched certificate.
+          if ! env -u PGPASSWORD curl --proto '=https' --tlsv1.2 --fail --silent --show-error \
+            'https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt' \
+            >"$scratch/provider.crt" 2>"$scratch/certificate-error"; then
+            echo 'Official provider CA unavailable; no connection attempted.'
+            exit 1
+          fi
+          fingerprint=$(openssl x509 -in "$scratch/provider.crt" -outform DER 2>"$scratch/certificate-error" | sha256sum | cut -d' ' -f1)
+          if [ "$fingerprint" != '807025ad50d4ed219d2c9c7d299c004f824eb00cf7f65afef607d07b72e6cafa' ] || \
+            ! openssl verify -CAfile "$scratch/provider.crt" "$scratch/provider.crt" >"$scratch/certificate-check" 2>&1; then
+            echo 'Provider CA fingerprint or validity check failed; no connection attempted.'
+            exit 1
+          fi
+          cat /etc/ssl/certs/ca-certificates.crt "$scratch/provider.crt" >"$scratch/ca.pem"
           docker pull postgres:17 >"$scratch/pull.log" 2>&1 || {
             echo 'Official PostgreSQL client image unavailable; no connection attempted.'
             exit 1
           }
           if ! docker run --rm -i \
-            --mount type=bind,src=/etc/ssl/certs/ca-certificates.crt,dst=/run/recovery/ca.pem,readonly \
+            --mount "type=bind,src=$scratch/ca.pem,dst=/run/recovery/ca.pem,readonly" \
             -e PGPASSWORD -e PGHOST -e PGPORT -e PGUSER -e PGDATABASE \
             -e PGSSLMODE -e PGSSLROOTCERT -e PGCONNECT_TIMEOUT \
             postgres:17 psql -X -A -t --set=ON_ERROR_STOP=1 \

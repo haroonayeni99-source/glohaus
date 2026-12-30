@@ -1,8 +1,26 @@
+export const adminStandaloneToolRoutes: Record<string, string> = {
+  applications: "/admin/applications",
+  "academy-management": "/admin/academy",
+  "release-controls": "/admin/releases",
+};
+
 /** Presentation only. IDs remain the existing dashboard/deep-link targets. */
 export const adminToolGuide: Record<
   string,
   { purpose: string; note?: string; keywords?: string }
 > = {
+  applications: {
+    purpose: "Find professional and trainer applications, review evidence and recorded decisions.",
+    keywords: "academy training organisation organization approval approve decline reference business",
+  },
+  "academy-management": {
+    purpose: "Manage Academy trainers, partnerships and courses, subject to operational release requirements.",
+    keywords: "academy training organisation organization instructor course publication certificate",
+  },
+  "release-controls": {
+    purpose: "Review Feature & Release Control and the requirements for activating each feature.",
+    keywords: "feature release control activate pause visibility",
+  },
   overview: {
     purpose:
       "Check activity, see what needs attention and choose your next task.",
@@ -194,13 +212,13 @@ export const adminToolGuide: Record<
 
 export const adminTaskGroups = [
   { label: "Start here", ids: ["overview", "analytics"] },
-  { label: "People & verification", ids: ["users", "professionals", "live-access", "professional-policies", "professional-activity"] },
+  { label: "People & verification", ids: ["applications", "academy-management", "users", "professionals", "live-access", "professional-policies", "professional-activity"] },
   { label: "Bookings, orders & cases", ids: ["bookings", "orders", "reviews", "support", "payment-disputes", "refund-appeals", "reports"] },
   { label: "Payments, commissions & fees", ids: ["payments", "booking-fee", "shop-fees", "professional-commission", "payment-readiness"] },
   { label: "Referrals & growth", ids: ["referrals", "founding-programme"] },
   { label: "Marketing & communications", ids: ["marketing", "arrival-management", "push-delivery-health", "email-readiness", "email-delivery-health"] },
   { label: "Platform & content", ids: ["homepage-media", "categories", "product-categories", "settings", "content", "profile-examples", "website-status"] },
-  { label: "Security & system health", ids: ["auth-accounts", "staff", "backend-health", "audit"] },
+  { label: "Security & system health", ids: ["release-controls", "auth-accounts", "staff", "backend-health", "audit"] },
 ];
 
 export function matchesAdminTool(id: string, label: string, query: string) {

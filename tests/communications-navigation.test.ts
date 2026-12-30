@@ -30,7 +30,7 @@ it('preserves marketing choices when alert settings fail independently',async()=
 });
 it('retains every existing Owner/Admin section exactly once after regrouping',()=>{
  const ids=adminTaskGroups.flatMap(g=>g.ids);
- const expected='overview settings categories product-categories users professionals professional-policies professional-activity live-access bookings orders reviews reports support content payment-disputes refund-appeals payments analytics arrival-management push-delivery-health website-status marketing homepage-media profile-examples booking-fee shop-fees auth-accounts founding-programme professional-commission referrals staff backend-health payment-readiness email-readiness email-delivery-health audit'.split(' ');
+ const expected='applications academy-management release-controls overview settings categories product-categories users professionals professional-policies professional-activity live-access bookings orders reviews reports support content payment-disputes refund-appeals payments analytics arrival-management push-delivery-health website-status marketing homepage-media profile-examples booking-fee shop-fees auth-accounts founding-programme professional-commission referrals staff backend-health payment-readiness email-readiness email-delivery-health audit'.split(' ');
  expect([...ids].sort()).toEqual(expected.sort());expect(new Set(ids).size).toBe(ids.length);
 });
 it('keeps inspiration, following content, followed profiles and direct professional search distinct',()=>{

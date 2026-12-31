@@ -1,5 +1,12 @@
 # GLOHAUS completion register
 
+## Custody and private destination verified — 31 December 2026
+
+Owner MFA completed. The full independent Vercel value (3425 characters) was read privately and its SHA-256 matched the Vault export exactly; no key was displayed. The matching QA custody flag is now true. Actual main-branch [storage verification52962357296](https://github.com/haroonayeni99-source/glohaus/actions/runs/52962357296) passed: synthetic ciphertext uploaded to private QA Storage, downloaded, matched its checksum, decrypted with the dedicated Vault key, and rejected a corrupted copy. PR317 merged at ccc54b76e1fbd6ee77c8170555b333b4b396d5a4; the changed recovery suite passed. This resolves the previous MFA/custody/storage transport limitations.
+
+This is NOT a production data backup or isolated production restoration. Complete DB/Auth/permissions/configuration/media coverage, actual restoration comparisons, retention/recurring scheduling and minimal approval migration rehearsal remain implementation work. Production migrations and restricted payments remain gated. No new personal action is needed for custody. A production-version, network-disabled disposable restoration runner is being tested; it never connects to existing QA or production.
+
+
 ## Verified recovery custody checkpoint — 31 December 2026
 
 This section supersedes earlier pending-source/empty-QA findings below. PRs313–315 merged; application production is READY at f46428bec902b71e29778ef5b94e7c7dbbc4008e (dpl_GMhL5AsrgpZS9QihWeeH2T2D1Fqf). Existing public browsing/applications are preserved. No operational approval, payment or public social/calendar switch was activated.

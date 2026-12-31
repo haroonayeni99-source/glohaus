@@ -2,7 +2,7 @@ import {mkdtempSync,chmodSync,writeFileSync,readFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';import {join} from 'node:path';import {spawnSync} from 'node:child_process';
 import {openSourceSnapshot,rowInventory} from './snapshot.mjs';
 import {recoveryCall} from './client.mjs';import {archiveStorage,digest} from './storage.mjs';
-import {RESTORE_IMAGE,isolatedPostgres} from './isolated-postgres.mjs';
+import {isolatedPostgres} from './isolated-postgres.mjs';
 let stage='PREFLIGHT',source,restore;
 const home=mkdtempSync(join(tmpdir(),'glohaus-db-recovery-'));chmodSync(home,0o700);
 const execute=(name,args,{input,env={PATH:process.env.PATH,HOME:home},timeout=300000}={})=>{
@@ -28,7 +28,7 @@ try{
  const dump=(command,args)=>execute('docker',['run','--rm','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges',
   '--mount',`type=bind,src=${process.env.RECOVERY_CA_FILE},dst=/run/recovery/ca.pem,readonly`,
   ...Object.keys(pgEnv).filter(x=>x.startsWith('PG')).flatMap(x=>['-e',x]),
-  '--entrypoint',command,RESTORE_IMAGE,...args],{env:pgEnv});
+  '--entrypoint',command,restore.image,...args],{env:pgEnv});
  const roles=dump('pg_dumpall',['--roles-only','--no-role-passwords','--no-password']);
  const database=dump('pg_dump',['--format=custom','--create','--no-password','--snapshot',source.snapshot]);
  if(database.subarray(0,5).toString()!=='PGDMP')throw new Error('INVALID_DUMP');

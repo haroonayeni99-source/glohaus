@@ -6,7 +6,11 @@ export const RESTORE_IMAGE='public.ecr.aws/supabase/postgres:17.6.1.166';
 const cleanEnv=()=>({PATH:process.env.PATH,HOME:process.env.HOME});
 export function docker(args,input,timeout=120000){
  const result=spawnSync('docker',args,{input,env:cleanEnv(),timeout,maxBuffer:32*1024*1024});
- if(result.status!==0)throw new Error('ISOLATED_POSTGRES_OPERATION_FAILED');
+ if(result.status!==0){
+  const error=result.stderr?.toString()??'';
+  const category=/manifest unknown|not found|name unknown/i.test(error)?'IMAGE_NOT_FOUND':/no basic auth|denied|unauthorized/i.test(error)?'REGISTRY_ACCESS_REFUSED':/timeout|timed out/i.test(error)?'TIMEOUT':'OPERATION_FAILED';
+  throw new Error('ISOLATED_POSTGRES_'+(args[0]==='pull'?'PULL_':'')+category);
+ }
  return result.stdout;
 }
 export async function isolatedPostgres(){

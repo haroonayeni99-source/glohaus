@@ -21,3 +21,5 @@ jobs:
         with:
           node-version: '24'
       - run: node ops/recovery/key-ceremony.mjs
+      - name: Verify actual private encrypted storage with synthetic content
+        run: node ops/recovery/verify-storage.mjs

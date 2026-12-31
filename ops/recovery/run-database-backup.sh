@@ -18,5 +18,6 @@ if [ "$fingerprint" != '807025ad50d4ed219d2c9c7d299c004f824eb00cf7f65afef607d07b
   echo 'Provider CA fingerprint or validity check failed.' >&2; exit 1
 fi
 cat /etc/ssl/certs/ca-certificates.crt "$scratch/provider.crt" >"$scratch/ca.pem"
+chmod 644 "$scratch/ca.pem" # public CA only; private scratch directory remains0700
 export RECOVERY_CA_FILE="$scratch/ca.pem"
 node ops/recovery/backup-database.mjs

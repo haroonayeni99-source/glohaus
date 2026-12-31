@@ -25,7 +25,7 @@ try{
   PGHOST:'aws-0-eu-west-2.pooler.supabase.com',PGPORT:'5432',PGUSER:'postgres.tyycrmmczsgnowditnii',PGDATABASE:'postgres',
   PGSSLMODE:'verify-full',PGSSLROOTCERT:'/run/recovery/ca.pem',PGCONNECT_TIMEOUT:'15',
   PGOPTIONS:'-c default_transaction_read_only=on -c statement_timeout=120000 -c timezone=UTC'};
- const dump=(command,args)=>execute('docker',['run','--rm','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges',
+ const dump=(command,args)=>execute('docker',['run','--rm','--user','postgres','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges',
   '--mount',`type=bind,src=${process.env.RECOVERY_CA_FILE},dst=/run/recovery/ca.pem,readonly`,
   ...Object.keys(pgEnv).filter(x=>x.startsWith('PG')).flatMap(x=>['-e',x]),
   '--entrypoint',command,restore.image,...args],{env:pgEnv});

@@ -12,7 +12,7 @@ permissions:
 jobs:
   fixture:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 12
     services:
       postgres:
         image: postgres:17
@@ -36,3 +36,4 @@ jobs:
           RECOVERY_GPG_FIXTURE: 'true'
           RECOVERY_REMOTE_SMOKE: 'true'
           RECOVERY_FIXTURE_DATABASE_URL: postgres://postgres:fixture-recovery-only@127.0.0.1:5432/glohaus_recovery_fixture
+          RECOVERY_RESTORE_IMAGE_FIXTURE: 'true'

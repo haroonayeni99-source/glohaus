@@ -1,0 +1,43 @@
+import {spawnSync} from 'node:child_process';
+import {randomBytes} from 'node:crypto';
+// Match the production provider's PostgreSQL/extension image. Never start its
+// application stack, expose a port or attach a production credential.
+export const RESTORE_IMAGE='public.ecr.aws/supabase/postgres:17.6.1.166';
+const cleanEnv=()=>({PATH:process.env.PATH,HOME:process.env.HOME});
+export function docker(args,input,timeout=120000){
+ const result=spawnSync('docker',args,{input,env:cleanEnv(),timeout,maxBuffer:32*1024*1024});
+ if(result.status!==0)throw new Error('ISOLATED_POSTGRES_OPERATION_FAILED');
+ return result.stdout;
+}
+export async function isolatedPostgres(){
+ const name='glohaus-restore-'+randomBytes(8).toString('hex');
+ const program=`set -eu
+ bin=$(pg_config --bindir)
+ "$bin/initdb" -D /restore/data -U recovery_restore_admin --no-locale -E UTF8 >/tmp/init.log 2>&1
+ exec "$bin/postgres" -D /restore/data -c unix_socket_directories=/tmp -c listen_addresses='' -c shared_preload_libraries=pg_cron -c cron.database_name=postgres -c cron.launch_active_jobs=off -c timezone=UTC
+ `;
+ docker(['pull',RESTORE_IMAGE],undefined,300000);
+ docker(['run','--detach','--name',name,'--network','none','--user','postgres',
+  '--read-only','--cap-drop','ALL','--security-opt','no-new-privileges',
+  '--memory','768m','--cpus','2','--pids-limit','128',
+  '--tmpfs','/restore:mode=1777','--tmpfs','/tmp:mode=1777',
+  '--entrypoint','bash',RESTORE_IMAGE,'-c',program]);
+ const close=()=>{try{docker(['rm','--force',name]);}catch{throw new Error('ISOLATED_POSTGRES_CLEANUP_FAILED');}};
+ try{
+  const settings=JSON.parse(docker(['inspect',name]).toString())[0];
+  if(settings.HostConfig.NetworkMode!=='none'||!settings.HostConfig.ReadonlyRootfs||
+   settings.HostConfig.PortBindings&&Object.keys(settings.HostConfig.PortBindings).length||
+   (settings.Config.Env??[]).some(x=>/^(PGPASSWORD|SUPABASE_|STRIPE_|ACTIONS_ID_TOKEN)/.test(x)))
+   throw new Error('ISOLATED_POSTGRES_CONFIGURATION_UNSAFE');
+  let ready=false;
+  for(let attempt=0;attempt<45;attempt++){
+   const r=spawnSync('docker',['exec',name,'pg_isready','-h','/tmp','-U','recovery_restore_admin'],{env:cleanEnv(),timeout:5000,stdio:'ignore'});
+   if(r.status===0){ready=true;break;}await new Promise(resolve=>setTimeout(resolve,1000));
+  }
+  if(!ready)throw new Error('ISOLATED_POSTGRES_STARTUP_FAILED');
+  const query=sql=>docker(['exec','-i',name,'psql','-X','-q','-A','-t','-h','/tmp','-U','recovery_restore_admin','-d','postgres','--set=ON_ERROR_STOP=1'],sql).toString().trim();
+  if(query("select current_setting('cron.launch_active_jobs')='off' and current_setting('listen_addresses')='' and current_setting('server_version_num')::int/10000=17;")!=='t')
+   throw new Error('ISOLATION_NOT_CONFIRMED');
+  return {query,close,restore:bytes=>docker(['exec','-i',name,'pg_restore','--exit-on-error','--single-transaction','-h','/tmp','-U','recovery_restore_admin','-d','postgres'],bytes,300000)};
+ }catch(error){close();throw error;}
+}

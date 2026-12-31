@@ -11,7 +11,7 @@ test('production-version disposable database is network isolated with schedules 
   db.query("create role fixture_account nologin; alter table public.recovery_fixture enable row level security; grant select on public.recovery_fixture to fixture_account;");
   const archive=db.dump();assert.equal(archive.subarray(0,5).toString(),'PGDMP');
   db.query('delete from public.recovery_fixture;');
-  target=await isolatedPostgres();target.query('create role fixture_account nologin;');target.restore(archive);
+  target=await isolatedPostgres({diagnostic:text=>console.error("Synthetic fixture restore diagnostic: "+text.toString())});target.query('create role fixture_account nologin;');target.restore(archive);
   assert.equal(target.query("select body='synthetic isolated record' from public.recovery_fixture where id=1;"),'t');
   assert.equal(target.query("select relrowsecurity and has_table_privilege('fixture_account',oid,'SELECT') from pg_class where oid='public.recovery_fixture'::regclass;"),'t');
   assert.equal(target.query("select current_setting('cron.launch_active_jobs');"),'off');

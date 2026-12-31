@@ -1,5 +1,22 @@
 # GLOHAUS completion register
 
+## Verified recovery custody checkpoint — 31 December 2026
+
+This section supersedes earlier pending-source/empty-QA findings below. PRs313–315 merged; application production is READY at f46428bec902b71e29778ef5b94e7c7dbbc4008e (dpl_GMhL5AsrgpZS9QihWeeH2T2D1Fqf). Existing public browsing/applications are preserved. No operational approval, payment or public social/calendar switch was activated.
+
+The Owner explicitly approved the dedicated GitHub workflow key setup, QA Vault, independent encrypted Vercel copy on a never-deployed branch and private encrypted QA archive destination. Do not ask for that same approval again unless the scope materially changes.
+
+- Actual main-branch [key setup52958839834](https://github.com/haroonayeni99-source/glohaus/actions/runs/52958839834) SUCCEEDED. The dedicated key exists in provider Vault; an actual read-only comparison confirms ciphertext differs from its decrypted value. No key value was printed, committed or attached.
+- The OIDC provenance defect was fixed without accepting other workflows: explicit self-workflow provenance requires the exact permitted workflow ref and matching signed workflow SHA. All issuer/audience/time/repository/owner/main/environment/hosted-runner checks remain. [Changed-policy fixture52958549572](https://github.com/haroonayeni99-source/glohaus/actions/runs/52958549572) passed11/11, skipped0.
+- Independent Vercel copy GLOHAUS_RECOVERY_PRIVATE_KEY_V1 exists as encrypted/readable Config, Preview-only on recovery-key-custody-never-deploy, outside the production runtime. This is not a sealed Secret: it must remain recoverable without deploying code. The team currently has one member, the Owner; the dashboard requires authenticator verification to reveal it. No project-access permission was broadened.
+- The reserved branch b701fcda5f507486a3f047b996879f8b509762bc disables automatic deployments, ignores builds and fails install/build commands. It must NEVER be deployed or merged. Vercel twice confirmed0 deployments for that branch. There is no key in Git.
+- Full independent-copy checksum readback is NOT verified: the connector truncates the long value; the actual Owner dashboard stopped at Verify to Reveal Environment Variable and requires the Owner's six-digit Vercel authenticator code. Keep independent_custody_verified=false until a full checksum match. Do not bypass MFA, treat a truncated prefix as proof, or display the key in a browser snapshot/report.
+- Source capture, a real isolated restore and recurring backups have NOT occurred. The production migration and new-live-payment gates remain intact. No paid resource or local Mac task was introduced.
+
+Technical work still outstanding: full consistent DB/Auth/permissions/configuration/private-media capture and validation; isolated restore/comparisons; retention and recurring scheduling; minimal approval/access migration rehearsal and production activation; genuine saved decision/access/notification/audit acceptance. These are not all external dependencies. The pinned CLI2.81.3 synthetic dry-run recognises PGPASSWORD but does not emit TLS verification settings into its dump script: do not run it unmodified for production capture. Preserve verified TLS in the hosted client path.
+
+Consolidated personal dependencies: current Vercel authenticator check for full key-copy readback; genuine GLOHAUS Owner/professional sign-in and provider consent for live protected/calendar/TikTok journeys; Meta's explicitly required new captioned recording. Production TikTok credentials already exist; do not ask to store them again. The updated Meta packet is prepared but not resubmitted.
+
 ## Current continuation — 31 December 2026
 
 Upstream and latest READY production deployment are a76419b0bb5552b1284e51df8a6f837f2cdc16ea (Vercel dpl_5NUSFqet1Eoh7BLEdaRisnt1niVt). The recovery-only changes do not activate marketplace operations. The hosted source test [52845262863](https://github.com/haroonayeni99-source/glohaus/actions/runs/52845262863) is SUCCESS: TLS hostname/certificate verification and initial backup-principal access passed. The fingerprint-pinned official Supabase CA resolved the trust failure; the Owner-added password works. No further reset or password entry is needed. No production records were exported.

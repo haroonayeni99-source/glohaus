@@ -8,7 +8,7 @@ export function docker(args,input,timeout=120000){
  const result=spawnSync('docker',args,{input,env:cleanEnv(),timeout,maxBuffer:32*1024*1024});
  if(result.status!==0){
   const error=result.stderr?.toString()??'';
-  const category=/manifest unknown|not found|name unknown/i.test(error)?'IMAGE_NOT_FOUND':/no basic auth|denied|unauthorized/i.test(error)?'REGISTRY_ACCESS_REFUSED':/timeout|timed out/i.test(error)?'TIMEOUT':'OPERATION_FAILED';
+  const category=/manifest unknown|not found|name unknown/i.test(error)?'IMAGE_NOT_FOUND':/no basic auth|denied|unauthorized/i.test(error)?'REGISTRY_ACCESS_REFUSED':/timeout|timed out/i.test(error)?'TIMEOUT':result.error?.code==='ENOBUFS'?'OUTPUT_LIMIT':/too many|toomanyrequests|429/i.test(error)?'REGISTRY_RATE_LIMIT':'OPERATION_FAILED';
   throw new Error('ISOLATED_POSTGRES_'+(args[0]==='pull'?'PULL_':'')+category);
  }
  return result.stdout;
@@ -20,7 +20,12 @@ export async function isolatedPostgres(){
  "$bin/initdb" -D /restore/data -U recovery_restore_admin --no-locale -E UTF8 >/tmp/init.log 2>&1
  exec "$bin/postgres" -D /restore/data -c unix_socket_directories=/tmp -c listen_addresses='' -c shared_preload_libraries=pg_cron -c cron.database_name=postgres -c cron.launch_active_jobs=off -c timezone=UTC
  `;
- docker(['pull',RESTORE_IMAGE],undefined,300000);
+ let imageReady=spawnSync('docker',['image','inspect',RESTORE_IMAGE],{env:cleanEnv(),timeout:10000,stdio:'ignore'}).status===0;
+ for(let attempt=0;!imageReady&&attempt<3;attempt++){
+  try{docker(['pull','--quiet',RESTORE_IMAGE],undefined,300000);imageReady=true;}
+  catch(error){if(attempt===2)throw error;await new Promise(resolve=>setTimeout(resolve,1500));}
+ }
+ if(!imageReady)throw new Error('ISOLATED_IMAGE_UNAVAILABLE');
  docker(['run','--detach','--name',name,'--network','none','--user','postgres',
   '--read-only','--cap-drop','ALL','--security-opt','no-new-privileges',
   '--memory','768m','--cpus','2','--pids-limit','128',

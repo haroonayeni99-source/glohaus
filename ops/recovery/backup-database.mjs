@@ -1,0 +1,75 @@
+import {mkdtempSync,chmodSync,writeFileSync,readFileSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';import {join} from 'node:path';import {spawnSync} from 'node:child_process';
+import {openSourceSnapshot,rowInventory} from './snapshot.mjs';
+import {recoveryCall} from './client.mjs';import {archiveStorage,digest} from './storage.mjs';
+import {RESTORE_IMAGE,isolatedPostgres} from './isolated-postgres.mjs';
+let stage='PREFLIGHT',source,restore;
+const home=mkdtempSync(join(tmpdir(),'glohaus-db-recovery-'));chmodSync(home,0o700);
+const execute=(name,args,{input,env={PATH:process.env.PATH,HOME:home},timeout=300000}={})=>{
+ const result=spawnSync(name,args,{input,env,timeout,maxBuffer:32*1024*1024});
+ if(result.status!==0)throw new Error('PRIVATE_OPERATION_FAILED');return result.stdout;
+};
+const gpg=(args,input)=>execute('gpg',['--batch','--no-tty','--homedir',join(home,'gpg'),...args],{input,env:{PATH:process.env.PATH,HOME:home}});
+try{
+ const state=await recoveryCall({action:'status'});
+ if(!state.independent_custody_verified||state.reserved_parts>=state.maximum_parts)throw new Error('CUSTODY_OR_CAPACITY_UNAVAILABLE');
+ const info=await recoveryCall({action:'key-info'});
+ if(!/^[A-F0-9]{40}$/.test(info.fingerprint??''))throw new Error('INVALID_RECIPIENT');
+ // Establish and inspect the isolated target BEFORE capturing any production data.
+ stage='ISOLATED_TARGET';restore=await isolatedPostgres();
+ stage='CONSISTENT_SOURCE_CAPTURE';source=await openSourceSnapshot();
+ const expectedRows=await rowInventory(source.query);
+ const catalogSql=readFileSync(new URL('../../scripts/recovery-inventory.sql',import.meta.url),'utf8');
+ const expectedCatalog=JSON.parse((await source.query(`select json_agg(q)::text as value from (${catalogSql.trim().replace(/;$/,'')}) q`))[0].value);
+ const pgEnv={PATH:process.env.PATH,HOME:process.env.HOME,PGPASSWORD:process.env.PGPASSWORD,
+  PGHOST:'aws-0-eu-west-2.pooler.supabase.com',PGPORT:'5432',PGUSER:'postgres.tyycrmmczsgnowditnii',PGDATABASE:'postgres',
+  PGSSLMODE:'verify-full',PGSSLROOTCERT:'/run/recovery/ca.pem',PGCONNECT_TIMEOUT:'15',
+  PGOPTIONS:'-c default_transaction_read_only=on -c statement_timeout=120000 -c timezone=UTC'};
+ const dump=(command,args)=>execute('docker',['run','--rm','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges',
+  '--mount',`type=bind,src=${process.env.RECOVERY_CA_FILE},dst=/run/recovery/ca.pem,readonly`,
+  ...Object.keys(pgEnv).filter(x=>x.startsWith('PG')).flatMap(x=>['-e',x]),
+  '--entrypoint',command,RESTORE_IMAGE,...args],{env:pgEnv});
+ const roles=dump('pg_dumpall',['--roles-only','--no-role-passwords','--no-password']);
+ const database=dump('pg_dump',['--format=custom','--create','--no-password','--snapshot',source.snapshot]);
+ if(database.subarray(0,5).toString()!=='PGDMP')throw new Error('INVALID_DUMP');
+ await source.close();source=null;
+ writeFileSync(join(home,'roles.sql'),roles,{mode:0o600});
+ writeFileSync(join(home,'database.dump'),database,{mode:0o600});
+ writeFileSync(join(home,'inventory.json'),JSON.stringify({rows:expectedRows,catalog:expectedCatalog}),{mode:0o600});
+ execute('tar',['-cf',join(home,'database.tar'),'-C',home,'roles.sql','database.dump','inventory.json']);
+ const plaintextDigest=digest(readFileSync(join(home,'database.tar')));
+ stage='ENCRYPTION';execute('mkdir',['-m','700',join(home,'gpg')]);
+ gpg(['--import'],info.publicKey);
+ const keys=gpg(['--with-colons','--list-keys']).toString().split(/\r?\n/).filter(x=>x.startsWith('fpr:')).map(x=>x.split(':')[9]);
+ if(keys.length!==1||keys[0]!==info.fingerprint)throw new Error('RECIPIENT_MISMATCH');
+ gpg(['--trust-model','always','--cipher-algo','AES256','--compress-algo','none','--no-encrypt-to','--recipient',info.fingerprint,
+  '--output',join(home,'database.gpg'),'--encrypt',join(home,'database.tar')]);
+ const encrypted=readFileSync(join(home,'database.gpg'));
+ stage='PRIVATE_ARCHIVE_ROUNDTRIP';const downloaded=await archiveStorage()(encrypted,1);
+ // Remove local originals: only actual destination readback is used for recovery.
+ for(const file of ['roles.sql','database.dump','inventory.json','database.tar','database.gpg'])rmSync(join(home,file));
+ const key=await recoveryCall({action:'key-read'});
+ if(key.fingerprint!==info.fingerprint)throw new Error('PRIVATE_RECIPIENT_MISMATCH');
+ gpg(['--import'],key.privateKey);key.privateKey=null;
+ writeFileSync(join(home,'downloaded.gpg'),downloaded,{mode:0o600});
+ gpg(['--output',join(home,'restored.tar'),'--decrypt',join(home,'downloaded.gpg')]);
+ if(digest(readFileSync(join(home,'restored.tar')))!==plaintextDigest)throw new Error('ARCHIVE_DIGEST_MISMATCH');
+ execute('tar',['-xf',join(home,'restored.tar'),'--no-same-owner','-C',home]);
+ stage='ISOLATED_RESTORE';restore.query(readFileSync(join(home,'roles.sql'),'utf8'));
+ restore.restore(readFileSync(join(home,'database.dump')));
+ stage='RESTORED_DATA_AND_PERMISSION_COMPARISON';
+ const restoredRows=await rowInventory(async sql=>JSON.parse(restore.query(`select coalesce(json_agg(q),'[]'::json)::text from (${sql}) q;`)));
+ const restoredCatalog=JSON.parse(restore.query(`select json_agg(q)::text from (${catalogSql.trim().replace(/;$/,'')}) q;`));
+ if(JSON.stringify(restoredRows)!==JSON.stringify(expectedRows)||JSON.stringify(restoredCatalog)!==JSON.stringify(expectedCatalog))throw new Error('RESTORED_INVENTORY_MISMATCH');
+ if(restore.query("select current_setting('cron.launch_active_jobs')='off' and current_setting('listen_addresses')='';")!=='t')throw new Error('ISOLATION_DRIFT');
+ console.log('Production database archive encrypted, privately stored, downloaded and restored into a fresh network-disabled instance. All table row counts/checksums and application Auth/grants/RLS/function inventory matched.');
+ console.log(JSON.stringify({databaseOnly:true,verifiedTables:expectedRows.length,encryptedBytes:encrypted.length,encryptedSha256:digest(encrypted),migrationReleaseApproved:false}));
+ console.log('External configuration, runtime credential rebindings, actual media recovery and recurring retention remain separate requirements. No production migrations authorised by this result.');
+}catch{
+ console.error('DATABASE_RECOVERY_FAILED_AT_'+stage);process.exitCode=1;
+}finally{
+ if(source)await source.close().catch(()=>{});
+ if(restore)try{restore.close();}catch{console.error('ISOLATED_CLEANUP_FAILED');process.exitCode=1;}
+ spawnSync('gpgconf',['--homedir',join(home,'gpg'),'--kill','gpg-agent'],{stdio:'ignore'});
+ rmSync(home,{recursive:true,force:true});
+}

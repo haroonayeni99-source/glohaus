@@ -22,3 +22,8 @@ Owner MFA completed. The full independent Vercel value (3425 characters) was rea
 
 This is NOT a production data backup or isolated production restoration. Complete DB/Auth/permissions/configuration/media coverage, actual restoration comparisons, retention/recurring scheduling and minimal approval migration rehearsal remain implementation work. Production migrations and restricted payments remain gated. No new personal action is needed for custody. A production-version, network-disabled disposable restoration runner is being tested; it never connects to existing QA or production.
 
+## Database-only capture and restore runner
+
+The optional manual `database` mode uses a strict-TLS read-only exported production snapshot with a matching PostgreSQL17 client. It captures the full custom database archive, role definitions without password hashes and private inventories. The tar archive is encrypted to the independently verified recipient before upload. Originals are removed before destination readback is decrypted and restored into an egress-disabled, portless disposable instance with scheduled jobs disabled. All enumerated table counts/content hashes and the existing application schema/permissions/function inventory must match. Errors stop the run and never expose source records or provider stderr. Nonempty Vault secrets, foreign tables or large objects fail closed pending explicit coverage.
+
+This is database-only acceptance: external configuration, existing runtime-secret rebindings and actual external media bytes require separate recovery coverage. It does not enable migrations or recurring schedules. Archives are limited to one25MiB object for now; excess size stops safely.

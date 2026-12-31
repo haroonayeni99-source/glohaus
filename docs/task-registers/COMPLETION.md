@@ -1,5 +1,15 @@
 # GLOHAUS completion register
 
+## Current continuation — 31 December 2026
+
+Upstream and latest READY production deployment are a76419b0bb5552b1284e51df8a6f837f2cdc16ea (Vercel dpl_5NUSFqet1Eoh7BLEdaRisnt1niVt). The recovery-only changes do not activate marketplace operations. The hosted source test [52845262863](https://github.com/haroonayeni99-source/glohaus/actions/runs/52845262863) is SUCCESS: TLS hostname/certificate verification and initial backup-principal access passed. The fingerprint-pinned official Supabase CA resolved the trust failure; the Owner-added password works. No further reset or password entry is needed. No production records were exported.
+
+Production metadata confirms TikTok production key/secret and Google client credentials are already configured. TIKTOK_ENABLED, INSTAGRAM_ENABLED and GOOGLE_CALENDAR_ENABLED remain false. Stored credentials are not production OAuth acceptance. Actual Owner/Academy navigation now reaches Owner sign-in because the session expired; saved decisions, permission changes and MFA journeys are not newly verified. The existing public Academy/application browsing and previously deployed navigation remain unchanged. Meta's last verified rejection requires a captioned end-to-end demonstration; current resubmission status still needs authenticated inspection.
+
+Restored the uncommitted private-destination work into a checkpoint: OIDC identity/scope policy, bounded per-run encrypted storage paths, provider broker, QA-only service/Vault custody and quota SQL, and isolated native PostgreSQL workflow. Four local policy/actual-signature tests pass. Native SQL fixture has not passed yet; provider bootstrap was not applied. The earlier rollback-only QA request expired at provider confirmation; a new read-only check confirms no recovery schema/RPC exists. No public data, new recovery key, private bucket, production migration or paid resource was created.
+
+The full capture, configuration/media coverage, independently recoverable key custody, genuine isolated restoration, automated retention/scheduling and operational approval release remain unfinished. These are not all external blockers. Keep source implementation/testing separate from provider authentication and preserve the production migration/payment gates.
+
 ## Owner decision and official free recovery investigation — 30 December 2026
 
 Read-only production catalog inspection confirms no owner_decide_application function, application_decisions/application_accounts tables or academy_trainers approval table. Existing support_requests, support_request_events and support mail queues exist. The live /admin/applications page explicitly remains discovery/history only. A support case status/comment cannot safely stand in for an authenticated trainer approval, revocation, permissions update and transactional audit/notification. No applicant decision was made.
@@ -373,3 +383,19 @@ Implemented a manually dispatched, main-only read-only hosted credential preflig
 - The current production catalogue lacks `application_decisions`, `application_accounts`, `academy_trainers` and `owner_decide_application`. Existing support status/comments cannot safely implement approvals or grant trainer access. Actual approval/access activation requires the reviewed schema, genuine recovery acceptance, migration rehearsal and authenticated production decision/access/notification/audit checks. Public application discovery remains separate.
 
 No paid resources, raw artifacts, production exports, production migrations, applicant decisions, financial terms or payment activation were introduced by this work. Full recovery and operational approvals remain incomplete.
+
+### QA destination checkpoint — 31 December 2026
+
+Native PostgreSQL/JOSE fixture [52953989066](https://github.com/haroonayeni99-source/glohaus/actions/runs/52953989066) passed all5 checks. QA-only migration glohaus_private_recovery_destination_v1 applied successfully. Actual catalog checks deny anon, authenticated and beauty_app execution while permitting service_role; no recovery key exists yet. Security advisor reports only the intentional INFO RLS-without-policy deny-all state for the private recovery tables; no public policy is added. The QA Edge Function glohaus-recovery v1 is deployed with its own strict GitHub OIDC authentication. Provider gateway JWT verification is replaced by this separately tested issuer/audience/time/repository/workflow/environment check, not anonymous access.
+
+The separate rollback-only provider Vault/DML test again expired at the connector's mandatory confirmation; no successful encryption test or custody-state change is claimed. Added a manual main-only key ceremony (no DB credential binding, no raw artifact, no schedule), hosted GPG courier round-trip coverage and deployed unauthenticated-rejection smoke tests. Await exact-head fixture results before merging/running. No production capture, private bucket or independently held recovery key has been created.
+
+Live Meta review collection confirms no resubmission and app Unpublished. Latest December23 submission1854262195766881 remains not approved; instagram_business_basic rejected while public_profile renewed. Feedback explicitly requires a new English-captioned complete login → permission grant → use-case recording. Prepared existing packet remains draft; do not submit the old clip again. Microsoft Calendar credentials also exist in production and MICROSOFT_CALENDAR_ENABLED is false. Current multi-calendar source already includes selected extra calendars; older December19 notes saying it is unimplemented are superseded by current source/tests, but real provider sync acceptance is still pending.
+
+### Changed-head recovery verification and integration inventory — 31 December 2026
+
+Exact-head recovery fixture [52956559863](https://github.com/haroonayeni99-source/glohaus/actions/runs/52956559863) passed8/8, skipped0: native PostgreSQL grant/custody/quota/rollback checks, exact GitHub scope and actual JOSE rejection checks, hosted GPG courier encryption/decryption, and actual deployed QA broker 405/403 rejection checks. This is verified QA recovery infrastructure, not a captured production backup or successful production restore.
+
+Read-only production connection inventory shows no Google, Outlook or ICS connection rows. One Instagram connection is stored but sync_disabled; both stored TikTok connections are error/sync_enabled. These are metadata, not successful provider acceptance. Public Google, Microsoft, TikTok, Instagram and outbound calendar-subscription switches remain false. Existing Apple-compatible download/inbound ICS support must not be described as true two-way Apple sync.
+
+Prepared current Meta reviewer explanation and English caption/capture sequence in docs/provider-review-packet-20261112.md using the observed latest rejection. No new recording or resubmission occurred. Actual Owner/professional sign-in and provider consent remain required for genuine calendar/TikTok and protected navigation acceptance; production TikTok credentials are already saved and must not be requested again.

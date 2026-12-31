@@ -1,5 +1,15 @@
 # GLOHAUS completion register
 
+## Current continuation — 31 December 2026
+
+Upstream and latest READY production deployment are a76419b0bb5552b1284e51df8a6f837f2cdc16ea (Vercel dpl_5NUSFqet1Eoh7BLEdaRisnt1niVt). The recovery-only changes do not activate marketplace operations. The hosted source test [52845262863](https://github.com/haroonayeni99-source/glohaus/actions/runs/52845262863) is SUCCESS: TLS hostname/certificate verification and initial backup-principal access passed. The fingerprint-pinned official Supabase CA resolved the trust failure; the Owner-added password works. No further reset or password entry is needed. No production records were exported.
+
+Production metadata confirms TikTok production key/secret and Google client credentials are already configured. TIKTOK_ENABLED, INSTAGRAM_ENABLED and GOOGLE_CALENDAR_ENABLED remain false. Stored credentials are not production OAuth acceptance. Actual Owner/Academy navigation now reaches Owner sign-in because the session expired; saved decisions, permission changes and MFA journeys are not newly verified. The existing public Academy/application browsing and previously deployed navigation remain unchanged. Meta's last verified rejection requires a captioned end-to-end demonstration; current resubmission status still needs authenticated inspection.
+
+Restored the uncommitted private-destination work into a checkpoint: OIDC identity/scope policy, bounded per-run encrypted storage paths, provider broker, QA-only service/Vault custody and quota SQL, and isolated native PostgreSQL workflow. Four local policy/actual-signature tests pass. Native SQL fixture has not passed yet; provider bootstrap was not applied. The earlier rollback-only QA request expired at provider confirmation; a new read-only check confirms no recovery schema/RPC exists. No public data, new recovery key, private bucket, production migration or paid resource was created.
+
+The full capture, configuration/media coverage, independently recoverable key custody, genuine isolated restoration, automated retention/scheduling and operational approval release remain unfinished. These are not all external blockers. Keep source implementation/testing separate from provider authentication and preserve the production migration/payment gates.
+
 ## Owner decision and official free recovery investigation — 30 December 2026
 
 Read-only production catalog inspection confirms no owner_decide_application function, application_decisions/application_accounts tables or academy_trainers approval table. Existing support_requests, support_request_events and support mail queues exist. The live /admin/applications page explicitly remains discovery/history only. A support case status/comment cannot safely stand in for an authenticated trainer approval, revocation, permissions update and transactional audit/notification. No applicant decision was made.

@@ -1,0 +1,1 @@
+{"name":"glohaus-recovery-checks","private":true,"type":"module","scripts":{"test":"node --test *.test.mjs"},"devDependencies":{"jose":"6.1.3","pg":"8.16.3"}}

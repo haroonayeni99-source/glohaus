@@ -10,7 +10,7 @@ export function tokenScopeChecks(token){
   // Diagnostic booleans only. These unsigned local checks NEVER authorise access.
   return {...Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,claims[k]===v])),
    event:['workflow_dispatch','schedule'].includes(claims.event_name),run_id_type:typeof claims.run_id==='string',
-   run_attempt_type:typeof claims.run_attempt==='string',no_reusable_claim:claims.job_workflow_ref===undefined};
+   run_attempt_type:typeof claims.run_attempt==='string',workflow_identity_permitted:claims.job_workflow_ref===undefined||(claims.job_workflow_ref===WORKFLOW&&typeof claims.job_workflow_sha==='string'&&/^[a-f0-9]{40}$/.test(claims.job_workflow_sha)&&claims.job_workflow_sha===claims.workflow_sha)};
  }catch{return {token_shape:false};}
 }
 export function recoveryClient({env=process.env,transport=fetch,diagnostic=()=>{}}={}){

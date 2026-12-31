@@ -13,6 +13,10 @@ test('only exact main recovery workflow and immutable identities qualify',()=>{
  for(const event_name of ['pull_request','pull_request_target','push','repository_dispatch'])assert.throws(()=>principal({...base,event_name}));
  assert.equal(principal({...base,event_name:'schedule'}).event,'schedule');
  assert.throws(()=>principal({...base,job_workflow_ref:'untrusted/reusable'}));
+ const self={...base,job_workflow_ref:WORKFLOW,workflow_sha:'a'.repeat(40),job_workflow_sha:'a'.repeat(40)};
+ assert.equal(principal(self).job,'12345-1');
+ for(const patch of [{job_workflow_sha:undefined},{job_workflow_sha:'b'.repeat(40)},{job_workflow_ref:null},{job_workflow_ref:'other/workflow@refs/heads/main'},{workflow_sha:undefined}])assert.throws(()=>principal({...self,...patch}));
+
  for(const value of ['', '../other','0','1/2','1.2',123]){
  assert.throws(()=>principal({...base,run_id:value}));assert.throws(()=>principal({...base,run_attempt:value}));}
 });
@@ -37,6 +41,7 @@ test('signature, issuer, audience, freshness and signed workflow scope are manda
  const token=(claims=base,issuer='https://token.actions.githubusercontent.com',audience=AUDIENCE,expires='5m',signing=key.privateKey)=>
  new SignJWT(claims).setProtectedHeader({alg:'RS256'}).setIssuer(issuer).setAudience(audience).setIssuedAt().setNotBefore('0s').setExpirationTime(expires).sign(signing);
  assert.equal((await verify('Bearer '+await token())).job,'12345-1');
+ assert.equal((await verify('Bearer '+await token({...base,job_workflow_ref:WORKFLOW,workflow_sha:'a'.repeat(40),job_workflow_sha:'a'.repeat(40)}))).job,'12345-1');
  for(const bad of [await token(base,'https://untrusted.invalid'),await token(base,undefined,'wrong'),
  await token(base,undefined,undefined,'-20s'),await token(base,undefined,undefined,undefined,other.privateKey),
  await token({...base,ref:'refs/pull/1/merge'}),await token({...base,repository_id:'999'})])

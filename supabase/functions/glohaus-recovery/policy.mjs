@@ -7,7 +7,10 @@ export function principal(claims) {
  repository_owner:'haroonayeni99-source',ref:'refs/heads/main',environment:'production-recovery',
  workflow_ref:WORKFLOW,runner_environment:'github-hosted'};
  if(!claims || Object.entries(expected).some(([k,v])=>claims[k]!==v) ||
- !['workflow_dispatch','schedule'].includes(claims.event_name) || claims.job_workflow_ref!==undefined ||
+ !['workflow_dispatch','schedule'].includes(claims.event_name) ||
+ (claims.job_workflow_ref!==undefined && (claims.job_workflow_ref!==WORKFLOW ||
+ typeof claims.job_workflow_sha!=='string' || !/^[a-f0-9]{40}$/.test(claims.job_workflow_sha) ||
+ claims.job_workflow_sha!==claims.workflow_sha)) ||
  typeof claims.run_id!=='string' || typeof claims.run_attempt!=='string' ||
  !/^[1-9][0-9]{0,19}$/.test(claims.run_id) || !/^[1-9][0-9]{0,2}$/.test(claims.run_attempt))
  throw new Error('RECOVERY_PRINCIPAL_DENIED');

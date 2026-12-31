@@ -29,3 +29,11 @@ export async function openSourceSnapshot(env=process.env){
   return {snapshot:row.snapshot,query:async sql=>(await db.query(sql)).rows,close:async()=>{try{await db.query('ROLLBACK');}finally{await db.end();}}};
  }catch{await db.end().catch(()=>{});throw new Error('SOURCE_SNAPSHOT_UNAVAILABLE');}
 }
+export const rolesSql=`select rolname,rolsuper,rolinherit,rolcreaterole,rolcreatedb,rolcanlogin,rolreplication,rolconnlimit,rolbypassrls,rolvaliduntil::text,rolconfig from pg_roles where rolname not like 'pg_%' and rolname<>'recovery_restore_admin' order by rolname collate "C"`;
+export const membershipsSql=`select granted.rolname as granted,member.rolname as member,grantor.rolname as grantor,m.admin_option,m.inherit_option,m.set_option from pg_auth_members m join pg_roles granted on granted.oid=m.roleid join pg_roles member on member.oid=m.member join pg_roles grantor on grantor.oid=m.grantor where member.rolname<>'recovery_restore_admin' order by granted.rolname collate "C",member.rolname collate "C",grantor.rolname collate "C"`;
+export async function sequenceInventory(query){
+ const sequences=await query(`select n.nspname as schema,c.relname as name,pg_get_userbyid(c.relowner) as owner,c.relacl::text as acl,s.seqstart::text,s.seqincrement::text,s.seqmax::text,s.seqmin::text,s.seqcache::text,s.seqcycle from pg_class c join pg_namespace n on n.oid=c.relnamespace join pg_sequence s on s.seqrelid=c.oid where n.nspname not like 'pg_%' order by n.nspname collate "C",c.relname collate "C"`);
+ const result=[];
+ for(const sequence of sequences){const [value]=await query(`select last_value::text,is_called from ${identifier(sequence.schema)}.${identifier(sequence.name)}`);result.push({...sequence,...value});}
+ return result;
+}

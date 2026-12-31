@@ -1,6 +1,6 @@
 import {mkdtempSync,chmodSync,writeFileSync,readFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';import {join} from 'node:path';import {spawnSync} from 'node:child_process';
-import {openSourceSnapshot,rowInventory} from './snapshot.mjs';
+import {openSourceSnapshot,rowInventory,sequenceInventory,rolesSql,membershipsSql} from './snapshot.mjs';
 import {recoveryCall} from './client.mjs';import {archiveStorage,digest} from './storage.mjs';
 import {isolatedPostgres} from './isolated-postgres.mjs';
 let stage='PREFLIGHT',source,restore;
@@ -19,6 +19,8 @@ try{
  stage='ISOLATED_TARGET';restore=await isolatedPostgres();
  stage='CONSISTENT_SOURCE_CAPTURE';source=await openSourceSnapshot();
  const expectedRows=await rowInventory(source.query);
+ const expectedSequences=await sequenceInventory(source.query);
+ const expectedRoles=await source.query(rolesSql),expectedMemberships=await source.query(membershipsSql);
  const catalogSql=readFileSync(new URL('../../scripts/recovery-inventory.sql',import.meta.url),'utf8');
  const expectedCatalog=JSON.parse((await source.query(`select json_agg(q)::text as value from (${catalogSql.trim().replace(/;$/,'')}) q`))[0].value);
  const pgEnv={PATH:process.env.PATH,HOME:process.env.HOME,PGPASSWORD:process.env.PGPASSWORD,
@@ -32,10 +34,11 @@ try{
  const roles=dump('pg_dumpall',['--roles-only','--no-role-passwords','--no-password']);
  const database=dump('pg_dump',['--format=custom','--create','--no-password','--snapshot',source.snapshot]);
  if(database.subarray(0,5).toString()!=='PGDMP')throw new Error('INVALID_DUMP');
+ if(JSON.stringify(await sequenceInventory(source.query))!==JSON.stringify(expectedSequences))throw new Error('CONCURRENT_SEQUENCE_DRIFT');
  await source.close();source=null;
  writeFileSync(join(home,'roles.sql'),roles,{mode:0o600});
  writeFileSync(join(home,'database.dump'),database,{mode:0o600});
- writeFileSync(join(home,'inventory.json'),JSON.stringify({rows:expectedRows,catalog:expectedCatalog}),{mode:0o600});
+ writeFileSync(join(home,'inventory.json'),JSON.stringify({rows:expectedRows,catalog:expectedCatalog,sequences:expectedSequences,roles:expectedRoles,memberships:expectedMemberships}),{mode:0o600});
  execute('tar',['-cf',join(home,'database.tar'),'-C',home,'roles.sql','database.dump','inventory.json']);
  const plaintextDigest=digest(readFileSync(join(home,'database.tar')));
  stage='ENCRYPTION';execute('mkdir',['-m','700',join(home,'gpg')]);
@@ -58,7 +61,9 @@ try{
  stage='ISOLATED_RESTORE';restore.query(readFileSync(join(home,'roles.sql'),'utf8'));
  restore.restore(readFileSync(join(home,'database.dump')));
  stage='RESTORED_DATA_AND_PERMISSION_COMPARISON';
- const restoredRows=await rowInventory(async sql=>JSON.parse(restore.query(`select coalesce(json_agg(q),'[]'::json)::text from (${sql}) q;`)));
+ const restoredQuery=async sql=>JSON.parse(restore.query(`select coalesce(json_agg(q),'[]'::json)::text from (${sql}) q;`));
+ const restoredRows=await rowInventory(restoredQuery);
+ if(JSON.stringify(await sequenceInventory(restoredQuery))!==JSON.stringify(expectedSequences)||JSON.stringify(await restoredQuery(rolesSql))!==JSON.stringify(expectedRoles)||JSON.stringify(await restoredQuery(membershipsSql))!==JSON.stringify(expectedMemberships))throw new Error('RESTORED_SEQUENCE_OR_ROLE_MISMATCH');
  const restoredCatalog=JSON.parse(restore.query(`select json_agg(q)::text from (${catalogSql.trim().replace(/;$/,'')}) q;`));
  if(JSON.stringify(restoredRows)!==JSON.stringify(expectedRows)||JSON.stringify(restoredCatalog)!==JSON.stringify(expectedCatalog))throw new Error('RESTORED_INVENTORY_MISMATCH');
  if(restore.query("select current_setting('cron.launch_active_jobs')='off' and current_setting('listen_addresses')='';")!=='t')throw new Error('ISOLATION_DRIFT');

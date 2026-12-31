@@ -1,69 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
-    "deploymentEnabled": {
-      "main": true,
-      "feature/platform-fairness-20261024": false,
-      "feature/example-listings": false,
-      "feature/profile-examples": false,
-      "feature/home-screen-logo": false,
-      "fix/android-notification-open": false,
-      "fix/google-routes-key-activation": false,
-      "feature/journey-notification-verification": false,
-      "feature/home-screen-pwa": false,
-      "feature/automatic-journey-routing": false,
-      "feature/smart-arrival-journeys": false,
-      "feature/multi-speciality": false,
-      "fix/session-consistency": false,
-      "fix/marketing-preferences": false,
-      "feature/homepage-category-names": false,
-      "feature/professional-inactivity": false,
-      "feature/professional-booking-policies": false,
-      "fix/profile-video-autoplay": false,
-      "feature/commission-control-centre": false,
-      "feature/owner-account-visibility": false,
-      "fix/lip-filler-taxonomy": false,
-      "feature/professional-notifications": false,
-      "feature/discovery-map-categories": false,
-      "feature/map-navigation-directions": false,
-      "fix/original-map-boroughs": false,
-      "security/node-october-2026": false,
-      "security/verified-runtime-release": false,
-      "security/pinned-container-runtime-20261024": false,
-      "perf/public-discovery-bandwidth": false,
-      "fix/support-alert-health": false
-    }
+    "deploymentEnabled": false
   },
-  "regions": [
-    "lhr1"
-  ],
-  "crons": [
-    {
-      "path": "/api/cron/maintenance",
-      "schedule": "0 * * * *"
-    },
-    {
-      "path": "/api/cron/notifications",
-      "schedule": "* * * * *"
-    },
-    {
-      "path": "/api/cron/engagement",
-      "schedule": "17 3 * * *"
-    }
-  ],
-  "services": {
-    "web": {
-      "runtime": "container",
-      "root": ".",
-      "entrypoint": "Dockerfile.vercel"
-    }
-  },
-  "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": {
-        "service": "web"
-      }
-    }
-  ]
+  "ignoreCommand": "exit 0",
+  "installCommand": "exit 1",
+  "buildCommand": "exit 1",
+  "framework": null
 }

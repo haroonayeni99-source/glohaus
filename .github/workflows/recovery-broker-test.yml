@@ -5,6 +5,7 @@ on:
       - 'ops/recovery/**'
       - 'supabase/functions/glohaus-recovery/**'
       - '.github/workflows/recovery-broker-test.yml'
+      - '.github/workflows/hosted-recovery-backup.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -32,4 +33,6 @@ jobs:
       - run: npm ci --prefix ops/recovery --ignore-scripts --no-fund
       - run: npm test --prefix ops/recovery
         env:
+          RECOVERY_GPG_FIXTURE: 'true'
+          RECOVERY_REMOTE_SMOKE: 'true'
           RECOVERY_FIXTURE_DATABASE_URL: postgres://postgres:fixture-recovery-only@127.0.0.1:5432/glohaus_recovery_fixture

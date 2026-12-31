@@ -1,5 +1,27 @@
 # GLOHAUS provider submission packet
 
+## Current Meta resubmission packet — 31 December 2026
+
+Live developer-console verification: app1812717093254725 remains Unpublished. The current submission is empty/Not submitted; the latest previous request1854262195766881 (listed as submitted23December) was not approved. instagram_business_basic remains rejected; public_profile was renewed. No new submission or replacement app has been created. The allowed use case was accepted in principle; the missing evidence is a new captioned complete experience. This section supersedes older submission-status notes below.
+
+### Reviewer explanation (draft; submit only with the genuine new clip)
+
+GLOHAUS lets beauty professionals connect their own eligible Instagram Business or Creator account and choose their own work for a portfolio. The professional signs in to GLOHAUS, chooses Instagram, completes Meta login and permission consent, then imports eligible media. Imported work starts as private drafts. The professional reviews each item and explicitly controls publication. The recording demonstrates the real callback, private import, visibility controls, refresh/duplicate prevention and disconnection. GLOHAUS does not publish posts to Instagram.
+
+### Capture and English captions
+
+Use the existing authorised professional and existing Meta tester account. Choose owned, authorised work; avoid client details, credentials, tokens and unrelated account content. Record actual screens without substituting fixtures or generated footage.
+
+1. GLOHAUS Connections: “The professional chooses to connect their own Instagram account.”
+2. Genuine Meta login and consent: “Meta asks the account holder to grant the requested basic account/media permission.” Hide credential/MFA entry while preserving the actual consent sequence.
+3. Real callback: “GLOHAUS returns to the connected account and shows its current status.”
+4. Import and draft: “Eligible owned media is imported privately for review. It is not automatically published.”
+5. Visibility control: “The professional chooses whether this item appears in their portfolio.” Show the matching actual customer/profile result, then restore the intended visibility.
+6. Refresh: “Refreshing updates the connection without creating duplicate portfolio items.” Show actual item counts/results.
+7. Disconnect: “The professional can disconnect the account.” Show the actual resulting connection and portfolio states; do not promise deletion behavior that has not been demonstrated.
+
+Retain the existing approved app, callback and truthful prior declarations. Do not press Request again/Submit with the old clip or claim a recording exists. The new clip and any personal account consent remain outstanding. No extra business-verification request is established by the current feedback.
+
 Prepared 12 November 2026. Draft material, not a submitted review or evidence of provider approval. Use real consenting test accounts; never invent credentials, screenshots, approvals or successful API calls. Existing WORK_LOG evidence remains authoritative.
 
 ## TikTok production application

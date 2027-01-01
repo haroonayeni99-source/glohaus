@@ -17,12 +17,13 @@ try{
  if(!/^[A-F0-9]{40}$/.test(info.fingerprint??''))throw new Error('INVALID_RECIPIENT');
  // Establish and inspect the isolated target BEFORE capturing any production data.
  stage='ISOLATED_TARGET';restore=await isolatedPostgres();
- stage='CONSISTENT_SOURCE_CAPTURE';source=await openSourceSnapshot();
+ stage='SOURCE_SNAPSHOT';source=await openSourceSnapshot();
+ stage='SOURCE_TABLE_INVENTORY';
  const expectedRows=await rowInventory(source.query);
- const expectedSequences=await sequenceInventory(source.query);
- const expectedRoles=await source.query(rolesSql),expectedMemberships=await source.query(membershipsSql);
+ stage='SOURCE_SEQUENCE_INVENTORY';const expectedSequences=await sequenceInventory(source.query);
+ stage='SOURCE_ROLE_INVENTORY';const expectedRoles=await source.query(rolesSql),expectedMemberships=await source.query(membershipsSql);
  const catalogSql=readFileSync(new URL('../../scripts/recovery-inventory.sql',import.meta.url),'utf8');
- const expectedCatalog=JSON.parse((await source.query(`select json_agg(q)::text as value from (${catalogSql.trim().replace(/;$/,'')}) q`))[0].value);
+ stage='SOURCE_PERMISSION_INVENTORY';const expectedCatalog=JSON.parse((await source.query(`select json_agg(q)::text as value from (${catalogSql.trim().replace(/;$/,'')}) q`))[0].value);
  const pgEnv={PATH:process.env.PATH,HOME:process.env.HOME,PGPASSWORD:process.env.PGPASSWORD,
   PGHOST:'aws-0-eu-west-2.pooler.supabase.com',PGPORT:'5432',PGUSER:'postgres.tyycrmmczsgnowditnii',PGDATABASE:'postgres',
   PGSSLMODE:'verify-full',PGSSLROOTCERT:'/run/recovery/ca.pem',PGCONNECT_TIMEOUT:'15',
@@ -31,8 +32,8 @@ try{
   '--mount',`type=bind,src=${process.env.RECOVERY_CA_FILE},dst=/run/recovery/ca.pem,readonly`,
   ...Object.keys(pgEnv).filter(x=>x.startsWith('PG')).flatMap(x=>['-e',x]),
   '--entrypoint',command,restore.image,...args],{env:pgEnv});
- const roles=dump('pg_dumpall',['--roles-only','--no-role-passwords','--no-password']);
- const database=dump('pg_dump',['--format=custom','--create','--no-password','--snapshot',source.snapshot]);
+ stage='SOURCE_ROLE_DUMP';const roles=dump('pg_dumpall',['--roles-only','--no-role-passwords','--no-password']);
+ stage='SOURCE_DATABASE_DUMP';const database=dump('pg_dump',['--format=custom','--create','--no-password','--snapshot',source.snapshot]);
  if(database.subarray(0,5).toString()!=='PGDMP')throw new Error('INVALID_DUMP');
  if(JSON.stringify(await sequenceInventory(source.query))!==JSON.stringify(expectedSequences))throw new Error('CONCURRENT_SEQUENCE_DRIFT');
  await source.close();source=null;
@@ -70,8 +71,9 @@ try{
  console.log('Production database archive encrypted, privately stored, downloaded and restored into a fresh network-disabled instance. All table row counts/checksums and application Auth/grants/RLS/function inventory matched.');
  console.log(JSON.stringify({databaseOnly:true,verifiedTables:expectedRows.length,encryptedBytes:encrypted.length,encryptedSha256:digest(encrypted),migrationReleaseApproved:false}));
  console.log('External configuration, runtime credential rebindings, actual media recovery and recurring retention remain separate requirements. No production migrations authorised by this result.');
-}catch{
- console.error('DATABASE_RECOVERY_FAILED_AT_'+stage);process.exitCode=1;
+}catch(error){
+ const code=/^[0-9A-Z]{5}$/.test(error?.code??'')?'_SQLSTATE_'+error.code:'';
+ console.error('DATABASE_RECOVERY_FAILED_AT_'+stage+code);process.exitCode=1;
 }finally{
  if(source)await source.close().catch(()=>{});
  if(restore)try{restore.close();}catch{console.error('ISOLATED_CLEANUP_FAILED');process.exitCode=1;}

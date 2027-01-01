@@ -35,8 +35,11 @@ try{
   '--entrypoint',command,restore.image,...args],{env:pgEnv});
  stage='SOURCE_ROLE_DUMP';const roles=dump('pg_dumpall',['--roles-only','--no-role-passwords','--no-password']);
  stage='SOURCE_DATABASE_DUMP';const database=dump('pg_dump',['--format=custom','--create','--no-password','--snapshot',source.snapshot]);
+ stage='SOURCE_DUMP_HEADER_CHECK';
  if(database.subarray(0,5).toString()!=='PGDMP')throw new Error('INVALID_DUMP');
+ stage='SOURCE_SEQUENCE_RECHECK';
  if(JSON.stringify(await sequenceInventory(source.query))!==JSON.stringify(expectedSequences))throw new Error('CONCURRENT_SEQUENCE_DRIFT');
+ stage='SOURCE_SNAPSHOT_CLOSE';
  await source.close();source=null;
  writeFileSync(join(home,'roles.sql'),roles,{mode:0o600});
  writeFileSync(join(home,'database.dump'),database,{mode:0o600});

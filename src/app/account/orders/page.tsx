@@ -20,25 +20,9 @@ export default async function CustomerOrdersPage() {
       </div>
     );
 
-  let orders;
-  try {
-    orders = await withIdentity(result.account.authId, (db) =>
-      customerProductOrders(db, result.account.id),
-    );
-  } catch (error) {
-    console.error("Customer Shop orders unavailable", {
-      type: error instanceof Error ? error.name : "UnknownError",
-    });
-    return (
-      <>
-        <PublicHeader signedIn />
-        <main id="main" className="standalone-message">
-          <AccessMessage code="UNAVAILABLE" />
-        </main>
-        <BottomNavigation active="profile" signedIn />
-      </>
-    );
-  }
+  const orders = await withIdentity(result.account.authId, (db) =>
+    customerProductOrders(db, result.account.id),
+  );
 
   return (
     <>

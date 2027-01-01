@@ -31,6 +31,14 @@ Read this checklist and [approved decisions](APPROVED-DECISIONS.md) first. Read 
 - [Owner dependencies](OWNER-ACTION-REQUIRED.md) contains personal actions only. No further password reset, local Mac setup or TikTok credential-storage consent is requested.
 - [Developer handover](INDEPENDENT-WORK.md) defines branch ownership and evidence reuse. Append concise changed facts here; keep long logs in PRs/artifacts and historical reports outside this checklist.
 
+### Active marketplace assignment — 1 January 2027
+
+- **Owner:** GitHub Copilot, branch `copilot/products-marketplace`, PR #328. Preserve this focused reliability change and coordinate its review; it is not deployed.
+- **Claimed code paths:** `db/migrations/0120_marketplace_cart_checkout_guard.sql`, `db/migrations/0121_product_refund_retry.sql`, `db/migrations/0122_marketplace_checkout_cart_lock.sql`, `src/app/api/v1/professional/orders/refunds/route.ts`, `src/modules/shop/cart-feedback.ts`, and their four focused cart/refund tests.
+- **Trigger and acceptance:** cart writes could race the checkout stock snapshot; refund submissions left queued after uncertain provider outcomes need same-attempt idempotent retry, while confirmed failures may start a new attempt and legacy attempt-one keys remain unchanged. Verify per-customer transactional serialization, checkout-in-progress feedback, retry state and stable Stripe idempotency, with focused database/UI tests.
+- **Evidence:** before synchronising the branch, 50 focused marketplace tests passed sequentially under Node 24.22.1; TypeScript, scoped ESLint, secret scan and diff checks passed. Re-run checks on the synchronized exact head; current PR checks show deployment previews only.
+- **Dependencies and boundaries:** current main `63948ae` merged cleanly into the branch; no production migration or deployment was applied. ChatGPT owns release/deployment. Live financial/provider acceptance remains separately gated. Academy approvals/recovery work in PRs #297/#299/#324/#326 is not claimed. Digital-product delivery work is already present in draft PR #286 and is not duplicated here; it has not reached main.
+
 ## Integration acceptance — 1 January 2027
 
 - Complete: original TikTok sandbox restored after explicit Owner Terms/Privacy approval. Genuine Connected status and successful sync at15:55 London verified. Reuse previous import/playback/disconnect evidence; no repeated sandbox acceptance suite or public publication.

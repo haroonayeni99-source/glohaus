@@ -40,6 +40,7 @@ describe("Cart API decisions", () => {
     "INSUFFICIENT_STOCK",
     "INVALID_QUANTITY",
     "SELF_PURCHASE_NOT_ALLOWED",
+    "CHECKOUT_IN_PROGRESS",
   ])("returns %s as a conflict rather than an outage", async (message) => {
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
     mocks.query.mockRejectedValue(

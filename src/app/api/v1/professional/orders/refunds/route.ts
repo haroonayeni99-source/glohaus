@@ -18,6 +18,7 @@ type Decision = {
   amountPence: number;
   paymentIntentId: string;
   status: string;
+  attemptCount: number;
 };
 
 export async function POST(request: Request) {
@@ -41,7 +42,12 @@ export async function POST(request: Request) {
           amount: decision.amountPence,
           metadata: { product_order_refund_id: decision.id },
         },
-        { idempotencyKey: `glohaus-product-refund-${decision.id}` },
+        {
+          idempotencyKey:
+            decision.attemptCount > 1
+              ? `glohaus-product-refund-${decision.id}-${decision.attemptCount}`
+              : `glohaus-product-refund-${decision.id}`,
+        },
       );
 
       await withPaymentWorker(async (db) => {

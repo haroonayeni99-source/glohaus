@@ -17,6 +17,7 @@ const db = await createTestDatabase();
 let firstProfessional: string;
 let secondProfessional: string;
 let productId: string;
+let customerId: string;
 
 async function asUser<T>(
   authId: string,
@@ -65,7 +66,7 @@ beforeAll(async () => {
   }
 
   for (const authId of ["shop-customer", "shop-customer-two"]) {
-    await asUser(authId, (sql) =>
+    const account = await asUser(authId, (sql) =>
       enrolAccount(
         sql,
         {
@@ -78,6 +79,7 @@ beforeAll(async () => {
         "customer",
       ),
     );
+    if (authId === "shop-customer") customerId = account.id;
   }
 });
 
@@ -247,6 +249,32 @@ describe.sequential("Shop product catalogue", () => {
       expect(await response.json()).toEqual({ error: { code } });
     }
     expect(await asUser("shop-customer", customerCart)).toEqual(before);
+  });
+
+  it("blocks cart mutation while a live checkout owns the stock snapshot", async () => {
+    await db.query(
+      `INSERT INTO beauty.shop_checkouts(
+        customer_id,fee_percentage_basis_points,amount_pence,expires_at,status
+      ) VALUES($1,0,2400,now()+interval '10 minutes','reserved')`,
+      [customerId],
+    );
+
+    await expect(
+      asUser("shop-customer", (sql) => setCartItem(sql, productId, 4)),
+    ).rejects.toThrow("CHECKOUT_IN_PROGRESS");
+
+    await expect(
+      asUser("shop-customer", (sql) => clearCart(sql)),
+    ).rejects.toThrow("CHECKOUT_IN_PROGRESS");
+
+    await db.query(
+      "UPDATE beauty.shop_checkouts SET expires_at=now()-interval '1 minute' WHERE customer_id=$1",
+      [customerId],
+    );
+
+    await expect(
+      asUser("shop-customer", (sql) => setCartItem(sql, productId, 3)),
+    ).resolves.toMatchObject({ itemCount: 3, totalPence: 7200 });
   });
 
   it("removes archived inventory from the public catalogue", async () => {

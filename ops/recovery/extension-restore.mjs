@@ -7,9 +7,11 @@ export function extensionSetupSql(extensions,roles){
  const creators=new Map(),names=new Set(),prepared=new Map();
  for(const extension of extensions){
   const role=roles.find(value=>value.rolname===extension.owner);
-  if(!supported.has(extension.extname)||names.has(extension.extname)||!schemas.has(extension.schema)||
-     !/^\d+(?:\.\d+){0,3}$/.test(extension.extversion)||!role||typeof role.rolsuper!=='boolean'||
-     !roles.some(value=>value.rolname===extension.schema_owner))throw new Error('EXTENSION_COVERAGE_UNSUPPORTED');
+  if(!supported.has(extension.extname)||names.has(extension.extname))throw new Error('EXTENSION_NAME_UNSUPPORTED');
+  if(!schemas.has(extension.schema))throw new Error('EXTENSION_SCHEMA_UNSUPPORTED');
+  if(!/^\d+(?:\.\d+){0,3}$/.test(extension.extversion))throw new Error('EXTENSION_VERSION_UNSUPPORTED');
+  if(!role||typeof role.rolsuper!=='boolean')throw new Error('EXTENSION_OWNER_UNSUPPORTED');
+  if(!roles.some(value=>value.rolname===extension.schema_owner))throw new Error('EXTENSION_NAMESPACE_OWNER_UNSUPPORTED');
   names.add(extension.extname);creators.set(role.rolname,role.rolsuper);
   if(extension.schema!=='pg_catalog'){
    if(prepared.has(extension.schema)&&prepared.get(extension.schema)!==extension.schema_owner)throw new Error('EXTENSION_SCHEMA_OWNER_CONFLICT');

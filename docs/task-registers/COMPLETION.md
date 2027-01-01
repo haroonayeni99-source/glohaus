@@ -1,5 +1,14 @@
 # GLOHAUS completion register
 
+## Independent Owner usability release — 1 January 2027
+
+Scope: migration-independent presentation/navigation only. Owner landing page now prioritises Applications, Academy Management, Products/orders, Services/professionals, Financial overview and Feature & Release Control. Global Owner search includes standalone protected tools and routes them correctly without nonexistent fragments; delegated admins do not gain these search entries. Four focused navigation tests and TypeScript passed. Lint/build/deployment checks are in progress; do not claim live acceptance until deployment is READY and verified.
+
+Analytics presents recorded30-day platform revenue, professional obligations and failed payouts with a link to reconciliation. Detailed existing totals remain expandable. No financial calculation, commission, payout or permission policy changes. Decorative fixed trend bars were removed. Application detail shows the agreed three decision actions disabled with an explicit no-save/no-access-change explanation until its backend release. This is NOT operational approvals.
+
+Shared handover: this release owns only owner-dashboard-overview.tsx, owner-admin-search.tsx, admin-finance-panel.tsx, admin/applications/page.tsx and owner-search-routing.test.ts. Recovery/secret diagnostics remain separately in PR322; do not copy or overwrite that branch. Continue real capture/restore and free private-repository preparation independently. No database migration or payment/social/calendar activation is included.
+
+
 ## Recovery implementation checkpoint — 1 January 2027
 
 PRs317–320 are merged. Full independent key checksum was verified after Owner MFA; the matching QA custody flag is true. Actual private synthetic storage upload/download/checksum/Vault decryption/corruption rejection passed in run52962357296. The production-version network-isolated custom-archive restore fixture passed in run52964662160, including table contents, RLS/grants, sequences and non-password role attributes/memberships. Registry throttling has a fixed same-version provider mirror; the cron-connected database is restored atomically without dropping it.

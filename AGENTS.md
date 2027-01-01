@@ -1,5 +1,9 @@
 # GLOHAUS change protection rules
 
+## Resume efficiently
+
+Start with docs/task-registers/COMPLETION.md, APPROVED-DECISIONS.md and REJECTED-DIRECTIONS.md in that directory. Use INDEPENDENT-WORK.md for shared branch/file handovers. Read historical reports only for relevant evidence; historical proposals are not current authority. Preserve all approved work below. Use only Complete, In Progress, Blocked and Postponed; Complete requires genuinely deployed, verified and usable functionality.
+
 These rules apply to all future code and design changes in this repository.
 
 ## Preserve approved work

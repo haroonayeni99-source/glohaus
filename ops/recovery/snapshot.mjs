@@ -27,7 +27,7 @@ export async function openSourceSnapshot(env=process.env){
   if(row.major!==17||row.vault_secrets!==0||row.foreign_tables!==0||row.large_objects!==0||!/^[0-9A-F]+-[0-9A-F]+-[0-9]+$/.test(row.snapshot))
    throw new Error('SOURCE_COVERAGE_REQUIRES_EXTENSION');
   return {snapshot:row.snapshot,query:async sql=>(await db.query(sql)).rows,close:async()=>{try{await db.query('ROLLBACK');}finally{await db.end();}}};
- }catch{await db.end().catch(()=>{});throw new Error('SOURCE_SNAPSHOT_UNAVAILABLE');}
+ }catch(error){await db.end().catch(()=>{});const failure=new Error('SOURCE_SNAPSHOT_UNAVAILABLE');if(/^[0-9A-Z]{5}$/.test(error?.code??''))failure.code=error.code;throw failure;}
 }
 export const rolesSql=`select rolname,rolsuper,rolinherit,rolcreaterole,rolcreatedb,rolcanlogin,rolreplication,rolconnlimit,rolbypassrls,rolvaliduntil::text,rolconfig from pg_roles where rolname not like 'pg_%' and rolname<>'recovery_restore_admin' order by rolname collate "C"`;
 export const membershipsSql=`select granted.rolname as granted,member.rolname as member,grantor.rolname as grantor,m.admin_option,m.inherit_option,m.set_option from pg_auth_members m join pg_roles granted on granted.oid=m.roleid join pg_roles member on member.oid=m.member join pg_roles grantor on grantor.oid=m.grantor where member.rolname<>'recovery_restore_admin' order by granted.rolname collate "C",member.rolname collate "C",grantor.rolname collate "C"`;

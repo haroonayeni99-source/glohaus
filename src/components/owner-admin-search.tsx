@@ -1,5 +1,7 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+import { adminStandaloneToolRoutes } from "@/components/admin-tool-guide";
 import { openAdminSection } from "@/components/admin-workspace-view";
 import { Search, X } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -16,6 +18,24 @@ type SearchItem = {
 };
 
 const staticItems: SearchItem[] = [
+  [
+    "applications",
+    "Applications",
+    "Professional, trainer and partnership evidence",
+    "applications",
+  ],
+  [
+    "academy-management",
+    "Academy Management",
+    "Trainers, partnerships and courses",
+    "academy-management",
+  ],
+  [
+    "release-controls",
+    "Feature & Release Control",
+    "Manage individual feature availability",
+    "release-controls",
+  ],
   [
     "examples",
     "Example profiles",
@@ -174,7 +194,9 @@ export function OwnerAdminSearch({
   users,
   professionals,
   bookings,
+  owner = false,
 }: {
+  owner?: boolean;
   users: { id: string; display_name: string; email: string; roles: string[] }[];
   professionals: { id: string; business_name: string }[];
   bookings: {
@@ -184,6 +206,7 @@ export function OwnerAdminSearch({
     customer_name: string;
   }[];
 }) {
+  const router = useRouter();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
 
@@ -212,7 +235,12 @@ export function OwnerAdminSearch({
       })),
     ];
 
-    return [...staticItems, ...dynamic]
+    return [
+      ...staticItems.filter(
+        (item) => owner || !adminStandaloneToolRoutes[item.targetId],
+      ),
+      ...dynamic,
+    ]
       .filter((item) =>
         staticItems.includes(item)
           ? matchesAdminTool(item.targetId, item.label, q)
@@ -221,13 +249,25 @@ export function OwnerAdminSearch({
       .filter(
         (item) =>
           typeof document !== "undefined" &&
-          (document.getElementById(item.targetId) ||
+          (adminStandaloneToolRoutes[item.targetId] ||
+            document.getElementById(item.targetId) ||
             (item.key.startsWith("user-") && document.getElementById("users"))),
       )
+      .sort(
+        (a, b) =>
+          Number(!a.label.toLowerCase().startsWith(q)) -
+          Number(!b.label.toLowerCase().startsWith(q)),
+      )
       .slice(0, 8);
-  }, [bookings, professionals, query, users]);
+  }, [bookings, professionals, query, users, owner]);
 
   function go(targetId: string) {
+    const route = adminStandaloneToolRoutes[targetId];
+    if (route) {
+      setOpen(false);
+      router.push(route);
+      return;
+    }
     window.dispatchEvent(new Event("glohaus:admin-search-reveal"));
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
@@ -264,7 +304,7 @@ export function OwnerAdminSearch({
             }
             if (event.key === "Escape") setOpen(false);
           }}
-          placeholder="Search users, professionals, bookings…"
+          placeholder="Search applications, tools or accounts…"
           aria-label="Search Owner controls"
         />
         {query && (

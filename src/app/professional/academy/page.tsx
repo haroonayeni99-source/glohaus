@@ -86,6 +86,7 @@ export default async function Page() {
             Refresh the page or ask support to check your reference. Don’t
             submit a second application.
           </p>
+          <a href="/professional/academy">Reload application status</a>
         </section>
       ) : record ? (
         <section aria-label="Your application">

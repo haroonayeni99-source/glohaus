@@ -253,6 +253,11 @@ export function OwnerAdminSearch({
             document.getElementById(item.targetId) ||
             (item.key.startsWith("user-") && document.getElementById("users"))),
       )
+      .sort(
+        (a, b) =>
+          Number(!a.label.toLowerCase().startsWith(q)) -
+          Number(!b.label.toLowerCase().startsWith(q)),
+      )
       .slice(0, 8);
   }, [bookings, professionals, query, users, owner]);
 

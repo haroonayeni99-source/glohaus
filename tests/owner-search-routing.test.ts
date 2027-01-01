@@ -44,7 +44,13 @@ it("finds and opens standalone Owner tools without a dashboard fragment", async 
         ),
       )!;
       expect(button).toBeTruthy();
-      await act(async () => button.click());
+      await act(async () => {
+        if (path === "academy")
+          input.dispatchEvent(
+            new KeyboardEvent("keydown", { key: "Enter", bubbles: true }),
+          );
+        else button.click();
+      });
       expect(router.push).toHaveBeenLastCalledWith("/admin/" + path);
     }
   } finally {

@@ -21,6 +21,7 @@ export default async function Page({
   const data = await withOwner((db) => discoverApplications(db, q)).catch(
     () => null,
   );
+  const selected = data?.matches.find((r) => r.id === data.direct?.id);
   return (
     <main id="main" className="public-info-page">
       <a href="/admin">Owner dashboard</a>
@@ -54,6 +55,14 @@ export default async function Page({
                 <p>
                   Case status: {r.status} · Reference: {r.id}
                 </p>
+                <p>
+                  Applied:{" "}
+                  <time dateTime={r.created_at}>
+                    {new Date(r.created_at).toLocaleString("en-GB", {
+                      timeZone: "Europe/London",
+                    })}
+                  </time>
+                </p>
                 <p style={{ whiteSpace: "pre-wrap" }}>{r.message}</p>
                 <a href={"/admin/applications?q=" + r.id}>
                   Open documents and case history
@@ -62,7 +71,21 @@ export default async function Page({
             ))}
           {data.direct && (
             <article>
-              <h2>Case {data.direct.id}</h2>
+              <h2>{selected?.name ?? `Case ${data.direct.id}`}</h2>
+              {selected && (
+                <p>
+                  {selected.email} · {selected.reference}
+                </p>
+              )}
+              <p>Reference: {data.direct.id}</p>
+              <p>
+                Applied:{" "}
+                <time dateTime={data.direct.created_at}>
+                  {new Date(data.direct.created_at).toLocaleString("en-GB", {
+                    timeZone: "Europe/London",
+                  })}
+                </time>
+              </p>
               <p>
                 {data.direct.topic} · {data.direct.status}
               </p>

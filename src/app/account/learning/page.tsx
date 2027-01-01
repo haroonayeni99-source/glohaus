@@ -50,7 +50,7 @@ export default async function Page() {
         {records === null ? (
           <p role="status">
             Your learning records are temporarily unavailable. Please try again
-            shortly.
+            shortly. <a href="/account/learning">Reload My Learning</a>
           </p>
         ) : records.length ? (
           records.map((record) => (

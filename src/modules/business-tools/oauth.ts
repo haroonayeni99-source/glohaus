@@ -215,7 +215,8 @@ export async function providerJson(
   }
   // Classify only the fixed Microsoft token failure. Never expose provider
   // descriptions, tenant/account identifiers, request bodies or tokens.
-  if (!response.ok && url === "https://login.microsoftonline.com/common/oauth2/v2.0/token") {
+  if (!response.ok && url === "https://login.microsoftonline.com/common/oauth2/v2.0/token" &&
+      init.body instanceof URLSearchParams && init.body.get("grant_type") === "authorization_code") {
     const payload = await response.clone().json().catch(() => null);
     const codes: unknown[] = Array.isArray(payload?.error_codes) ? payload.error_codes : [];
     const categories: Record<string, string> = {

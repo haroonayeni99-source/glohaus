@@ -4,6 +4,7 @@ import {tmpdir} from 'node:os';import {join} from 'node:path';import {spawnSync}
 import {openSourceSnapshot,rowInventory,sequenceInventory,rolesSql,membershipsSql} from './snapshot.mjs';
 import {recoveryCall} from './client.mjs';import {archiveStorage,digest} from './storage.mjs';
 import {isolatedPostgres} from './isolated-postgres.mjs';
+import {assertSequenceWindow,sequenceHighWaterSql} from './sequence-window.mjs';
 let stage='PREFLIGHT',source,restore;
 const home=mkdtempSync(join(tmpdir(),'glohaus-db-recovery-'));chmodSync(home,0o700);
 const execute=(name,args,{input,env={PATH:process.env.PATH,HOME:home},timeout=300000}={})=>{
@@ -21,7 +22,7 @@ try{
  stage='SOURCE_SNAPSHOT';source=await openSourceSnapshot();
  stage='SOURCE_TABLE_INVENTORY';
  const expectedRows=await rowInventory(source.query);
- stage='SOURCE_SEQUENCE_INVENTORY';const expectedSequences=await sequenceInventory(source.query);
+ stage='SOURCE_SEQUENCE_INVENTORY';const initialSequences=await sequenceInventory(source.query);
  stage='SOURCE_ROLE_INVENTORY';const expectedRoles=await source.query(rolesSql),expectedMemberships=await source.query(membershipsSql);
  const catalogSql=readFileSync(new URL('../../scripts/recovery-inventory.sql',import.meta.url),'utf8');
  stage='SOURCE_PERMISSION_INVENTORY';const expectedCatalog=JSON.parse((await source.query(`select json_agg(q)::text as value from (${catalogSql.trim().replace(/;$/,'')}) q`))[0].value);
@@ -38,12 +39,13 @@ try{
  stage='SOURCE_DUMP_HEADER_CHECK';
  if(database.subarray(0,5).toString()!=='PGDMP')throw new Error('INVALID_DUMP');
  stage='SOURCE_SEQUENCE_RECHECK';
- if(JSON.stringify(await sequenceInventory(source.query))!==JSON.stringify(expectedSequences))throw new Error('CONCURRENT_SEQUENCE_DRIFT');
+ const expectedSequences=await sequenceInventory(source.query);
+ assertSequenceWindow(initialSequences,initialSequences,expectedSequences);
  stage='SOURCE_SNAPSHOT_CLOSE';
  await source.close();source=null;
  writeFileSync(join(home,'roles.sql'),roles,{mode:0o600});
  writeFileSync(join(home,'database.dump'),database,{mode:0o600});
- writeFileSync(join(home,'inventory.json'),JSON.stringify({rows:expectedRows,catalog:expectedCatalog,sequences:expectedSequences,roles:expectedRoles,memberships:expectedMemberships}),{mode:0o600});
+ writeFileSync(join(home,'inventory.json'),JSON.stringify({rows:expectedRows,catalog:expectedCatalog,sequences:expectedSequences,initialSequences,sequenceRecovery:'bounded-forward-high-water-v1',roles:expectedRoles,memberships:expectedMemberships}),{mode:0o600});
  execute('tar',['-cf',join(home,'database.tar'),'-C',home,'roles.sql','database.dump','inventory.json']);
  const plaintextDigest=digest(readFileSync(join(home,'database.tar')));
  stage='ENCRYPTION';execute('mkdir',['-m','700',join(home,'gpg')]);
@@ -67,6 +69,11 @@ try{
  restore.restore(readFileSync(join(home,'database.dump')));
  stage='RESTORED_DATA_AND_PERMISSION_COMPARISON';
  const restoredQuery=async sql=>JSON.parse(restore.query(`select coalesce(json_agg(q),'[]'::json)::text from (${sql}) q;`));
+ stage='RESTORED_SEQUENCE_WINDOW';
+ assertSequenceWindow(initialSequences,await sequenceInventory(restoredQuery),expectedSequences);
+ // This target has no network/listener/scheduler. Never set a production counter.
+ restore.query(sequenceHighWaterSql(expectedSequences));
+ stage='RESTORED_DATA_AND_PERMISSION_COMPARISON';
  const restoredRows=await rowInventory(restoredQuery);
  if(JSON.stringify(await sequenceInventory(restoredQuery))!==JSON.stringify(expectedSequences)||JSON.stringify(await restoredQuery(rolesSql))!==JSON.stringify(expectedRoles)||JSON.stringify(await restoredQuery(membershipsSql))!==JSON.stringify(expectedMemberships))throw new Error('RESTORED_SEQUENCE_OR_ROLE_MISMATCH');
  const restoredCatalog=JSON.parse(restore.query(`select json_agg(q)::text from (${catalogSql.trim().replace(/;$/,'')}) q;`));

@@ -1,6 +1,7 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
 import {isolatedPostgres} from './isolated-postgres.mjs';
 import {rowInventory,sequenceInventory,rolesSql,membershipsSql} from './snapshot.mjs';
+import {assertSequenceWindow,sequenceHighWaterSql} from './sequence-window.mjs';
 test('production-version disposable database is network isolated with schedules disabled',{skip:process.env.RECOVERY_RESTORE_IMAGE_FIXTURE!=='true',timeout:420000},async()=>{
  const db=await isolatedPostgres();let target;
  try{
@@ -14,7 +15,11 @@ test('production-version disposable database is network isolated with schedules 
   const sourceQuery=async sql=>JSON.parse(db.query(`select coalesce(json_agg(q),'[]'::json)::text from (${sql}) q;`));
   const expectedRows=await rowInventory(sourceQuery),expectedSequences=await sequenceInventory(sourceQuery);
   const expectedRoles=await sourceQuery(rolesSql),expectedMemberships=await sourceQuery(membershipsSql);
+  db.query("select nextval('public.recovery_fixture_sequence');");
   const archive=db.dump();assert.equal(archive.subarray(0,5).toString(),'PGDMP');
+  db.query("select nextval('public.recovery_fixture_sequence');");
+  const highWater=await sequenceInventory(sourceQuery);
+  assertSequenceWindow(expectedSequences,expectedSequences,highWater);
   db.query('delete from public.recovery_fixture;');
   target=await isolatedPostgres({diagnostic:text=>console.error("Synthetic fixture restore diagnostic: "+text.toString())});target.query('create role fixture_account nologin;');target.restore(archive);
   assert.equal(target.query("select body='synthetic isolated record' from public.recovery_fixture where id=1;"),'t');
@@ -22,7 +27,10 @@ test('production-version disposable database is network isolated with schedules 
   assert.equal(target.query("select current_setting('cron.launch_active_jobs');"),'off');
   const restoredQuery=async sql=>JSON.parse(target.query(`select coalesce(json_agg(q),'[]'::json)::text from (${sql}) q;`));
   assert.deepEqual(await rowInventory(restoredQuery),expectedRows);
-  assert.deepEqual(await sequenceInventory(restoredQuery),expectedSequences);
+  assertSequenceWindow(expectedSequences,await sequenceInventory(restoredQuery),highWater);
+  target.query(sequenceHighWaterSql(highWater));
+  assert.deepEqual(await sequenceInventory(restoredQuery),highWater);
+  assert.equal(target.query("select nextval('public.recovery_fixture_sequence');"),'10');
   assert.deepEqual(await restoredQuery(rolesSql),expectedRoles);
   assert.deepEqual(await restoredQuery(membershipsSql),expectedMemberships);
  }finally{try{if(target)target.close();}finally{db.close();}}

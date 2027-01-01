@@ -7,7 +7,7 @@ import {extensionsSql} from './extension-restore.mjs';
 test('production-version disposable database is network isolated with schedules disabled',{skip:process.env.RECOVERY_RESTORE_IMAGE_FIXTURE!=='true',timeout:420000},async()=>{
  const db=await isolatedPostgres();let target;
  try{
-  db.query('CREATE ROLE fixture_extension_owner SUPERUSER NOLOGIN; SET SESSION AUTHORIZATION fixture_extension_owner; create schema extensions; create extension pgcrypto with schema extensions; create extension "uuid-ossp" with schema extensions; create extension pg_stat_statements with schema extensions; create extension pg_cron; create extension supabase_vault; RESET SESSION AUTHORIZATION;');
+  db.query('CREATE ROLE fixture_extension_owner SUPERUSER NOLOGIN; SET SESSION AUTHORIZATION fixture_extension_owner; create schema extensions; create schema vault; create extension pgcrypto with schema extensions; create extension "uuid-ossp" with schema extensions; create extension pg_stat_statements with schema extensions; create extension pg_cron; create extension supabase_vault with schema vault; RESET SESSION AUTHORIZATION;');
   db.query('ALTER ROLE fixture_extension_owner NOSUPERUSER;');
   assert.equal(db.query("select count(*) from pg_extension where extname in ('pgcrypto','uuid-ossp','pg_stat_statements','pg_cron','supabase_vault');"),'5');
   db.query("create table public.recovery_fixture(id int primary key,body text); insert into public.recovery_fixture values(1,'synthetic isolated record');");

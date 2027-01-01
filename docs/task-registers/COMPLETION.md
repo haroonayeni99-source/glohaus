@@ -31,6 +31,13 @@ Read this checklist and [approved decisions](APPROVED-DECISIONS.md) first. Read 
 - [Owner dependencies](OWNER-ACTION-REQUIRED.md) contains personal actions only. No further password reset, local Mac setup or TikTok credential-storage consent is requested.
 - [Developer handover](INDEPENDENT-WORK.md) defines branch ownership and evidence reuse. Append concise changed facts here; keep long logs in PRs/artifacts and historical reports outside this checklist.
 
+### Active customer booking navigation assignment — 1 January 2027
+
+- **Owner:** GitHub Copilot, branch `feature/customer-account-navigation`.
+- **Claimed code paths:** `src/app/account/page.tsx` and one focused account-navigation test.
+- **Trigger and acceptance:** the approved customer account advertises rebooking, but `/account/rebooking` and `/waiting-list` have no direct dashboard access. Add direct, role-protected account-dashboard shortcuts while preserving existing groupings and all routes.
+- **Dependencies and boundaries:** no Academy, product checkout, provider, database migration, financial or production work. Existing rebooking and waiting-list API/database behaviour remains unchanged.
+
 ## Integration acceptance — 1 January 2027
 
 - Complete: original TikTok sandbox restored after explicit Owner Terms/Privacy approval. Genuine Connected status and successful sync at15:55 London verified. Reuse previous import/playback/disconnect evidence; no repeated sandbox acceptance suite or public publication.

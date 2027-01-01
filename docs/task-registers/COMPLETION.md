@@ -1,5 +1,10 @@
 # GLOHAUS completion register
 
+## Parallel recovery release — 1 January 2027
+
+Recovery diagnostics in PR322 passed its three hosted workflows at70fc7dcb86c48d78c0ba6211426b643222c077eb. Refresh this branch against checkpoint88ca64ff without replacing PR323's completed Owner UI or deployment evidence. This is classification-only: no successful source archive, restored production dataset, recurring/media recovery, approval activation or private visibility conversion is claimed. PR324 separately owns evidence viewing, marketplace read-error recovery and Academy navigation. No migrations or payment changes belong to either UI release.
+
+
 
 ## Owner usability deployed — 1 January 2027
 

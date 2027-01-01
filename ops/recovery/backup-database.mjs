@@ -1,3 +1,4 @@
+import {commandFailure} from './command-failure.mjs';
 import {mkdtempSync,chmodSync,writeFileSync,readFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';import {join} from 'node:path';import {spawnSync} from 'node:child_process';
 import {openSourceSnapshot,rowInventory,sequenceInventory,rolesSql,membershipsSql} from './snapshot.mjs';
@@ -7,7 +8,7 @@ let stage='PREFLIGHT',source,restore;
 const home=mkdtempSync(join(tmpdir(),'glohaus-db-recovery-'));chmodSync(home,0o700);
 const execute=(name,args,{input,env={PATH:process.env.PATH,HOME:home},timeout=300000}={})=>{
  const result=spawnSync(name,args,{input,env,timeout,maxBuffer:32*1024*1024});
- if(result.status!==0)throw new Error('PRIVATE_OPERATION_FAILED');return result.stdout;
+ if(result.status!==0){const error=new Error('PRIVATE_OPERATION_FAILED');error.category=commandFailure(result);throw error;}return result.stdout;
 };
 const gpg=(args,input)=>execute('gpg',['--batch','--no-tty','--homedir',join(home,'gpg'),...args],{input,env:{PATH:process.env.PATH,HOME:home}});
 try{
@@ -73,7 +74,8 @@ try{
  console.log('External configuration, runtime credential rebindings, actual media recovery and recurring retention remain separate requirements. No production migrations authorised by this result.');
 }catch(error){
  const code=/^[0-9A-Z]{5}$/.test(error?.code??'')?'_SQLSTATE_'+error.code:'';
- console.error('DATABASE_RECOVERY_FAILED_AT_'+stage+code);process.exitCode=1;
+ const category=['TIMEOUT','OUTPUT_LIMIT','PERMISSION','SNAPSHOT','TLS','CREDENTIAL','VERSION','UNCLASSIFIED'].includes(error?.category)?'_CATEGORY_'+error.category:'';
+ console.error('DATABASE_RECOVERY_FAILED_AT_'+stage+code+category);process.exitCode=1;
 }finally{
  if(source)await source.close().catch(()=>{});
  if(restore)try{restore.close();}catch{console.error('ISOLATED_CLEANUP_FAILED');process.exitCode=1;}

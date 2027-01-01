@@ -16,7 +16,11 @@ export function assertSequenceWindow(before,captured,after){
  for(let index=0;index<before.length;index++){
   const first=before[index],middle=captured[index],last=after[index];
   if(JSON.stringify(definition(first))!==JSON.stringify(definition(middle))||
-     JSON.stringify(definition(first))!==JSON.stringify(definition(last)))throw new Error('SEQUENCE_DEFINITION_CHANGED');
+     JSON.stringify(definition(first))!==JSON.stringify(definition(last))){
+   const error=new Error('SEQUENCE_DEFINITION_CHANGED');
+   error.category=first.owner!==middle.owner||first.owner!==last.owner?'SEQUENCE_OWNER':first.acl!==middle.acl||first.acl!==last.acl?'SEQUENCE_ACL':'SEQUENCE_DEFINITION';
+   throw error;
+  }
   const low=state(first),actual=state(middle),high=state(last),increment=BigInt(first.seqincrement);
   if(high<low||(first.is_called&&!last.is_called)||(high>low&&!last.is_called)||(high-low)%increment!==0n)
    throw new Error('SEQUENCE_STATE_REGRESSED');

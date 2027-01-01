@@ -86,8 +86,9 @@ try{
  console.log('External configuration, runtime credential rebindings, actual media recovery and recurring retention remain separate requirements. No production migrations authorised by this result.');
 }catch(error){
  const code=/^[0-9A-Z]{5}$/.test(error?.code??'')?'_SQLSTATE_'+error.code:'';
- const category=['TIMEOUT','OUTPUT_LIMIT','PERMISSION','SNAPSHOT','TLS','CREDENTIAL','VERSION','UNCLASSIFIED','OBJECT_EXISTS','EXTENSION','CONFIGURATION','CONSTRAINT'].includes(error?.category)?'_CATEGORY_'+error.category:'';
- console.error('DATABASE_RECOVERY_FAILED_AT_'+stage+code+category);process.exitCode=1;
+ const category=['TIMEOUT','OUTPUT_LIMIT','PERMISSION','SNAPSHOT','TLS','CREDENTIAL','VERSION','UNCLASSIFIED','OBJECT_EXISTS','EXTENSION','CONFIGURATION','CONSTRAINT','SEQUENCE_OWNER','SEQUENCE_ACL','SEQUENCE_DEFINITION'].includes(error?.category)?'_CATEGORY_'+error.category:'';
+ const check=['SEQUENCE_DEFINITION_CHANGED','SEQUENCE_STATE_UNSUPPORTED','SEQUENCE_STATE_REGRESSED','SEQUENCE_CAPTURE_OUTSIDE_WINDOW'].includes(error?.message)?'_CHECK_'+error.message:'';
+ console.error('DATABASE_RECOVERY_FAILED_AT_'+stage+code+category+check);process.exitCode=1;
 }finally{
  if(source)await source.close().catch(()=>{});
  if(restore)try{restore.close();}catch{console.error('ISOLATED_CLEANUP_FAILED');process.exitCode=1;}

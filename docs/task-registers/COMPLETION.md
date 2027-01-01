@@ -31,6 +31,13 @@ Read this checklist and [approved decisions](APPROVED-DECISIONS.md) first. Read 
 - [Owner dependencies](OWNER-ACTION-REQUIRED.md) contains personal actions only. No further password reset, local Mac setup or TikTok credential-storage consent is requested.
 - [Developer handover](INDEPENDENT-WORK.md) defines branch ownership and evidence reuse. Append concise changed facts here; keep long logs in PRs/artifacts and historical reports outside this checklist.
 
+### Active customer booking navigation assignment — 1 January 2027
+
+- **Owner:** GitHub Copilot, branch `feature/customer-account-navigation`.
+- **Claimed code paths:** `src/app/account/page.tsx` and one focused account-navigation test.
+- **Trigger and acceptance:** the approved customer account advertises rebooking, but `/account/rebooking` and `/waiting-list` have no direct dashboard access. Add direct, role-protected account-dashboard shortcuts while preserving existing groupings and all routes.
+- **Dependencies and boundaries:** no Academy, product checkout, provider, database migration, financial or production work. Existing rebooking and waiting-list API/database behaviour remains unchanged.
+
 ## Verified private production integration acceptance — 1 January 2027
 
 - Complete for this scope: original sandbox restoration after explicit Terms approval (Connected,15:55). Separate production TikTok app consent approved and completed; correct non-sandbox client used. Production connection/import and manual refresh succeeded at16:04/16:06. Scheduler refreshed it at16:09 and again17:10; persisted Connected, successes16, no error. Exactly one private imported post remains, no duplicates/publication. Subsequent production disconnect hid the imported post; reconnect at17:56 succeeded with the same approved production app. Existing genuine alternative-player evidence is reused; restricted clip still has the clear original-link fallback. TIKTOK_ENABLED=true deployed with PR330; automatic publication stays off.

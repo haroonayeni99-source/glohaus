@@ -6,6 +6,7 @@ import {recoveryCall} from './client.mjs';import {archiveStorage,digest} from '.
 import {isolatedPostgres} from './isolated-postgres.mjs';
 import {assertSequenceWindow,sequenceHighWaterSql} from './sequence-window.mjs';
 import {prepareRoleRestore} from './role-bootstrap.mjs';
+import {extensionsSql} from './extension-restore.mjs';
 let stage='PREFLIGHT',source,restore;
 const home=mkdtempSync(join(tmpdir(),'glohaus-db-recovery-'));chmodSync(home,0o700);
 const execute=(name,args,{input,env={PATH:process.env.PATH,HOME:home},timeout=300000}={})=>{
@@ -25,6 +26,7 @@ try{
  const expectedRows=await rowInventory(source.query);
  stage='SOURCE_SEQUENCE_INVENTORY';const initialSequences=await sequenceInventory(source.query);
  stage='SOURCE_ROLE_INVENTORY';const expectedRoles=await source.query(rolesSql),expectedMemberships=await source.query(membershipsSql);
+ stage='SOURCE_EXTENSION_INVENTORY';const expectedExtensions=await source.query(extensionsSql);
  const catalogSql=readFileSync(new URL('../../scripts/recovery-inventory.sql',import.meta.url),'utf8');
  stage='SOURCE_PERMISSION_INVENTORY';const expectedCatalog=JSON.parse((await source.query(`select json_agg(q)::text as value from (${catalogSql.trim().replace(/;$/,'')}) q`))[0].value);
  const pgEnv={PATH:process.env.PATH,HOME:process.env.HOME,PGPASSWORD:process.env.PGPASSWORD,
@@ -46,7 +48,7 @@ try{
  await source.close();source=null;
  writeFileSync(join(home,'roles.sql'),roles,{mode:0o600});
  writeFileSync(join(home,'database.dump'),database,{mode:0o600});
- writeFileSync(join(home,'inventory.json'),JSON.stringify({rows:expectedRows,catalog:expectedCatalog,sequences:expectedSequences,initialSequences,sequenceRecovery:'bounded-forward-high-water-v1',roles:expectedRoles,memberships:expectedMemberships}),{mode:0o600});
+ writeFileSync(join(home,'inventory.json'),JSON.stringify({rows:expectedRows,catalog:expectedCatalog,sequences:expectedSequences,initialSequences,sequenceRecovery:'bounded-forward-high-water-v1',extensions:expectedExtensions,roles:expectedRoles,memberships:expectedMemberships}),{mode:0o600});
  execute('tar',['-cf',join(home,'database.tar'),'-C',home,'roles.sql','database.dump','inventory.json']);
  const plaintextDigest=digest(readFileSync(join(home,'database.tar')));
  stage='ENCRYPTION';execute('mkdir',['-m','700',join(home,'gpg')]);
@@ -68,7 +70,7 @@ try{
  execute('tar',['-xf',join(home,'restored.tar'),'--no-same-owner','-C',home]);
  stage='ISOLATED_ROLE_RESTORE';restore.query(prepareRoleRestore(readFileSync(join(home,'roles.sql'),'utf8')));
  stage='ISOLATED_DATABASE_RESTORE';
- restore.restore(readFileSync(join(home,'database.dump')));
+ restore.restore(readFileSync(join(home,'database.dump')),expectedExtensions,expectedRoles);
  stage='RESTORED_DATA_AND_PERMISSION_COMPARISON';
  const restoredQuery=async sql=>JSON.parse(restore.query(`select coalesce(json_agg(q),'[]'::json)::text from (${sql}) q;`));
  stage='RESTORED_SEQUENCE_WINDOW';

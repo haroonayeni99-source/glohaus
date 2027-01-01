@@ -12,3 +12,9 @@ Use one scoped branch/PR per independent release. Before editing shared files, i
 Reuse exact passing evidence for unchanged files. Test changed behaviour and dependencies, retain required security checks, and distinguish local/fixture/preview/deployment/genuine production results in the PR. Complete only means deployed, verified and usable. Other statuses: In Progress, Blocked, Postponed.
 
 Legacy task IDs/evidence remain in [historical handover](INDEPENDENT-WORK-HISTORY-2027-01-01.md). Existing dashboard links intentionally keep this stable URL.
+
+## Active scoped handover — 1 January2027
+
+- Integrations PR330 merged/deployed: only oauth.ts, provider callback and microsoft-token-errors tests. TikTok public connection switch is now on; Google/Microsoft remain private. Outlook diagnosed invalid client secret; Google renewal/device challenge cleared and disconnect/reconnect passed18:08; public publisher verification and change/cancellation acceptance remain. Preserve existing scopes and no calendar writing.
+- Recovery branch claims ops/recovery/sequence-window.mjs, its tests, backup-database.mjs, isolated-postgres.test.mjs and recovery README. Hosted native fixture53177923814 passed22/22, proving forward counter movement survives archive/restore without reused IDs, while resets/definition drift remain rejected. No real retry or migration acceptance from unit tests.
+- Copilot PR328 owns stock/cart/refund idempotency; PR329 owns customer rebooking/wait-list navigation. These files are untouched. Academy backend remains in existing draft work; do not duplicate it or activate against missing production schema.

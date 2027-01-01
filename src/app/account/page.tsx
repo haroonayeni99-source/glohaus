@@ -25,6 +25,7 @@ import { AccessMessage } from "@/components/access-message";
 import { PublicHeader } from "@/components/public-header";
 import { BottomNavigation } from "@/components/bottom-navigation";
 import { AccountControls } from "@/components/account-controls";
+import { customerAccountLinkGroups } from "@/modules/accounts/account-navigation";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Your account" };
 const links = [
@@ -35,7 +36,18 @@ const links = [
     "Upcoming appointments, history, reviews and rebooking",
     "/account/bookings",
     CalendarDays,
-  GraduationCap,
+  ],
+  [
+    "Optional rebooking",
+    "Choose reminders for completed visits",
+    "/account/rebooking",
+    CalendarDays,
+  ],
+  [
+    "Waiting list",
+    "Track professional waiting-list requests",
+    "/waiting-list",
+    Users,
   ],
   [
     "Wallet & payments",
@@ -102,14 +114,10 @@ export default async function Page() {
           <p>Discover. Book. Get inspired.</p>
         </section>
         {!profile?.first_name && <p className="form-notice"><Link href="/account/profile">Add your name and an optional photo</Link> so your professional can recognise you.</p>}
-        <div className="account-workspace-grid">{[
-          {title: "Bookings & purchases", routes: ["/account/learning", "/account/bookings", "/account/reviews", "/account/orders", "/wallet"]},
-          {title: "Community & ideas", routes: ["/account/invite", "/feature-votes"]},
-          {title: "Account & settings", routes: ["/account/profile", "/security", "/notifications", "/account/notifications", "/install"]},
-        ].map(group => <section className="account-tool-section" key={group.title}>
+        <div className="account-workspace-grid">{customerAccountLinkGroups.map(group => <section className="account-tool-section" key={group.title}>
           <h2>{group.title}</h2>
           <nav className="account-menu" aria-label={group.title}>
-            {links.filter(([, , href]) => group.routes.includes(href)).map(([label, description, href, Icon]) => <Link href={href} key={href}>
+            {links.filter(([, , href]) => group.hrefs.includes(href)).map(([label, description, href, Icon]) => <Link href={href} key={href}>
               <Icon size={21} aria-hidden /><span><strong>{label}</strong><small>{description}</small></span><ChevronRight size={18} aria-hidden />
             </Link>)}
           </nav>

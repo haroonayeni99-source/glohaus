@@ -1,5 +1,19 @@
 # GLOHAUS completion register
 
+
+## Owner usability deployed — 1 January 2027
+
+PR323 merged at887e162a30fac35b3dc50fdf5f695adb39348dc1. Production deployment dpl_BeFmGt1S9dqHrmyaJSEAHJ6BHSrw is READY and assigned www.glohaus.shop. Live code now offers six core Owner task destinations plus Support, standalone tool search including keyboard selection, three practical finance summaries with expandable detail, and clearly disabled application decision controls pending backend activation. Decorative fixed trend bars were removed. No financial calculations, role policies, database migrations or payment/provider flags changed.
+
+Evidence: four focused navigation/keyboard tests, lint, TypeScript and production build passed. Production dependency audit reports no known vulnerabilities after ws8.23.4 patch. Hosted critical journeys53092665364, professional analytics53092665362, loading53092665376, legal/privacy53092665372 and Verify GLOHAUS53092665397 passed. Foundation53092665342 Owner/Admin navigation job164407690610 passed across320/390/820/1440 widths, both roles and light/night themes; security-regression job164407690664 passed. The broader foundation browser suite was still finishing at release; do not claim it fully passed without its final result.
+
+Production HTTP checks returned200 for home, Academy, partnerships, Products, Services/explore and trainer intake. Raw HTML was a streaming shell and is not authenticated acceptance. Actual browser navigation to /admin redirected to /sign-in?returnTo=%2Fadmin and rendered the Owner/Admin login form, confirming unauthenticated protection. A real signed-in Owner click-through/data journey was NOT performed in this session. Deployment availability, fixture acceptance and genuine authenticated production acceptance remain distinct.
+
+Still blocked/unfinished: real source archive creation and isolated production restoration, media/configuration coverage and recurring retention; minimal operational approval migration/release rehearsal and saved decision/access/notification/audit acceptance; real Calendar/TikTok provider journeys; Meta's required recording. GitHub MFA is resolved and zero direct collaborators were verified. Private conversion remains unexecuted while the Free-plan recovery-secret compatibility path is unfinished. No purchase or further routine Owner setup was requested.
+
+Shared handover: Owner presentation/search/finance files belong to this completed release. Recovery diagnostics remain separately in PR322 at70fc7dcb86c48d78c0ba6211426b643222c077eb, rebased without overwriting Owner changes. Next independent scope: application evidence usability and existing customer/professional marketplace navigation/error states, coordinating Products changes with other developers. Keep backend-dependent activation separate.
+
+
 ## Independent Owner usability release — 1 January 2027
 
 Scope: migration-independent presentation/navigation only. Owner landing page now prioritises Applications, Academy Management, Products/orders, Services/professionals, Financial overview and Feature & Release Control. Global Owner search includes standalone protected tools and routes them correctly without nonexistent fragments; delegated admins do not gain these search entries. Four focused navigation tests and TypeScript passed. Lint/build/deployment checks are in progress; do not claim live acceptance until deployment is READY and verified.

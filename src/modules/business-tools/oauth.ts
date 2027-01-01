@@ -213,6 +213,22 @@ export async function providerJson(
     )
       throw Error(categories[payload.error]);
   }
+  // Classify only the fixed Microsoft token failure. Never expose provider
+  // descriptions, tenant/account identifiers, request bodies or tokens.
+  if (!response.ok && url === "https://login.microsoftonline.com/common/oauth2/v2.0/token") {
+    const payload = await response.clone().json().catch(() => null);
+    const codes: unknown[] = Array.isArray(payload?.error_codes) ? payload.error_codes : [];
+    const categories: Record<string, string> = {
+      invalid_client: "MICROSOFT_INVALID_CLIENT",
+      invalid_grant: "MICROSOFT_INVALID_GRANT",
+      invalid_scope: "MICROSOFT_INVALID_SCOPE",
+      unauthorized_client: "MICROSOFT_UNAUTHORIZED_CLIENT",
+    };
+    if (codes.includes(7000222)) throw Error("MICROSOFT_CLIENT_SECRET_EXPIRED");
+    if (codes.includes(7000215)) throw Error("MICROSOFT_CLIENT_SECRET_INVALID");
+    if (typeof payload?.error === "string" && Object.hasOwn(categories, payload.error))
+      throw Error(categories[payload.error]);
+  }
   if (!response.ok)
     throw Error(
       [400, 401, 403].includes(response.status)

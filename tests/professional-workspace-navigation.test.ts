@@ -88,7 +88,9 @@ it("keeps gated business links out of ordinary navigation and preserves eight se
   expect(JSON.stringify(sections)).not.toContain("/professional/business");
   expect(JSON.stringify(sections)).toContain("/professional/seller-hub");
   expect(JSON.stringify(sections)).toContain("/professional/live");
-  expect(JSON.stringify(sections)).toContain("/professional/referrals");
+  expect(JSON.stringify(sections)).toContain(
+    "/professional/performance#referrals",
+  );
 });
 
 import { ProfessionalDashboard } from "@/components/professional-dashboard";

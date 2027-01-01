@@ -88,7 +88,10 @@ export function professionalSections(suite: boolean, ownerPreview = false) {
           : "/professional/performance",
       children: [
         { label: "Business performance", href: "/professional/performance" },
-        { label: "Referrals", href: "/professional/referrals" },
+        {
+          label: "Referrals",
+          href: "/professional/performance#referrals",
+        },
       ],
     },
     {

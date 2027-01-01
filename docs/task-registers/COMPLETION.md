@@ -31,6 +31,13 @@ Read this checklist and [approved decisions](APPROVED-DECISIONS.md) first. Read 
 - [Owner dependencies](OWNER-ACTION-REQUIRED.md) contains personal actions only. No further password reset, local Mac setup or TikTok credential-storage consent is requested.
 - [Developer handover](INDEPENDENT-WORK.md) defines branch ownership and evidence reuse. Append concise changed facts here; keep long logs in PRs/artifacts and historical reports outside this checklist.
 
+### Active professional referrals navigation assignment — 1 January 2027
+
+- **Owner:** GitHub Copilot, branch `feature/professional-referrals-navigation`.
+- **Claimed code paths:** `src/modules/professional-business/navigation.ts` and `tests/professional-workspace-navigation.test.ts`.
+- **Trigger and acceptance:** the Professional Analytics submenu referenced `/professional/referrals`, but no such page exists. Repoint it to the existing `/professional/performance#referrals` section that already shows real referral totals and disabled-reward status.
+- **Dependencies and boundaries:** no referral rules, reward activation, fees, database migration or provider work. Existing performance/referral data stays unchanged.
+
 ### Active customer booking navigation assignment — 1 January 2027
 
 - **Owner:** GitHub Copilot, branch `feature/customer-account-navigation`.

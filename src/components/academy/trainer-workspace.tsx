@@ -153,16 +153,28 @@ export function TrainerWorkspace({
           </p>
         )}
       </header>
+      <nav aria-label="Trainer workspace" className={styles.row}>
+        <Link href="/academy">Find Courses</Link>
+        {manage && (
+          <>
+            <a href="#training-profile">Training profile</a>
+            <a href="#training-courses">Your courses</a>
+            {t?.kind === "partner" && partnersEnabled && (
+              <a href="#training-instructors">Instructors</a>
+            )}
+          </>
+        )}
+      </nav>
       <p tabIndex={-1} ref={feedback} role="status">
         {message}
       </p>
       <Workspace.Provider value={value}>
         {manage && t ? (
-          <section aria-label="Your training business">
+          <section id="training-profile" aria-label="Your training business">
             <AcademyCustomisation key={t.user_id + t.name} trainer={t} />
             {t.kind === "partner" && partnersEnabled && (
               <section>
-                <h2>Instructors</h2>
+                <h2 id="training-instructors">Instructors</h2>
                 <InstructorEditor key={instructors.length} />
                 {instructors.map((i) => (
                   <article key={JSON.stringify(i)}>
@@ -183,7 +195,7 @@ export function TrainerWorkspace({
               </section>
             )}
             <section>
-              <h2>Your courses</h2>
+              <h2 id="training-courses">Your courses</h2>
               <p>
                 Save a draft for independent review. Saving won’t publish a
                 course or take a payment.

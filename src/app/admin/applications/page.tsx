@@ -1,3 +1,4 @@
+import { ApplicationEvidence } from "@/components/application-evidence";
 import { pageAccount } from "@/lib/page-access";
 import { AccessMessage } from "@/components/access-message";
 import { withOwner } from "@/modules/admin/repository";
@@ -42,21 +43,23 @@ export default async function Page({
       </p>
       {data ? (
         <>
-          {data.matches.map((r) => (
-            <article key={r.id}>
-              <h2>{r.name}</h2>
-              <p>
-                {r.email} · {r.reference}
-              </p>
-              <p>
-                Case status: {r.status} · Reference: {r.id}
-              </p>
-              <p style={{ whiteSpace: "pre-wrap" }}>{r.message}</p>
-              <a href={"/admin/applications?q=" + r.id}>
-                Open documents and case history
-              </a>
-            </article>
-          ))}
+          {data.matches
+            .filter((r) => r.id !== data.direct?.id)
+            .map((r) => (
+              <article key={r.id}>
+                <h2>{r.name}</h2>
+                <p>
+                  {r.email} · {r.reference}
+                </p>
+                <p>
+                  Case status: {r.status} · Reference: {r.id}
+                </p>
+                <p style={{ whiteSpace: "pre-wrap" }}>{r.message}</p>
+                <a href={"/admin/applications?q=" + r.id}>
+                  Open documents and case history
+                </a>
+              </article>
+            ))}
           {data.direct && (
             <article>
               <h2>Case {data.direct.id}</h2>
@@ -75,18 +78,24 @@ export default async function Page({
                 <button type="button">Request More Information</button>
               </fieldset>
               <h3>Supporting documents</h3>
-              {data.direct.evidence.map((f) => (
-                <p key={f.id}>
-                  <a
-                    href={`/api/v1/support/${data.direct!.id}/evidence/${f.id}`}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {f.caption || "Supporting evidence"}
-                  </a>
+              {!data.direct.evidence.length && (
+                <p>
+                  No supporting files are attached. Review the applicant’s
+                  statement and references above.
                 </p>
+              )}
+              {data.direct.evidence.map((f) => (
+                <ApplicationEvidence
+                  key={f.id}
+                  applicationId={data.direct!.id}
+                  fileId={f.id}
+                  caption={f.caption || "Supporting evidence"}
+                />
               ))}
               <h3>Case history</h3>
+              {!data.direct.events.length && (
+                <p>No case updates have been recorded.</p>
+              )}
               {data.direct.events.map((e) => (
                 <p key={e.id}>
                   {new Date(e.created_at).toLocaleString("en-GB", {

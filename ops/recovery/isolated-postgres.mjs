@@ -23,7 +23,7 @@ export async function isolatedPostgres({diagnostic=()=>{}}={}){
  const name='glohaus-restore-'+randomBytes(8).toString('hex');
  const program=`set -eu
  bin=$(pg_config --bindir)
- "$bin/initdb" -D /restore/data -U recovery_restore_admin --locale-provider=icu --icu-locale=en-US --locale=en_US.UTF-8 -E UTF8 >/tmp/init.log 2>&1
+ "$bin/initdb" -D /restore/data -U supabase_admin --locale-provider=icu --icu-locale=en-US --locale=en_US.UTF-8 -E UTF8 >/tmp/init.log 2>&1
  exec "$bin/postgres" -D /restore/data -c unix_socket_directories=/tmp -c listen_addresses='' -c shared_preload_libraries=pg_cron -c cron.database_name=postgres -c cron.launch_active_jobs=off -c timezone=UTC
  `;
  let image;
@@ -57,9 +57,13 @@ export async function isolatedPostgres({diagnostic=()=>{}}={}){
    if(r.status===0){ready=true;break;}await new Promise(resolve=>setTimeout(resolve,1000));
   }
   if(!ready)throw new Error('ISOLATED_POSTGRES_STARTUP_FAILED');
+  // Preserve the provider's bootstrap role/OID for GRANTED BY replay. A
+  // separate local-only controller remains excluded from source inventories.
+  docker(['exec','-i',name,'psql','-X','-q','-h','/tmp','-U','supabase_admin','-d','postgres','--set=ON_ERROR_STOP=1'],
+   'CREATE ROLE recovery_restore_admin SUPERUSER LOGIN;');
   const query=sql=>docker(['exec','-i',name,'psql','-X','-q','-A','-t','-h','/tmp','-U','recovery_restore_admin','-d','postgres','--set=ON_ERROR_STOP=1','--set=VERBOSITY=verbose'],sql).toString().trim();
   if(query("select current_setting('cron.launch_active_jobs')='off' and current_setting('listen_addresses')='' and current_setting('server_version_num')::int/10000=17;")!=='t')
    throw new Error('ISOLATION_NOT_CONFIRMED');
-  return {query,close,image,dump:()=>docker(['exec',name,'pg_dump','--format=custom','--create','-h','/tmp','-U','recovery_restore_admin','-d','postgres']),restore:bytes=>docker(['exec','-i',name,'pg_restore','--exit-on-error','--single-transaction','--clean','--if-exists','-h','/tmp','-U','recovery_restore_admin','-d','postgres'],bytes,300000,diagnostic)};
+  return {query,close,image,dumpRoles:()=>docker(['exec',name,'pg_dumpall','--roles-only','--no-role-passwords','-h','/tmp','-U','recovery_restore_admin']),dump:()=>docker(['exec',name,'pg_dump','--format=custom','--create','-h','/tmp','-U','recovery_restore_admin','-d','postgres']),restore:bytes=>docker(['exec','-i',name,'pg_restore','--exit-on-error','--single-transaction','--clean','--if-exists','-h','/tmp','-U','recovery_restore_admin','-d','postgres'],bytes,300000,diagnostic)};
  }catch(error){close();throw error;}
 }

@@ -5,6 +5,7 @@ import {openSourceSnapshot,rowInventory,sequenceInventory,rolesSql,membershipsSq
 import {recoveryCall} from './client.mjs';import {archiveStorage,digest} from './storage.mjs';
 import {isolatedPostgres} from './isolated-postgres.mjs';
 import {assertSequenceWindow,sequenceHighWaterSql} from './sequence-window.mjs';
+import {prepareRoleRestore} from './role-bootstrap.mjs';
 let stage='PREFLIGHT',source,restore;
 const home=mkdtempSync(join(tmpdir(),'glohaus-db-recovery-'));chmodSync(home,0o700);
 const execute=(name,args,{input,env={PATH:process.env.PATH,HOME:home},timeout=300000}={})=>{
@@ -65,7 +66,7 @@ try{
  gpg(['--output',join(home,'restored.tar'),'--decrypt',join(home,'downloaded.gpg')]);
  if(digest(readFileSync(join(home,'restored.tar')))!==plaintextDigest)throw new Error('ARCHIVE_DIGEST_MISMATCH');
  execute('tar',['-xf',join(home,'restored.tar'),'--no-same-owner','-C',home]);
- stage='ISOLATED_ROLE_RESTORE';restore.query(readFileSync(join(home,'roles.sql'),'utf8'));
+ stage='ISOLATED_ROLE_RESTORE';restore.query(prepareRoleRestore(readFileSync(join(home,'roles.sql'),'utf8')));
  stage='ISOLATED_DATABASE_RESTORE';
  restore.restore(readFileSync(join(home,'database.dump')));
  stage='RESTORED_DATA_AND_PERMISSION_COMPARISON';

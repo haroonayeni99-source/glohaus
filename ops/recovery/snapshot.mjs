@@ -23,8 +23,10 @@ export async function openSourceSnapshot(env=process.env){
   const {rows:[row]}=await db.query(`select pg_export_snapshot() as snapshot,current_setting('server_version_num')::int/10000 as major,
    (select count(*)::int from vault.secrets) as vault_secrets,
    (select count(*)::int from pg_foreign_table) as foreign_tables,
-   (select count(*)::int from pg_largeobject_metadata) as large_objects`);
-  if(row.major!==17||row.vault_secrets!==0||row.foreign_tables!==0||row.large_objects!==0||!/^[0-9A-F]+-[0-9A-F]+-[0-9]+$/.test(row.snapshot))
+   (select count(*)::int from pg_largeobject_metadata) as large_objects,
+   (select rolname from pg_roles where oid=10) as bootstrap_role,
+   exists(select 1 from pg_roles where rolname='recovery_restore_admin') as reserved_restore_role`);
+  if(row.major!==17||row.vault_secrets!==0||row.foreign_tables!==0||row.large_objects!==0||row.bootstrap_role!=='supabase_admin'||row.reserved_restore_role||!/^[0-9A-F]+-[0-9A-F]+-[0-9]+$/.test(row.snapshot))
    throw new Error('SOURCE_COVERAGE_REQUIRES_EXTENSION');
   return {snapshot:row.snapshot,query:async sql=>(await db.query(sql)).rows,close:async()=>{try{await db.query('ROLLBACK');}finally{await db.end();}}};
  }catch(error){await db.end().catch(()=>{});const failure=new Error('SOURCE_SNAPSHOT_UNAVAILABLE');if(/^[0-9A-Z]{5}$/.test(error?.code??''))failure.code=error.code;throw failure;}

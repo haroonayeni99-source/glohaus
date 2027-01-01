@@ -174,6 +174,66 @@ describe.sequential("unshipped product refunds", () => {
       )
     ).rows[0];
 
+    const queuedRetry = (
+      await asUser("refund-pro", (sql) =>
+        sql.query<{
+          data: {
+            id: string;
+            status: string;
+            attemptCount: number;
+          };
+        }>(
+          "SELECT beauty.request_product_order_refund($1,$2) AS data",
+          [orderId, "Retry the refund provider submission"],
+        ),
+      )
+    ).rows[0].data;
+
+    expect(queuedRetry).toMatchObject({
+      id: decision.id,
+      status: "queued",
+      attemptCount: 1,
+    });
+
+    await worker(async (sql) => {
+      await sql.query(
+        "SELECT beauty.apply_product_order_refund_result($1,$2,$3,$4,$5)",
+        [decision.id, "re_product_refund_failed", 5000, "failed", "pi_product_refund"],
+      );
+    });
+
+    expect(
+      (
+        await db.query<{ status: string }>(
+          "SELECT status FROM beauty.product_orders WHERE id=$1",
+          [orderId],
+        )
+      ).rows[0].status,
+    ).toBe("paid");
+
+    const retried = (
+      await asUser("refund-pro", (sql) =>
+        sql.query<{
+          data: {
+            id: string;
+            amountPence: number;
+            status: string;
+            attemptCount: number;
+          };
+        }>(
+          "SELECT beauty.request_product_order_refund($1,$2) AS data",
+          [orderId, "Unable to fulfil this product order"],
+        ),
+      )
+    ).rows[0].data;
+
+    expect(retried).toMatchObject({
+      id: decision.id,
+      amountPence: 5000,
+      status: "queued",
+      attemptCount: 2,
+    });
+
     await worker(async (sql) => {
       await sql.query(
         "SELECT beauty.apply_product_order_refund_result($1,$2,$3,$4,$5)",

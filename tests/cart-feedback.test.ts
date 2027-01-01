@@ -27,6 +27,7 @@ it.each([
   "INSUFFICIENT_STOCK",
   "INVALID_QUANTITY",
   "SELF_PURCHASE_NOT_ALLOWED",
+  "CHECKOUT_IN_PROGRESS",
 ])("explains %s and allows another add attempt", async (code) => {
   await act(async () =>
     root.render(

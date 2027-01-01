@@ -1,5 +1,7 @@
 const cartMessages = {
   SELLER_AWAY: "This seller is away and has paused new orders. You can remove the item or try again after they return.",
+  CHECKOUT_IN_PROGRESS:
+    "A secure checkout is already in progress. Complete or cancel that checkout before changing your cart.",
   PRODUCT_UNAVAILABLE:
     "This product is no longer available. Browse the Shop for another product.",
   INSUFFICIENT_STOCK:

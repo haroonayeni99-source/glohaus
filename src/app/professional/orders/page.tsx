@@ -18,9 +18,28 @@ export default async function ProfessionalOrdersPage() {
       </div>
     );
 
-  const orders = await withIdentity(result.account.authId, (db) =>
-    professionalProductOrders(db, result.account.professionalId!),
-  );
+  let orders;
+  try {
+    orders = await withIdentity(result.account.authId, (db) =>
+      professionalProductOrders(db, result.account.professionalId!),
+    );
+  } catch (error) {
+    console.error("Professional Shop orders unavailable", {
+      type: error instanceof Error ? error.name : "UnknownError",
+    });
+    return (
+      <div className="pro-app">
+        <ProfessionalNavigation
+          active="more"
+          displayName={result.account.displayName}
+          professionalId={result.account.professionalId}
+        />
+        <main id="main" className="pro-main pro-management-page product-orders-page">
+          <AccessMessage code="UNAVAILABLE" />
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="pro-app">

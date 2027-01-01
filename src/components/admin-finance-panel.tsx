@@ -134,48 +134,65 @@ export function AdminFinancePanel({
 
       <AdminSection id="analytics" title="Analytics">
         <p className="eyebrow">BUSINESS ANALYTICS</p>
-        <h2>Revenue and platform obligations</h2>
-        <p className="lead">
-          Revenue is reduced when a revenue entry is reversed. Monthly
-          subscription value uses the current prices of active Pro and Premium
-          plans; it does not mean every invoice has been paid.
-        </p>
-
+        <h2>Financial overview</h2>
         <div className="analytics-grid">
           <article>
-            <strong>{money(m.platformRevenuePence)}</strong>
-            <span>Ledger platform revenue · lifetime</span>
-          </article>
-          <article>
             <strong>{money(m.platformRevenue30dPence)}</strong>
-            <span>Ledger platform revenue · 30 days</span>
+            <span>Platform revenue · last 30 days</span>
+            <p>Recorded fees after reversals; not a bank balance or profit.</p>
           </article>
           <article>
-            <strong>{money(m.activeSubscriptionMrrPence)}</strong>
-            <span>Active paid-plan MRR</span>
+            <strong>{money(m.professionalOutstandingPence)}</strong>
+            <span>Owed to professionals</span>
+            <p>Professional obligations are separate from platform revenue.</p>
           </article>
           <article>
-            <strong>{m.activePaidSubscriptions}</strong>
-            <span>Active Pro/Premium subscriptions</span>
-          </article>
-          <article>
-            <strong>{money(m.professionalPendingPence)}</strong>
-            <span>Professional earnings pending</span>
-          </article>
-          <article>
-            <strong>{money(m.professionalAvailablePence)}</strong>
-            <span>Professional earnings available</span>
-          </article>
-          <article>
-            <strong>{money(m.instantWithdrawalFeesPence)}</strong>
-            <span>Instant-withdrawal fees recorded</span>
-          </article>
-          <article>
-            <strong>{money(m.payoutRequestedPence)}</strong>
-            <span>Total professional payout requests</span>
+            <strong>{data.payoutCounts.failed}</strong>
+            <span>Failed payouts to review</span>
+            <a href="#payments">Review payments and reconciliation</a>
           </article>
         </div>
-
+        <details>
+          <summary>Detailed totals and subscription estimates</summary>
+          <p>
+            Monthly subscription value uses current active plan prices; it does
+            not confirm invoices were paid.
+          </p>
+          <div className="analytics-grid">
+            <article>
+              <strong>{money(m.platformRevenuePence)}</strong>
+              <span>Ledger platform revenue · lifetime</span>
+            </article>
+            <article>
+              <strong>{money(m.platformRevenue30dPence)}</strong>
+              <span>Ledger platform revenue · 30 days</span>
+            </article>
+            <article>
+              <strong>{money(m.activeSubscriptionMrrPence)}</strong>
+              <span>Active paid-plan MRR</span>
+            </article>
+            <article>
+              <strong>{m.activePaidSubscriptions}</strong>
+              <span>Active Pro/Premium subscriptions</span>
+            </article>
+            <article>
+              <strong>{money(m.professionalPendingPence)}</strong>
+              <span>Professional earnings pending</span>
+            </article>
+            <article>
+              <strong>{money(m.professionalAvailablePence)}</strong>
+              <span>Professional earnings available</span>
+            </article>
+            <article>
+              <strong>{money(m.instantWithdrawalFeesPence)}</strong>
+              <span>Instant-withdrawal fees recorded</span>
+            </article>
+            <article>
+              <strong>{money(m.payoutRequestedPence)}</strong>
+              <span>Total professional payout requests</span>
+            </article>
+          </div>
+        </details>
         <h3>30-day platform revenue by source</h3>
         <div className="service-edit-list">
           {data.revenueBySource30d.map((row) => (

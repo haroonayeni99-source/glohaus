@@ -23,7 +23,7 @@ export default async function Page({
   return (
     <main id="main" className="public-info-page">
       <a href="/admin">Owner dashboard</a>
-      <h1>Find applications</h1>
+      <h1>Applications</h1>
       <form method="get">
         <label>
           Name, email, business or full application reference
@@ -64,6 +64,16 @@ export default async function Page({
                 {data.direct.topic} · {data.direct.status}
               </p>
               <p style={{ whiteSpace: "pre-wrap" }}>{data.direct.message}</p>
+              <fieldset disabled aria-describedby="decision-release-status">
+                <legend>Application decision</legend>
+                <p id="decision-release-status">
+                  Decisions are unavailable until the recovery-safe database
+                  release. No action below saves a decision or changes access.
+                </p>
+                <button type="button">Approve</button>{" "}
+                <button type="button">Decline</button>{" "}
+                <button type="button">Request More Information</button>
+              </fieldset>
               <h3>Supporting documents</h3>
               {data.direct.evidence.map((f) => (
                 <p key={f.id}>

@@ -23,7 +23,6 @@ import type {
 } from "@/modules/admin/repository";
 import type { Account } from "@/modules/accounts/domain";
 import { OwnerAdminSearch } from "@/components/owner-admin-search";
-import { adminToolGuide } from "@/components/admin-tool-guide";
 
 function money(pence: number) {
   return new Intl.NumberFormat("en-GB", {
@@ -183,52 +182,72 @@ export function OwnerDashboardOverview({
 
   return (
     <>
-      <PageNavigation><OwnerWorkspaceHeader account={account} search={<OwnerAdminSearch users={data.users} professionals={(data.professionalTrust ?? []).map(pro=>({id:pro.id,business_name:pro.business_name}))} bookings={bookings.map(booking=>({id:booking.id,service_name:booking.service_name,professional_name:booking.professional_name,customer_name:booking.customer_name}))}/>}/></PageNavigation>
+      <PageNavigation>
+        <OwnerWorkspaceHeader
+          account={account}
+          search={
+            <OwnerAdminSearch
+              owner={isOwner}
+              users={data.users}
+              professionals={(data.professionalTrust ?? []).map((pro) => ({
+                id: pro.id,
+                business_name: pro.business_name,
+              }))}
+              bookings={bookings.map((booking) => ({
+                id: booking.id,
+                service_name: booking.service_name,
+                professional_name: booking.professional_name,
+                customer_name: booking.customer_name,
+              }))}
+            />
+          }
+        />
+      </PageNavigation>
 
       <section id="overview" className="owner-dashboard-overview">
         <div className="admin-task-intro">
-          <h2>What would you like to do?</h2>
-          <p>
-            Choose a task below, search for a tool, or open a menu group. Each
-            section explains what it controls.
-          </p>
+          <h2>Your control centre</h2>
         </div>
-        <p className="admin-website-preview">
-          <Link href="/" prefetch={false}>View website</Link>
-          <span>Owners and Admins can view it while public access is off.</span>
-        </p>
         <nav
           className="admin-quick-actions"
           aria-label="Common administration tasks"
         >
-          {[
-            ["Manage accounts", "users"],
-            ["Review professionals", "professionals"],
-            ["Check verification", "live-access"],
-            ["Handle support enquiries", "support"],
-            ["Check bookings", "bookings"],
-            ["Check payments & payouts", "payments"],
-            ...(account.roles.includes("owner")
-              ? [
-                  ["Change homepage photos", "homepage-media"],
-                  [
-                    "Manage commission & draft rates",
-                    "professional-commission",
-                  ],
-                  ["Manage founding offer", "founding-programme"],
-                  ["Check customer acquisition", "referrals"],
-                  ["Check platform health", "backend-health"],
-                  ["Review change history", "audit"],
-                ]
-              : []),
-          ].map(([label, id]) => (
-            <a key={id} href={`#${id}`}>
-              <strong>{label}</strong>
-              <small>{adminToolGuide[id]?.purpose}</small>
-            </a>
-          ))}
-          {account.roles.includes("owner") && <Link href="/admin/engagement"><strong>Website engagement</strong><small>Page engagement, Discover watch time and customer journeys.</small></Link>}
+          {isOwner && (
+            <>
+              <Link href="/admin/applications">
+                <strong>Applications</strong>
+                <small>Find applicants and review evidence</small>
+              </Link>
+              <Link href="/admin/academy">
+                <strong>Academy Management</strong>
+                <small>Trainers, partnerships and courses</small>
+              </Link>
+            </>
+          )}
+          <a href="#orders">
+            <strong>Products & orders</strong>
+            <small>Manage marketplace orders</small>
+          </a>
+          <a href="#professionals">
+            <strong>Services & professionals</strong>
+            <small>Manage professional accounts</small>
+          </a>
+          <a href="#analytics">
+            <strong>Financial overview</strong>
+            <small>Revenue, obligations and next steps</small>
+          </a>
+          {isOwner && (
+            <Link href="/admin/releases">
+              <strong>Feature & Release Control</strong>
+              <small>Review feature availability</small>
+            </Link>
+          )}
         </nav>
+        <p className="admin-website-preview">
+          <Link href="/" prefetch={false}>
+            View website
+          </Link>
+        </p>
         <div className="owner-kpi-grid">
           <article className="owner-kpi-card owner-kpi-blue">
             <div className="owner-kpi-icon">
@@ -242,11 +261,6 @@ export function OwnerDashboardOverview({
                 {data.counts.active.toLocaleString("en-GB")} active accounts
               </small>
             </div>
-            <div className="owner-mini-bars">
-              {[4, 7, 5, 9, 11, 14, 17].map((h, i) => (
-                <i key={i} style={{ height: `${h * 2}px` }} />
-              ))}
-            </div>
           </article>
           <article className="owner-kpi-card owner-kpi-purple">
             <div className="owner-kpi-icon">
@@ -259,11 +273,6 @@ export function OwnerDashboardOverview({
                 <TrendingUp size={13} /> {verified} verified
               </small>
             </div>
-            <div className="owner-mini-bars">
-              {[3, 5, 4, 8, 10, 13, 16].map((h, i) => (
-                <i key={i} style={{ height: `${h * 2}px` }} />
-              ))}
-            </div>
           </article>
           <article className="owner-kpi-card owner-kpi-amber">
             <div className="owner-kpi-icon">
@@ -273,11 +282,6 @@ export function OwnerDashboardOverview({
               <span>Today&apos;s Bookings</span>
               <strong>{todayBookings.toLocaleString("en-GB")}</strong>
               <small>{bookings.length} recent bookings visible</small>
-            </div>
-            <div className="owner-mini-bars">
-              {[4, 4, 7, 6, 10, 14, 18].map((h, i) => (
-                <i key={i} style={{ height: `${h * 2}px` }} />
-              ))}
             </div>
           </article>
           <article className="owner-kpi-card owner-kpi-green">
@@ -292,11 +296,6 @@ export function OwnerDashboardOverview({
                   ? `${money(finance.metrics.platformRevenue30dPence)} in last 30 days`
                   : "Retry from Payments"}
               </small>
-            </div>
-            <div className="owner-mini-bars">
-              {[3, 6, 5, 9, 12, 15, 19].map((h, i) => (
-                <i key={i} style={{ height: `${h * 2}px` }} />
-              ))}
             </div>
           </article>
         </div>

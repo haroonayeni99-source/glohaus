@@ -242,6 +242,10 @@ export function OwnerDashboardOverview({
               <small>Review feature availability</small>
             </Link>
           )}
+          <a href="#support">
+            <strong>Support & complaints</strong>
+            <small>Review enquiries and resolve cases</small>
+          </a>
         </nav>
         <p className="admin-website-preview">
           <Link href="/" prefetch={false}>

@@ -1,5 +1,6 @@
 import {spawnSync} from 'node:child_process';
 import {randomBytes} from 'node:crypto';
+import {commandFailure} from './command-failure.mjs';
 // Match the production provider's PostgreSQL/extension image. Never start its
 // application stack, expose a port or attach a production credential.
 export const RESTORE_IMAGE='public.ecr.aws/supabase/postgres:17.6.1.166';
@@ -11,7 +12,10 @@ export function docker(args,input,timeout=120000,onError=()=>{}){
   onError(result.stderr);
   const error=result.stderr?.toString()??'';
   const category=/manifest unknown|not found|name unknown/i.test(error)?'IMAGE_NOT_FOUND':/no basic auth|denied|unauthorized/i.test(error)?'REGISTRY_ACCESS_REFUSED':/timeout|timed out/i.test(error)?'TIMEOUT':result.error?.code==='ENOBUFS'?'OUTPUT_LIMIT':/too many|toomanyrequests|429/i.test(error)?'REGISTRY_RATE_LIMIT':'OPERATION_FAILED';
-  throw new Error('ISOLATED_POSTGRES_'+(args[0]==='pull'?'PULL_':'')+category);
+  const failure=new Error('ISOLATED_POSTGRES_'+(args[0]==='pull'?'PULL_':'')+category);
+  failure.category=commandFailure(result);
+  const sqlstate=error.match(/ERROR:\s+([0-9A-Z]{5}):/);
+  if(sqlstate)failure.code=sqlstate[1];throw failure;
  }
  return result.stdout;
 }
@@ -53,7 +57,7 @@ export async function isolatedPostgres({diagnostic=()=>{}}={}){
    if(r.status===0){ready=true;break;}await new Promise(resolve=>setTimeout(resolve,1000));
   }
   if(!ready)throw new Error('ISOLATED_POSTGRES_STARTUP_FAILED');
-  const query=sql=>docker(['exec','-i',name,'psql','-X','-q','-A','-t','-h','/tmp','-U','recovery_restore_admin','-d','postgres','--set=ON_ERROR_STOP=1'],sql).toString().trim();
+  const query=sql=>docker(['exec','-i',name,'psql','-X','-q','-A','-t','-h','/tmp','-U','recovery_restore_admin','-d','postgres','--set=ON_ERROR_STOP=1','--set=VERBOSITY=verbose'],sql).toString().trim();
   if(query("select current_setting('cron.launch_active_jobs')='off' and current_setting('listen_addresses')='' and current_setting('server_version_num')::int/10000=17;")!=='t')
    throw new Error('ISOLATION_NOT_CONFIRMED');
   return {query,close,image,dump:()=>docker(['exec',name,'pg_dump','--format=custom','--create','-h','/tmp','-U','recovery_restore_admin','-d','postgres']),restore:bytes=>docker(['exec','-i',name,'pg_restore','--exit-on-error','--single-transaction','--clean','--if-exists','-h','/tmp','-U','recovery_restore_admin','-d','postgres'],bytes,300000,diagnostic)};

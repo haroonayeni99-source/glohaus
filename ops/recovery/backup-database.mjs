@@ -65,7 +65,8 @@ try{
  gpg(['--output',join(home,'restored.tar'),'--decrypt',join(home,'downloaded.gpg')]);
  if(digest(readFileSync(join(home,'restored.tar')))!==plaintextDigest)throw new Error('ARCHIVE_DIGEST_MISMATCH');
  execute('tar',['-xf',join(home,'restored.tar'),'--no-same-owner','-C',home]);
- stage='ISOLATED_RESTORE';restore.query(readFileSync(join(home,'roles.sql'),'utf8'));
+ stage='ISOLATED_ROLE_RESTORE';restore.query(readFileSync(join(home,'roles.sql'),'utf8'));
+ stage='ISOLATED_DATABASE_RESTORE';
  restore.restore(readFileSync(join(home,'database.dump')));
  stage='RESTORED_DATA_AND_PERMISSION_COMPARISON';
  const restoredQuery=async sql=>JSON.parse(restore.query(`select coalesce(json_agg(q),'[]'::json)::text from (${sql}) q;`));
@@ -84,7 +85,7 @@ try{
  console.log('External configuration, runtime credential rebindings, actual media recovery and recurring retention remain separate requirements. No production migrations authorised by this result.');
 }catch(error){
  const code=/^[0-9A-Z]{5}$/.test(error?.code??'')?'_SQLSTATE_'+error.code:'';
- const category=['TIMEOUT','OUTPUT_LIMIT','PERMISSION','SNAPSHOT','TLS','CREDENTIAL','VERSION','UNCLASSIFIED'].includes(error?.category)?'_CATEGORY_'+error.category:'';
+ const category=['TIMEOUT','OUTPUT_LIMIT','PERMISSION','SNAPSHOT','TLS','CREDENTIAL','VERSION','UNCLASSIFIED','OBJECT_EXISTS','EXTENSION','CONFIGURATION','CONSTRAINT'].includes(error?.category)?'_CATEGORY_'+error.category:'';
  console.error('DATABASE_RECOVERY_FAILED_AT_'+stage+code+category);process.exitCode=1;
 }finally{
  if(source)await source.close().catch(()=>{});

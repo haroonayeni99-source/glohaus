@@ -2,6 +2,7 @@ import {spawnSync} from 'node:child_process';
 import {randomBytes} from 'node:crypto';
 import {commandFailure} from './command-failure.mjs';
 import {extensionsSql,extensionSetupSql,preparedExtensionToc} from './extension-restore.mjs';
+import {SNAPSHOT_OPTIONS} from './snapshot.mjs';
 // Match the production provider's PostgreSQL/extension image. Never start its
 // application stack, expose a port or attach a production credential.
 export const RESTORE_IMAGE='public.ecr.aws/supabase/postgres:17.6.1.166';
@@ -62,8 +63,8 @@ export async function isolatedPostgres({diagnostic=()=>{}}={}){
   // separate local-only controller remains excluded from source inventories.
   docker(['exec','-i',name,'psql','-X','-q','-h','/tmp','-U','supabase_admin','-d','postgres','--set=ON_ERROR_STOP=1'],
    'CREATE ROLE recovery_restore_admin SUPERUSER LOGIN;');
-  const query=sql=>docker(['exec','-i',name,'psql','-X','-q','-A','-t','-h','/tmp','-U','recovery_restore_admin','-d','postgres','--set=ON_ERROR_STOP=1','--set=VERBOSITY=verbose'],sql).toString().trim();
-  if(query("select current_setting('cron.launch_active_jobs')='off' and current_setting('listen_addresses')='' and current_setting('server_version_num')::int/10000=17;")!=='t')
+  const query=sql=>docker(['exec','-e',`PGOPTIONS=${SNAPSHOT_OPTIONS}`,'-i',name,'psql','-X','-q','-A','-t','-h','/tmp','-U','recovery_restore_admin','-d','postgres','--set=ON_ERROR_STOP=1','--set=VERBOSITY=verbose'],sql).toString().trim();
+  if(query("select current_setting('cron.launch_active_jobs')='off' and current_setting('listen_addresses')='' and current_setting('server_version_num')::int/10000=17 and current_setting('extra_float_digits')='3';")!=='t')
    throw new Error('ISOLATION_NOT_CONFIRMED');
   const extensionInventory=()=>JSON.parse(query(`select coalesce(json_agg(q),'[]'::json)::text from (${extensionsSql}) q;`));
   const restore=(bytes,extensions,roles)=>{

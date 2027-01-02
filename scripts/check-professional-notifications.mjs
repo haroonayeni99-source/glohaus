@@ -36,6 +36,19 @@ try{
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);expect(errors).toEqual([]);
   await page.screenshot({path:`reports/professional-notifications-${theme}-${width}.png`,fullPage:true});results.push({theme,width,passed:true,checks:['essential email locked','separate preferences','saved after reload','device revoke','mark read','mobile bell','no overflow']});await context.close();
  }
+ const streamContext=await browser.newContext();
+ const streamPage=await streamContext.newPage();let reconnects=0;const receivedIds=[];
+ await streamPage.route('**/native-eventsource',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><title>Isolated EventSource acceptance</title>'}));
+ await streamPage.route('**/native-notification-stream',route=>{
+  reconnects++;receivedIds.push(route.request().headers()['last-event-id']||'');
+  return route.fulfill({contentType:'text/event-stream',headers:{'Cache-Control':'private, no-store, no-transform'},body:reconnects===1?'retry: 5000\nid: fixture-first\nevent: notifications\ndata: {"unread":1}\n\n':'retry: 5000\nid: fixture-next\nevent: notifications\ndata: {"unread":2}\n\n'});
+ });
+ await streamPage.goto('http://127.0.0.1:3004/native-eventsource');
+ await streamPage.evaluate(()=>{window.nativeSnapshots=[];window.nativeStream=new EventSource('/native-notification-stream');window.nativeStream.addEventListener('notifications',event=>window.nativeSnapshots.push(JSON.parse(event.data)));});
+ await expect.poll(()=>streamPage.evaluate(()=>window.nativeSnapshots),{timeout:10000}).toEqual([{unread:1},{unread:2}]);
+ expect(receivedIds).toEqual(['','fixture-first']);
+ await streamPage.evaluate(()=>window.nativeStream.close());
+ results.push({name:'native browser reconnects finite SSE after five seconds with Last-Event-ID',passed:true});await streamContext.close();
  const live=await browser.newPage();await live.goto('http://127.0.0.1:3004/');
  await live.evaluate(()=>{const original=window.fetch;window.fetch=(url,options)=>String(url)==='/api/v1/notifications'&&options?.method==='PATCH'?new Promise(resolve=>{window.finishRead=resolve;}):original(url,options);});
  await live.getByRole('button',{name:'Mark all as read',exact:true}).click();

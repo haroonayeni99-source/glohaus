@@ -21,6 +21,6 @@ Legacy task IDs/evidence remain in [historical handover](INDEPENDENT-WORK-HISTOR
 
 ## Scoped cost and navigation release — 2 January 2027
 
-- ChatGPT claims notification bell/inbox visibility lifecycle and its existing UI tests; public/header/mobile/customer-sidebar and professional category icons; vercel.json automatic branch-deployment rules. Preserve Copilot stock/refund work and existing marketplace routes/designs. No migration or financial-rule change.
+- ChatGPT claims notification bell/inbox visibility lifecycle, finite authenticated SSE route, existing unit/browser tests; public/header/mobile/customer-sidebar and professional category icons; vercel.json automatic branch-deployment rules. Preserve Copilot stock/refund work and existing marketplace routes/designs. No migration or financial-rule change.
 - Use local and existing GitHub checks before one eligible main release; automatic paid preview builds disabled for non-main branches. Retain rollback deployments and recovery archives. Do not invoke paid Vercel Agent chat/reviews/investigations. Cost alerts do not authorise pausing production or paying an invoice.
 - Recovery PR335 merged; unchanged successful native evidence is reused. Next acceptance is the real encrypted round-trip, then media/configuration/recurrence. Owner approval activation still requires complete recovery and migration rehearsal.

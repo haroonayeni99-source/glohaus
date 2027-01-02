@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {Client} from 'pg';
-export const SNAPSHOT_OPTIONS='-c timezone=UTC -c extra_float_digits=3';
+export const SNAPSHOT_OPTIONS='-c timezone=UTC -c extra_float_digits=3 -c search_path=pg_catalog';
 export const identifier=value=>'"'+String(value).replaceAll('"','""')+'"';
 export const tablesSql=`select n.nspname as schema,c.relname as name from pg_class c join pg_namespace n on n.oid=c.relnamespace where c.relkind in ('r','p') and n.nspname not like 'pg_%' and n.nspname<>'information_schema' order by n.nspname collate "C",c.relname collate "C"`;
 export function rowInventorySql(schema,name){
@@ -28,10 +28,16 @@ export function sourceClient(env=process.env){
   password:env.PGPASSWORD,ssl:{ca:readFileSync(env.RECOVERY_CA_FILE,'utf8'),rejectUnauthorized:true},
   connectionTimeoutMillis:15000,query_timeout:120000,options:`-c default_transaction_read_only=on ${SNAPSHOT_OPTIONS}`});
 }
+export async function beginSourceSnapshot(db){
+ await db.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+ // Session poolers can ignore startup GUC options. Set canonical formatting
+ // inside the read-only transaction, never on the role/database globally.
+ await db.query("SET LOCAL extra_float_digits=3; SET LOCAL timezone='UTC'; SET LOCAL search_path=pg_catalog");
+}
 export async function openSourceSnapshot(env=process.env){
  const db=sourceClient(env);
  try{
-  await db.connect();await db.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+  await db.connect();await beginSourceSnapshot(db);
   const {rows:[row]}=await db.query(`select pg_export_snapshot() as snapshot,current_setting('server_version_num')::int/10000 as major,current_setting('extra_float_digits')::int as float_digits,
    (select count(*)::int from vault.secrets) as vault_secrets,
    (select count(*)::int from pg_foreign_table) as foreign_tables,

@@ -47,31 +47,48 @@ export function NotificationInbox({
   const saving = useRef(false);
   const unreadCount = notifications.filter((item) => !item.read_at).length;
   useEffect(() => {
-    const receive = (event: Event) =>
-      setNotifications((event as CustomEvent).detail.notifications);
+    let enabled = true;
+    const receive = (event: Event) => {
+      if (enabled) setNotifications((event as CustomEvent).detail.notifications);
+    };
     window.addEventListener("glohaus:notifications", receive);
     let source: EventSource | undefined;
-    if (!professional) {
+    const disconnect = () => {
+      source?.close();
+      source = undefined;
+    };
+    const connect = () => {
+      if (professional || !enabled || document.visibilityState === "hidden") return;
+      disconnect();
       source = new EventSource("/api/v1/notifications/stream");
+      const current = source;
       source.addEventListener("notifications", (event) => {
+        if (source !== current || !enabled) return;
         try {
           setNotifications(
             JSON.parse((event as MessageEvent).data).notifications,
           );
         } catch {}
       });
-    }
-    const identityChange = (event: Event) => {
-      if (!(event as CustomEvent).detail.signedIn) {
-        source?.close();
-        setNotifications([]);
-      }
     };
+    const identityChange = (event: Event) => {
+      disconnect();
+      enabled = Boolean((event as CustomEvent).detail.signedIn);
+      setNotifications([]);
+      if (enabled) connect();
+    };
+    const visibilityChange = () => {
+      if (document.visibilityState === "hidden") disconnect();
+      else connect();
+    };
+    connect();
     window.addEventListener("glohaus:identity-change", identityChange);
+    document.addEventListener("visibilitychange", visibilityChange);
     return () => {
       window.removeEventListener("glohaus:identity-change", identityChange);
       window.removeEventListener("glohaus:notifications", receive);
-      source?.close();
+      document.removeEventListener("visibilitychange", visibilityChange);
+      disconnect();
     };
   }, [professional]);
   async function markRead(id: string) {

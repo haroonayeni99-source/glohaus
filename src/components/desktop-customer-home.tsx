@@ -16,7 +16,7 @@ import {
   MapPin,
   MessageSquare,
   Search,
-  ShoppingBag,
+  Store,
   UserRound,
   WalletCards,
   Gift,
@@ -140,10 +140,10 @@ export function DesktopCustomerHome({
             Get inspired
           </Link>
           <Link href="/shop">
-            <ShoppingBag size={20} />
+            <Store size={20} aria-hidden />
             Marketplace
           </Link>
-          <AcademyBrowseLink />
+          <AcademyBrowseLink iconSize={20} />
           {signedIn && (
             <>
               <Link href={protectedHref("/wallet")}>

@@ -4,7 +4,7 @@ import { businessSuiteReady } from "@/modules/professional-business/domain";
 import { WorkspaceNavigation } from "./professional-business/workspace-navigation";
 import { ProfessionalNotificationBell } from "./professional-notification-bell";
 import Link from "@/components/branded-link";
-import { LayoutDashboard, Plus, ShoppingBag } from "lucide-react";
+import { GraduationCap, LayoutDashboard, Plus, ShoppingBag } from "lucide-react";
 import { Brand } from "./brand";
 import { WorkspaceSwitcher } from "./professional-analytics/workspace-switcher";
 import type { ReactNode } from "react";
@@ -40,7 +40,7 @@ export function ProfessionalNavigation({
             className="pro-header-shortcuts"
             aria-label="Professional shortcuts"
           >
-            <Link href="/professional/academy">Academy training</Link>
+            <Link href="/professional/academy"><GraduationCap size={14} aria-hidden /> Academy training</Link>
             <Link href="/professional/performance">
               <LayoutDashboard size={14} aria-hidden />
               Business Hub

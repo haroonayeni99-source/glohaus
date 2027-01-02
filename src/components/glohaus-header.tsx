@@ -11,7 +11,7 @@ import { useSignedIn, useProfessionalAccount } from "./auth-session";
 
 import Link from "@/components/branded-link";
 import { usePathname } from "next/navigation";
-import { Bell, Search, ShoppingBag } from "lucide-react";
+import { Bell, CalendarDays, Search, ShoppingBag } from "lucide-react";
 import { MobileSiteMenu } from "./mobile-site-menu";
 import { Brand } from "./brand";
 
@@ -90,13 +90,13 @@ export function GlohausHeader({
             href="/explore"
             aria-current={pathname === "/explore" ? "page" : undefined}
           >
-            Services
+            <CalendarDays size={16} aria-hidden /> Services
           </Link>
           <Link prefetch={false}
             href="/shop"
             aria-current={pathname === "/shop" ? "page" : undefined}
           >
-            Products
+            <ShoppingBag size={16} aria-hidden /> Products
           </Link>
           <AcademyBrowseLink
             current={

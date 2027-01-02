@@ -1,6 +1,6 @@
 # GLOHAUS launch checklist
 
-Updated 1 January 2027. Baseline: a71dee7c. Deadline: **31 January 2027**, sooner where safe.
+Updated 2 January 2027. Baseline: 39906b04. Target commercial launch: **8 January 2027**, subject to essential production acceptance.
 
 Use only **Complete**, **In Progress**, **Blocked**, **Postponed**. Complete requires deployed, genuinely verified and usable functionality. A passing fixture or merged PR alone is insufficient. Each row covers the stated scope, not an implied entire marketplace.
 
@@ -64,3 +64,11 @@ Read this checklist and [approved decisions](APPROVED-DECISIONS.md) first. Read 
 - In Progress: genuine Apple Calendar client acceptance remains unavailable in this Linux/browser environment. Previously verified private feed issuance/revocation and actual inbound ICS busy suppression are separate from client refresh/cancellation verification. Instagram remains Postponed; no resubmission claimed.
 
 - Recovery branch checkpoint86be5337: native hosted fixture53177923814 passed; implementation code unchanged after that result. Documentation subsequently corrects Google authentication progress and records the final fixture evidence.
+
+## Cost-controlled execution — 2 January 2027
+
+- Complete: paid Vercel dashboard Agent chat and automatic anomaly investigations disabled and saved; automated Agent reviews remain disabled. On-demand concurrent builds disabled; deployments queue one at a time. Spending alerts use the existing plan, with production auto-pausing explicitly off. Alerts are not hard caps. No payment, upgrade or new subscription authorised.
+- In Progress: batch notification visibility and approved category-icon changes into one app release. Hidden notification tabs must close their private EventSource and reconnect immediately on return, including correct sign-out/unmount cleanup. Email/push outboxes, retries and minute scheduler remain unchanged. The notification cron also handles arrival scheduling and due calendar/social refresh; reducing its frequency would delay these jobs. No unverified timing change is applied.
+- In Progress: automatic Git deployments restricted to main in repository configuration; documentation/recovery-only changes use the project ignored-build comparison against the last successful deployment. Keep GitHub checks available without paid previews. Verify actual skipped/build outcomes; the project API's preview-disabled response alone is not proof.
+- Complete for review scope: deployment retention already 30 days for cancelled, errored, preview and production releases; retained rollback history unchanged. Container final stage already copies standalone runtime/static/public content, without development dependencies. Explicitly disable optional registry image publishing (supported Vercel setting); no external image consumer is configured. Avoidable image creation is also addressed through fewer builds; no historical archive or deployment deletion. Standard Fluid memory is already the minimum tier; no unsafe runtime downsize. Existing observability reports all app traffic as /container, so per-page billing attribution is not established.
+- In Progress: recovery PR335 merged at39906b04 after exact-head hosted workflows53182355139,53182355221,53182355162 passed. Real database-only encrypted backup/isolated restore dispatched on this updated main. Full recovery, media/configuration, recurring backups and migration clearance are not yet accepted.

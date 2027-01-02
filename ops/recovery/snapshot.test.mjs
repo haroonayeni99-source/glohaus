@@ -1,5 +1,11 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {identifier,rowInventorySql,rowInventory,assertRowInventory} from './snapshot.mjs';
+import {identifier,rowInventorySql,rowInventory,assertRowInventory,sourceClient,SNAPSHOT_OPTIONS} from './snapshot.mjs';
+import {fileURLToPath} from 'node:url';
+test('source connection forces full floating-point round-trip precision without weakening TLS or read-only access',()=>{
+ const client=sourceClient({PGPASSWORD:'synthetic-not-a-credential',RECOVERY_CA_FILE:fileURLToPath(new URL('./snapshot.test.mjs',import.meta.url))});
+ assert.equal(client.connectionParameters.options,`-c default_transaction_read_only=on ${SNAPSHOT_OPTIONS}`);
+ assert.match(SNAPSHOT_OPTIONS,/extra_float_digits=3/);assert.equal(client.connectionParameters.ssl.rejectUnauthorized,true);
+});
 test('inventory identifiers cannot escape SQL quoting',()=>{
  assert.equal(identifier('a";drop table t;--'),'"a"";drop table t;--"');
  assert.match(rowInventorySql('a','b'),/from only "a"\."b" t$/);

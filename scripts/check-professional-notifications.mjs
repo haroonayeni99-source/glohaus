@@ -1,11 +1,12 @@
 // Isolated interface regression. All mutations use explicitly fictional local
 // records; this script cannot send email/push or access production accounts.
 import {chromium,expect} from '@playwright/test';
+import {createServer} from 'node:http';
 import{writeFile}from'node:fs/promises';
 process.env.GLOHAUS_UI_AUDIT_ENTRY='tests/fixtures/professional-notifications.tsx';
 const{server}=await import('./ui-audit.mjs');
 const browser=await chromium.launch({executablePath:process.env.GLOHAUS_CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
-const results=[];
+const results=[];let streamServer;
 try{
  for(const theme of ['light','night'])for(const width of [320,390,820,1440]){
   const context=await browser.newContext({viewport:{width,height:1000}});const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
@@ -38,17 +39,22 @@ try{
  }
  const streamContext=await browser.newContext();
  const streamPage=await streamContext.newPage();let reconnects=0;const receivedIds=[];
- await streamPage.route('**/native-eventsource',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><title>Isolated EventSource acceptance</title>'}));
- await streamPage.route('**/native-notification-stream',route=>{
-  reconnects++;receivedIds.push(route.request().headers()['last-event-id']||'');
-  return route.fulfill({contentType:'text/event-stream',headers:{'Cache-Control':'private, no-store, no-transform'},body:reconnects===1?'retry: 5000\nid: fixture-first\nevent: notifications\ndata: {"unread":1}\n\n':'retry: 5000\nid: fixture-next\nevent: notifications\ndata: {"unread":2}\n\n'});
+ // Use a real loopback HTTP server, not request interception: browser-generated
+ // reconnect headers are added after the routing interception point.
+ streamServer=createServer((request,response)=>{
+  if(request.url!=='/stream'){response.writeHead(200,{'Content-Type':'text/html'});response.end('<!doctype html><title>Isolated EventSource acceptance</title>');return;}
+  reconnects++;receivedIds.push(request.headers['last-event-id']||'');
+  response.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'private, no-store, no-transform'});
+  response.end(reconnects===1?'retry: 5000\nid: fixture-first\nevent: notifications\ndata: {"unread":1}\n\n':'retry: 5000\nid: fixture-next\nevent: notifications\ndata: {"unread":2}\n\n');
  });
- await streamPage.goto('http://127.0.0.1:3004/native-eventsource');
- await streamPage.evaluate(()=>{window.nativeSnapshots=[];window.nativeStream=new EventSource('/native-notification-stream');window.nativeStream.addEventListener('notifications',event=>window.nativeSnapshots.push(JSON.parse(event.data)));});
+ await new Promise(resolve=>streamServer.listen(0,'127.0.0.1',resolve));
+ await streamPage.goto(`http://127.0.0.1:${streamServer.address().port}/`);
+ await streamPage.evaluate(()=>{window.nativeSnapshots=[];window.nativeStream=new EventSource('/stream');window.nativeStream.addEventListener('notifications',event=>window.nativeSnapshots.push(JSON.parse(event.data)));});
  await expect.poll(()=>streamPage.evaluate(()=>window.nativeSnapshots),{timeout:10000}).toEqual([{unread:1},{unread:2}]);
  expect(receivedIds).toEqual(['','fixture-first']);
  await streamPage.evaluate(()=>window.nativeStream.close());
  results.push({name:'native browser reconnects finite SSE after five seconds with Last-Event-ID',passed:true});await streamContext.close();
+ await new Promise(resolve=>streamServer.close(resolve));streamServer=undefined;
  const live=await browser.newPage();await live.goto('http://127.0.0.1:3004/');
  await live.evaluate(()=>{const original=window.fetch;window.fetch=(url,options)=>String(url)==='/api/v1/notifications'&&options?.method==='PATCH'?new Promise(resolve=>{window.finishRead=resolve;}):original(url,options);});
  await live.getByRole('button',{name:'Mark all as read',exact:true}).click();
@@ -61,4 +67,4 @@ try{
 }catch(error){
  for(const [i,context] of browser.contexts().entries())for(const [j,page] of context.pages().entries())await page.screenshot({path:`reports/professional-notifications-failed-${i}-${j}.png`,fullPage:true}).catch(()=>{});
  throw error;
-}finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
+}finally{await browser.close();if(streamServer)await new Promise(resolve=>streamServer.close(resolve));await new Promise(resolve=>server.close(resolve));}

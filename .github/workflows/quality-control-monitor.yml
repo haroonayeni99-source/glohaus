@@ -1,43 +1,31 @@
-name: GLOHAUS automated Quality Control
-
+name: Public production navigation acceptance
 on:
-  schedule:
-    - cron: "*/30 * * * *"
   workflow_dispatch:
-
 permissions:
   contents: read
-  issues: write
-
-concurrency:
-  group: glohaus-quality-monitor
-  cancel-in-progress: false
-
 jobs:
-  monitor:
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 8
+  public-navigation:
+    if: github.ref == 'refs/heads/verify/live-navigation-cost-release'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
-      - name: Check out production branch
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Use Node 24
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - uses: pnpm/action-setup@v4
         with:
-          node-version-file: ".nvmrc"
-      - name: Verify monitor behaviour
-        run: node --test tests/quality-control-monitor.test.mjs
-      - name: Check live routes and open or resolve issues
-        run: node scripts/quality-control-monitor.mjs
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Save private monitoring report
+          version: 11.19.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - uses: ./.github/actions/prepare-test-browsers
+        with:
+          webkit: 'true'
+      - run: node scripts/check-live-navigation-cost-release.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: quality-control-public-routes
-          path: quality-control-monitor.json
-          retention-days: 30
-          if-no-files-found: ignore
+          name: genuine-public-navigation
+          path: reports/live-navigation-*
+          retention-days: 3

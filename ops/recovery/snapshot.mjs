@@ -10,6 +10,17 @@ export async function rowInventory(query){
  for(const table of tables){const [value]=await query(rowInventorySql(table.schema,table.name));result.push({...table,...value});}
  return result;
 }
+export function assertRowInventory(expected,actual){
+ if(expected.length!==actual.length)throw Object.assign(new Error('RESTORED_TABLE_MISMATCH'),{category:'TABLE_SET'});
+ for(let index=0;index<expected.length;index++){
+  const before=expected[index],after=actual[index];
+  const category=before.schema!==after.schema||before.name!==after.name?'TABLE_SET':
+   before.rows!==after.rows?'TABLE_ROWS':before.sha256!==after.sha256?'TABLE_CONTENT':null;
+  // Only a fixed category/ordinal may leave the private runner, never table
+  // identifiers, row counts, content hashes or production records.
+  if(category)throw Object.assign(new Error('RESTORED_TABLE_MISMATCH'),{category,tableIndex:index});
+ }
+}
 export function sourceClient(env=process.env){
  if(!env.PGPASSWORD||!env.RECOVERY_CA_FILE)throw new Error('SOURCE_BINDING_REQUIRED');
  return new Client({host:'aws-0-eu-west-2.pooler.supabase.com',port:5432,user:'postgres.tyycrmmczsgnowditnii',database:'postgres',

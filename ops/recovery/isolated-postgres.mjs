@@ -1,6 +1,7 @@
 import {spawnSync} from 'node:child_process';
 import {randomBytes} from 'node:crypto';
 import {commandFailure} from './command-failure.mjs';
+import {extensionsSql,extensionSetupSql,preparedExtensionToc} from './extension-restore.mjs';
 // Match the production provider's PostgreSQL/extension image. Never start its
 // application stack, expose a port or attach a production credential.
 export const RESTORE_IMAGE='public.ecr.aws/supabase/postgres:17.6.1.166';
@@ -64,6 +65,16 @@ export async function isolatedPostgres({diagnostic=()=>{}}={}){
   const query=sql=>docker(['exec','-i',name,'psql','-X','-q','-A','-t','-h','/tmp','-U','recovery_restore_admin','-d','postgres','--set=ON_ERROR_STOP=1','--set=VERBOSITY=verbose'],sql).toString().trim();
   if(query("select current_setting('cron.launch_active_jobs')='off' and current_setting('listen_addresses')='' and current_setting('server_version_num')::int/10000=17;")!=='t')
    throw new Error('ISOLATION_NOT_CONFIRMED');
-  return {query,close,image,dumpRoles:()=>docker(['exec',name,'pg_dumpall','--roles-only','--no-role-passwords','-h','/tmp','-U','recovery_restore_admin']),dump:()=>docker(['exec',name,'pg_dump','--format=custom','--create','-h','/tmp','-U','recovery_restore_admin','-d','postgres']),restore:bytes=>docker(['exec','-i',name,'pg_restore','--exit-on-error','--single-transaction','--clean','--if-exists','-h','/tmp','-U','recovery_restore_admin','-d','postgres'],bytes,300000,diagnostic)};
+  const extensionInventory=()=>JSON.parse(query(`select coalesce(json_agg(q),'[]'::json)::text from (${extensionsSql}) q;`));
+  const restore=(bytes,extensions,roles)=>{
+   query(extensionSetupSql(extensions,roles));
+   if(JSON.stringify(extensionInventory())!==JSON.stringify(extensions))throw new Error('RESTORED_EXTENSION_MISMATCH');
+   const toc=docker(['exec','-i',name,'pg_restore','--list'],bytes).toString();
+   docker(['exec','-i',name,'sh','-c','umask 077; cat > /tmp/recovery-toc'],preparedExtensionToc(toc,extensions));
+   const result=docker(['exec','-i',name,'pg_restore','--exit-on-error','--use-list=/tmp/recovery-toc','--single-transaction','--clean','--if-exists','-h','/tmp','-U','recovery_restore_admin','-d','postgres'],bytes,300000,diagnostic);
+   if(JSON.stringify(extensionInventory())!==JSON.stringify(extensions))throw new Error('RESTORED_EXTENSION_MISMATCH');
+   return result;
+  };
+  return {query,close,image,restore,dumpRoles:()=>docker(['exec',name,'pg_dumpall','--roles-only','--no-role-passwords','-h','/tmp','-U','recovery_restore_admin']),dump:()=>docker(['exec',name,'pg_dump','--format=custom','--create','-h','/tmp','-U','recovery_restore_admin','-d','postgres'])};
  }catch(error){close();throw error;}
 }

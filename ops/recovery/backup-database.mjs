@@ -77,11 +77,21 @@ try{
  assertSequenceWindow(initialSequences,await sequenceInventory(restoredQuery),expectedSequences);
  // This target has no network/listener/scheduler. Never set a production counter.
  restore.query(sequenceHighWaterSql(expectedSequences));
- stage='RESTORED_DATA_AND_PERMISSION_COMPARISON';
+ stage='RESTORED_TABLE_INVENTORY';
  const restoredRows=await rowInventory(restoredQuery);
- if(JSON.stringify(await sequenceInventory(restoredQuery))!==JSON.stringify(expectedSequences)||JSON.stringify(await restoredQuery(rolesSql))!==JSON.stringify(expectedRoles)||JSON.stringify(await restoredQuery(membershipsSql))!==JSON.stringify(expectedMemberships))throw new Error('RESTORED_SEQUENCE_OR_ROLE_MISMATCH');
+ stage='RESTORED_SEQUENCE_COMPARISON';
+ if(JSON.stringify(await sequenceInventory(restoredQuery))!==JSON.stringify(expectedSequences))throw new Error('RESTORED_SEQUENCE_MISMATCH');
+ stage='RESTORED_ROLE_COMPARISON';
+ if(JSON.stringify(await restoredQuery(rolesSql))!==JSON.stringify(expectedRoles))throw new Error('RESTORED_ROLE_MISMATCH');
+ stage='RESTORED_MEMBERSHIP_COMPARISON';
+ if(JSON.stringify(await restoredQuery(membershipsSql))!==JSON.stringify(expectedMemberships))throw new Error('RESTORED_MEMBERSHIP_MISMATCH');
+ stage='RESTORED_TABLE_COMPARISON';
+ if(JSON.stringify(restoredRows)!==JSON.stringify(expectedRows))throw new Error('RESTORED_TABLE_MISMATCH');
+ stage='RESTORED_PERMISSION_INVENTORY';
  const restoredCatalog=JSON.parse(restore.query(`select json_agg(q)::text from (${catalogSql.trim().replace(/;$/,'')}) q;`));
- if(JSON.stringify(restoredRows)!==JSON.stringify(expectedRows)||JSON.stringify(restoredCatalog)!==JSON.stringify(expectedCatalog))throw new Error('RESTORED_INVENTORY_MISMATCH');
+ stage='RESTORED_PERMISSION_COMPARISON';
+ if(JSON.stringify(restoredCatalog)!==JSON.stringify(expectedCatalog))throw new Error('RESTORED_PERMISSION_MISMATCH');
+ stage='RESTORED_ISOLATION_COMPARISON';
  if(restore.query("select current_setting('cron.launch_active_jobs')='off' and current_setting('listen_addresses')='';")!=='t')throw new Error('ISOLATION_DRIFT');
  console.log('Production database archive encrypted, privately stored, downloaded and restored into a fresh network-disabled instance. All table row counts/checksums and application Auth/grants/RLS/function inventory matched.');
  console.log(JSON.stringify({databaseOnly:true,verifiedTables:expectedRows.length,encryptedBytes:encrypted.length,encryptedSha256:digest(encrypted),migrationReleaseApproved:false}));

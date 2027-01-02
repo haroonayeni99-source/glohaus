@@ -1,7 +1,7 @@
 import {commandFailure} from './command-failure.mjs';
 import {mkdtempSync,chmodSync,writeFileSync,readFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';import {join} from 'node:path';import {spawnSync} from 'node:child_process';
-import {openSourceSnapshot,rowInventory,sequenceInventory,rolesSql,membershipsSql} from './snapshot.mjs';
+import {openSourceSnapshot,rowInventory,assertRowInventory,sequenceInventory,rolesSql,membershipsSql} from './snapshot.mjs';
 import {recoveryCall} from './client.mjs';import {archiveStorage,digest} from './storage.mjs';
 import {isolatedPostgres} from './isolated-postgres.mjs';
 import {assertSequenceWindow,sequenceHighWaterSql} from './sequence-window.mjs';
@@ -86,7 +86,7 @@ try{
  stage='RESTORED_MEMBERSHIP_COMPARISON';
  if(JSON.stringify(await restoredQuery(membershipsSql))!==JSON.stringify(expectedMemberships))throw new Error('RESTORED_MEMBERSHIP_MISMATCH');
  stage='RESTORED_TABLE_COMPARISON';
- if(JSON.stringify(restoredRows)!==JSON.stringify(expectedRows))throw new Error('RESTORED_TABLE_MISMATCH');
+ assertRowInventory(expectedRows,restoredRows);
  stage='RESTORED_PERMISSION_INVENTORY';
  const restoredCatalog=JSON.parse(restore.query(`select json_agg(q)::text from (${catalogSql.trim().replace(/;$/,'')}) q;`));
  stage='RESTORED_PERMISSION_COMPARISON';
@@ -98,9 +98,10 @@ try{
  console.log('External configuration, runtime credential rebindings, actual media recovery and recurring retention remain separate requirements. No production migrations authorised by this result.');
 }catch(error){
  const code=/^[0-9A-Z]{5}$/.test(error?.code??'')?'_SQLSTATE_'+error.code:'';
- const category=['TIMEOUT','OUTPUT_LIMIT','PERMISSION','SNAPSHOT','TLS','CREDENTIAL','VERSION','UNCLASSIFIED','OBJECT_EXISTS','EXTENSION','CONFIGURATION','CONSTRAINT','SEQUENCE_OWNER','SEQUENCE_ACL','SEQUENCE_DEFINITION'].includes(error?.category)?'_CATEGORY_'+error.category:'';
+ const category=['TIMEOUT','OUTPUT_LIMIT','PERMISSION','SNAPSHOT','TLS','CREDENTIAL','VERSION','UNCLASSIFIED','OBJECT_EXISTS','EXTENSION','CONFIGURATION','CONSTRAINT','SEQUENCE_OWNER','SEQUENCE_ACL','SEQUENCE_DEFINITION','TABLE_SET','TABLE_ROWS','TABLE_CONTENT'].includes(error?.category)?'_CATEGORY_'+error.category:'';
  const check=['SEQUENCE_DEFINITION_CHANGED','SEQUENCE_STATE_UNSUPPORTED','SEQUENCE_STATE_REGRESSED','SEQUENCE_CAPTURE_OUTSIDE_WINDOW'].includes(error?.message)?'_CHECK_'+error.message:'';
- console.error('DATABASE_RECOVERY_FAILED_AT_'+stage+code+category+check);process.exitCode=1;
+ const ordinal=category&&Number.isSafeInteger(error?.tableIndex)&&error.tableIndex>=0&&error.tableIndex<10000?'_TABLE_INDEX_'+error.tableIndex:'';
+ console.error('DATABASE_RECOVERY_FAILED_AT_'+stage+code+category+check+ordinal);process.exitCode=1;
 }finally{
  if(source)await source.close().catch(()=>{});
  if(restore)try{restore.close();}catch{console.error('ISOLATED_CLEANUP_FAILED');process.exitCode=1;}

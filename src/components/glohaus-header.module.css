@@ -6,8 +6,17 @@ header.publicHeader nav.primaryNavigation {
 }
 header.publicHeader nav.primaryNavigation a {
   display: inline-flex;
+  gap: 6px;
   min-height: 44px;
   align-items: center;
+}
+header.publicHeader nav.primaryNavigation > [aria-disabled="true"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+header.publicHeader nav.primaryNavigation svg {
+  flex-shrink: 0;
 }
 header.publicHeader nav.primaryNavigation a[aria-current="page"] {
   color: var(--ui-accent);

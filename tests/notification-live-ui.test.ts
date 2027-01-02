@@ -17,6 +17,7 @@ class FakeSource extends EventTarget {
 }
 let root: Root, container: HTMLDivElement;
 beforeEach(() => {
+  vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   vi.stubGlobal("EventSource", FakeSource);
   vi.stubGlobal(
@@ -32,6 +33,7 @@ afterEach(async () => {
   await act(async () => root.unmount());
   container.remove();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 it("shares one live connection between bell and inbox, updates unread count and renders real snapshot links", async () => {
   await act(async () =>
@@ -101,6 +103,42 @@ it("closes the private live stream and clears unread count when signing out", as
     ),
   );
   expect(FakeSource.instances[0].close).toHaveBeenCalled();
+});
+
+it.each(["professional", "customer"])("pauses %s background streams and refreshes immediately on return without reopening after sign-out", async (kind) => {
+  const visibility = vi.spyOn(document, "visibilityState", "get");
+  visibility.mockReturnValue("hidden");
+  await act(async () => root.render(kind === "professional"
+    ? React.createElement(ProfessionalNotificationBell)
+    : React.createElement(NotificationInbox, { initialNotifications: [] })));
+  expect(FakeSource.instances).toHaveLength(0);
+  visibility.mockReturnValue("visible");
+  await act(async () => document.dispatchEvent(new Event("visibilitychange")));
+  expect(FakeSource.instances).toHaveLength(1);
+  visibility.mockReturnValue("hidden");
+  await act(async () => document.dispatchEvent(new Event("visibilitychange")));
+  expect(FakeSource.instances[0].close).toHaveBeenCalledOnce();
+  visibility.mockReturnValue("visible");
+  await act(async () => document.dispatchEvent(new Event("visibilitychange")));
+  expect(FakeSource.instances).toHaveLength(2);
+  await act(async () => window.dispatchEvent(new CustomEvent("glohaus:identity-change", {detail: {signedIn: false}})));
+  await act(async () => document.dispatchEvent(new Event("visibilitychange")));
+  expect(FakeSource.instances).toHaveLength(2);
+  expect(FakeSource.instances[1].close).toHaveBeenCalledOnce();
+  await act(async () => window.dispatchEvent(new CustomEvent("glohaus:identity-change", {detail: {signedIn: true}})));
+  expect(FakeSource.instances).toHaveLength(3);
+});
+
+it("cancels a pending unavailable retry when the professional tab becomes hidden", async () => {
+  vi.useFakeTimers();
+  try {
+    await act(async () => root.render(React.createElement(ProfessionalNotificationBell)));
+    await act(async () => FakeSource.instances[0].dispatchEvent(new Event("unavailable")));
+    vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+    await act(async () => document.dispatchEvent(new Event("visibilitychange")));
+    await act(async () => vi.advanceTimersByTime(20000));
+    expect(FakeSource.instances).toHaveLength(1);
+  } finally { vi.useRealTimers(); }
 });
 
 const notification = (id: string) => ({ id, booking_id: null, product_order_id: null, kind: 'customer_message' as const, title: `Message ${id}`, body: 'Fictional inbox fixture', href: '/messages', read_at: null, created_at: new Date('2026-11-19T12:00:00Z') });

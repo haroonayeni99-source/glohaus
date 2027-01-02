@@ -9,7 +9,14 @@ export function ProfessionalNotificationBell() {
     let retry: ReturnType<typeof setTimeout> | undefined;
     let stopped = false;
     let enabled = true;
+    const disconnect = () => {
+      source?.close();
+      source = undefined;
+      if (retry) clearTimeout(retry);
+      retry = undefined;
+    };
     const receive = (event: MessageEvent) => {
+      if (stopped || !enabled || document.visibilityState === "hidden") return;
       try {
         const data = JSON.parse(event.data);
         setUnread(data.unread);
@@ -19,29 +26,35 @@ export function ProfessionalNotificationBell() {
       } catch {}
     };
     const connect = () => {
-      if (stopped || !enabled) return;
-      source?.close();
+      if (stopped || !enabled || document.visibilityState === "hidden") return;
+      disconnect();
       source = new EventSource("/api/v1/notifications/stream");
+      const current = source;
       source.addEventListener("notifications", receive);
       source.addEventListener("unavailable", () => {
-        source?.close();
+        if (source !== current) return;
+        disconnect();
         retry = setTimeout(connect, 10000);
       });
     };
     const identityChange = (event: Event) => {
-      source?.close();
-      if (retry) clearTimeout(retry);
+      disconnect();
       enabled = Boolean((event as CustomEvent).detail.signedIn);
       setUnread(0);
       if ((event as CustomEvent).detail.signedIn) connect();
     };
+    const visibilityChange = () => {
+      if (document.visibilityState === "hidden") disconnect();
+      else connect();
+    };
     connect();
     window.addEventListener("glohaus:identity-change", identityChange);
+    document.addEventListener("visibilitychange", visibilityChange);
     return () => {
       stopped = true;
-      source?.close();
-      if (retry) clearTimeout(retry);
+      disconnect();
       window.removeEventListener("glohaus:identity-change", identityChange);
+      document.removeEventListener("visibilitychange", visibilityChange);
     };
   }, []);
   return (

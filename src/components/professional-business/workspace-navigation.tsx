@@ -9,7 +9,7 @@ import {
   WalletCards,
   MoreHorizontal,
   ChartNoAxesCombined,
-  Scissors,
+  ShoppingBag,
   Images,
   Settings,
   ChevronDown,
@@ -25,7 +25,7 @@ const icons = [
   House,
   CalendarDays,
   UsersRound,
-  Scissors,
+  CalendarDays,
   Images,
   WalletCards,
   ChartNoAxesCombined,
@@ -78,6 +78,7 @@ export function WorkspaceNavigation({
                           path === c.href.split(/[?#]/)[0] || undefined
                         }
                       >
+                        {c.label === "Products" && <ShoppingBag size={16} aria-hidden />}
                         {c.label}
                       </Link>
                     ))}

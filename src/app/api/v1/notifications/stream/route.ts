@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { getIdentity } from "@/lib/identity";
 import { withIdentity } from "@/lib/db";
 import { authorize } from "@/modules/accounts/domain";
@@ -21,51 +22,15 @@ export async function GET(request: Request) {
           ).rows[0].count,
         };
       });
-    const initial = await snapshot();
-    let stopped = false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    let wake: (() => void) | undefined;
-    const stop = () => {
-      stopped = true;
-      if (timer) clearTimeout(timer);
-      wake?.();
-    };
-    request.signal.addEventListener("abort", stop, { once: true });
-    const encoder = new TextEncoder();
-    const stream = new ReadableStream({
-      async start(controller) {
-        let previous = "";
-        try {
-          for (let n = 0; n < 6 && !stopped; n++) {
-            const data = JSON.stringify(n === 0 ? initial : await snapshot());
-            if (data !== previous) {
-              controller.enqueue(
-                encoder.encode(`event: notifications\ndata: ${data}\n\n`),
-              );
-              previous = data;
-            } else controller.enqueue(encoder.encode(": keepalive\n\n"));
-            if (n < 5)
-              await new Promise<void>((resolve) => {
-                wake = resolve;
-                timer = setTimeout(resolve, 5000);
-              });
-          }
-        } catch {
-          if (!stopped)
-            controller.enqueue(
-              encoder.encode("event: unavailable\ndata: {}\n\n"),
-            );
-        } finally {
-          stop();
-          request.signal.removeEventListener("abort", stop);
-          try {
-            controller.close();
-          } catch {}
-        }
-      },
-      cancel: stop,
-    });
-    return new Response(stream, {
+    const data = JSON.stringify(await snapshot());
+    const id = createHash("sha256").update(data).digest("hex");
+    // EventSource reconnects after EOF using retry/Last-Event-ID. Release the
+    // server between snapshots instead of billing memory during idle waits.
+    // Authorise every request; an ID only suppresses an unchanged payload.
+    const event = request.headers.get("last-event-id") === id
+      ? ": unchanged\n\n"
+      : `id: ${id}\nevent: notifications\ndata: ${data}\n\n`;
+    return new Response(`retry: 5000\n${event}`, {
       headers: {
         "Content-Type": "text/event-stream",
         "Cache-Control": "private, no-store, no-transform",

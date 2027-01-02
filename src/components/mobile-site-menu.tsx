@@ -4,7 +4,7 @@ import { AcademyOwnerLink } from "@/components/academy-owner-link";
 import { useSignedIn, useProfessionalAccount } from "./auth-session";
 
 import Link from "@/components/branded-link";
-import { Menu } from "lucide-react";
+import { CalendarDays, GraduationCap, Menu, ShoppingBag, Store, WalletCards } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { ThemeToggle } from "./theme-toggle";
 import { AccountControls } from "./account-controls";
@@ -49,6 +49,15 @@ const professionalLinks = [
   ["Customer view", "/account"],
   ["Account & security", "/security"],
 ] as const;
+
+function CategoryIcon({ label }: { label: string }) {
+  const Icon = label.startsWith("Academy") ? GraduationCap
+    : label.startsWith("Services") ? CalendarDays
+    : label === "Products" ? ShoppingBag
+    : label === "Marketplace" ? Store
+    : label.startsWith("Wallet") ? WalletCards : null;
+  return Icon ? <Icon size={16} aria-hidden style={{ flexShrink: 0, marginRight: 6 }} /> : null;
+}
 
 export function MobileSiteMenu({
   signedIn: initialSignedIn = false,
@@ -114,7 +123,7 @@ export function MobileSiteMenu({
               <Link prefetch={false} href="/">Home</Link>
               {professionalLinks.map(([label, href]) => (
                 <Link prefetch={false} key={href} href={href}>
-                  {label}
+                  <CategoryIcon label={label} />{label}
                 </Link>
               ))}
             </>
@@ -140,7 +149,7 @@ export function MobileSiteMenu({
                   : undefined
               }
             >
-              {label}
+              <CategoryIcon label={label} />{label}
             </Link>
           ))}
           <AcademyOwnerLink />
@@ -177,7 +186,7 @@ export function MobileSiteMenu({
                       : undefined
                   }
                 >
-                  {label}
+                  <CategoryIcon label={label} />{label}
                 </Link>
               ))}
             {!signedIn && (
